@@ -2512,6 +2512,13 @@ const ACTS = {
   // (Round 147) A grand day at one of the town's great places (see
   // agenda.js and cities.js).
   quarter_gala: (O, L, T, day, it, fx) => (O.sim.cities ? O.sim.cities.patronise(L, fx.q, day, fx.spend || 0) : null),
+  // (Round 148) A great place built, or built again (see cities.js).
+  quarter_build: (O, L, T, day) => {
+    const C = O.sim.cities;
+    const plan = C && C.planFor(L, day);
+    const p = plan && C.commission(L, plan, day, whoOf(L, T));
+    return p ? `commissioned ${p.label} (¤${plan.cost})` : 'wanted a great place built, but the town can\'t pay for it yet';
+  },
   // (Round 136) A petition of the town's people, granted or refused (see
   // mind/groups.js).
   mind_group: (O, L, T, day, it, fx) => {

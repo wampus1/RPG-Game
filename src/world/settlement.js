@@ -5,6 +5,7 @@ import { SURFACE, GROUND, REGION_W, REGION_D } from '../config.js';
 import { RNG, hash4 } from '../util/rng.js';
 import { B, BLOCKS, META_STATE, CROPS, cropMeta, CANOPY_SHIFT, CANOPY_STYLE_SHIFT, CANOPY_STYLES, planksOf, stairFor } from './blocks.js';
 import { TREE_BUILDERS } from './trees.js';
+import { treeAt } from './regiongen.js';
 import { planPopulation, generateNPCs, JOBS } from '../entities/npcgen.js';
 import { ISLE_TRADES, TRADE_BUILDINGS } from '../sim/isletrades.js';
 import { empireQuarterSteps } from './empire.js';
@@ -14,8 +15,12 @@ import { HAVEN_BUILDINGS, HAVEN_TYPE_NAMES, havenMats, GUILD_FLAGS } from './hav
 
 export const M = { FREE: 0, ROAD: 1, BUILD: 2, WATER: 3, FIELD: 4, PLAZA: 5, YARD: 6, WALL: 7, BRIDGE: 8, DECOR: 9 };
 const Y0 = GROUND; // first layer above the floor
+// (Round 148) How far past its edge a town looks at the lie of the land, and
+// how much of a rise or a dip out there its builders will level.
+const OUT_CTX = 56;
+export const LEVEL = 2;
 // (Round 73) The peoples whose streets wind (see roads).
-const CURVY_STYLES = new Set(['wild', 'mist', 'tide', 'vale', 'jade', 'salt', 'wyrd', 'hollow', 'skerry']);
+export const CURVY_STYLES = new Set(['wild', 'mist', 'tide', 'vale', 'jade', 'salt', 'wyrd', 'hollow', 'skerry']);
 // (Round 73) How much each people likes paintings on its walls, a fine
 // piece on a stand, a weapon on a hook (chances, per building: see
 // showPieces).
@@ -220,6 +225,7 @@ export function adoptLayout(world, s, data) {
   L.outCols = null;
   L.local = null;
   L.sums = null;
+  L.founded = true;
   // (Round 84) The town's own graveyard and the first of its graveyards
   // are one and the same (sent over as two copies).
   if (L.graveyard && L.graveyards && L.graveyards.length && !L.graveyards[0].extra) L.graveyards[0] = L.graveyard;
@@ -376,6 +382,7 @@ class Layout {
     if (s.condition !== 'abandoned') this.npcs = generateNPCs(this, this.plan, hash4(s.seed, 0x5eed));
     if (wg < 6) upBeds();
     this.local = null; // free construction scratch
+    this.founded = true; // (Round 148: laid out; what's done after is the town's own building)
   }
 
   scanTerrain() {
@@ -417,7 +424,15 @@ class Layout {
       const k = x * 65536 + z;
       let c = this.outCols.get(k);
       if (!c) {
-        c = this.world.terrain.column(x, z, this.ctx, {});
+        // (Round 148: once it's laid out, a town may build further out than
+        // the ground it was laid out by takes in: the rivers and the other
+        // towns out there too.)
+        let ctx = this.ctx;
+        if (this.founded) {
+          const b = this.bounds;
+          ctx = this.outCtx ||= this.world.terrain.context(b.x0 - OUT_CTX, b.z0 - OUT_CTX, b.x1 + OUT_CTX, b.z1 + OUT_CTX);
+        }
+        c = this.world.terrain.column(x, z, ctx, {});
         if (this.outCols.size > 40000) this.outCols.clear();
         this.outCols.set(k, c);
       }
@@ -1274,8 +1289,65 @@ class Layout {
       const m = this.maskAt(x, z);
       if (m !== M.FREE && m !== M.ROAD && m !== M.PLAZA && m !== M.BRIDGE) return false;
     } else if (this.buildings.some((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1)) return false;
+    else if (this.founded) return this.openLand(x, z);
     const c = this.col(x, z);
     return !!c && c.h === SURFACE && c.water < 0;
+  }
+
+  // (Round 148) Out past the town's edge: is this ground the town could
+  // build on? Dry, within a pace or two of the town's own level (its
+  // builders make it good: see levelOps), not some landmark, not in use by
+  // anyone else (`keepOff`: see Roads.keepOff), and, where it's been
+  // changed by hand and can't be looked at now, already level.
+  openLand(x, z) {
+    const c = this.col(x, z);
+    if (!c || c.water >= 0 || c.lava || c.landmark || c.bridge || Math.abs(c.h - SURFACE) > LEVEL) return false;
+    if (this.keepOff && this.keepOff(x, z)) return false;
+    const w = this.world;
+    if (!w.regionAt(x, z)) return c.h === SURFACE || !w.saved.has(w.regionKey(Math.floor(x / REGION_W), Math.floor(z / REGION_D)));
+    return true;
+  }
+
+  // The ground at a tile past the town's edge brought to the town's own
+  // level: a dip filled, a rise dug down, with `top` laid over it (if it
+  // was made good at all). Only the land itself gives way, never what
+  // anyone's built.
+  levelOps(x, z, top = null) {
+    const ops = [];
+    if (this.inside(x, z)) return ops;
+    const c = this.col(x, z);
+    if (!c || c.water >= 0 || c.h === SURFACE) return ops;
+    for (let y = c.h + 1; y < SURFACE; y++) ops.push([x, y, z, B.dirt, 0, 'air']);
+    for (let y = c.h + 1; y > SURFACE; y--) ops.push([x, y, z, B.air, 0, 'dig']);
+    if (top !== null) ops.push([x, SURFACE, z, top, 0, c.h > SURFACE ? 'dig' : 'air']);
+    return ops;
+  }
+
+  // The trees on these tiles (and right beside them) felled, all of each:
+  // no crown left hanging over a street. Wild trees only grow past the
+  // ground a town was founded on.
+  fellOps(tiles) {
+    const ops = [];
+    const seen = new Set();
+    for (const [x0, z0] of tiles) {
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = x0 + dx;
+          const z = z0 + dz;
+          const k = x * 65536 + z;
+          if (seen.has(k)) continue;
+          seen.add(k);
+          if (this.inside(x, z)) continue;
+          const c = this.col(x, z);
+          if (!c || c.flat > 0.02) continue;
+          const t = treeAt(this.world.terrain, c, this.world.seed);
+          if (!t) continue;
+          for (const [cx, cy, cz] of t.cells) ops.push([x + cx, t.baseY + cy, z + cz, B.air, 0, true]);
+        }
+      }
+    }
+    // (From the top down.)
+    return ops.sort((a, b) => b[1] - a[1]);
   }
 
   // The nearest street a lot could actually be joined to (walking round
@@ -1382,9 +1454,10 @@ class Layout {
 
   // Blocks for a road over the given tiles (plants in the way cleared).
   roadOps(tiles) {
-    const ops = [];
+    const ops = this.fellOps(tiles);
     for (const [x, z] of tiles) {
       const c = this.col(x, z);
+      ops.push(...this.levelOps(x, z));
       ops.push([x, SURFACE, z, c && c.water >= 0 ? this.mats.bridge : this.mats.road, 0]);
       ops.push([x, Y0, z, B.air, 0, true]);
     }
@@ -1470,7 +1543,11 @@ class Layout {
         if (other && other !== this.settlement) return false;
         if (builtNear(x, z)) return false;
         if (this.outRoads && this.outRoads.has(x * 65536 + z)) return false;
+        if (this.ways && this.ways.has(x * 65536 + z)) return false;
       }
+      // (Round 148: and, once the easy ground's gone, on land a pace or two
+      // up or down, to be made level.)
+      if (!sign && flat <= 0) return this.openLand(x, z);
       const c = this.col(x, z);
       return c.h === SURFACE && c.water < 0 && c.flat >= flat;
     };
@@ -1601,7 +1678,10 @@ class Layout {
       bld.tall = 3;
     } else this.nameShop(bld);
     if (type === 'townhall' && this.settlement.type === 'village') bld.name = 'Village Hall';
-    return this.planBuilding(bld, rng);
+    const plan = this.planBuilding(bld, rng);
+    // (Its beds upstairs counted with the rest: see generateSteps.)
+    if (extra.storeys === 2 && bld.upBeds) bld.beds.push(...bld.upBeds.filter((q) => q.access));
+    return plan;
   }
 
   // Room to grow a house to the next size, keeping its door where it is.
@@ -1653,14 +1733,34 @@ class Layout {
   }
 
   // The blocks for a house grown to new bounds (same door, same family).
-  rebuildPlan(b, nb, rev = 1) {
+  // (Round 148) `up`: with a floor over it (kept, if it had one; now and
+  // then, a new one). Without: as they were all built before, the walls two
+  // high whatever the house had been, a room upstairs crushed in under the
+  // roof (so houses built that way are still planned as they stand; the
+  // builders see to them in time: see Works.putRight).
+  rebuildPlan(b, nb, rev = 1, up = false) {
     const rng = new RNG(hash4(this.settlement.seed, 0xe4a, b.id, rev));
     const bld = {
       ...b, type: nb.type, x0: nb.x0, z0: nb.z0, x1: nb.x1, z1: nb.z1, beds: [], work: [], seats: [], free: [], homeSpots: [],
-      name: b.playerHome ? b.name : BUILDING_NAMES[nb.type], tall: 2,
+      name: b.playerHome ? b.name : BUILDING_NAMES[nb.type], tall: up ? 5 : 2, upBeds: [], upstairs: undefined, stair: undefined,
     };
+    if (up) bld.storeys = 2;
     const oldTop = (b.roofBase || Y0 + 2) + Math.max(b.x1 - b.x0, b.z1 - b.z0);
-    return this.planBuilding(bld, rng, Math.min(Y0 + 10, oldTop + 1));
+    const plan = this.planBuilding(bld, rng, Math.min(Y0 + 10, oldTop + 1));
+    if (up) bld.beds.push(...bld.upBeds.filter((q) => q.access));
+    return plan;
+  }
+
+  // (Round 148) Does a building of this kind, new on this lot, get a floor
+  // over it? A home often does, as when the town was founded (oftener in a
+  // city, where there's less ground to go round); a town's tavern always,
+  // for the rooms it lets.
+  storeysFor(type, plot) {
+    const wg = this.world.ow.wg || 1;
+    const t = this.settlement.type;
+    if (type === 'tavern') return wg >= 6 && t !== 'village' ? 2 : 1;
+    if (wg < 5 || (type !== 'house_m' && type !== 'house_l')) return 1;
+    return hash4(this.settlement.seed, plot.id, plot.x0, 0x57e) % 100 < (t === 'city' ? 80 : 55) ? 2 : 1;
   }
 
   // Outside the town's mask: is there a building or lot here already?
@@ -2018,6 +2118,22 @@ class Layout {
     if (b.type === 'townhall') b.name = 'Guild Hall';
     else if (list && !b.residential) b.name = list.find((n) => !taken.has(n) && rng.chance(0.5)) || list.find((n) => !taken.has(n)) || list[0];
     else if (HAVEN_TYPE_NAMES[b.type]) b.name = HAVEN_TYPE_NAMES[b.type];
+  }
+
+  // (Round 148) The hall called what the place is now: a village's, till it
+  // grows into a town (it was a Village Hall for ever, and its mayor's Town
+  // Hall).
+  nameHall() {
+    const s = this.settlement;
+    if (s.haven) return;
+    for (const b of this.buildings) {
+      if (b.type !== 'townhall') continue;
+      if (s.type === 'village') b.name = 'Village Hall';
+      else if (b.name === 'Village Hall') {
+        b.name = BUILDING_NAMES.townhall;
+        this.nameShop(b);
+      }
+    }
   }
 
   nameShop(b) {
@@ -4328,8 +4444,8 @@ class Layout {
     }
     if (!ruined) this.placeBells(rng);
     // Lamp posts along roads.
-    if (!ruined && cond !== 'poor') {
-      const every = s.type === 'city' ? 7 : cond === 'prosperous' ? 8 : 11;
+    const every = this.lampEvery();
+    if (every) {
       const b = this.bounds;
       for (let z = b.z0 + 1; z < b.z1; z++) {
         for (let x = b.x0 + 1; x < b.x1; x++) {
@@ -4340,20 +4456,7 @@ class Layout {
           if (!adjRoad || this.roadEndAhead(x, z)) continue;
           if ((hash4(x, z, s.seed) % every) !== 0) continue;
           if (this.lamps.some((l) => Math.abs(l.x - x) + Math.abs(l.z - z) < every - 2)) continue;
-          // (Each people its own: a brazier on Kharos, a glowcap on a
-          // mushroom stalk on the Mirefolk's moors, a torch on a mangrove post
-          // where the Stiltfolk live, a lantern on a post elsewhere.)
-          if (s.style === 'ember') this.put(x, Y0, z, B.ash_brazier, META_STATE);
-          else if (s.style === 'mist') {
-            this.put(x, Y0, z, B.mushroom_stem);
-            this.put(x, Y0 + 1, z, B.glowcap_cap);
-          } else if (s.style === 'tide') {
-            this.put(x, Y0, z, B.log_mangrove);
-            this.put(x, Y0 + 1, z, B.torch, META_STATE);
-          } else {
-            this.put(x, Y0, z, B.fence);
-            this.put(x, Y0 + 1, z, B.lantern, META_STATE);
-          }
+          for (const op of this.lampOps(x, z)) this.put(...op);
           this.setMask(x, z, M.DECOR);
           this.lamps.push({ x, z });
         }
@@ -4377,6 +4480,24 @@ class Layout {
     for (const pt of this.entrances) this.entranceSign(pt);
     if (s.type === 'city') this.finishCityWalls();
     if (s.haven && !ruined) this.havenDecor(this.rng.fork('haven'));
+  }
+
+  // A lamp by the street. (Each people its own: a brazier on Kharos, a
+  // glowcap on a mushroom stalk on the Mirefolk's moors, a torch on a
+  // mangrove post where the Stiltfolk live, a lantern on a post elsewhere.)
+  lampOps(x, z) {
+    const style = this.settlement.style;
+    if (style === 'ember') return [[x, Y0, z, B.ash_brazier, META_STATE]];
+    if (style === 'mist') return [[x, Y0, z, B.mushroom_stem, 0], [x, Y0 + 1, z, B.glowcap_cap, 0]];
+    if (style === 'tide') return [[x, Y0, z, B.log_mangrove, 0], [x, Y0 + 1, z, B.torch, META_STATE]];
+    return [[x, Y0, z, B.fence, 0], [x, Y0 + 1, z, B.lantern, META_STATE]];
+  }
+
+  // How far apart its lamps stand (0: too poor for any).
+  lampEvery() {
+    const s = this.settlement;
+    if (s.condition === 'poor' || s.condition === 'abandoned') return 0;
+    return s.type === 'city' ? 7 : s.condition === 'prosperous' ? 8 : 11;
   }
 
   // (Round 130) A pirates' haven's own: a fire on the square with the pot

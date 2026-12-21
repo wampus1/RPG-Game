@@ -23,7 +23,7 @@
 // torches, the guards ride out, and battles are fought out on the ground
 // by the actual soldiers of both sides.
 import { alive, ledger, stockOf, DAY } from './econ.js';
-import { deserted } from './civic.js';
+import { deserted, canSpare, noteLeft } from './civic.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { REGION_W, REGION_D, GROUND, SURFACE } from '../config.js';
 import { B } from '../world/blocks.js';
@@ -1240,7 +1240,8 @@ export class War {
       const names = rs.map((r) => r.name.first);
       const list = names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
       const T = this.refuge(L, w);
-      const fled = T ? rs.filter((r) => (hash4(r.idx, L.settlement.id, 0xd0d) % 10) < 7) : [];
+      const fled = T ? rs.filter((r) => (hash4(r.idx, L.settlement.id, 0xd0d) % 10) < 7).slice(0, canSpare(L, day)) : [];
+      if (fled.length) noteLeft(L, day, fled.length);
       const hid = rs.filter((r) => !fled.includes(r));
       if (fled.length) {
         this.sim.sendPeople(L, fled, T, 'fleeing the call to arms');

@@ -486,7 +486,8 @@ test('a walled city out of room pulls down part of its wall and builds beyond it
     const o = outside();
     const pl = L.plots.find((q) => q && q.x0 === o.x0 && q.z0 === o.z0);
     const w = game.sim.works.built.find((q) => q.plot === pl?.id && q.sid === s.id);
-    assert.ok(pl && w && w.road && w.road.length, 'with a road out to the streets');
+    // (Round 148: or on a street laid out past the gate, at its door.)
+    assert.ok(pl && w && ((w.road && w.road.length) || game.sim.roads.roadside(L, pl)), 'with a road out to the streets');
   }
   for (let k = 0; k < 9; k++) {
     day++;

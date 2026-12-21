@@ -386,6 +386,43 @@ export function makeSpec(ow, s, k, size, rng) {
   return { k, form: F.key, size, v, f, name, year };
 }
 
+// (Round 148) What a place that's grown might build to be known for: as they
+// were first given out (its people's bent, the land about it; never past a
+// kind's cap, nor near another of it), leaving out what nobody could set
+// about building (the old places, the ruins, the stones) or has no shore
+// for. Null if there's nothing for it.
+const NOT_BUILT = new Set(['delve', 'ruins', 'circle', 'shipyard', 'quarry']);
+export function chooseSpecialty(ow, s, size, salt = 0) {
+  const rng = new RNG(hash4(ow.seed, s.id, salt, 0x148));
+  const has = new Set(famousFor(s).map((q) => q.k));
+  const e = envOf(ow, s, ow.sites);
+  const cands = [];
+  for (const k of KIND_IDS) {
+    const K = SPECIALTIES[k];
+    if (!K.forms[size] || NOT_BUILT.has(k) || has.has(k)) continue;
+    const w = K.fit(e);
+    if (!(w > 0)) continue;
+    const there = ow.settlements.filter((o) => o && famousFor(o).some((q) => q.k === k));
+    if (there.length >= K.cap + 2 || there.some((o) => Math.hypot(o.cx - s.cx, o.cz - s.cz) < K.spacing)) continue;
+    cands.push([k, w * 0.7 ** there.length]);
+  }
+  return cands.length ? makeSpec(ow, s, rng.weighted(cands), size, rng) : null;
+}
+
+// (Round 148) What one is once its town's a size bigger: the grander form
+// of it, with more of what such places have; or null, if it's as grand as
+// it gets.
+export function grander(q, size) {
+  const K = SPECIALTIES[q.k];
+  const rank = ['village', 'town', 'city'];
+  const F = K && K.forms[size];
+  if (!F || F.key === q.form || rank.indexOf(size) <= rank.indexOf(q.size)) return null;
+  const r = new RNG(hash4(q.v >>> 0, size.length, 0x6a4d));
+  const f = [...q.f];
+  for (const [feat, p] of K.features) if (!f.includes(feat) && r.chance(p * 0.6)) f.push(feat);
+  return { ...q, form: F.key, size, f, was: q.form };
+}
+
 // ------------------------------------------------------------ names
 // A name in a people's own way: a few patterns each, filled from words of
 // their own, and plain "<Town> <Title>" now and then.
@@ -482,7 +519,8 @@ export function specName(s, k, F, rng) {
 // What it says of a place, for the map and the town's history: "famous
 // for its colosseum (gladiator games...)".
 export function famousFor(s) {
-  const list = (s.spec || []).map((q) => SPECIALTIES[q.k] && q);
+  // (Round 148: and what it's built to be known for since: see cities.js.)
+  const list = [...(s.spec || []), ...(s.more || [])].map((q) => SPECIALTIES[q.k] && q);
   return list.filter(Boolean);
 }
 

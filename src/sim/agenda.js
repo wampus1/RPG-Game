@@ -19,6 +19,7 @@ import { CHARTERS, headTitle } from './charters.js';
 import { authority } from './realms.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { groupMatters } from './mind/groups.js';
+import { SPECIALTIES, formOf } from '../world/specialties.js';
 
 export const SESSION = 600; // ten in the morning
 export const MAX_OPEN = 4; // matters tabled at once (crises aside)
@@ -251,6 +252,25 @@ export function matters(sim, L, T, day) {
         { label: 'Leave it be', fx: {}, trivial: true },
       ],
       order: { feasts: { flush: 0, never: 1 } },
+    });
+  }
+  // --- (Round 148) Something to be known for: a great place built, or built
+  // again grander (when the budget runs to works).
+  const Cs = sim && sim.cities;
+  const great = budget.works >= 1 && Cs && day - (Cs.qs(L).grewDay ?? -99) >= 25 && !sim.works.active(s.id).some((p) => p.kind === 'quarter') ? Cs.planFor(L, day) : null;
+  if (great && L.econ.treasury >= great.cost * 0.6) {
+    const short = Cs.shortFor(L, great);
+    const F = formOf(great.spec);
+    const what = F ? F.title.toLowerCase() : 'great place';
+    out.push({
+      key: `great:${great.spec.k}:${great.spec.size}`, kind: 'build', prio: 4, by: 'crafters', title: great.up ? `Build ${great.spec.name} again, grander?` : `Build ${an(what)}?`,
+      why: [great.up ? `${great.spec.name} was built for a smaller place. On the same ground, ${s.name} could have ${an(what)}, shut for a while till it's done.` : `${s.name} has nothing it's known for that's worthy of a ${s.type}. ${cap1(an(what))} would be: ${SPECIALTIES[great.spec.k].blurb}.`,
+        `¤${great.cost} from the treasury, and ${great.wood} timber and ${great.stone} stone.`, ...(short.length ? [`It wants ${short.join(', ')} first.`] : [])],
+      opts: [
+        { label: `Commission it (¤${great.cost})`, fx: { act: 'quarter_build', cost: 0, favour: { crafters: 3, merchants: 2 } }, off: short.length ? 'not yet affordable' : null, sense: 0.35 },
+        { label: 'Not yet', fx: {}, trivial: true },
+      ],
+      order: { works: { needed: short.length ? 1 : 0, ask: -1 } },
     });
   }
   // --- (Round 136) The town's people, come together to ask for something

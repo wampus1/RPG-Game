@@ -29,6 +29,34 @@ function pickWeighted(list, r) {
   return list[list.length - 1][0];
 }
 
+// The tree that grows on a tile (a column of the terrain's), if one does:
+// its blocks from its foot, and where that is. (Round 148: worked out on
+// its own, so a town laying a street through a wood knows what to fell.)
+export function treeAt(terrain, c, seed) {
+  const bd = BIOMES[c.biome];
+  // (Mangroves stand in the shallows; nothing else does.)
+  if (!bd || !bd.trees.length || (c.water >= 0 && !(bd.wetTrees && !c.deep && !c.lava)) || c.flat > 0.02 || c.bridge) return null;
+  // (Round 79: none through a landmark, up a cone, on a pillar.)
+  if (c.landmark || c.form === 'cone' || c.form === 'pillar' || c.form === 'sinkhole') return null;
+  const x = c.x;
+  const z = c.z;
+  const S = bd.treeSpacing;
+  const gx = Math.floor(x / S);
+  const gz = Math.floor(z / S);
+  const hh = hash4(gx, gz, seed, S * 7 + 3);
+  if (gx * S + (hh % S) !== x || gz * S + ((hh >>> 8) % S) !== z) return null;
+  let type = pickWeighted(bd.trees, hashf(x, z, seed, 91));
+  const nearWater = c.wet < 4;
+  if (nearWater && (c.biome === 'desert' || c.biome === 'beach' || c.biome === 'savanna')) type = 'palm';
+  let chance = bd.treeChance * terrain.clump(x, z, bd.clump);
+  if (type === 'palm' && c.biome === 'desert') chance = nearWater ? 0.8 : 0;
+  if (hashf(x, z, seed, 5) >= chance) return null;
+  if (c.surf === B.ice || (c.surf === B.stone && c.biome !== 'mountain')) return null;
+  if (type !== 'cactus' && type !== 'palm' && type !== 'dead' && SANDY.has(c.surf) && c.surf !== B.gravel) return null;
+  const rand = mulberry32(hash4(x, z, seed, 77));
+  return { cells: TREE_BUILDERS[type](rand), baseY: c.h + 1 };
+}
+
 export function generateRegion(world, rx, rz) {
   const { terrain, seed } = world;
   const region = new Region(rx, rz);
@@ -85,28 +113,11 @@ export function generateRegion(world, rx, rz) {
     for (let ex = 0; ex < EW; ex++) {
       const c = cols[ez * EW + ex];
       const bd = BIOMES[c.biome];
-      // (Mangroves stand in the shallows; nothing else does.)
-      if (!bd.trees.length || (c.water >= 0 && !(bd.wetTrees && !c.deep && !c.lava)) || c.flat > 0.02 || c.bridge) continue;
-      // (Round 79: none through a landmark, up a cone, on a pillar.)
-      if (c.landmark || c.form === 'cone' || c.form === 'pillar' || c.form === 'sinkhole') continue;
+      const tree = treeAt(terrain, c, seed);
+      if (!tree) continue;
+      const { cells, baseY } = tree;
       const x = c.x;
       const z = c.z;
-      const S = bd.treeSpacing;
-      const gx = Math.floor(x / S);
-      const gz = Math.floor(z / S);
-      const hh = hash4(gx, gz, seed, S * 7 + 3);
-      if (gx * S + (hh % S) !== x || gz * S + ((hh >>> 8) % S) !== z) continue;
-      let type = pickWeighted(bd.trees, hashf(x, z, seed, 91));
-      const nearWater = c.wet < 4;
-      if (nearWater && (c.biome === 'desert' || c.biome === 'beach' || c.biome === 'savanna')) type = 'palm';
-      let chance = bd.treeChance * terrain.clump(x, z, bd.clump);
-      if (type === 'palm' && c.biome === 'desert') chance = nearWater ? 0.8 : 0;
-      if (hashf(x, z, seed, 5) >= chance) continue;
-      if (c.surf === B.ice || c.surf === B.stone && c.biome !== 'mountain') continue;
-      if (type !== 'cactus' && type !== 'palm' && type !== 'dead' && SANDY.has(c.surf) && c.surf !== B.gravel) continue;
-      const rand = mulberry32(hash4(x, z, seed, 77));
-      const cells = TREE_BUILDERS[type](rand);
-      const baseY = c.h + 1;
       for (const [dx, dy, dz, id] of cells) {
         const wx = x + dx;
         const wy = baseY + dy;

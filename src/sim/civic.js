@@ -14,6 +14,24 @@ function residents(L) {
   return L.npcs.filter((r) => alive(r) && !r.migrated && !r.visitor);
 }
 
+// (Round 148) How many more could leave a town just now, of their own accord
+// and all together (families driven out by hunger, a crowd that's had
+// enough of its council): a fifth of its people in any ten days, and never
+// so many that fewer than eight are left to keep it going. Nine at a time
+// could go before, however small the place: a hungry week could empty a
+// village.
+const CORE = 8;
+export function canSpare(L, day) {
+  const e = L.econ;
+  const n = residents(L).length;
+  e.left = (e.left || []).filter((q) => day - q[0] < 10);
+  const gone = e.left.reduce((a, q) => a + q[1], 0);
+  return Math.max(0, Math.min(Math.floor((n + gone) * 0.2) - gone, n - CORE));
+}
+export function noteLeft(L, day, n) {
+  (L.econ.left ||= []).push([day, n]);
+}
+
 // Daily: make sure someone guards the town.
 export function checkWatch(sim, L, day, rng) {
   const s = L.settlement;
@@ -189,14 +207,17 @@ const WORKERS = { tavern: 'cook', smithy: 'blacksmith', bakery: 'baker', worksho
 // People least missed when they change trade.
 const SPARE = ['laborer', 'beggar', 'farmer', 'lumberjack', 'fisher', 'trapper', 'merchant', 'noble'];
 
-function hireInto(sim, L, job, day, why) {
+const FOOD = ['farmer', 'trapper', 'fisher'];
+
+// (`keep`: trades not to be robbed for it.)
+function hireInto(sim, L, job, day, why, keep = []) {
   // (Nobody takes up a trade the realm doesn't know yet.)
   if (sim.tech && !sim.tech.allows(L.settlement, 'job', job)) return null;
   const people = residents(L).filter((r) => r.age === 'adult' && !r.away && !r.hired);
   const count = (j) => people.filter((r) => r.job === j).length;
   const cand = people.filter((r) => {
     const k = SPARE.indexOf(r.job);
-    if (k < 0) return false;
+    if (k < 0 || keep.includes(r.job)) return false;
     if (r.job === 'farmer' && count('farmer') <= 2) return false;
     if (['lumberjack', 'fisher', 'trapper', 'merchant'].includes(r.job) && count(r.job) <= 1) return false;
     return r.job !== job;
@@ -242,6 +263,22 @@ export function checkSupply(sim, L, day) {
     // (Nobody to spare: the rest of the town's needs still get looked at.)
     const r = job ? hireInto(sim, L, job, day, link.why) : null;
     if (r) return { hired: r, job };
+  }
+  // (Round 148) Going hungry, day after day: another pair of hands to the
+  // fields, the water or the woods, whichever has the fewest (up to a third
+  // or so of the town).
+  const about = people.filter((r) => !r.away);
+  const hungry = about.filter((r) => (r.hungry || 0) >= 1).length;
+  e.lean = hungry > about.length * 0.08 ? Math.min(6, (e.lean || 0) + 1) : Math.max(0, (e.lean || 0) - 1);
+  if (e.lean >= 2) {
+    const n = (j) => about.filter((r) => r.job === j).length;
+    const food = FOOD.reduce((a, j) => a + n(j), 0);
+    const job = food < about.filter((r) => r.age === 'adult').length * 0.45 ? FOOD.filter(can).sort((a, b) => n(a) - n(b))[0] : null;
+    const r = job ? hireInto(sim, L, job, day, 'too many were going hungry', FOOD) : null;
+    if (r) {
+      e.lean = 0;
+      return { hired: r, job };
+    }
   }
   // Every place keeps a builder (a village too: someone has to mend things
   // and lay its roads).
@@ -371,12 +408,17 @@ export function births(sim, L, day, rng) {
     // (Grown-up children don't count: they're off living their own lives.)
     const kids = a.children.filter((i) => L.npcs[i] && alive(L.npcs[i]) && L.npcs[i].age === 'child').length;
     if (kids >= 3) continue;
+    // (Round 148: not while there isn't enough to eat.)
+    if ((a.hungry || 0) + (b.hungry || 0) > 0 || (L.econ && (L.econ.famineDays || 0) >= 2)) continue;
     const living = L.npcs.filter((r) => r.home === a.home && alive(r) && !r.migrated).length;
     // (Aqueducts: clean water, more children.)
     const water = (sim.tech && sim.tech.has(L.settlement, 'aqueducts') ? 1.6 : 1) * (sim.tech ? 1 + sim.tech.fxOf(L.settlement, 'births') : 1);
     // (Round 136: a couple set on a child: see mind/ambition.js.)
     const wish = (a.amb && a.amb.k === 'child') || (b.amb && b.amb.k === 'child') ? 2.5 : 1;
-    if (!rng.chance((living < house.beds.length ? 0.05 : 0.03) * water * wish)) continue;
+    // (Round 148: a child or two fewer to a family, and far fewer where
+    // there's no bed for one: three were born for every one who died, and
+    // towns outgrew their food and their houses within the month.)
+    if (!rng.chance((living < house.beds.length ? 0.042 : 0.008) * water * wish)) continue;
     const r = bear(sim, L, a, b, day, hash4(a.idx, b.idx, day, 0xba8e));
     ledger(L, day, `A baby, ${r.name.first}, was born to ${a.name.first} and ${b.name.first} ${a.name.last}.`);
     born.push(r);

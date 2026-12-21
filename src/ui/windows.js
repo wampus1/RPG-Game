@@ -20,7 +20,7 @@ import { humanoidSheet, SPR_PAD, SHEET_H } from '../render/sprites.js';
 import { STOCK, WANTS, st, mayorOf, stockOf, freshRumours, rumourAge } from '../sim/econ.js';
 import { recipeOf } from '../game/cooking.js';
 import { dishTrigger } from '../game/dishacts.js';
-import { TIERS, townsfolk, promotionNeeds } from '../sim/growth.js';
+import { TIERS, FADES, townsfolk, promotionNeeds, promotionWait } from '../sim/growth.js';
 import { BUILDING_NAMES } from '../world/settlement.js';
 import { repLevel, RENOWN } from '../sim/sim.js';
 import { describe, lcFirst } from '../sim/justice.js';
@@ -1725,8 +1725,12 @@ export class LedgerWindow extends Window {
     const t = TIERS[s.type];
     if (t) {
       const lack = promotionNeeds(game.sim, L);
-      row('Growth', lack.length ? `To become a ${t.next}: ${lack.join(', ')}` : `Ready to become a ${t.next}`, lack.length ? '#f0e0c0' : C.green);
+      const wait = promotionWait(L, game.day);
+      row('Growth', lack.length ? `To become a ${t.next}: ${lack.join(', ')}` : `Ready to become a ${t.next}${wait ? `, if it holds ${wait} more day${wait === 1 ? '' : 's'}` : ''}`, lack.length ? '#f0e0c0' : C.green);
     }
+    // (Round 148) And the other way.
+    const f = FADES[s.type];
+    if (f && e.lowDay !== undefined) row('Decline', `Fewer than ${f.pop} people: a ${f.to} again in ${Math.max(1, f.days - (game.day - e.lowDay))} days, if none come`, C.orange);
     // (Long values wrap onto the lines below.)
     const lines = [];
     for (const r of out) wrap(r.t, this.w - 23).forEach((l, i) => lines.push({ k: i ? '' : r.k, t: l, c: r.c }));

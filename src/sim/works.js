@@ -10,12 +10,13 @@ import { GROUND } from '../config.js';
 // announcing it comes down).
 const FRAME = 0.45;
 
-const MIN_PER_BLOCK = { repair: 3, build: 4, expand: 3.5, wall: 1.2, breach: 1, stage: 6, strike: 3, road: 1.6, path: 1.6, mend: 2.5, dock: 3, portal: 240, plans: 3 };
+const MIN_PER_BLOCK = { repair: 3, build: 4, expand: 3.5, wall: 1.2, breach: 1, stage: 6, strike: 3, road: 1.6, path: 1.6, mend: 2.5, dock: 3, portal: 240, plans: 3, quarter: 0.5 };
 // Put up for a wedding or a feast, and taken down again after.
 const TEMPORARY = new Set(['stage', 'strike']);
 // Plain lists of blocks round a patch of ground (not a building).
 // (Round 78: 'plans', a blueprint of yours built for you: see game/plans.js.)
-const PLAIN = new Set(['stage', 'strike', 'road', 'path', 'mend', 'dock', 'portal', 'plans']);
+// (Round 148: 'quarter', one of the town's great places: see cities.js.)
+const PLAIN = new Set(['stage', 'strike', 'road', 'path', 'mend', 'dock', 'portal', 'plans', 'quarter']);
 // Work spread out over the ground (streets, paths, walls, sets): the
 // builders walk along it, and blocks only go in within their reach.
 const ALONG = new Set(['stage', 'strike', 'road', 'path', 'wall', 'breach', 'mend', 'dock', 'plans']);
@@ -134,8 +135,8 @@ export class Works {
     if (this.plans.has(p.id)) return this.plans.get(p.id);
     const L = this.sim.layoutOf(p.sid);
     let plan = null;
-    if (p.kind === 'build') plan = this.withRoad(L, p, L.typedBlueprint(L.plots[p.plot], p.type, p.bid, this.shopExtra(p)));
-    else if (p.kind === 'expand') plan = L.rebuildPlan(L.buildings[p.bid], p.bounds, p.rev);
+    if (p.kind === 'build') plan = this.withRoad(L, p, L.typedBlueprint(L.plots[p.plot], p.type, p.bid, this.extraOf(p)));
+    else if (p.kind === 'expand') plan = L.rebuildPlan(L.buildings[p.bid], p.bounds, p.rev, p.up);
     else if (p.kind === 'repair' || PLAIN.has(p.kind)) plan = { list: p.blocks };
     else if (p.kind === 'wall') plan = p.rect ? L.outerWallPlan(p.rect) : L.wallPlan();
     else if (p.kind === 'breach') plan = L.breachPlan(p.at);
@@ -148,6 +149,12 @@ export class Works {
   shopExtra(p) {
     if (!p.shop) return {};
     return { trade: p.shop, playerShop: p.shop, name: p.shopName || `${this.game.playerName}'s Workshop` };
+  }
+
+  // (Round 148) What sets a new building apart from the plainest of its
+  // kind: yours for your trade, or with a floor over it.
+  extraOf(p) {
+    return { ...this.shopExtra(p), ...(p.up ? { storeys: 2, tall: 5 } : {}) };
   }
 
   // The town builds you a workshop for your trade (paid for by your licence)
@@ -243,7 +250,7 @@ export class Works {
     let list;
     if (b.planRef) {
       const r = b.planRef;
-      const plan = r.kind === 'build' ? L.typedBlueprint(L.plots[r.plot], r.type, b.id) : L.rebuildPlan({ ...b, ...r.from }, r.bounds, r.rev);
+      const plan = r.kind === 'build' ? L.typedBlueprint(L.plots[r.plot], r.type, b.id, this.extraOf(r)) : L.rebuildPlan({ ...b, ...r.from }, r.bounds, r.rev, r.up);
       list = plan.list;
     } else {
       const last = new Map();
@@ -348,11 +355,12 @@ export class Works {
     const bid = L.buildings.length;
     // The street reaches the lot before anything else.
     const road = L.roadTo(plot);
-    const plan0 = L.typedBlueprint(plot, type, bid);
+    const up = L.storeysFor(type, plot) === 2;
+    const plan0 = L.typedBlueprint(plot, type, bid, this.extraOf({ up }));
     plan0.bld.underConstruction = true;
     L.buildings.push(plan0.bld);
     L.claimFootprint(plan0.bld);
-    const p = { sid: L.settlement.id, kind: 'build', bid, plot: plot.id, type, road, label: `a new ${plan0.bld.name.replace(/^The /, '').toLowerCase()}${reason}` };
+    const p = { sid: L.settlement.id, kind: 'build', bid, plot: plot.id, type, road, ...(up ? { up } : {}), label: `a new ${plan0.bld.name.replace(/^The /, '').toLowerCase()}${reason}` };
     const plan = this.withRoad(L, p, plan0);
     p.id = this.next;
     this.plans.set(p.id, plan);
@@ -372,7 +380,20 @@ export class Works {
 
   startExpansion(L, b, bounds, who) {
     const rev = (b.rev || 0) + 1;
-    return this.add({ sid: L.settlement.id, kind: 'expand', bid: b.id, bounds, rev, owner: who, label: `enlarging ${b.playerHome ? `${b.homeOwner || this.game.playerName}'s home` : b.family ? `the ${b.family} home` : 'a house'}` });
+    // (Round 148: a house keeps its upper floor; one without may get one.)
+    const up = b.storeys === 2 || L.storeysFor(bounds.type, { id: b.id, x0: b.x0 }) === 2;
+    return this.add({ sid: L.settlement.id, kind: 'expand', bid: b.id, bounds, rev, ...(up ? { up } : {}), owner: who, label: `enlarging ${b.playerHome ? `${b.homeOwner || this.game.playerName}'s home` : b.family ? `the ${b.family} home` : 'a house'}` });
+  }
+
+  // (Round 148) A house of two storeys enlarged before this version had its
+  // walls brought down to one, the floor above crushed in under the roof.
+  // The builders put one right when they've nothing else on.
+  putRight(L) {
+    const sid = L.settlement.id;
+    if (this.projects.some((p) => !p.done && p.sid === sid)) return null;
+    const b = L.buildings.find((q) => q.planRef && q.planRef.kind === 'expand' && !q.planRef.up && q.planRef.from.storeys === 2 && !q.underConstruction);
+    if (!b) return null;
+    return this.add({ sid, kind: 'expand', bid: b.id, bounds: b.planRef.bounds, rev: (b.rev || 0) + 1, up: true, owner: null, label: `putting right the upper floor of ${b.family ? `the ${b.family} home` : 'a house'}` });
   }
 
   // ------------------------------------------------------------ builders
@@ -437,6 +458,7 @@ export class Works {
   }
 
   daily(L, day) {
+    this.putRight(L);
     this.staff(L, day, day * DAY + 420);
   }
 
@@ -583,6 +605,7 @@ export class Works {
       if (!silent && !p.quiet) ledger(L, this.sim.today(), `The builders finished ${p.label}.`);
       if (p.kind === 'road') sim.roads.streetDone(L, p);
       if (p.kind === 'path') sim.roads.paved(L, p);
+      if (p.kind === 'quarter') sim.cities.raised(L, p);
       // (Round 78) Yours, built: word sent.
       if (p.kind === 'plans' && !silent) this.game.ui?.msg?.(`The builders of ${L.settlement.name} have finished ${p.label}.`, '#a0e8a0');
       if (p.kind === 'plans') this.sim.saga?.emit('plan_built', { sid: L.settlement.id, label: p.label });
@@ -620,18 +643,19 @@ export class Works {
     const nb = plan.bld;
     if (p.kind === 'build') {
       b.underConstruction = false;
-      b.planRef = { kind: 'build', plot: p.plot, type: p.type };
+      b.planRef = { kind: 'build', plot: p.plot, type: p.type, ...(p.up ? { up: true } : {}) };
       if (!L.econ.biz[b.id] && !b.residential && !b.playerShop) L.econ.biz[b.id] = { till: 25, store: {}, earned: 0, earnedY: 0 };
     } else {
-      const from = { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, type: b.type };
+      const from = { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, type: b.type, storeys: b.storeys, tall: b.tall, roofBase: b.roofBase };
       // Old seats and spots of the smaller house go; the new ones come in.
       L.spots = L.spots.filter((s) => !(s.building === b.id || (s.x >= nb.x0 && s.x <= nb.x1 && s.z >= nb.z0 && s.z <= nb.z1)));
       Object.assign(b, {
         type: nb.type, x0: nb.x0, z0: nb.z0, x1: nb.x1, z1: nb.z1, beds: nb.beds, seats: nb.seats, work: nb.work, free: nb.free,
         homeSpots: nb.homeSpots, roofLine: nb.roofLine, roofBase: nb.roofBase, chestPos: nb.chestPos, name: nb.name,
+        storeys: nb.storeys, tall: nb.tall, upBeds: nb.upBeds, upstairs: nb.upstairs, stair: nb.stair, stairUp: nb.stairUp,
       });
       b.rev = p.rev;
-      b.planRef = { kind: 'expand', bounds: p.bounds, rev: p.rev, from };
+      b.planRef = { kind: 'expand', bounds: p.bounds, rev: p.rev, from, ...(p.up ? { up: true } : {}) };
       L.claimFootprint(b);
       const c = sim.citizen;
       if (c && c.sid === p.sid && c.home === b.id && b.beds[0]) c.homeBed = { x: b.beds[0].x, y: 6, z: b.beds[0].z };
@@ -644,7 +668,7 @@ export class Works {
     for (const ch of plan.chimneys || []) if (!L.chimneys.includes(ch)) L.chimneys.push(ch);
     for (const sg of plan.signs || []) if (!L.signs.includes(sg)) L.signs.push(sg);
     this.plans.delete(`${L.settlement.id}:${b.id}:${b.rev || 0}`);
-    if (!this.built.some((q) => q.id === p.id)) this.built.push({ id: p.id, sid: p.sid, kind: p.kind, bid: p.bid, plot: p.plot, type: p.type, bounds: p.bounds, rev: p.rev, from: b.planRef.from, road: p.road, shop: p.shop, shopName: p.shopName });
+    if (!this.built.some((q) => q.id === p.id)) this.built.push({ id: p.id, sid: p.sid, kind: p.kind, bid: p.bid, plot: p.plot, type: p.type, bounds: p.bounds, rev: p.rev, from: b.planRef.from, ...(p.up ? { up: true } : {}), road: p.road, shop: p.shop, shopName: p.shopName });
     if (!silent) {
       ledger(L, this.sim.today(), `The builders finished ${p.label}.`);
       if (p.owner === 'player') {
@@ -714,12 +738,12 @@ export class Works {
       const plot = L.plots[q.plot];
       if (!plot) return;
       plot.taken = true;
-      const plan = L.typedBlueprint(plot, q.type, L.buildings.length, this.shopExtra(q));
+      const plan = L.typedBlueprint(plot, q.type, L.buildings.length, this.extraOf(q));
       L.buildings.push(plan.bld);
       L.claimFootprint(plan.bld);
       if (step.done) {
         const b = plan.bld;
-        b.planRef = { kind: 'build', plot: q.plot, type: q.type };
+        b.planRef = { kind: 'build', plot: q.plot, type: q.type, ...(q.up ? { up: true } : {}) };
         for (const sp of plan.spots) L.spots.push(sp);
         for (const ch of plan.chimneys) L.chimneys.push(ch);
         for (const sg of plan.signs) L.signs.push(sg);
@@ -732,7 +756,7 @@ export class Works {
     } else if (q.kind === 'expand' && step.done) {
       const b = L.buildings[q.bid];
       if (!b || (b.rev || 0) >= q.rev) return;
-      const plan = L.rebuildPlan(b, q.bounds, q.rev);
+      const plan = L.rebuildPlan(b, q.bounds, q.rev, q.up);
       this.finish(L, { ...q, done: false }, plan, true);
     }
   }

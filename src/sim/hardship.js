@@ -8,6 +8,7 @@
 import { alive, ledger } from './econ.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { fortuneOf } from './prosperity.js';
+import { canSpare, noteLeft } from './civic.js';
 
 const residents = (L) => L.npcs.filter((r) => alive(r) && !r.away && !r.migrated && !r.visitor);
 const fullName = (r) => `${r.name.first} ${r.name.last}`;
@@ -60,7 +61,8 @@ export class Hardship {
     // A wave of families leaving for somewhere better off.
     if (day - (e.waveDay ?? -99) >= 12 && rng.chance(famine ? 0.25 : 0.12)) {
       const T = this.refuge(L);
-      if (T) {
+      const most = canSpare(L, day);
+      if (T && most >= 2) {
         const fams = new Map();
         for (const r of residents(L)) {
           if (r.ruler !== undefined || r.job === 'mayor' || r.job === 'guard' || r.councillor !== undefined || r.captive !== undefined || r.soldier !== undefined) continue;
@@ -70,12 +72,13 @@ export class Hardship {
         }
         const go = [];
         for (const f of rng.shuffle([...fams.values()])) {
-          if (go.length + f.length > 9) continue;
+          if (go.length + f.length > Math.min(9, most)) continue;
           go.push(...f);
-          if (go.length >= 5) break;
+          if (go.length >= Math.min(5, most)) break;
         }
         if (go.length >= 2) {
           e.waveDay = day;
+          noteLeft(L, day, go.length);
           const moved = this.sim.sendPeople(L, go, T, famine ? 'fleeing the famine' : 'looking for work');
           const n = new Set(go.map((r) => r.home)).size;
           ledger(L, day, `${famine ? 'Hunger' : 'Want'} has driven ${n > 1 ? `${n} families` : 'a family'} out of ${s.name}; they've gone to ${T.settlement.name}.`);

@@ -12,6 +12,7 @@
 import { SPECIALTIES, formOf } from '../specialties.js';
 import { Q, findLot, claimLot, gatesOf, Y0, waysAbout } from './kit.js';
 import { SURFACE, REGION_W, REGION_D } from '../../config.js';
+import { RNG, hash4 } from '../../util/rng.js';
 import { M } from '../settlement.js';
 import { B } from '../blocks.js';
 import { ARENA } from './arena.js';
@@ -62,7 +63,8 @@ function raise(L, lot, spec, i, rng) {
   const ways = waysAbout(L, q.out, FIX_WAYS.on);
   if (ways.missing.length) q.out.unreached = ways.missing.slice(0, 8).map((m) => `${m.what}@${m.x},${m.y},${m.z}`);
   if (FIX_WAYS.seen) FIX_WAYS.seen(L, q.out, ways);
-  q.out.sk = L.settlement.spec.indexOf(spec);
+  q.out.sk = (L.settlement.spec || []).indexOf(spec);
+  q.out.sp = spec;
   L.quarters.push(q.out);
   // (Marked on the town's map with its landmarks: see townmap.js.)
   (L.qmarks ||= []).push({ kind: `q_${spec.k}`, name: spec.name, x0: lot.x, z0: lot.z, x1: lot.x + lot.W - 1, z1: lot.z + lot.D - 1, at: q.out.at, q: i });
@@ -301,6 +303,9 @@ function findAnnex(L, sizes, rng, taken, avoid = null, cols = new Map()) {
     for (const o of others) if (!(o.bounds.x1 + 4 < x0 || o.bounds.x0 - 4 > x1 || o.bounds.z1 + 4 < z0 || o.bounds.z0 - 4 > z1)) return -1;
     for (const o of sites) if (o.x >= x0 - 8 && o.x <= x1 + 8 && o.z >= z0 - 8 && o.z <= z1 + 8) return -1;
     for (const o of taken) if (o && !(o.x + o.W + 2 < x0 || o.x - 2 > x1 || o.z + o.D + 2 < z0 || o.z - 2 > z1)) return -1;
+    // (Round 148: nor on what the town's built out past its edge since.)
+    for (const o of L.buildings) if (!(o.x1 + 3 < x0 || o.x0 - 3 > x1 || o.z1 + 3 < z0 || o.z0 - 3 > z1)) return -1;
+    for (const o of L.plots || []) if (o && !(o.x1 + 3 < x0 || o.x0 - 3 > x1 || o.z1 + 3 < z0 || o.z0 - 3 > z1)) return -1;
     if (roadNear(x0, z0, x1, z1)) return -1;
     // (The lie of it, a look every other pace (the same paces for every
     // lot tried): enough to tell ground that can be made good.)
@@ -325,6 +330,8 @@ function findAnnex(L, sizes, rng, taken, avoid = null, cols = new Map()) {
       if (h < 0 || Math.abs(h - SURFACE) > 4) return -1;
       if (others.some((o) => x >= o.bounds.x0 && x <= o.bounds.x1 && z >= o.bounds.z0 && z <= o.bounds.z1)) return -1;
       if (taken.some((o) => o && x >= o.x && x < o.x + o.W && z >= o.z && z < o.z + o.D)) return -1;
+      if (L.buildings.some((o) => x >= o.x0 - 1 && x <= o.x1 + 1 && z >= o.z0 - 1 && z <= o.z1 + 1)) return -1;
+      if ((L.plots || []).some((o) => o && x >= o.x0 && x <= o.x1 && z >= o.z0 && z <= o.z1)) return -1;
       cost += Math.abs(h - SURFACE) + 0.25;
     }
     return cost;
@@ -372,6 +379,117 @@ function findAnnex(L, sizes, rng, taken, avoid = null, cols = new Map()) {
   return null;
 }
 
+// The ground for a quarter: whatever grew or stood on it cleared off first;
+// out past the town's edge, made good to the town's own, dug down or built
+// up, a border of it round about, and a gravel lane from its way in to the
+// town's edge and along it to the road out: on the lie of the land, sloped
+// up or down to the quarter's own ground over its first few paces.
+function groundOps(L, lot) {
+  const ops = [];
+  const e = lot.annex ? 1 : 0;
+  for (let z = lot.z - e; z < lot.z + lot.D + e; z++) {
+    for (let x = lot.x - e; x < lot.x + lot.W + e; x++) {
+      for (let y = Y0; y < Y0 + (e ? 14 : 10); y++) ops.push([x, y, z, B.air, 0]);
+      if (!e) continue;
+      for (let y = SURFACE - 4; y < SURFACE; y++) ops.push([x, y, z, B.dirt, 0]);
+      ops.push([x, SURFACE, z, B.grass, 0]);
+    }
+  }
+  const t = L.world && L.world.terrain;
+  if (lot.annex && t) {
+    const lane = lot.lane || laneOf(L, lot);
+    const xs = lane.map((p) => p[0]);
+    const zs = lane.map((p) => p[1]);
+    const ctx = lane.length ? t.context(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)) : null;
+    lane.forEach(([x, z], k) => {
+      const h = t.column(x, z, ctx, {}).h;
+      const y = Math.round(SURFACE + (h - SURFACE) * Math.min(1, k / 4));
+      for (let d = 3; d > 0; d--) ops.push([x, y - d, z, B.dirt, 0]);
+      ops.push([x, y, z, B.gravel ?? B.cobblestone, 0]);
+      for (let d = 1; d <= 4; d++) ops.push([x, y + d, z, B.air, 0]);
+    });
+  }
+  return ops;
+}
+
+// (Round 148) The town's lanes out to its quarters past its edge, on its own
+// map as streets (no house laid across one).
+export function markLanes(L, lots) {
+  for (const lot of lots) {
+    if (!lot || !lot.annex) continue;
+    lot.lane ||= laneOf(L, lot);
+    for (const [x, z] of lot.lane) L.markRoad(x, z);
+  }
+}
+
+// (Round 148) Ground for one quarter more, in a town that's been laid out:
+// inside it, if there's any going, else out past its edge.
+export function groundFor(L, spec, taken, avoid, rng) {
+  const local = L.local;
+  L.local = new Map();
+  try {
+    const sizes = sizesFor(spec);
+    return findLot(L, sizes, rng, PREFER[spec.k] || 'mid') || findAnnex(L, sizes, rng, taken, avoid);
+  } finally {
+    L.local = local;
+  }
+}
+
+// (Round 148) A quarter raised in a town that's been laid out already: as
+// quarter number `i`, in the place of the one there (grown grander, on its
+// own ground) or one more. The same each time for the same quarter. With
+// `keep`, it's the town's from now on; without, only drawn up (what its
+// builders are to do). Returns { qo, ops }.
+export function raiseAt(L, i, spec, lot, keep = true) {
+  L.quarters ||= [];
+  L.qmarks ||= [];
+  const rng = new RNG(hash4(L.settlement.seed >>> 0, 0x148, i * 7 + spec.k.length, spec.k.charCodeAt(0) * 131 + String(spec.size).length));
+  const lists = ['spots', 'signs', 'chimneys', 'wells', 'pens', 'quarters', 'qmarks'];
+  const was = lists.map((k) => (L[k] ? L[k].slice() : null));
+  const mask = L.mask.slice();
+  const [local, collect] = [L.local, L.collect];
+  L.local = new Map();
+  L.collect = [];
+  let qo;
+  let placed;
+  try {
+    const on = (o) => o.x >= lot.x && o.x < lot.x + lot.W && o.z >= lot.z && o.z < lot.z + lot.D;
+    if (L.quarters[i]) {
+      // (What was the old one's goes: its places left empty in the town's
+      // list, which others are known by their number in.)
+      for (let k = 0; k < L.spots.length; k++) if (L.spots[k].q === i) L.spots[k] = { x: -1, z: -1, y: 0, face: 0, tags: [], gone: true };
+      L.signs = L.signs.filter((q) => !(q.kind === 'quarter' && q.q === i));
+      for (const k of ['chimneys', 'wells']) if (L[k]) L[k] = L[k].filter((q) => !on(q));
+      if (L.pens) L.pens = L.pens.filter((q) => !on({ x: q.x0, z: q.z0 }));
+    }
+    qo = raise(L, lot, spec, i, rng);
+    placed = L.collect;
+    if (L.quarters.length - 1 !== i) {
+      L.quarters[i] = L.quarters.pop();
+      const m = L.qmarks.pop();
+      const at = L.qmarks.findIndex((q) => q.q === i);
+      if (at >= 0) L.qmarks[at] = m;
+      else L.qmarks.push(m);
+    }
+  } finally {
+    L.local = local;
+    L.collect = collect;
+    if (!keep) {
+      lists.forEach((k, n) => {
+        if (was[n]) L[k] = was[n];
+        else delete L[k];
+      });
+      L.mask = mask;
+    }
+  }
+  // (Last set, last standing: a block a place, and from the ground up, what
+  // was there cleared first.)
+  const last = new Map();
+  for (const op of [...groundOps(L, lot), ...placed]) last.set(`${op[0]},${op[1]},${op[2]}`, op);
+  const phase = (o) => (o[3] === B.air ? -100 - o[1] : o[1]);
+  return { qo, ops: [...last.values()].sort((a, b) => phase(a) - phase(b)) };
+}
+
 // (An older world) The town's quarters as they're planned now, on the lots
 // kept for them (`lots`, by specialty: a lot, or false where there was no
 // room), new ones found for any not tried yet. What's to be set into the
@@ -409,35 +527,7 @@ export function raiseQuarters(L, lots, rng, avoid = null, rebuild = false) {
         changed = true;
       }
       if (!fresh && !rebuild) return;
-      // (Whatever grew or stood on the ground cleared off it first; out past
-      // the town's edge, the ground made good to the town's own, dug down
-      // or built up, a border of it round about.)
-      const e = lot.annex ? 1 : 0;
-      for (let z = lot.z - e; z < lot.z + lot.D + e; z++) {
-        for (let x = lot.x - e; x < lot.x + lot.W + e; x++) {
-          for (let y = Y0; y < Y0 + (e ? 14 : 10); y++) ops.push([x, y, z, B.air, 0]);
-          if (!e) continue;
-          for (let y = SURFACE - 4; y < SURFACE; y++) ops.push([x, y, z, B.dirt, 0]);
-          ops.push([x, SURFACE, z, B.grass, 0]);
-        }
-      }
-      // (And a gravel lane from its way in to the town's edge and along it
-      // to the road out: on the lie of the land, sloped up or down to the
-      // quarter's own ground over its first few paces.)
-      const t = L.world && L.world.terrain;
-      if (lot.annex && t) {
-        const lane = laneOf(L, lot);
-        const xs = lane.map((p) => p[0]);
-        const zs = lane.map((p) => p[1]);
-        const ctx = lane.length ? t.context(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)) : null;
-        lane.forEach(([x, z], k) => {
-          const h = t.column(x, z, ctx, {}).h;
-          const y = Math.round(SURFACE + (h - SURFACE) * Math.min(1, k / 4));
-          for (let d = 3; d > 0; d--) ops.push([x, y - d, z, B.dirt, 0]);
-          ops.push([x, y, z, B.gravel ?? B.cobblestone, 0]);
-          for (let d = 1; d <= 4; d++) ops.push([x, y + d, z, B.air, 0]);
-        });
-      }
+      ops.push(...groundOps(L, lot));
       for (const op of placed) ops.push(op);
     });
   } finally {

@@ -9,6 +9,7 @@ import { makeGame } from './helpers.mjs';
 import { simulateTo } from '../src/sim/econ.js';
 import { GBuf, shade, N } from '../src/ui/forgelight.js';
 import { Shop, fire, bellows, ironBar, lantern, hide, motes, blank } from '../src/ui/forgepaint.js';
+import { B } from '../src/world/blocks.js';
 import { Region } from '../src/world/region.js';
 import { DEFAULTS, SETTING_ROWS, applySettings } from '../src/game/settings.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
@@ -80,19 +81,20 @@ test('the festival\'s ground: what\'s laid out read the same, by number', () => 
   const g = makeGame(12345, { wg: 9 });
   const L = [...g.world.layouts.values()].find((q) => q.econ && q.plaza);
   const E = g.sim.events;
-  const map = E.laid(L);
-  // What's laid a pace or two off the ground is there, by its number.
-  let found = 0;
+  // What's laid a pace or two off the ground is there, by its layer: the
+  // last thing set at each place (Round 148: a bit a layer, kept).
+  const last = new Map();
   for (const arr of L.placements.values()) {
-    for (let i = 0; i < arr.length && found < 200; i += 5) {
-      const [x, y, z] = [arr[i], arr[i + 1], arr[i + 2]];
-      if (y < 6 || y > 8) continue;
-      const k = (x * 65536 + z) * 8 + (y - 6);
-      if (map.has(k)) found++;
-    }
+    for (let i = 0; i < arr.length; i += 5) if (arr[i + 1] >= 6 && arr[i + 1] <= 8) last.set(`${arr[i]},${arr[i + 1]},${arr[i + 2]}`, arr[i + 3]);
+  }
+  let found = 0;
+  for (const [k, id] of last) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (!L.inside(x, z)) continue;
+    assert.equal(!!(E.laid(L, x, z) & (1 << (y - 6))), id !== B.air, k);
+    found++;
   }
   assert.ok(found > 0);
-  assert.ok(map instanceof Map);
   const site = E.findSite(L, 'feast');
   if (site) {
     assert.ok(site.x1 >= site.x0 && site.z1 >= site.z0);

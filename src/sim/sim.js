@@ -10,6 +10,7 @@ import { townMigrations } from '../game/migrate.js';
 import { isStar, starWary } from '../game/starfall.js';
 import { GROUND } from '../config.js';
 import { B, BLOCKS } from '../world/blocks.js';
+import { BIOMES } from '../world/biomes.js';
 import { ITEMS } from '../world/items.js';
 import { rule } from '../mod/rules.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
@@ -158,10 +159,15 @@ export function buildingAt(L, x, z) {
   return null;
 }
 
-// May a set-block op go in over `cur`? A soft op ('air': or empty ground)
-// gives way to anything built there in the meantime.
+// The land itself (Round 148): what's dug away where a town levels ground
+// past its edge.
+const LAND = new Set([B.stone, B.dirt, B.sand, B.sandstone, B.clay, B.gravel, ...Object.values(BIOMES).flatMap((b) => [b.surface, b.sub]), ...BLOCKS.map((b, i) => (b && /_ore$/.test(b.name) ? i : -1)).filter((i) => i >= 0)]);
+
+// May a set-block op go in over `cur`? A soft op ('air': or empty ground;
+// 'dig': or the land itself) gives way to anything built there in the
+// meantime.
 function fits(cur, soft) {
-  return !soft || SOFT.has(cur) || (soft === 'air' && cur === B.air);
+  return !soft || SOFT.has(cur) || (soft === 'air' && cur === B.air) || (soft === 'dig' && LAND.has(cur));
 }
 
 // What a merchant from each of the Dagoni Islands brings.
@@ -282,6 +288,7 @@ export class Sim {
       if (!s0.baseType) s0.baseType = s0.type;
       s0.type = L.econ.tier;
     }
+    if (s0.baseType) L.nameHall();
     // Buildings added since the town was founded come back in the order
     // they went up (your cottage, new work buildings, enlarged houses).
     const c = this.construction;
@@ -1856,7 +1863,7 @@ export class Sim {
       }
       L.econ.treasury += Math.round(t.cost * 0.2);
       this.works.startExpansion(L, b, t.bounds, { family: b.family });
-      ledger(L, day, `The ${b.family || 'a'} family paid ¤${t.cost} to enlarge their home.`);
+      ledger(L, day, `${b.family ? `The ${b.family} family` : 'A family'} paid ¤${t.cost} to enlarge their home.`);
       return;
     }
   }

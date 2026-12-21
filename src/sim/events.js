@@ -14,7 +14,7 @@
 import { alive, ledger, setOverride, DAY } from './econ.js';
 import { B, BLOCKS, META_STATE, CANOPY_SHIFT } from '../world/blocks.js';
 import { M } from '../world/settlement.js';
-import { GROUND } from '../config.js';
+import { GROUND, REGION_W, REGION_D } from '../config.js';
 import { hash4, clamp } from '../util/rng.js';
 import { festivalName, religionOf } from './culture.js';
 import { farTable } from '../world/farlands.js';
@@ -313,6 +313,20 @@ const TRAIT_PULL_KIND = {
 const name = (r) => `${r.name.first} ${r.name.last}`;
 const hodStr = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
+// (Round 148) What each town laid out near the ground, a byte a tile (a bit
+// a layer), and how far past its edge it's kept: see Events.laid.
+const LAID = new WeakMap();
+const LAID_PAD = 24;
+function lay(P, arr, x, y, z, id) {
+  const lx = x - P.x0;
+  const lz = z - P.z0;
+  const up = y - GROUND;
+  if (up < 0 || up > 7 || lx < 0 || lz < 0 || lx >= P.W || lz >= P.D) return;
+  const i = lz * P.W + lx;
+  if (id === B.air) arr[i] &= ~(1 << up);
+  else arr[i] |= 1 << up;
+}
+
 export class Events {
   constructor(game, sim) {
     this.game = game;
@@ -550,31 +564,45 @@ export class Events {
       const below = w.getBlock(x, GROUND - 1, z);
       return BLOCKS[below].solid && !BLOCKS[below].liquid;
     }
-    const map = this.laid(L);
-    for (let y = GROUND; y < GROUND + h; y++) {
-      const id = map.get((x * 65536 + z) * 8 + (y - GROUND));
-      if (id !== undefined && id !== B.air) return false;
-    }
+    const low = (1 << h) - 1;
+    if (this.laid(L, x, z) & low) return false;
     const c = L.col && L.col(x, z);
     return !c || c.water < 0;
   }
 
-  // What the town laid out where (for places not loaded right now), with
-  // any changes still waiting to be made there. Kept for a moment.
-  // (Round 134: only the few layers off the ground a stage or a stall
-  // stands in, which is all that's asked of it (see clear); keyed by
-  // number, not by name.)
-  laid(L) {
+  // What stands on a tile of the town where it isn't loaded right now, a bit
+  // for each of the eight layers off the ground: as the town laid it out,
+  // with any changes still waiting to be made there.
+  // (Round 148: what was laid out never changes, so it's kept, a byte a
+  // tile; only what's waiting is looked at afresh, and only the parts of
+  // the world the town's in. It was all worked out again for every
+  // festival in every town, and was a fifth of the work of a skip.)
+  laid(L, x, z) {
+    let P = LAID.get(L);
+    if (!P) {
+      const b = L.bounds;
+      P = { x0: b.x0 - LAID_PAD, z0: b.z0 - LAID_PAD, W: b.x1 - b.x0 + 1 + LAID_PAD * 2, D: b.z1 - b.z0 + 1 + LAID_PAD * 2, base: null, now: null, t: null };
+      P.base = new Uint8Array(P.W * P.D);
+      for (const arr of L.placements.values()) for (let i = 0; i < arr.length; i += 5) lay(P, P.base, arr[i], arr[i + 1], arr[i + 2], arr[i + 3]);
+      LAID.set(L, P);
+    }
     const now = this.sim.abs;
-    if (this.laidCache && this.laidCache.L === L && this.laidCache.t === now) return this.laidCache.map;
-    const map = new Map();
-    const set = (x, y, z, id) => {
-      if (y >= GROUND && y < GROUND + 8) map.set((x * 65536 + z) * 8 + (y - GROUND), id);
-    };
-    for (const arr of L.placements.values()) for (let i = 0; i < arr.length; i += 5) set(arr[i], arr[i + 1], arr[i + 2], arr[i + 3]);
-    for (const ops of this.sim.pending.values()) for (const [x, y, z, id] of ops) set(x, y, z, id);
-    this.laidCache = { L, t: now, map };
-    return map;
+    if (P.t !== now) {
+      P.t = now;
+      P.now = P.base;
+      const w = this.game.world;
+      for (let rz = Math.floor(P.z0 / REGION_D); rz <= Math.floor((P.z0 + P.D - 1) / REGION_D); rz++) {
+        for (let rx = Math.floor(P.x0 / REGION_W); rx <= Math.floor((P.x0 + P.W - 1) / REGION_W); rx++) {
+          const ops = this.sim.pending.get(w.regionKey(rx, rz));
+          if (!ops) continue;
+          if (P.now === P.base) P.now = P.base.slice();
+          for (const [ox, oy, oz, id] of ops) lay(P, P.now, ox, oy, oz, id);
+        }
+      }
+    }
+    const lx = x - P.x0;
+    const lz = z - P.z0;
+    return lx < 0 || lz < 0 || lx >= P.W || lz >= P.D ? 0 : P.now[lz * P.W + lx];
   }
 
   // Someone goes round with the posters (in a town you're in: you'll see

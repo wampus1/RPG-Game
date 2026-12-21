@@ -15,6 +15,7 @@
 // shopkeepers who can't stand each other. And people move: for work, for
 // love, for a better mayor than the one they've got.
 import { alive, ledger, setOverride, DAY, st } from './econ.js';
+import { canSpare, noteLeft } from './civic.js';
 import { isHaven } from './havenref.js';
 import { B } from '../world/blocks.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
@@ -505,7 +506,8 @@ export class Society {
       if (best && score(best) - here > 0.25 && mood(L) < 0.45) {
         const head = rng.pick(people.filter((r) => r.age === 'adult' && !busy(r) && r.job !== 'mayor' && r.job !== 'guard'));
         const fam = head ? people.filter((r) => r.household === head.household && !busy(r)) : [];
-        if (fam.length) {
+        if (fam.length && fam.length <= canSpare(L, day)) {
+          noteLeft(L, day, fam.length);
           this.sim.sendPeople(L, fam, best, `for a better mayor than ${L.settlement.name}'s`);
           this.gone(L, head, 'mayor', best.settlement.name, day);
           ledger(L, day, `The ${head.name.last} family packed up for ${best.settlement.name}. "A town that's run properly," they said.`);

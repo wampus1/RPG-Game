@@ -21,7 +21,10 @@ export class Nomads {
   arrive(L, day, rng) {
     const s = L.settlement;
     if (s.condition === 'abandoned' || this.bands.some((b) => b.sid === s.id && !b.done)) return null;
-    if (!rng.chance(s.deserted ? 0.1 : 0.12)) return null;
+    // (Round 148: fewer about, and likelier to try a place with room to spare
+    // than one that's full: they came to every town once a week.)
+    const n = L.npcs.filter((r) => alive(r) && !r.migrated && !r.visitor).length;
+    if (!rng.chance(s.deserted ? 0.1 : n < 14 ? 0.09 : 0.045)) return null;
     const r = new RNG(hash4(s.seed, day, 0x40ad));
     // (Wanderers of the island's own peoples.)
     const band = makeNomadBand(r, r.int(2, 5), ISLE_NOMADS[s.island]);

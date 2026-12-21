@@ -100,6 +100,14 @@ function pick(rng, arr) {
   return arr[Math.floor(rng.next() * arr.length)];
 }
 
+// (Round 148) What the town calls its hall ("the Moot Hall"), as it's signed.
+function hallName(npc) {
+  const L = npc.layout || npc.homeLayout;
+  const b = L && L.buildings.find((q) => q.type === 'townhall');
+  const name = b ? b.name.replace(/^The /, '') : npc.settlement.type === 'village' ? 'Village Hall' : 'Town Hall';
+  return `the ${name}`;
+}
+
 function timeWord(minute) {
   const h = minute / 60;
   if (h < 5) return 'night';
@@ -1507,7 +1515,7 @@ function officeTalk(npc, game, id, arg) {
           : [`Stand against ${t.against}? The town votes a few days after you file, and the whole town votes.`, `The fee to file is ¤${t.fee}, for the treasury. Then it's up to you: talk to people, make your pledges, speak in the square (N).`];
         return { lines, choices: [{ id: 'stand', arg: 'yes', label: `File to stand (¤${t.fee})` }], back: 'Not just yet.' };
       }
-      if (!inHall) return { lines: [`Come to the ${s.type === 'village' ? 'Village Hall' : 'Town Hall'} to file. It has to go in the ledger.`] };
+      if (!inHall) return { lines: [`Come to ${hallName(npc)} to file. It has to go in the ledger.`] };
       const r = off.stand(L);
       if (!r.ok) return { lines: [r.why] };
       game.audio?.play('page');
@@ -2570,7 +2578,7 @@ function citizenTalk(npc, game, arg) {
   const sim = game.sim;
   const L = npc.layout;
   const inHall = game.buildingAtPlayer()?.type === 'townhall';
-  if (!inHall) return { lines: [`Come and see me at the ${s.type === 'village' ? 'Village Hall' : 'Town Hall'} during working hours. We'll do it properly, with the ledger.`] };
+  if (!inHall) return { lines: [`Come and see me at ${hallName(npc)} during working hours. We'll do it properly, with the ledger.`] };
   const t = sim.joinTerms(npc);
   if (!t.ok) {
     const why = { exiled: 'You were banished. Never.', crimes: 'Not while you have crimes to answer for.', distrust: 'Frankly, people here don\'t trust you. Earn some goodwill first.', already: 'You\'re already one of us!' }[t.reason];

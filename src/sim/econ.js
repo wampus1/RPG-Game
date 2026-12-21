@@ -585,6 +585,24 @@ export function buyMeal(L, rec, rng) {
   return null;
 }
 
+// (Round 148) A few coins short, and going without: if there's food in the
+// pots, a child, or anyone who's already missed a meal, is given a plain
+// bowl for whatever they have on them. (Half of all who went hungry did so
+// with the kitchen full.)
+function onTheSlate(L, rec) {
+  const k = kitchenOf(L);
+  if (!k || (rec.age !== 'child' && !(rec.hungry || 0) && !(rec.missed || 0))) return null;
+  const m = ['gruel', 'stew', 'cooked_fish', 'cooked_meat'].find((q) => st.count(k.store, q) > 2 && !forbiddenFood(L.settlement, q));
+  if (!m) return null;
+  const who = payer(L, rec);
+  const pay = Math.max(0, Math.min(who.coins || 0, mealPrice(m)));
+  st.take(k.store, m, 1);
+  who.coins = (who.coins || 0) - pay;
+  k.till += pay;
+  k.earned += pay;
+  return m;
+}
+
 // Staff of a bakery or a kitchen eat from its stock (a perk of the job).
 function staffMeal(L, rec) {
   const list = STAFF_FOOD[rec.job];
@@ -674,6 +692,10 @@ export function eatMeal(L, rec, place, day, rng, minute = 720) {
       item = homeCook(rec, raw, rng);
       source = 'catch';
     }
+  }
+  if (!item && !light) {
+    item = onTheSlate(L, rec);
+    if (item) source = 'bought';
   }
   if (!item && light) return { day, item: null, q: null, source: 'skipped', full: true };
   if (!item) {
@@ -769,7 +791,8 @@ function produce(L, rec, rng) {
   const biz = bizId != null ? e.biz[bizId] : null;
   // Felled timber and hauled stone go to the town's building stores.
   if (rec.job === 'lumberjack' && rng.chance(0.6)) gather(L, 'wood', rng.int(1, 2));
-  else if (rec.job === 'laborer' && rng.chance(0.25)) gather(L, rng.chance(0.5) ? 'wood' : 'stone', 1);
+  // (Round 148: sent for whichever the town has less of.)
+  else if (rec.job === 'laborer' && rng.chance(0.25)) gather(L, rng.chance(stockOf(L).stone < stockOf(L).wood ? 0.25 : 0.65) ? 'wood' : 'stone', 1);
   switch (rec.job) {
     case 'trapper': {
       const game = s.biome === 'desert' ? 0.5 : s.biome === 'tundra' ? 0.7 : 1;

@@ -54,7 +54,8 @@ export class Camps {
     };
     // Beside the road as it leaves town, a few paces out and to one side.
     const flip = salt & 1 ? 1 : -1;
-    for (let dist = 3; dist <= 12; dist++) {
+    // (Round 148: further, where the town's grown out along it.)
+    for (let dist = 3; dist <= 32; dist++) {
       for (const side of [1, 2, 3, 4, -1, -2, -3, -4].map((k) => k * flip)) {
         const off = side > 0 ? side * 2 : side * 2 - w + 1;
         const ox = entrance.x + out[0] * dist + lat[0] * off;

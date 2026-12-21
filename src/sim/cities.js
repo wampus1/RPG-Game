@@ -13,11 +13,11 @@
 // A town's quarter state is kept with its books (L.econ.q), saved with it;
 // the players' own, here, saved with the world.
 import { SHOWS, dayRng, fighterOf, settleBout, settleRace, fighterName } from './shows.js';
-import { raiseQuarters, placedOps, QUARTER_V } from '../world/quarters/index.js';
+import { raiseQuarters, placedOps, QUARTER_V, raiseAt, groundFor, markLanes } from '../world/quarters/index.js';
 import { roleTag } from '../world/quarters/kit.js';
-import { SPECIALTIES, formOf } from '../world/specialties.js';
+import { SPECIALTIES, formOf, chooseSpecialty, grander } from '../world/specialties.js';
 import { JOBS, retrain } from '../entities/npcgen.js';
-import { DAY, alive, setOverride, activityFor, st, ledger, hearNews, stockFor } from './econ.js';
+import { DAY, alive, setOverride, activityFor, st, ledger, hearNews, stockFor, stockOf } from './econ.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { seatOfPid } from './saga/refs.js';
 import { wetNow, dayOf as festivalOf } from './festival.js';
@@ -46,6 +46,9 @@ const SIEGE_ON = new Set(['service', 'drill', 'forms', 'gathering']);
 const RAIN_OFF = new Set(['races', 'fairday', 'launch', 'promenade', 'stars']);
 // (Round 147) What the town's purse can make of a day at each.
 const GALA = { arena: 'grand games', racecourse: 'a purse for the races', theatre: 'a gala night', holy: 'a feast day', baths: 'a free day at the baths', gardens: 'music in the gardens', fair: 'a grand fair day', bazaar: 'a grand auction', library: 'a public lecture', delve: 'a send-off for the delvers', winery: 'a harvest supper', shipyard: 'a launch day', citadel: 'a parade', monastery: 'an open day', circle: 'a gathering at the stones', forge: 'a casting before the town' };
+// (Round 148) What it costs a place to build something to be known for.
+const COST = { village: { cost: 240, wood: 60, stone: 40 }, town: { cost: 620, wood: 120, stone: 90 }, city: { cost: 1300, wood: 180, stone: 150 } };
+const an = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
 // What a day's doings bring the town (a share of the crowd's coin each).
 const GATE = { games: 1.2, races: 1, play: 0.8, feast: 1.5, auction: 0.6, fairday: 1.4, bathing: 0.5, launch: 0.4, tasting: 0.8, lecture: 0.2, gathering: 0.3, service: 0.2, casting: 0.3, expedition: 1.5, promenade: 0.1, stars: 0.2 };
 // The quarter's own traders: what they sell (see econ.STOCK).
@@ -89,7 +92,7 @@ export class Cities {
     const e = L.econ;
     // (A town's quarters first planned now are to the design of the day:
     // see attach.)
-    if (!e.q || e.q.v !== V) e.q = { v: V, lots: e.q && e.q.lots, built: e.q && e.q.built, bv: e.q ? e.q.bv : QUARTER_V, st: (e.q && e.q.st) || [], biz: (e.q && e.q.biz) || {}, day: -1, ev: [], past: [], takings: 0 };
+    if (!e.q || e.q.v !== V) e.q = { v: V, lots: e.q && e.q.lots, built: e.q && e.q.built, bv: e.q ? e.q.bv : QUARTER_V, st: (e.q && e.q.st) || [], biz: (e.q && e.q.biz) || {}, more: (e.q && e.q.more) || [], up: (e.q && e.q.up) || {}, day: -1, ev: [], past: [], takings: 0 };
     return e.q;
   }
   stateOf(L, i) {
@@ -109,17 +112,15 @@ export class Cities {
   // a delve's way down made the door to its own old place.
   attach(L) {
     const s = L.settlement;
-    if (!(s.spec || []).length || s.haven) return;
+    // (Round 148: a place may have built itself something since.)
+    if (s.haven || !((s.spec || []).length || (L.econ.q && (L.econ.q.more || []).length))) return;
     const Q = this.qs(L);
     const wg = this.game.world.ow.wg || 1;
+    const again = (Q.bv || 1) < QUARTER_V && !!Q.built;
     if (wg < 10 && s.condition !== 'abandoned' && !L.quarters?.length) {
       Q.lots ||= [];
       // (Out past the town's edge, nothing's built over the realm's roads.)
-      const avoid = new Set();
-      const b = L.bounds;
-      for (const r of (this.sim.diplomacy && this.sim.diplomacy.roads) || []) {
-        for (const t of r.tiles || []) if (t[0] >= b.x0 - 60 && t[0] <= b.x1 + 60 && t[2] >= b.z0 - 60 && t[2] <= b.z1 + 60) avoid.add(t[0] * 65536 + t[2]);
-      }
+      const avoid = this.waysBy(L);
       // (Round 147) Raised to an older design: built again to this one, on
       // the same ground.
       const rebuild = !!Q.built && (Q.bv || 1) < QUARTER_V;
@@ -138,10 +139,170 @@ export class Cities {
       if (ops.length) this.sim.setBlocks(ops);
       Q.bv = QUARTER_V;
     }
+    this.regrow(L, again);
+    markLanes(L, [...(Q.lots || []), ...(Q.more || []).map((q) => q.lot)]);
     if (!this.quarters(L).length) return;
     for (const q of this.quarters(L)) this.stateOf(L, q.i);
     this.placeDelve(L);
     this.staff(L, new RNG(hash4(s.seed >>> 0, this.sim.today(), 0x147)));
+  }
+
+  // The realm's roads by a town (by x * 65536 + z).
+  waysBy(L) {
+    const out = new Set();
+    const b = L.bounds;
+    for (const r of (this.sim.diplomacy && this.sim.diplomacy.roads) || []) {
+      for (const t of r.tiles || []) if (t[0] >= b.x0 - 60 && t[0] <= b.x1 + 60 && t[2] >= b.z0 - 60 && t[2] <= b.z1 + 60) out.add(t[0] * 65536 + t[2]);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ growing
+  // (Round 148) What a place is known for grows with it. One that's become
+  // a town or a city rebuilds its quarters in the grander form (a fighting
+  // pit an amphitheatre, an amphitheatre a colosseum), on their own ground;
+  // and one with fewer than a place of its size should have builds another,
+  // in the town if there's room or out past its edge: a village founded
+  // from nothing may come to have one too. It takes a good deal of coin,
+  // timber and stone, and its builders some days, the old one shut while
+  // they're at it. Kept in the town's books (econ.q: `up`, by number, what
+  // each has become; `more`, those built since, each with its lot).
+
+  // The quarter as it is now: what it was made, and what it's become.
+  specOf(L, i) {
+    const q = this.quarters(L)[i];
+    return q ? q.sp || (L.settlement.spec || [])[q.sk] || null : null;
+  }
+  lotOf(L, i) {
+    const Q = this.qs(L);
+    const q = this.quarters(L)[i];
+    const own = Q.more.find((o) => o.i === i);
+    if (own) return own.lot;
+    const lot = Q.lots && Q.lots[q.sk];
+    return lot || { x: q.x0, z: q.z0, W: q.x1 - q.x0 + 1, D: q.z1 - q.z0 + 1, gates: q.gates };
+  }
+
+  // As a town's laid out from its books: those grown grander, and those
+  // built since, set in place (the blocks are in the world already, unless
+  // they're to a newer design now).
+  regrow(L, again = false) {
+    const Q = this.qs(L);
+    L.settlement.more = Q.more.map((q) => q.spec);
+    const redo = [];
+    for (const [k, up] of Object.entries(Q.up)) {
+      const i = +k;
+      if (Q.more.some((o) => o.i === i) || !this.quarters(L)[i]) continue;
+      const spec = { ...this.specOf(L, i), ...up };
+      redo.push(raiseAt(L, i, spec, this.lotOf(L, i)));
+    }
+    for (const o of Q.more) redo.push(raiseAt(L, (o.i = this.quarters(L).length), o.spec, o.lot));
+    if (again) for (const r of redo) this.sim.setBlocks(r.ops);
+  }
+
+  // Where a town would put its money, if it built something to be known
+  // for: { spec, i (which quarter it is), lot, cost, wood, stone, up }, or
+  // null. (Kept a while: it's the same till something's changed.)
+  planFor(L, day) {
+    const s = L.settlement;
+    const Q = this.qs(L);
+    if (s.haven || s.condition === 'abandoned' || s.deserted || day < 5) return null;
+    if (Q.plan && Q.plan.type === s.type && day - Q.plan.day < 12) return Q.plan.no ? null : Q.plan;
+    const size = s.type;
+    const plan = { day, type: size, no: true };
+    const at = this.quarters(L).findIndex((q, i) => grander(this.specOf(L, i) || q, size));
+    if (at >= 0) Object.assign(plan, { no: false, up: true, i: at, spec: grander(this.specOf(L, at), size), lot: this.lotOf(L, at) });
+    else {
+      const have = this.quarters(L).length;
+      const want = { village: s.founding || hash4(s.seed >>> 0, 0x5148) % 100 < 45 ? 1 : 0, town: 1, city: 2 }[size] || 0;
+      const spec = have < want ? chooseSpecialty(this.game.world.ow, s, size, have) : null;
+      const rng = new RNG(hash4(s.seed >>> 0, have, 0x5149));
+      const lot = spec ? groundFor(L, spec, [...(Q.lots || []), ...Q.more.map((o) => o.lot)].filter(Boolean), this.waysBy(L), rng) : null;
+      if (lot) Object.assign(plan, { no: false, up: false, i: have, spec, lot });
+    }
+    if (!plan.no) Object.assign(plan, COST[size]);
+    Q.plan = plan;
+    return plan.no ? null : plan;
+  }
+
+  // Can it be paid for, with enough left in hand? What's short, in words.
+  shortFor(L, plan) {
+    const pop = L.npcs.filter((r) => alive(r) && !r.migrated && !r.visitor).length;
+    const k = stockOf(L);
+    const out = [];
+    if (L.econ.treasury < plan.cost + pop * 8) out.push(`¤${Math.ceil(plan.cost + pop * 8 - L.econ.treasury)} more in the treasury`);
+    if (k.wood < plan.wood) out.push(`${plan.wood - k.wood} timber`);
+    if (k.stone < plan.stone) out.push(`${plan.stone - k.stone} stone`);
+    return out;
+  }
+
+  // The town's decided on it: paid for, and its builders set to it.
+  commission(L, plan, day, who = 'The council') {
+    const Q = this.qs(L);
+    if (!plan || this.shortFor(L, plan).length || this.sim.works.active(L.settlement.id).some((p) => p.kind === 'quarter')) return null;
+    const k = stockOf(L);
+    L.econ.treasury -= plan.cost;
+    k.wood -= plan.wood;
+    k.stone -= plan.stone;
+    const { qo, ops } = raiseAt(L, plan.i, plan.spec, plan.lot, false);
+    // (Its ways in fixed now, whatever's built round it meanwhile.)
+    plan.lot.gates ||= qo.gates.map((g) => ({ side: g.side, x: g.x, z: g.z }));
+    const F = formOf(plan.spec);
+    const what = F ? F.title.toLowerCase() : 'great place';
+    Q.plan = null;
+    Q.grewDay = day;
+    // (Ground out past the edge is the town's from now on.)
+    const r = { x0: plan.lot.x, z0: plan.lot.z, x1: plan.lot.x + plan.lot.W - 1, z1: plan.lot.z + plan.lot.D - 1 };
+    L.addSuburb(r);
+    if (!plan.up) markLanes(L, [plan.lot]);
+    ledger(L, day, plan.up
+      ? `${who} means to have ${plan.spec.name} built again, grander: ${an(what)}, for ¤${plan.cost}.`
+      : `${who} has settled on building ${an(what)}, ${plan.spec.name}, for ¤${plan.cost}.`);
+    return this.sim.works.add({ sid: L.settlement.id, kind: 'quarter', bid: L.buildings.length - 0.4, bounds: r, blocks: ops, q: plan.i, spec: plan.spec, lot: plan.lot, up: plan.up, label: `${plan.spec.name}, ${an(what)}` });
+  }
+
+  // The builders are done: it's the town's.
+  raised(L, p) {
+    const Q = this.qs(L);
+    const day = this.sim.today();
+    if (p.up) {
+      const { form, size, f, was } = p.spec;
+      const own = Q.more.find((o) => o.i === p.q);
+      if (own) own.spec = p.spec;
+      else Q.up[p.q] = { form, size, f, was };
+    } else Q.more.push({ i: p.q, spec: p.spec, lot: p.lot, day });
+    L.settlement.more = Q.more.map((q) => q.spec);
+    raiseAt(L, p.q, p.spec, p.lot);
+    // (Its days begin again; what's kept of the old one's is its people's
+    // and its name.)
+    Q.day = -1;
+    Q.ev = [];
+    this.stateOf(L, p.q);
+    this.staff(L, new RNG(hash4(L.settlement.seed >>> 0, day, 0x148)));
+    for (const r of L.npcs) if (alive(r)) r.mood = clamp((r.mood ?? 0.5) + 0.06, 0, 1);
+    const line = p.up ? `${p.spec.name} in ${L.settlement.name} has opened its gates again, grander than ever.` : `${L.settlement.name} has a new pride: ${p.spec.name} is open.`;
+    ledger(L, day, line);
+    this.spread(L, [line], day, this.sim.now());
+    this.sim.history?.add(L, line, 'built', day);
+    if (this.game.active.has(L.settlement.id)) {
+      this.game.ui.msg(line, '#ffe070');
+      this.game.audio?.play('fanfare');
+    }
+    this.game.refreshSigns?.();
+  }
+  // Is a quarter shut while it's built again?
+  shut(L, i) {
+    return this.sim.works.projects.some((p) => !p.done && p.kind === 'quarter' && p.sid === L.settlement.id && p.q === i);
+  }
+
+  // Now and then, a town with nothing more pressing to spend on looks to
+  // its name (see growth.js). In one a player governs, it's for them to say
+  // (see agenda.js).
+  consider(L, day) {
+    const Q = this.qs(L);
+    if ((day + L.settlement.id) % 4 || day - (Q.grewDay ?? -99) < 25 || (this.sim.office && this.sim.office.governs(L))) return null;
+    if ((L.econ.famineDays || 0) > 0 || (L.econ.lean || 0) >= 2 || this.besieged(L)) return null;
+    const plan = this.planFor(L, day);
+    return plan && !this.shortFor(L, plan).length ? this.commission(L, plan, day) : null;
   }
 
   // A delve's old place: its door where the way down is (see specialties.js).
@@ -198,6 +359,8 @@ export class Cities {
     for (const r of people) {
       if (r.qtag || r.ruler !== undefined || r.councillor || r.migrated || r.soldier || r.captive || r.adventurer !== undefined) continue;
       if (!SPARE.includes(r.job)) continue;
+      // (Round 148: not off the fields while the town's going short.)
+      if ((L.econ.lean || 0) > 0 && ['farmer', 'fisher', 'trapper'].includes(r.job)) continue;
       if (!by.has(r.job)) by.set(r.job, []);
       by.get(r.job).push(r);
     }
@@ -277,7 +440,7 @@ export class Cities {
     evs.forEach((list, i) => {
       for (const ev of list) {
         if (!ev.called && ev.s - h <= 90 && ev.e > h) {
-          const why = this.trouble(L, ev);
+          const why = this.trouble(L, ev, i);
           if (why) this.callOff(L, i, ev, why);
           else this.call(L, i, ev);
         }
@@ -323,7 +486,8 @@ export class Cities {
 
   // (Round 147) Why one of the day's doings can't go on, if it can't: the
   // town under siege, or the weather.
-  trouble(L, ev) {
+  trouble(L, ev, i = null) {
+    if (i !== null && this.shut(L, i)) return 'works';
     if (this.besieged(L) && !SIEGE_ON.has(ev.type)) return 'siege';
     if (RAIN_OFF.has(ev.type) && wetNow(this.game)) return 'rain';
     return null;
@@ -341,7 +505,7 @@ export class Cities {
     ev.off = why;
     const q = this.quarters(L)[i];
     const day = Math.floor(ev.s / DAY);
-    const text = why === 'siege' ? `${ev.title} at ${q.name} is called off: the town's under siege.`
+    const text = why === 'works' ? `${ev.title} at ${q.name} is put off: the builders have the place.` : why === 'siege' ? `${ev.title} at ${q.name} is called off: the town's under siege.`
       : ev.type === 'races' ? `${ev.title} at ${q.name} is called off: the going's too heavy after the rain.`
         : ev.type === 'stars' ? `No star-watching at ${q.name} tonight: the sky's all cloud.`
           : `${ev.title} at ${q.name} is put off for the weather.`;
@@ -356,7 +520,7 @@ export class Cities {
       }
     }
     const past = this.qs(L).past;
-    past.push({ q: i, type: ev.type, title: ev.title, day, n: 0, text, res: why === 'siege' ? 'called off for the siege' : 'called off for the weather' });
+    past.push({ q: i, type: ev.type, title: ev.title, day, n: 0, text, res: why === 'works' ? 'called off for the building' : why === 'siege' ? 'called off for the siege' : 'called off for the weather' });
     if (past.length > 12) past.shift();
   }
 

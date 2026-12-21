@@ -627,7 +627,7 @@ export function quarterView(game, sid, i, page) {
   const S = C.stateOf(L, i);
   const pid = pidOf(game.player);
   const K = SPECIALTIES[q.k];
-  const spec = (L.settlement.spec || [])[q.sk] || {};
+  const spec = q.sp || (L.settlement.spec || [])[q.sk] || {};
   const v = { title: q.name, sub: `${titleOf(q)} of ${L.settlement.name}`, blurb: K ? cap(K.blurb) : '', tabs: [{ id: 'main', label: 'What\'s on' }], lines: [], rows: [], page };
   const board = BOARD[q.k];
   if (board) v.tabs.push({ id: 'board', label: board.label });
@@ -636,7 +636,12 @@ export function quarterView(game, sid, i, page) {
   const line = (t, c) => v.lines.push({ t, c });
   const row = (label, right, act, on = true, col) => v.rows.push({ label, right, act, on, col });
   if (page === 'story') {
-    line(`Built in the year ${spec.year || '?'} by the town's ${['founders', 'elders', 'first council', 'old lords'][hash4(sid, i) % 4]}.`);
+    // (Round 148: or in your own time.)
+    const own = (C.qs(L).more || []).find((o) => o.i === i);
+    if (own) line(`Built by the people of ${L.settlement.name}, and opened on day ${own.day + 1}.`);
+    else line(`Built in the year ${spec.year || '?'} by the town's ${['founders', 'elders', 'first council', 'old lords'][hash4(sid, i) % 4]}.`);
+    const old = spec.was && K ? Object.values(K.forms).find((F) => F.key === spec.was) : null;
+    if (old) line(`It was only ${/^[aeiou]/i.test(old.title) ? 'an' : 'a'} ${old.title.toLowerCase()} once. As ${L.settlement.name} grew, it was built again, grander.`);
     line(v.blurb, '#8a7a62');
     const fe = q.f || [];
     if (fe.length) line(`Known for: ${fe.map((f) => FEAT[f] || f).join(', ')}.`, '#c8b890');
@@ -658,7 +663,7 @@ export function quarterView(game, sid, i, page) {
   }
   for (const ev of evs) {
     const on = now >= ev.s && now < ev.e && !ev.done;
-    const st = ev.off ? `called off (${ev.off === 'siege' ? 'the siege' : 'the weather'})` : ev.done ? `done${ev.crowdN ? `, ${ev.crowdN} came` : ''}${ev.festive ? ', a festival crowd' : ''}` : on ? 'ON NOW' : now < ev.s ? `at ${clock(ev.s)}` : 'over';
+    const st = ev.off ? `called off (${ev.off === 'siege' ? 'the siege' : ev.off === 'works' ? 'the builders' : 'the weather'})` : ev.done ? `done${ev.crowdN ? `, ${ev.crowdN} came` : ''}${ev.festive ? ', a festival crowd' : ''}` : on ? 'ON NOW' : now < ev.s ? `at ${clock(ev.s)}` : 'over';
     line(`${on ? '►' : '·'} ${ev.title}${ev.gala ? ' (on the town)' : ''} (${clock(ev.s)}-${clock(ev.e)}): ${st}`, on ? '#80e070' : ev.done ? '#8a7a62' : '#e8d8b0');
   }
   const owed = C.owed(pid, sid);

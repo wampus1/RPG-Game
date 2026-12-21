@@ -29,6 +29,7 @@
 // town (`econ.groups`).
 import { clamp } from '../../util/rng.js';
 import { alive, ledger, setOverride, freeSlot } from '../econ.js';
+import { canSpare, noteLeft } from '../civic.js';
 import { feel, stir } from './emotion.js';
 import { remember, recall, warm, opinionOf } from './memory.js';
 import { skillOf, practise } from './talent.js';
@@ -355,8 +356,15 @@ function exodus(c, g, mem) {
     if (party) return close(c, g, 'founded');
   }
   const T = c.M.betterTown(L);
-  if (!T) return close(c, g, 'gave up');
-  const fam = fams.slice(0, 6);
+  // (Round 148: as many as the town can lose at once, whole households.)
+  const most = Math.min(6, canSpare(L, c.day));
+  const fam = [];
+  for (const h of homes) {
+    const f = fams.filter((r) => r.household === h);
+    if (f.length && fam.length + f.length <= most) fam.push(...f);
+  }
+  if (!T || !fam.length) return close(c, g, 'gave up');
+  noteLeft(L, c.day, fam.length);
   c.M.move(L, fam, T, `tired of ${CAUSES[g.k].what} in ${L.settlement.name}`);
   ledger(L, c.day, `${fam.length} of those who stood with ${g.ln} have left ${L.settlement.name} for ${T.settlement.name}, tired of ${CAUSES[g.k].what}.`);
   return close(c, g, 'left');
