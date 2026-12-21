@@ -1198,6 +1198,24 @@ export const STEPS = [
       log.push('The great places of each town (arenas, markets, gardens, delves...) are rebuilt the next time you visit: every seat, stall and stand can be reached now, and their days are put off by a siege or bad weather, busier on a festival, and talked of about town.');
     },
   },
+  {
+    to: '1.48.0',
+    game(game, log) {
+      // (Buildings put up or enlarged before keep the shape they were given:
+      // what's new about one is written down with it, see Works.extraOf.
+      // A two-storey house that was enlarged, and lost its walls to it, is
+      // put right by the town's builders: see Works.putRight.)
+      void game;
+      log.push('Towns grow more steadily now, and out past their edges: streets that wind where their people\'s do, lamps along them, houses of two storeys. A place has to hold its numbers a while to be called a town or a city, and one that empties is only a village again. Places build things to be known for, and build them again grander as they grow. Houses whose upper floor was crushed when they were enlarged will be put right by their builders.');
+    },
+    town(L) {
+      // (There's room now for what a town had given up on finding any for.)
+      const e = L.econ;
+      if (!e) return;
+      delete e.cramped;
+      delete e.noRoom;
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

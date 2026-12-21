@@ -37,6 +37,7 @@ import { P, has, bond, blood, nk, nameOf, chemistry } from './common.js';
 import { retrain } from '../../entities/npcgen.js';
 import { SUBJECT_KEYS } from '../college.js';
 import { ITEMS } from '../../world/items.js';
+import { canSpare, noteLeft } from '../civic.js';
 
 const rec = (sid, idx) => ({ t: 'rec', sid, idx });
 const town = (sid) => ({ t: 'town', sid });
@@ -371,6 +372,10 @@ export const AMBITIONS = {
       if (!T) return c.day - a.d > 30 ? c.end(r, 'let_go', { k: 'stayed' }) : null;
       const fam = c.ppl.filter((q) => q.household === r.household && !busyOf(q) && q.job !== 'mayor');
       if (!fam.includes(r)) fam.push(r);
+      // (Round 148: not when it'd leave the place too few to go on: they
+      // stay a while yet, and see.)
+      if (fam.length > canSpare(c.L, c.day)) return c.day - a.d > 40 ? c.end(r, 'let_go', { k: 'stayed' }) : null;
+      noteLeft(c.L, c.day, fam.length);
       const why = (e.f || 0) > (e.x || 0) && (e.f || 0) > (e.g || 0) ? 'somewhere safer' : (e.g || 0) > (e.x || 0) ? 'away from the memories' : r.hungry >= 1 ? 'somewhere they won\'t go hungry' : 'a fresh start';
       c.end(r, 'done');
       c.M.move(c.L, fam, T, why);

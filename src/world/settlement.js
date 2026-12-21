@@ -1947,7 +1947,9 @@ class Layout {
       const o = this.world.ow.settlementAt(x, z);
       return o && o !== this.settlement;
     };
-    const blocked = (x, z) => this.buildings.some((bd) => x >= bd.x0 - 1 && x <= bd.x1 + 1 && z >= bd.z0 - 1 && z <= bd.z1 + 1);
+    // (Round 148: nor through a great place, or a lot, out past the edge.)
+    const over = (bd, x, z) => x >= bd.x0 - 1 && x <= bd.x1 + 1 && z >= bd.z0 - 1 && z <= bd.z1 + 1;
+    const blocked = (x, z) => this.buildings.some((bd) => over(bd, x, z)) || (this.quarters || []).some((q) => over(q, x, z)) || this.plots.some((q) => q && over(q, x, z));
     const visit = (x, z, rot) => {
       const k = x * 65536 + z;
       if (seen.has(k)) return;

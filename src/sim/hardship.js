@@ -5,7 +5,7 @@
 // the desperate take to the hills and join the bandits; and a realm whose
 // towns are starving looks hard at its neighbours' fields (a war over
 // farmland, if its ruler has the stomach for it).
-import { alive, ledger } from './econ.js';
+import { alive, ledger, invAdd, invTake } from './econ.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { fortuneOf } from './prosperity.js';
 import { canSpare, noteLeft } from './civic.js';
@@ -46,6 +46,30 @@ export class Hardship {
     if (famine || poor) e.unrest = clamp((e.unrest || 0) + (famine ? 0.25 : 0.1) * (granary ? 0.5 : 1), 0, 3);
     const out = {};
     if (!famine && !poor) return out;
+    // (Round 148) Word of it gets about: a town nearby that's fed, and has
+    // the coin, sends a cart of bread. (Its own realm's first; the worse off
+    // go to the front.)
+    if (famine && day - (e.aidDay ?? -99) >= 6) {
+      const T = this.refuge(L);
+      const hungriest = residents(L).filter((r) => (r.hungry || 0) >= 1).sort((a, b) => b.hungry - a.hungry);
+      const n = T ? Math.min(hungriest.length, Math.floor((T.econ.treasury - 120) / 6)) : 0;
+      if (n >= 2) {
+        e.aidDay = day;
+        T.econ.treasury -= n * 6;
+        for (const r of hungriest.slice(0, n)) {
+          invAdd((r.inv ||= []), 'bread', 2);
+          if (r.hungry >= 2) {
+            invTake(r.inv, 'bread', 1);
+            r.fed = Math.max(r.fed || 0, 1);
+            r.hungry = 1;
+          }
+        }
+        e.famineDays = Math.max(0, e.famineDays - 2);
+        ledger(L, day, `A cart of bread has come from ${T.settlement.name}: enough for the ${n} worst off.`);
+        ledger(T, day, `The council sent a cart of bread to ${s.name}, where they're going hungry (¤${n * 6}).`);
+        out.aid = n;
+      }
+    }
     // A crowd at the town hall.
     if ((e.unrest || 0) >= 1.5 && day - (e.riotDay ?? -99) >= 8 && rng.chance(0.25)) {
       e.riotDay = day;

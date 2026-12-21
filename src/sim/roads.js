@@ -405,7 +405,8 @@ export class Roads {
   // verge, first one side then the other, off the lots and out of the way
   // of their doors.
   lampsAlong(L, road, lots) {
-    const every = L.lampEvery();
+    // (A town that was poor when it was founded, and can pay for them now.)
+    const every = L.lampEvery() || (L.econ.treasury >= 250 ? 11 : 0);
     if (!every) return [];
     const taken = new Set(road.map(([x, z]) => x * 65536 + z));
     for (const lot of lots) {
@@ -533,6 +534,9 @@ export class Roads {
       plot.step = path;
       const rec = (L.econ.openPlots || []).find((q) => q.id === plot.id);
       if (rec) rec.step = path;
+      // (Round 148: one of the town's first lots, which it keeps no note of:
+      // the path is written down by itself, or it'd be forgotten.)
+      else (L.econ.paths ||= []).push(path);
       const ops = L.roadOps(path);
       if (!plot.signAt) {
         const inX = plot.door.x - DX[plot.door.rot];
@@ -568,7 +572,7 @@ export class Roads {
 
   // Laid out again after a reload: the streets back on the town's map.
   restore(L) {
-    for (const road of L.econ.streets || []) {
+    for (const road of [...(L.econ.streets || []), ...(L.econ.paths || [])]) {
       for (const [x, z] of road) L.markRoad(x, z);
       reachWith(L.settlement, road);
     }

@@ -11819,6 +11819,67 @@ before 1.46 they are raised again over the old. In a world made in 1.46,
 only the parts of the world saved as you left them are put right; the
 rest are made fresh from the plan anyway.
 
+## Round 148: How towns grow, gone over
+
+Towns grew far too fast, ran out of room, starved, emptied, and kept the
+name of city with a dozen people in it. This round goes over all of that,
+and what a grown town looks like.
+
+### A steadier pace
+
+- **Fewer births, and none in a hungry house** or during a famine. In a
+  60-day test world, cities now go from 20 to 29, where they used to go
+  to 39 and then begin to fall apart.
+- **A place has to hold its numbers for nine days** before it becomes a
+  town or a city. The town board says how long is left.
+- **Places can go down a size.** A town under 14 people for 20 days is a
+  village again, and a city under 32 is a town. The board warns of it.
+- **Nobody empties a town in a week.** Only about a fifth of a place can
+  leave in any ten days, for whatever reason, and the last eight stay.
+- **Less hunger.** Children, and anyone who's missed a meal, get a plain
+  bowl for whatever coin they have if the pots are full. A hungry town
+  sends more hands to its fields. In a famine, a neighbour with coin to
+  spare sends a cart of bread.
+
+### Room to build
+
+- **Streets run out past the town's edge.** The builders fell the trees
+  and level ground up to two blocks high or low, and keep off water,
+  roads and other towns' land.
+- **One thing that can't be paid for doesn't hold up the rest.** It waits
+  its turn, and the next thing that can be built is.
+- **Stone and timber balance out.** Labourers gather whichever is
+  scarcer, and a town with stores full of one trades some for the other.
+
+### How grown towns look
+
+- New streets have lamps, and wind where their people's old streets do.
+- Lots come in several sizes, some set back with a front yard.
+- About half of new houses have two storeys, and a new tavern in a town
+  or a city has rooms to let upstairs.
+- An enlarged two-storey house keeps its upper floor. Ones squashed by
+  being enlarged in an older version are put right by the builders.
+- The hall's name keeps up with the town: no more "Village Hall" in a
+  city.
+
+### Quarters grow too
+
+- **A quarter is rebuilt grander when its town goes up a size** (a
+  fighting pit to an amphitheatre, an amphitheatre to a colosseum). It's
+  on the same ground, and shut while the builders are at it.
+- **Towns with too few build a new one,** inside if there's room or out
+  past the edge with a lane to it. Some villages do too, and any village
+  founded in your own time can.
+- It costs from 240 coins in a village to 1300 in a city, with timber and
+  stone. If you govern the town, it's put to you in council.
+
+### Also
+
+- What a town has laid out is remembered rather than worked out afresh,
+  so skipping time is much quicker.
+- Paths to a town's first lots are kept in the save.
+- An academy rivalry no longer stops with an error.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

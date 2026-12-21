@@ -233,7 +233,9 @@ export function growth(sim, L, day) {
     const outside = L.buildings.filter((b) => !b.underConstruction && (b.x1 < cur.x0 || b.x0 > cur.x1 || b.z1 < cur.z0 || b.z0 > cur.z1));
     if (outside.length >= 2) {
       const r = { x0: cur.x0, z0: cur.z0, x1: cur.x1, z1: cur.z1 };
-      for (const b of outside) {
+      // (Round 148: and its great places out there, taken in with them.)
+      const near = (L.quarters || []).filter((q) => Math.max(cur.x1, q.x1) - Math.min(cur.x0, q.x0) < 130 && Math.max(cur.z1, q.z1) - Math.min(cur.z0, q.z0) < 130);
+      for (const b of [...outside, ...near.filter((q) => q.x0 < cur.x0 || q.x1 > cur.x1 || q.z0 < cur.z0 || q.z1 > cur.z1)]) {
         r.x0 = Math.min(r.x0, b.x0 - 3);
         r.z0 = Math.min(r.z0, b.z0 - 3);
         r.x1 = Math.max(r.x1, b.x1 + 3);

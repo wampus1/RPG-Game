@@ -205,7 +205,7 @@ export class Cities {
   planFor(L, day) {
     const s = L.settlement;
     const Q = this.qs(L);
-    if (s.haven || s.condition === 'abandoned' || s.deserted || day < 5) return null;
+    if (s.haven || s.condition === 'abandoned' || s.deserted || s.founding || day < 5) return null;
     if (Q.plan && Q.plan.type === s.type && day - Q.plan.day < 12) return Q.plan.no ? null : Q.plan;
     const size = s.type;
     const plan = { day, type: size, no: true };
@@ -213,7 +213,9 @@ export class Cities {
     if (at >= 0) Object.assign(plan, { no: false, up: true, i: at, spec: grander(this.specOf(L, at), size), lot: this.lotOf(L, at) });
     else {
       const have = this.quarters(L).length;
-      const want = { village: s.founding || hash4(s.seed >>> 0, 0x5148) % 100 < 45 ? 1 : 0, town: 1, city: 2 }[size] || 0;
+      // (A village settled in your own time has its name to make.)
+      const young = !!this.sim.founding && this.sim.founding.made.some((m) => m.id === s.id);
+      const want = { village: young || hash4(s.seed >>> 0, 0x5148) % 100 < 45 ? 1 : 0, town: 1, city: 2 }[size] || 0;
       const spec = have < want ? chooseSpecialty(this.game.world.ow, s, size, have) : null;
       const rng = new RNG(hash4(s.seed >>> 0, have, 0x5149));
       const lot = spec ? groundFor(L, spec, [...(Q.lots || []), ...Q.more.map((o) => o.lot)].filter(Boolean), this.waysBy(L), rng) : null;
@@ -279,7 +281,8 @@ export class Cities {
     this.stateOf(L, p.q);
     this.staff(L, new RNG(hash4(L.settlement.seed >>> 0, day, 0x148)));
     for (const r of L.npcs) if (alive(r)) r.mood = clamp((r.mood ?? 0.5) + 0.06, 0, 1);
-    const line = p.up ? `${p.spec.name} in ${L.settlement.name} has opened its gates again, grander than ever.` : `${L.settlement.name} has a new pride: ${p.spec.name} is open.`;
+    const at = p.spec.name.includes(L.settlement.name) ? '' : ` in ${L.settlement.name}`;
+    const line = p.up ? `${p.spec.name}${at} has opened its gates again, grander than ever.` : `${L.settlement.name} has a new pride: ${p.spec.name} is open.`;
     ledger(L, day, line);
     this.spread(L, [line], day, this.sim.now());
     this.sim.history?.add(L, line, 'built', day);

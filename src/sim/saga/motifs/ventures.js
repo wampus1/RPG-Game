@@ -836,7 +836,11 @@ motif({
   family: 'ventures',
   max: 4,
   key: (o) => [`${o.cast.a.sid}:${o.cast.a.idx}`, `${o.cast.b.sid}:${o.cast.b.idx}`].sort().join('~'),
-  title: (th) => `${th.names.a} and ${th.names.b}: ${th.vars.over[0].toUpperCase()}${th.vars.over.slice(1)}`,
+  // (Round 148: one begun by some other story may not say what it's over.)
+  title: (th) => {
+    const over = th.vars.over || 'a rivalry';
+    return `${th.names.a} and ${th.names.b}: ${over[0].toUpperCase()}${over.slice(1)}`;
+  },
   scan(S, rng) {
     if (!rng.chance(0.06)) return null;
     for (const L of rng.shuffle(laidTowns(S)).slice(0, 3)) {

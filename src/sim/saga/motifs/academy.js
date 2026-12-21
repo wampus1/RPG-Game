@@ -1167,7 +1167,7 @@ function termTurn(th, S, rng) {
         '{a} has decided {b} is their rival, and {b} has noticed. The masters are delighted: it\'s good for the work.',
         'A quarrel in the kitchen: {a} says {b} ruined their sauce on purpose.',
       ], { a: fullName(a), b: fullName(b) }));
-      if (rng.chance(0.4)) S.split(th, 'rivalry', { cast: { a: R.rec(a.sid, a.idx), b: R.rec(b.sid, b.idx), town: R.town(th.sid) }, sid: th.sid, vars: { craft: 'study', where: th.vars.name } });
+      if (rng.chance(0.4)) S.split(th, 'rivalry', { cast: { a: R.rec(a.sid, a.idx), b: R.rec(b.sid, b.idx), town: R.town(th.sid) }, sid: th.sid, vars: { craft: 'study', where: th.vars.name, over: 'who\'s the best of the term' } });
       break;
     }
     case 'smitten': {
