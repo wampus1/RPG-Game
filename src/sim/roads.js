@@ -467,6 +467,30 @@ export class Roads {
     return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'east' : 'west') : dz > 0 ? 'south' : 'north';
   }
 
+  // (Round 148) A lot was good when the street was planned: is it still,
+  // now that it's laid? Only what's come since counts against it (its own
+  // street, a new way out of town, mustn't: see gateClear).
+  stillFree(L, r) {
+    const hit = (q, d) => q.x0 <= r.x1 + d && q.x1 >= r.x0 - d && q.z0 <= r.z1 + d && q.z1 >= r.z0 - d;
+    if (L.buildings.some((q) => hit(q, 1)) || L.plots.some((q) => q && hit(q, 0)) || (L.quarters || []).some((q) => hit(q, 1))) return false;
+    const w = this.game.world;
+    const sx = r.door.x - DX[r.door.rot];
+    const sz = r.door.z - DZ[r.door.rot];
+    for (let z = r.z0; z <= r.z1; z++) {
+      for (let x = r.x0; x <= r.x1; x++) {
+        if (L.isRoadTile(x, z)) return false;
+        if (L.inside(x, z)) {
+          const m = L.maskAt(x, z);
+          if (m !== M.FREE && m !== M.YARD) return false;
+        }
+        if ((x === sx && z === sz) || !w.regionAt(x, z)) continue;
+        const id = w.getBlock(x, GROUND, z);
+        if (id !== B.air && !SOFT.has(id)) return false;
+      }
+    }
+    return true;
+  }
+
   // The street is down: remember it, and mark out its lots.
   streetDone(L, p) {
     const e = L.econ;
@@ -475,7 +499,7 @@ export class Roads {
     reachWith(L.settlement, p.road);
     let n = 0;
     for (const lot of p.lots || []) {
-      if (!this.lotOk(L, lot)) {
+      if (!this.stillFree(L, lot)) {
         // (Its sign comes down again.)
         const [sx, sz] = [lot.door.x - DX[lot.door.rot], lot.door.z - DZ[lot.door.rot]];
         const w = this.game.world;

@@ -958,6 +958,8 @@ export class Sim {
     }
     if (npc.visit || rec.visitor) {
       const v = npc.visit || rec.visit;
+      // (Round 148: a messenger brings a letter, and nothing to sell.)
+      if (!v || !v.goods) return null;
       return { store: v.goods, purse: { get: () => v.coins, add: (n) => { v.coins += n; } }, kind: 'general', wants: null };
     }
     // (Round 146) One of a quarter's own traders: their stall's.

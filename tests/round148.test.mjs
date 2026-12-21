@@ -97,6 +97,23 @@ test('there is room to grow: nearly every place can lay streets, out past its ed
   assert.ok(far > 20, 'further than the ground a town was founded on');
 });
 
+test('every lot planned along a street is there to build on once the street\'s laid', () => {
+  const g = makeGame(7, { learned: true });
+  const R = g.sim.roads;
+  let n = 0;
+  for (const s of g.world.ow.settlements.filter((o) => !o.haven && o.condition !== 'abandoned').filter((o, i) => i % 5 === 0)) {
+    const L = g.sim.layoutOf(s.id);
+    R.lookOut(L);
+    const plan = R.planStreet(L, L.lotSize('house_m'));
+    if (!plan) continue;
+    const before = L.plots.length;
+    g.sim.works.finishNow(L, R.startStreet(L, plan));
+    assert.equal(L.plots.length - before, plan.lots.length, s.name);
+    n += plan.lots.length;
+  }
+  assert.ok(n >= 5, `${n} lots`);
+});
+
 test('rough ground is made level, dips and rises both, and whole trees come down', () => {
   const g = world();
   let up = 0;

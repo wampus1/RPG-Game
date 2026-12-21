@@ -163,7 +163,7 @@ export function fade(sim, L, day) {
 // breach is already going).
 export function breachFor(sim, L, type) {
   const works = sim.works;
-  if (!L.walled || works.freePlot(L, type, true) || sim.roads.planStreet(L)) return null;
+  if (!L.walled || works.freePlot(L, type, true) || sim.roads.planStreet(L, L.lotSize(type))) return null;
   if (works.active(L.settlement.id).some((p) => p.kind === 'breach')) return null;
   const br = breachPoint(L, works);
   if (!br || !br.at) return null;
@@ -260,7 +260,7 @@ export function growth(sim, L, day) {
       continue;
     }
     // A walled city with no room left inside breaks through its wall first.
-    if (L.walled && !works.freePlot(L, type, true) && !sim.roads.planStreet(L)) {
+    if (L.walled && !works.freePlot(L, type, true) && !sim.roads.planStreet(L, L.lotSize(type))) {
       const br = breachPoint(L, works);
       if (br && br.at) {
         e.treasury -= 40;
