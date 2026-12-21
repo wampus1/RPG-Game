@@ -11828,7 +11828,7 @@ and what a grown town looks like.
 ### A steadier pace
 
 - **Fewer births, and none in a hungry house** or during a famine. In a
-  60-day test world, cities now go from 20 to 29, where they used to go
+  60-day test world, cities now go from 20 to 27, where they used to go
   to 39 and then begin to fall apart.
 - **A place has to hold its numbers for nine days** before it becomes a
   town or a city. The town board says how long is left.

@@ -116,7 +116,8 @@ test('builders mend damage, enlarge houses and put up new buildings', () => {
   if (!staffed()) {
     // A small village may have nobody to spare, until someone is free.
     assert.equal(L.econ.hands, 'baker', 'the town knows it is short of hands');
-    L.npcs.find((r) => alive(r) && r.age === 'adult' && r.job === 'farmer').job = 'laborer';
+    const free = (j) => L.npcs.find((r) => alive(r) && r.age === 'adult' && !r.away && r.job === j);
+    (free('farmer') || free('researcher') || free('guard')).job = 'laborer';
     L.econ.supplyDay = undefined;
     checkSupply(game.sim, L, game.day);
   }
