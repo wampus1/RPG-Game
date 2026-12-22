@@ -317,6 +317,7 @@ test('the version and its step', () => {
 test('the Leviathan\'s Gut\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(GUT_BOSS_ART).sort(), ['gut_wyrm', 'leviathan_heart']);
   for (const [k, A] of Object.entries(GUT_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);

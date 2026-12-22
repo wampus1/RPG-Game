@@ -350,6 +350,7 @@ test('the mine\'s masters are all painted by hand, every part in place', () => {
   for (const k of names) {
     assert.ok(SPECIES[k], `${k} is a species`);
     const D = FORGE[k];
+    if (D && D.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(D && D.pix, `${k} is painted`);
     const A = MINE_BOSS_ART[k];
     assert.ok(A.body.rows.length, `${k} has a body`);

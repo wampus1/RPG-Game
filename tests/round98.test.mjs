@@ -354,6 +354,7 @@ test('the holdout\'s chiefs are all painted by hand, every part in place', () =>
   for (const k of names) {
     assert.ok(SPECIES[k], `${k} is a species`);
     const D = FORGE[k];
+    if (D && D.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(D && D.pix, `${k} is painted`);
     const A = HOLD_BOSS_ART[k];
     assert.ok(A.body.rows.length, `${k} has a body`);
@@ -363,10 +364,9 @@ test('the holdout\'s chiefs are all painted by hand, every part in place', () =>
     }
   }
   // (What their effects hang on: the weapons in their hands; the hydra's
-  // heads on their necks; the drake's jaw that breathes fire.)
+  // heads on their necks.)
   for (const k of ['warlord', 'twins', 'twin_b', 'poisoner', 'bombard_queen', 'the_wrecker', 'sharktooth']) assert.equal(HOLD_BOSS_ART[k].parts.blade.parent, 'armN', `${k}'s weapon is in its hand`);
   for (let i = 0; i < 3; i++) assert.equal(HOLD_BOSS_ART.lagoon_hydra.parts[`head${i}`].parent, `neck${i}`);
-  assert.equal(HOLD_BOSS_ART.chained_drake.parts.jaw.parent, 'head');
   for (const k of ['war_eagle', 'thunderbird', 'storm_petrel']) assert.ok(HOLD_BOSS_ART[k].parts.wingN && HOLD_BOSS_ART[k].parts.wingF, `${k} has its wings`);
 });
 

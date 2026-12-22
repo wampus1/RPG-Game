@@ -396,6 +396,7 @@ test('the version and its step', () => {
 test('the Tide Grotto\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(GROTTO_BOSS_ART).sort(), ['abyssal_clam', 'coral_colossus', 'tide_mother']);
   for (const [k, A] of Object.entries(GROTTO_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);

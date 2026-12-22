@@ -1,642 +1,588 @@
-// The masters that go on four legs, or fly: each built in space out of its
-// masses, and seen dead level from its left side (see tools/art.mjs's
-// `master`). x is forward, y up from the ground, z its own left.
+// The great beasts among the masters: each one figure on a skeleton (see
+// art/rig/quad.mjs), seen dead level from its left side, and drawn against
+// photographs of the animal it is: how high its joints are, where its
+// weight is, the one line its back makes.
+import { quad } from './rig/quad.mjs';
+import { beat, feathers, skins } from './rig/wings.mjs';
 
 export const file = 'great_beasts';
 export const key = 'GREAT_BEAST_ART';
-export const about = 'The great beasts among the masters, drawn from the side: bodies that stride, and what moves of itself.';
+export const about = 'The great beasts among the masters, every frame of what they do.';
 
-// Four legs: `f` where the front pair's hung ([x, y]), `b` the back; `z` how
-// far out; `r` how thick at the top, the knee and the foot. The far pair's in
-// letter `far`. `bend` is how the knee and the hock lie.
-const legs = (o) => ['fn', 'ff', 'bn', 'bf'].map((n) => {
-  const front = n[0] === 'f';
-  const [x, y] = front ? o.f : o.b;
-  const z = (n[1] === 'n' ? 1 : -1) * o.z;
-  const [r0, r1, r2] = front ? o.r : o.rb || o.r;
-  const dx = n[1] === 'n' ? 0 : o.off ?? 4;
-  const [k, h] = o.bend || [1, -2];
-  const mid = y * (front ? 0.5 : 0.46);
-  const c = n[1] === 'n' ? o.near || 'l' : o.far || 'f';
-  const foot = o.foot || [2.4, 1.6];
+const FACE = { k: '#181420!', r: '#a03848!', t: '#f4ead4!' };
+
+// A stag's rack: a beam that sweeps up and back, its tines all to the front;
+// the far one a tone down. (`k` its size; `leaf` what grows on it.)
+const antlers = (c, far, k, leaf) => [[-1, -3, far], [1, 2.4, c]].map(([s, z, m]) => {
+  const x = s > 0 ? -1 : 2.4;
+  const at = (a, b, r) => `(head,${Math.round((x + a * k) * 10) / 10},${Math.round((3 + b * k) * 10) / 10},${Math.round((z + s * b * 0.08) * 10) / 10},${r})`;
+  const tuft = (a, b, r) => `${leaf} ball ${at(a, b, r).replace(/\)$/, `,${r * 0.8},2)`)} blend=0`;
   return `
-    part ${n}
-    joint ${n}0 (${x + dx},${y},${z}) parent=root
-    joint ${n}1 (${x + dx + (front ? k : h)},${mid},${z}) parent=${n}0
-    joint ${n}2 (${x + dx},${Math.max(r2, foot[1])},${z}) parent=${n}1
-    ${c} limb (${n}0,${r0}) (${n}1,${r1}) (${n}2,${r2})
-    ${n[1] === 'n' ? o.paw || c : o.pawFar || o.paw || c} ball (${n}2,1,${foot[1] - Math.max(r2, foot[1])},0,${foot[0]},${foot[1]},${foot[0]})
-    ${o.claw ? `${o.claw} dot (${n}2,${foot[0] + 0.6},${1 - Math.max(r2, foot[1])},0) size=1x1\n${o.claw} dot (${n}2,${foot[0] - 1.6},${0.8 - Math.max(r2, foot[1])},1) size=1x1` : ''}`;
+    ${m} limb ${at(0, 0, 1.5)} ${at(-4, 8, 1.4)} ${at(-9, 17, 1.2)} ${at(-7, 27, 0.6)} blend=0
+    ${m} limb ${at(-1, 2, 1.2)} ${at(5, 6, 1)} ${at(8, 11, 0.5)} blend=0.5
+    ${m} limb ${at(-5, 10, 1.2)} ${at(1, 14, 1)} ${at(3, 21, 0.5)} blend=0.5
+    ${m} limb ${at(-9, 17, 1.1)} ${at(-15, 20, 0.9)} ${at(-17, 26, 0.5)} blend=0.5
+    ${leaf ? `${tuft(-7, 26, 3)}\n${tuft(-15, 23, 2.8)}\n${tuft(3, 19, 2.4)}\n${leaf} limb ${at(-10, 17, 1.2)} ${at(-11, 11, 0.6)} blend=0\n${leaf} limb ${at(-15, 21, 1.1)} ${at(-16, 15, 0.5)} blend=0` : ''}`;
 }).join('\n');
-// The four steps: opposite legs together, a foot down going back, then up
-// and forward; its back up a little on the odd ones.
-const stride = (s = 3, up = 2.5, also = () => ({})) => [0, 1, 2, 3].map((k) => {
-  const t = {};
-  for (const [n, p] of [['fn', 0], ['bf', 0], ['ff', 2], ['bn', 2]]) {
-    const at = (k + p) % 4;
-    const dx = [s, 0, -s, 0][at];
-    const dy = at === 3 ? up : 0;
-    t[`${n}1.move`] = `(${dx * 0.5 + (at === 3 ? 1 : 0)},${dy * 0.6},0)`;
-    t[`${n}2.move`] = `(${dx * 0.5 - (at === 3 ? 1 : 0)},${dy * 0.4},0)`;
-  }
-  return Object.assign(t, also(k));
-});
-const head = (o) => ({ layer: 'front', role: 'head', z: 6, amp: 1, ...o });
-const jaw = (o) => ({ layer: 'front', role: 'jaw', z: 6.5, amp: 1.2, parent: 'head', ...o });
-const tail = (o) => ({ layer: 'back', role: 'tail', z: -2, amp: 1, phase: 0, depth: 0.2, rate: 1.6, ...o });
-const wing = (o) => ({ role: 'wing', amp: 1, phase: 0, depth: 0.32, rate: 1.4, ...o });
-// An antler from its burr at (x, y, z), sweeping back or up; `t` its tines.
-const antler = (c, x, y, z, o = {}) => {
-  const k = o.k || 1;
-  const r = o.r || 1.1;
-  const p = (a, b, q = 0) => `(${x + a * k},${y + b * k},${z + Math.sign(z || 1) * q},`;
-  return `
-    ${c} limb ${p(0, 0)}${r}) ${p(-3, 6, 1)}${r}) ${p(-5, 12, 2)}${r * 0.9}) ${p(-3, 18, 3)}${r * 0.5}) blend=0
-    ${c} limb ${p(-1.5, 3, 0.5)}${r * 0.9}) ${p(4, 6, 2)}${r * 0.6}) ${p(6, 10, 2)}${r * 0.4}) blend=0
-    ${c} limb ${p(-4, 8, 1)}${r * 0.9}) ${p(1, 12, 2)}${r * 0.6}) ${p(2, 16, 2)}${r * 0.4}) blend=0
-    ${c} limb ${p(-5, 11, 2)}${r * 0.8}) ${p(-10, 15, 3)}${r * 0.4}) blend=0`;
-};
-// The fox's nine tails, each its own way out from the root of them.
-const tails = () => Object.fromEntries([...Array(9)].map((_, i) => {
-  const a = (-20 + i * 14) * Math.PI / 180;
-  const at = (r, bend) => `${(-15 - Math.cos(a + bend) * r).toFixed(1)},${(26 + Math.sin(a + bend) * r).toFixed(1)}`;
-  return [`tail${i}`, tail({ z: -2 - i * 0.01, phase: +(i * 0.7).toFixed(1), hinge: [-15, 26], sculpt: `
-    joint root (-15,26,0)
-    b limb (${at(0, 0)},0,1.6) (${at(9, -0.12)},0,2.6) (${at(19, 0)},0,3.5) (${at(25, 0.1)},0,2.4)
-    w limb (${at(23, 0.06)},0,2.9) (${at(28, 0.16)},0,1.7) (${at(31, 0.24)},0,0.6) blend=1
-  ` })];
-}));
-// A wing of feathers, up and back from its shoulder.
-const feathered = (n, [x, y], layer, z, phase, c, o = {}) => ({ [n]: wing({ layer, z, phase, depth: 0.35, hinge: [x, y], sculpt: `
-  joint root (${x},${y},0)
-  ${[0, 1, 2, 3, 4, 5].map((k) => {
-    // (The first nearly straight up, each after further back.)
-    const a = ((o.from ?? 14) + k * (o.fan ?? 14)) * Math.PI / 180;
-    const L = (o.len || 28) - k * 2.6;
-    const b = [x - 1 - k * 1.4, y + 13 - k * 2.4];
-    const at = (r) => `${(b[0] - Math.sin(a) * r).toFixed(1)},${(b[1] + Math.cos(a) * r).toFixed(1)},${(2 - k * 0.4).toFixed(1)}`;
-    return `${o.tip && k < 4 ? o.tip : c} limb (${at(0)},2) (${at(L * 0.6)},2.1) (${at(L)},0.7) blend=0`;
-  }).join('\n')}
-  ${o.arm || c} limb (${x},${y},3,3) (${x - 2},${y + 7},4,2.8) (${x - 1},${y + 14},4,2) blend=0
-` }) });
-// A wing of skin on long fingers.
-const webbed = (n, [x, y], layer, z, phase, c, bone, k = 1) => {
-  const p = (a, b, q = 0) => `(${x + a * k},${y + b * k},${q}`;
-  return { [n]: wing({ layer, z, phase, depth: 0.3, hinge: [x, y], sculpt: `
-    joint root (${x},${y},0)
-    ${c} sheet ${p(0, 0)}) ${p(-3, 16)}) ${p(-14, 28)}) ${p(-15, 20)}) ${p(-25, 22)}) ${p(-22, 14)}) ${p(-30, 11)}) ${p(-22, 6)}) ${p(-14, 0)})
-    ${bone} limb ${p(0, 0, 1)},2.4) ${p(-3, 16, 1)},1.6) ${p(-14, 28, 1)},0.6) blend=0
-    ${bone} limb ${p(-3, 16, 1)},1.3) ${p(-15, 21, 1)},0.9) ${p(-25, 22, 1)},0.5) blend=0
-    ${bone} limb ${p(-3, 16, 1)},1.3) ${p(-17, 14, 1)},0.9) ${p(-30, 11, 1)},0.5) blend=0
-    ${bone} spikes ${p(-2, 17, 1)},3) dir=(0.4,1,0)
-  ` }) };
-};
+
+// A lock of hair or a hanging tuft: from (x, y) to (x2, y2), bent.
+const lock = (c, j, [x, y], [x2, y2], z, r = 2) => `${c} limb (${j},${x},${y},${z},${r}) (${j},${((x + x2) / 2 - 0.8).toFixed(1)},${((y + y2) / 2).toFixed(1)},${z},${(r * 0.85).toFixed(1)}) (${j},${x2},${y2},${z},0.5) blend=0`;
 
 export default [
-  {
-    master: true,
+  // Off photographs of brown and sloth bears: the hump over the shoulder the
+  // highest of it, the back dipping and up again to a round rump, the head
+  // carried low, and flat feet, the hind heel down.
+  quad({
     name: 'cave_bear',
     about: 'The cave bear: a hill of brown fur, scarred, its claws like picks.',
-    cx: 1,
-    mats: { b: '#6e4c2e:fur', h: '#82603c:fur+1', l: '#604228:fur', f: '#442e1c:fur-1', s: '#a08458', k: '#140c08!', c: '#e8dcb8!', e: '#ffb040!', m: '#5a2420', t: '#f4ecd0!', n: '#241814' },
-    sculpt: `
-      joint root (0,20,0)
-      ${legs({ f: [13, 19], b: [-16, 18], z: 6, r: [6, 4.6, 4], rb: [7, 4.8, 4], foot: [4.6, 2.4], claw: 'c', off: 6 })}
-      part body
-      b ball (-13,22,0,13,12.5,10)
-      b ball (1,22,0,13,11.5,10) blend=5
-      b ball (12,24,0,11.5,13,10) blend=4
-      h ball (10,32,0,9,6.5,6) blend=4
-      b ball (-25,24,0,2.5,2.5,2) blend=2
-      s line (4,30,10) (8,24,10) w=1
-      s line (7,31,10) (11,25,10) w=1
+    cx: 2,
+    on: 'soles',
+    mats: { ...FACE, a: '#8a5c38:fur', c: '#c49a68', d: '#54362a', e: '#ffb830!', n: '#1c1418!', w: '#e4d8bc', s: '#d0a48c!' },
+    hip: [-15, 25], chest: [7, 27], z: 5.6, footY: 2.6, paw: 'd', claw: 'w', clawLen: 2.6, toe: 3.6,
+    spine: { neck: [16, 29.4], head: [24, 28.6], jaw: [27, 26] },
+    thick: { front: [6.8, 5.2, 4.6, 4, 3.5, 2.9], back: [8.8, 5.8, 4.6, 3.1, 3.1, 2.7] },
+    tail: [[-26, 28]], tailArt: 'a ball (tail,1,0,0,2.6,2.6,2.4) blend=1.5',
+    step: 10, lift: 3.4,
+    body: `
+      a limb (hip,-4,0,0,8.4) (hip,1,2,0,10.8) (-3,26,0,11.2) (chest,-2,1,0,12) (chest,3,1.4,0,11) blend=4
+      a limb (chest,-6,8.4,0,5) (chest,0,10,0,5.6) blend=4
+      ${lock('a', 'hip', [5, -7], [3, -13], 4)}
+      ${lock('a', 'chest', [-6, -9], [-8, -14], 4)}
+      ${lock('a', 'chest', [-2, -10], [-3.6, -15], 4)}
+      u line (chest,-5,6,9) (chest,-1,-3,9) w=1
+      s line (chest,-3,8,9) (chest,1,-1,9) w=1
+      s line (chest,0,8.4,9) (chest,4,0,9) w=1
     `,
-    walk: stride(3.5, 2.5),
-    parts: {
-      head: head({ hinge: [18, 29], sculpt: `
-        joint root (18,29,0)
-        b ball (18,28,0,8.5,9,7.5)
-        b ball (26,29,0,7.5,7,6.5) blend=4
-        h limb (30,27,0,4.4) (36,25.5,0,3.4) blend=2
-        h ball (28,33,0,4.5,3,5) blend=3
-        b ball (23,35.5,4.5,2.4,2.6,1.4) mirror blend=1
-        n ball (39,27,0,1.6,1.5,2)
-        k dot (31,30,6) size=3x2
-        e dot (32,30,7) size=1x1
-        t spikes (37,22.5,2,3) (33,22.8,3,2) dir=(0,-1,0)
-        s line (27,34,6) (31,27,6) w=1
-      ` }),
-      jaw: jaw({ hinge: [27, 23.5], sculpt: `
-        joint root (27,23,0)
-        b limb (26,23,0,3.2) (31,21.5,0,2.6) (36,21,0,1.9)
-        m line (30,23.6,2) (36,22.8,1) w=1
-        t dot (35.5,24,1) size=1x2
-        t dot (32,24.4,2) size=1x1
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,5,3,0,9.8) (neck,8.2) (head,-3,0,0,6.8) blend=4
+      a ball (head,0,0.8,0,6.8,6.4,6) blend=2
+      ${lock('a', 'neck', [-1, -6], [-3, -12], 3)}
+      ${lock('a', 'neck', [4, -6], [2, -11], 3)}
+      c limb (head,5,-1,0,3.4) (head,12,-2.6,0,2.5) blend=1.5
+      a limb (head,3,2.4,0,3) (head,10,-0.4,0,1.8) blend=1.5
+      n ball (head,14,-1.4,0,1.6,1.4,1.8) blend=0
+      x ball (head,1,7,-3.6,2.3,2.4,1.4) blend=0
+      a ball (head,-3,6.4,3.6,2.7,2.8,1.4) blend=0.6
+      d dot (head,-3,6.6,6) size=2x2
+      k line (head,3.6,3.4,6) (head,7,2.6,6) w=1
+      e dot (head,5.4,2,7) size=2x1
+      s line (head,3,6,6) (head,6,-1,6) w=1
+    `,
+    jaw: `
+      c limb (jaw,-2,0,0,3) (jaw,4,-1.8,0,2.1) (jaw,7.4,-2,0,1.5) blend=0
+      r line (jaw,3,0.4,2) (jaw,7.4,-0.8,2) w=1
+      t dot (head,11.4,-5,2) size=1x2
+    `,
+    brow: [6, 2], mouth: [9, 0],
+  }),
+  // Off elephants, and the woolly kind as they're reconstructed: a high
+  // domed head, a hump, then a back that falls away to low hips; posts of
+  // legs under a skirt of hair.
+  quad({
     name: 'barrow_mammoth',
     about: 'The mammoth of the barrow: long wool, a high crown, tusks that meet.',
-    cx: 2,
-    mats: { b: '#6e5242:fur', h: '#86684e:fur+1', w: '#543c30:fur', l: '#5e4538:fur', f: '#3e2c26:fur-1', k: '#140c0a!', t: '#e8dcbc', u: '#c0ae88', e: '#80e8ff!', c: '#cabd9a!', p: '#4a342c' },
-    sculpt: `
-      joint root (0,24,0)
-      ${legs({ f: [13, 20], b: [-15, 19], z: 6, r: [6, 5.2, 5], rb: [6.5, 5.2, 5], foot: [5, 2.2], claw: 'c', bend: [0.5, -0.5], off: 6 })}
-      part body
-      b ball (-13,27,0,12,12.5,10)
-      b ball (2,28,0,15,13,11) blend=6
-      h ball (9,37,0,10,7,7) blend=5
-      w ball (-2,19,0,17,6,10) blend=3
-      w limb (-14,15,7,2.6) (-13,10,7,0.8) blend=3
-      w limb (-6,14,7,3) (-5,9,7,0.8) blend=3
-      w limb (2,14,7,3) (3,9.5,7,0.8) blend=3
+    cx: 3,
+    on: 'posts',
+    mats: { ...FACE, a: '#80583f:fur', c: '#a87c58', d: '#5a3a2e', e: '#90f0ff!', w: '#e6d8b4', q: '#a8946c', o: '#c8b088' },
+    hip: [-16, 29], chest: [5, 33], z: 6.6, footY: 3.4, paw: 'd', sock: 'a', toe: 0.8,
+    spine: { neck: [14, 38], head: [20, 42] },
+    thick: { front: [7, 5.6, 5, 4.6, 4.8, 4.4], back: [8.4, 5.6, 5, 4.4, 4.6, 4.2] },
+    step: 8, lift: 3, crouch: 2.5, lunge: 6, lash: 1.4, bob: 0.4,
+    tail: [[-27, 32], [-29, 23]],
+    legArt: (s) => (s === 'l' ? 'o dot (pw_l,4,-2.4,4) (tt_l,3.4,-2.4,4) size=2x1' : ''),
+    body: `
+      a limb (hip,-4,0,0,9) (hip,1,2,0,11) (-4,31,0,12.4) (chest,-1,0.6,0,13.4) (chest,3,2,0,12) blend=4
+      a limb (chest,-7,9,0,6) (chest,-1,12.4,0,6.6) blend=4
+      ${[-19, -15, -11, -7, -3, 1].map((x, i) => lock(i % 2 ? 'a' : 'd', x < -12 ? 'hip' : 'chest', [x < -12 ? x + 16 : x - 5, x < -12 ? -6 : -9], [x < -12 ? x + 14.6 : x - 6.4, (x < -12 ? -14 : -19) - (i % 3)], 5 + (i % 2), 2.6)).join('\n')}
     `,
-    walk: stride(3, 2),
-    parts: {
-      tail0: tail({ hinge: [-24, 31], sculpt: `
-        joint root (-24,31,0)
-        b limb (-24,31,0,1.8) (-27.5,25,0,1.4) (-28,18,0,1.1)
-        w ball (-28,15.5,0,1.8,3,1.5)
-      ` }),
-      head: head({ hinge: [15, 34], sculpt: `
-        joint root (15,34,0)
-        b ball (17,34,0,9,11,8)
-        b ball (22,33,0,7.5,9,7) blend=5
-        h ball (19,44,0,7,6,6) blend=4
-        w spikes (13,47,0,4) (16,49,0,4) (19,49.5,0,3) dir=(-0.5,1,0)
-        w ball (13,33,7.5,5,7,1.6) blend=0
-        b ball (13,34,8.4,3.6,5.4,1) blend=0
-        k dot (25,37,6) size=3x2
-        e dot (26,37,7) size=1x1
-        t limb (26,28,5,2.2) (31,20,6,2.2) (38,17,5,1.7) (43,22,3,1.1) (43,28,2,0.6) blend=0
-        u limb (26,28,-4,2.1) (33,21,-5,2) (40,19,-4,1.5) (45,24,-2,1) blend=0
-      ` }),
-      trunk: { hinge: [28, 30], layer: 'front', role: 'sway', z: 5.9, parent: 'head', depth: 0.25, rate: 1.3, amp: 1.4, sculpt: `
-        joint root (28,30,0)
-        b limb (27,31,0,4.6) (30,22,0,3.6) (30,13,0,2.8) (32,7,0,2.3) (35.5,5.5,0,1.8)
-        p line (31,25,4) (34,25,2) w=1
-        p line (30,20,4) (33,20,2) w=1
-        p line (30,15,3) (33,15,2) w=1
-        p line (30,10,3) (33,10,2) w=1
-      ` },
-    },
-  },
-  {
-    master: true,
+    tailArt: `
+      a limb (tail,2) (tail1,1.2) blend=1
+      d limb (tail1,1.4) (tail1,-0.6,-5,0,0.6) blend=0
+    `,
+    head: `
+      a limb (chest,5,4,0,11) (neck,9.6) blend=4
+      q limb (head,5,-8,-5,2.2) (head,13,-16,-6,2.1) (head,21,-16,-5,1.6) (head,25,-9,-3,0.7) blend=0
+      a limb (head,-1,-3,0,8.6) (head,-0.4,4,0,7.8) (head,-0.8,9.6,0,6.4) blend=3
+      ${lock('d', 'head', [-3.4, 12], [-10, 11.6], 2, 2.6)}
+      ${lock('a', 'head', [-2, 14], [-8.6, 15], 2, 2.2)}
+      a limb (head,5,-3,0,5.2) (head,9,-11,0,4) (head,10,-21,0,3) (head,12.6,-28,0,2.3) (head,17,-29.6,0,1.7) blend=2
+      u line (head,7,-13,5) (head,12.6,-13,4) w=1
+      u line (head,7.6,-17,5) (head,13,-17,4) w=1
+      u line (head,8,-21,5) (head,13,-21,4) w=1
+      u line (head,9,-25,5) (head,13.4,-25,4) w=1
+      a limb (head,-7,1,6.4,4.4) (head,-7.6,-6,7,3.4) blend=0
+      ${lock('a', 'head', [-7, -8], [-8, -14], 7, 2)}
+      ${lock('a', 'head', [1, -9], [-1, -17], 6, 2.4)}
+      k dot (head,5.4,1.6,7) size=2x2
+      e dot (head,6,1.6,8) size=1x1
+      u line (head,3.6,3.6,8) (head,7.4,3,8) w=1
+      w limb (head,3.6,-8,6,2.6) (head,11,-18,8,2.6) (head,20,-19,7,2) (head,25.4,-11,4,0.8) blend=0
+    `,
+    brow: [6, 2], mouth: [13, -26],
+  }),
+  // A wolf's frame, off a standing dog's: cast in plates, so its muscles are
+  // plates' edges, and what shows between them is green.
+  quad({
     name: 'bronze_wolf',
     about: 'The bronze wolf of the catacombs: cast plates over a hollow body, green in the seams.',
-    cx: 3,
-    mats: { b: '#a87430:metal', h: '#cc9a48:metal+1', l: '#96642a:metal', f: '#5e3e1c:metal-1', g: '#3a9a80', a: '#64d0b0!', k: '#1a1008!', e: '#8affe0!', t: '#f0e8cc!', d: '#7a5224:metal' },
-    sculpt: `
-      joint root (0,22,0)
-      ${legs({ f: [14, 20], b: [-16, 20], z: 5, r: [4.6, 2.8, 2.2], rb: [6, 2.8, 2.2], foot: [3, 1.7], claw: 'k', bend: [-1, -5], off: 5 })}
-      part body
-      b ball (-14,23,0,8.5,8,6.5)
-      b limb (-10,23,0,6.6) (2,22.5,0,6.4) blend=4
-      b ball (11,24,0,9.5,10,7.5) blend=3
-      h ball (9,31,0,8,4,5) blend=2
-      d ball (9,24,7,5.5,6.5,1.6) blend=0
-      h ball (-15,25,6,5,5,1.4) blend=0
-      g line (3,30,8) (1,24,8) (3,17,8) w=1
-      g line (-7,28,8) (-8,22,8) (-6,17,8) w=1
-      g line (-2,29,8) (-3,22,8) (-2,17,8) w=1
-      a dot (9,24,9) size=2x2
-      h spikes (2,31,0,3) (-3,31,0,4) (-8,31,0,4) (-13,31,0,3) dir=(-0.6,1,0)
+    cx: -2,
+    mats: { ...FACE, a: '#9c7848', c: '#c8a86c', d: '#54402e', g: '#3c9c80', e: '#a0ffe8!', n: '#24161a!' },
+    hip: [-14, 27], chest: [7, 26], z: 4.2, paw: 'd', sock: 'a', claw: 'c', clawLen: 1.6,
+    spine: { neck: [14, 32], head: [21, 37], jaw: [24, 35] },
+    tail: [[-21, 28], [-28, 24], [-34, 18]],
+    thick: { front: [4.8, 3.1, 2.7, 1.9, 2.1, 1.9], back: [6.2, 3.9, 2.8, 1.8, 2.1, 1.9] },
+    step: 11, lift: 5, meld: 1.5,
+    body: `
+      g limb (hip,-2,0,0,6) (-3,26,0,6) (chest,0,0,0,8) blend=3
+      a limb (hip,-3,1.4,0,5.4) (hip,2,2.2,0,6.6) blend=2
+      a limb (-5.4,28.4,0,5.4) (-4.4,26.6,0,6.4) blend=0
+      a limb (-0.4,28.4,0,6.2) (0,26.4,0,7.4) blend=0
+      a limb (chest,-1,1.4,0,8) (chest,3,1,0,8.4) (chest,6,1.6,0,6.4) blend=0
+      c limb (chest,-6,8,0,2) (chest,4,8.6,0,2.2) blend=1
+      c spikes (hip,-1,8.6,0,2.6) (-5,34,0,2.6) (chest,-6,9,0,3) step=4 dir=(-0.8,1,0)
+      u line (chest,-1,3,9) (chest,5,-1,9) w=1
+      g dot (chest,1,5,9) size=2x2
     `,
-    walk: stride(4.5, 3),
-    parts: {
-      tail0: tail({ hinge: [-21, 27], sculpt: `
-        joint root (-21,27,0)
-        b limb (-21,27,0,2.4) (-28,25,0,3.2) (-34,20,0,3) (-37,14,0,1)
-        g line (-25,28,3) (-26,22,3) w=1
-        g line (-30,26,3) (-31,20,3) w=1
-      ` }),
-      head: head({ hinge: [16, 31], sculpt: `
-        joint root (16,31,0)
-        b limb (14,29,0,7) (21,36,0,5.6) blend=3
-        h spikes (13,37,0,5) (10,33,0,5) (16,41,0,4) dir=(-0.8,0.7,0)
-        b ball (25,38,0,6,5.4,5) blend=3
-        h limb (28,37,0,3.6) (37,35,0,2.4) blend=2
-        h limb (21,42,3,2) (19,49,3.6,0.7) mirror blend=1
-        k dot (28,39.5,5) size=3x2
-        e dot (28.6,39.5,6) size=2x1
-        k dot (39,36,0) size=2x2
-        g line (22,42,5) (23,35,5) w=1
-        t spikes (36,33,1.6,2.5) (32,33.5,2,2) dir=(0,-1,0)
-      ` }),
-      jaw: jaw({ hinge: [26, 34], sculpt: `
-        joint root (26,34,0)
-        d limb (25,33.8,0,2.6) (31,32,0,2) (36,31.4,0,1.4)
-        t dot (35,33.6,1) size=1x2
-        t dot (31,34.4,2) size=1x1
-      ` }),
-    },
-  },
-  {
-    master: true,
+    legArt: (s) => (s === 'l' ? `
+      c limb (sh_l,-3,5,1.6,2.8) (sh_l,-0.6,0,2.4,3.4) blend=0
+      g dot (sh_l,-1.4,2,6) size=2x2
+      c limb (th_l,-3,3,2,3) (th_l,-0.4,-2,3,3.8) blend=0
+      g dot (th_l,-1,0.6,7) size=2x2
+      g line (el_l,-3,-0.6,3) (el_l,3,-0.6,3) w=1
+      g line (kn_l,-3,-1.6,3) (kn_l,4,-0.4,3) w=1
+      g line (hk_l,-2,-0.6,2) (hk_l,2.4,-1,2) w=1` : ''),
+    tailArt: `
+      a limb (tail,2.4) (tail,-4,-1.8,0,3.4) blend=0
+      a limb (tail1,1.6,1,0,3.8) (tail1,-1.6,-1.6,0,3.2) blend=0
+      c limb (tail2,1.6,1.4,0,2.8) (tail2,-3,-3.4,0,0.7) blend=0
+    `,
+    head: `
+      a limb (chest,4,4.4,0,7) (neck,-3,-1.6,0,6.4) blend=0
+      a limb (neck,0,0.6,0,6) (neck,2,2.4,0,5.4) blend=0
+      a limb (neck,4,4,0,5) (head,-2,0,0,4.8) blend=0
+      ${lock('c', 'neck', [-4, 4], [-9, 9], 1, 2.2)}
+      ${lock('c', 'neck', [-1, 6.4], [-5, 12], 1, 2.2)}
+      ${lock('c', 'head', [-4, 4], [-8, 9], 1, 1.8)}
+      a ball (head,0,0.4,0,5,4.6,4.6) blend=1
+      a limb (head,3,0.2,0,2.8) (head,8,-1,0,2) (head,12.6,-1.6,0,1.5) blend=1
+      c limb (head,2,3,1,1.4) (head,11,0.2,1,1) blend=0
+      n ball (head,13.8,-1,0,1.1,1.1,1.2) blend=0
+      x limb (head,0.6,3,-2.4,2.1) (head,-0.6,11,-3.4,0.5) blend=0
+      a limb (head,-1.6,3,2.4,2.2) (head,-3.4,11.4,3.4,0.5) blend=0
+      d line (head,-2,5,5) (head,-3,9,5) w=1
+      k dot (head,3,1.4,5) size=3x2
+      e dot (head,3.8,1.4,6) size=2x1
+      g line (head,-1,-3,5) (head,3,-2.4,5) w=1
+      t dot (head,10.6,-3.4,2) size=1x2
+    `,
+    jaw: `
+      c limb (jaw,-1,0,0,2) (jaw,4,-1.8,0,1.5) (jaw,8,-2.4,0,1) blend=0
+      t dot (jaw,6,-0.4,2) size=1x1
+    `,
+    brow: [4, 1.6], mouth: [8, 0],
+  }),
+  // A gazelle's build gone wrong: the forelegs a third too long, hands at
+  // the ends of them, the hide hanging off the ribs, and for a head only
+  // the skull (a stag's, from its own photographs: long, straight-faced).
+  quad({
     name: 'skinwalker',
     about: 'The skinwalker: a deer\'s skull on something that isn\'t a deer, its hide too big for it.',
-    cx: 0,
-    mats: { b: '#6a5648:fur', h: '#7e6856:fur+1', l: '#58473c:fur', f: '#3a2e28:fur-1', s: '#dcd2b8:planes', q: '#b8ac90', k: '#120c0c!', e: '#ff4030!', a: '#8a7a64', r: '#7a2a24', c: '#c8bc9c!', w: '#9a8a78' },
-    sculpt: `
-      joint root (0,26,0)
-      ${legs({ f: [11, 25], b: [-14, 24], z: 4.5, r: [4, 2, 1.6], rb: [5, 2, 1.6], foot: [2.8, 1.5], claw: 'c', bend: [-2, -6], off: 5 })}
-      part body
-      b ball (-12,26,0,8,7,6)
-      b limb (-10,27,0,5.4) (0,29,0,5) blend=4
-      b ball (9,28,0,9,9,6.5) blend=3
-      h ball (6,36,0,6,4,4) blend=3
-      r line (2,33,6) (1,27,6) (2,23,6) w=1
-      r line (-2,33,6) (-3,28,6) (-2,24,6) w=1
-      r line (-6,32,6) (-7,28,6) (-6,24,6) w=1
-      b limb (10,20,5,2.6) (11,14,5,1) blend=2
-      b limb (-2,24,4,3) (-3,16,4,0.9) blend=2
-      b limb (-7,23,4,3) (-8,17,4,0.9) blend=2
+    cx: 3,
+    mats: { ...FACE, a: '#75604e:fur', c: '#5c483c', d: '#42322e', o: '#dccfae', q: '#a89878', e: '#ff4030!', w: '#d8ccb0', s: '#8c3a34' },
+    hip: [-14, 26], chest: [6, 34], z: 4.2, paw: 'd', sock: 'c', claw: 'w', clawLen: 3.6, toe: 3.4,
+    spine: { neck: [14, 37], neck2: [18, 41], head: [22, 44], jaw: [23, 41.6] },
+    thick: { front: [4.6, 2.8, 2.4, 1.8, 2, 1.6], back: [5.4, 3.2, 2.3, 1.6, 2, 1.6] },
+    front: { elbow: [-0.14, 0.55], wrist: [0.07, 0.2] },
+    stance: { fl: 2, fr: 9, bl: 3, br: -5 },
+    step: 12, lift: 5, lunge: 11, crouch: 5,
+    tail: [[-20, 26], [-22, 20]], tailArt: 'c limb (tail,1.5) (tail1,0.6) blend=0',
+    body: `
+      a limb (hip,-3,0,0,4.6) (hip,2,1.4,0,5.6) (-4,30.6,0,4.8) (chest,-4,-0.6,0,7.6) (chest,1,0,0,8) (chest,5,1,0,5.6) blend=3
+      o limb (chest,-7,7.4,0,1.2) (chest,-9.6,11,0,0.5) blend=0
+      o limb (chest,-2,8.4,0,1.3) (chest,-4.6,12.4,0,0.5) blend=0
+      o limb (-7,35,0,1.2) (-9.6,38,0,0.5) blend=0
+      o limb (hip,-1,7,0,1.1) (hip,-3.4,9.6,0,0.5) blend=0
+      ${lock('a', 'chest', [-6, -5], [-9, -14], 4)}
+      ${lock('c', 'chest', [-9, -5], [-13, -12], 3.4)}
+      ${lock('a', 'chest', [-1, -6], [-3, -15], 4)}
+      u line (chest,-6,4,7) (chest,-5,-4,7) w=1
+      u line (chest,-3,4.6,7) (chest,-2,-5,7) w=1
+      u line (chest,0,4.6,7) (chest,1,-5,7) w=1
+      s line (chest,-7,1,7) (chest,-5,-2,7) w=1
     `,
-    walk: stride(4.5, 3.5),
-    parts: {
-      tail0: tail({ hinge: [-19, 29], sculpt: `
-        joint root (-19,29,0)
-        b limb (-19,29,0,1.8) (-25,26,0,1.4) (-29,20,0,0.8)
-      ` }),
-      head: head({ hinge: [13, 32], sculpt: `
-        joint root (13,32,0)
-        b limb (12,30,0,6) (19,35,0,4.4) (23,39,0,4) blend=3
-        b limb (16,28,3,2.4) (17,21,3,0.8) blend=2
-        b limb (20,31,3,2) (21,25,3,0.7) blend=2
-        s ball (26,41,0,5,4.4,4) blend=1
-        s limb (28,40,0,3) (38,36,0,1.8) blend=1
-        q limb (26,36.5,0,1.4) (36,33.6,0,1) blend=0
-        k dot (28,41,4) size=3x3
-        e dot (28.6,41,5) size=1x1
-        k line (34,38,2) (37,37,1) w=1
-        k line (29,36.8,3) (37,34.8,2) w=1
-        ${antler('a', 23, 44, 2.5)}
-        ${antler('a', 22, 44, -2.5, { k: 0.9 })}
-      ` }),
-    },
-  },
-  {
-    master: true,
-    name: 'nine_tailed_fox',
-    about: 'The nine-tailed fox: narrow and red, its tails a fan behind it.',
-    cx: 1,
-    mats: { b: '#dc6424:fur', h: '#f08038:fur+1', l: '#3a2224:fur+1', f: '#241618:fur', w: '#f6ecdc:fur', k: '#1a0e10!', e: '#ffe060!', p: '#8a3a4a', t: '#ffffff!' },
-    sculpt: `
-      joint root (0,20,0)
-      ${legs({ f: [12, 19], b: [-13, 19], z: 4, r: [3.6, 2, 1.7], rb: [4.6, 2, 1.7], foot: [2.6, 1.4], bend: [-0.5, -5], off: 4.5 })}
-      part body
-      b ball (-11,22,0,7.5,7.5,6)
-      b ball (-13,19,4,5,6,3) blend=2
-      b limb (-8,22,0,5.6) (3,21.5,0,5.2) blend=4
-      b ball (10,22.5,0,7.5,8,6) blend=3
-      b ball (12,18,3,3.6,5,3) blend=2
-      w ball (15,21,0,4.4,7,4.6) blend=2
-      h limb (6,28,0,3) (-10,27.5,0,3) blend=4
+    head: `
+      a limb (chest,4,3,0,6) (neck,4) (neck2,3) blend=3
+      ${lock('c', 'neck', [-2, 2], [-7, -3], 2.4)}
+      ${lock('a', 'neck2', [-2, 0], [-6, -6], 3)}
+      ${antlers('o', 'q', 0.8)}
+      o ball (head,0,0.4,0,4.4,4,3.6) blend=0
+      o limb (head,2.4,0,0,3) (head,9,-3.4,0,2) (head,13.6,-6,0,1.3) blend=1.5
+      q line (head,5,-2.4,3) (head,13,-7,2) w=1
+      k dot (head,10.4,-3.4,3) size=2x1
+      k dot (head,2,0.4,5) size=3x3
+      e dot (head,2.4,0.4,6) size=1x1
     `,
-    walk: stride(4.5, 3),
-    parts: {
-      ...tails(),
-      head: head({ hinge: [14, 28], sculpt: `
-        joint root (14,28,0)
-        b limb (13,26,0,5.6) (18,32,0,4.6) blend=3
-        w ball (18.5,27,0,3.6,5,4) blend=2
-        b ball (22,35,0,6,5.4,5.4) blend=2
-        w ball (24,32.5,3.4,4,2.4,2.4) blend=1
-        b limb (26,34.4,0,3) (34.5,32.4,0,1.5) blend=1
-        w limb (27,32.4,0,1.8) (33,31.2,0,1.1) blend=0
-        b limb (19.5,38,3.4,2.6) (17.5,46,4,0.7) blend=1
-        b limb (21,38,-3,2.6) (20,46,-3.4,0.7) blend=1
-        l limb (18.4,43,4.2,1) (17.5,46.5,4.2,0.7) blend=0
-        k dot (35.6,33,0) size=2x2
-        k dot (25,36,5) size=3x2
-        e dot (25.6,36,6) size=1x1
-        p line (28,37.5,4) (21,40,5) w=1
-      ` }),
-      jaw: jaw({ hinge: [24, 31], sculpt: `
-        joint root (24,31,0)
-        w limb (24,30.6,0,1.9) (29,29.6,0,1.4) (32.5,29.4,0,1)
-        t dot (31.5,30.8,1) size=1x1
-      ` }),
-    },
-  },
-  {
-    master: true,
+    jaw: `
+      q limb (jaw,-1,0,0,1.5) (jaw,5,-3.6,0,1.2) (jaw,10,-6.4,0,0.7) blend=0
+      t dot (jaw,8,-4,2) (jaw,6,-3,2) size=1x1
+    `,
+    brow: [3, 1], mouth: [8, -4],
+  }),
+  (() => {
+    // Its nine tails: a fan, each its own curve, waving one after another.
+    const T = Array.from({ length: 9 }, (_, i) => ({ a: 92 + i * 12.5, l: 33 - Math.abs(i - 3) * 1.6, z: [0, -3, 3, -5, 1, 5, -2, 4, 0][i] }));
+    const joints = T.map((t, i) => {
+      const r = (d) => (t.a + d) * Math.PI / 180;
+      const p = (d, l) => `${(-19 + Math.cos(r(d)) * l).toFixed(1)},${(27 + Math.sin(r(d)) * l).toFixed(1)},${t.z}`;
+      return `joint t${i} (-19,27,${t.z}) parent=hip\njoint t${i}b (${p(10, t.l * 0.55)}) parent=t${i}\njoint t${i}c (${p(-2, t.l)}) parent=t${i}b`;
+    });
+    const wave = (t, k = 1) => Object.fromEntries(T.flatMap((_, i) => [[`t${i}`, Math.round(Math.sin(t * 6.28 - i * 0.7) * 5 * k)], [`t${i}b`, Math.round(Math.sin(t * 6.28 - i * 0.7 - 1) * 9 * k)]]));
+    const end = (i, l) => `${(Math.cos(T[i].a * Math.PI / 180) * l).toFixed(1)},${(Math.sin(T[i].a * Math.PI / 180) * l).toFixed(1)}`;
+    // Off foxes: finer than a dog in the leg, the muzzle a wedge, the ears
+    // big; black stockings.
+    return quad({
+      name: 'nine_tailed_fox',
+      about: 'The nine-tailed fox: narrow and red, its tails a fan behind it.',
+      cx: -5,
+      mats: { ...FACE, a: '#d8682e:fur', c: '#f2e2cc', d: '#46242e', e: '#ffe060!', n: '#201018!', f: 'a-1' },
+      hip: [-14, 26], chest: [5, 25], z: 3.4,
+      spine: { neck: [11, 31], head: [17, 36], jaw: [19, 34.4] },
+      thick: { front: [3.8, 2.5, 2, 1.4, 1.7, 1.5], back: [5.2, 3.2, 2.2, 1.4, 1.7, 1.5] },
+      paw: 'd', sock: 'd', step: 10, lift: 5,
+      body: `
+        ${joints.join('\n')}
+        ${T.map((_, i) => i).sort((p, q) => T[p].z - T[q].z).map((i) => `${T[i].z < 0 ? 'f' : 'a'} limb (t${i},1.5) (t${i}b,4) (t${i}c,3) blend=0\nc limb (t${i}c,3) (t${i}c,${end(i, 5.4)},0,0.7) blend=0`).join('\n')}
+        a limb (hip,-3,0.4,0,4.8) (hip,2,1.2,0,5.8) (-4,26,0,5.6) (chest,-3,0.6,0,6.8) (chest,2,0.6,0,7) (chest,5,1.4,0,5.2) blend=3
+        c limb (chest,-1,-5,0,2.4) (chest,6,-2,0,3.4) blend=2
+      `,
+      head: `
+        a limb (chest,3,4,0,6) (neck,-0.6,-0.4,0,4.8) (head,-2,-0.6,0,3.8) blend=3
+        c limb (chest,8,0,0,3.4) (neck,2.6,-2.4,0,2.8) (head,0,-2.8,0,2) blend=2
+        ${lock('c', 'chest', [9, -1], [7, -8], 1.6, 2.2)}
+        ${lock('c', 'chest', [5.4, -3], [4, -9.4], 2, 2)}
+        a ball (head,0,0.4,0,4.6,4,4) blend=1.5
+        a limb (head,2.6,0,0,2.5) (head,7,-1.2,0,1.6) (head,11.4,-2.2,0,0.9) blend=1.5
+        c limb (head,0,-2.2,2.4,2) (head,8,-2.6,1,0.9) blend=0.5
+        n ball (head,12,-1.8,0,1,0.9,1) blend=0
+        f limb (head,1,2.6,-2.4,2.1) (head,0.6,10.6,-3.2,0.5) blend=0
+        a limb (head,-1.4,2.6,2.4,2.3) (head,-3,11.4,3.2,0.5) blend=0.5
+        d line (head,-2.4,7,5) (head,-3,10,5) w=1
+        k line (head,2.4,1.6,5) (head,5.4,0.4,5) w=1
+        e dot (head,3.6,0.8,6) size=2x1
+      `,
+      jaw: `
+        c limb (jaw,-1,0,0,1.6) (jaw,4,-1.6,0,1.1) (jaw,7.2,-2.2,0,0.7) blend=0
+        r line (jaw,3,0,2) (jaw,6.4,-1,2) w=1
+      `,
+      walk: (t) => wave(t),
+      idle: (t) => wave(t),
+      wind: (k) => wave(0.2, 1 + k),
+      strike: (i) => wave(0.3 + i * 0.2, 2),
+      roar: (i) => wave(i * 0.25, 2.4),
+      hurt: () => wave(0.6, 2.4),
+      brow: [4, 1], mouth: [7, 0],
+      marks: { tail: ['t3c'] },
+    });
+  })(),
+  // Off lions, a cougar and a tiger: long in the back and low to the ground,
+  // heavy forelegs, broad soft paws, a square muzzle; the mane in locks.
+  quad({
     name: 'mirage_lion',
     about: 'The mirage lion: gold, winged, a mane like the sun coming up.',
-    cx: 1,
-    mats: { b: '#d8a03c:fur', h: '#ecbc5c:fur+1', l: '#cc9434:fur', f: '#8a5c22:fur', m: '#a8602a:fur', n: '#c87a34:fur+1', k: '#1e120c!', e: '#a0f0ff!', t: '#fff8e4!', w: '#f4ead0', v: '#d8c090', y: '#ffe89a!', p: '#5a3018' },
-    sculpt: `
-      joint root (0,22,0)
-      ${legs({ f: [13, 21], b: [-15, 21], z: 5, r: [5, 3.2, 3], rb: [6.4, 3, 2.8], foot: [3.9, 2], claw: 't', bend: [0, -4.5], off: 5 })}
-      part body
-      b ball (-13,23.5,0,8.5,8.5,7)
-      b limb (-10,23,0,7) (2,22.5,0,7) blend=4
-      b ball (10,24,0,9,9.5,8) blend=3
-      h limb (8,31.5,0,3) (-12,30,0,3) blend=4
-      m ball (12,19,0,5,7,6) blend=2
+    cx: -2,
+    mats: { ...FACE, a: '#d09a4c:fur', c: '#ecd0a0', m: '#a4502c', d: 'm-1', f: 'm+0.8', e: '#a0f0ff!', w: '#f0e4cc', q: '#b89c7c', o: '#dcae68', n: '#4a2018!' },
+    hip: [-15, 25], chest: [6, 25], z: 5, footY: 2.1, paw: 'c', sock: 'a', toe: 2.8,
+    spine: { neck: [13, 29], head: [20, 32], jaw: [23, 29.6] },
+    thick: { front: [5.6, 4.2, 3.6, 2.8, 2.8, 2.4], back: [7, 4.6, 3.4, 2.3, 2.7, 2.3] },
+    step: 11, lift: 4,
+    tail: [[-22, 26], [-29, 20], [-37, 20], [-42, 27]],
+    body: `
+      a limb (hip,-3,0,0,6.4) (hip,2,1,0,7.6) (-4,24.6,0,7.6) (chest,-3,0.4,0,8.8) (chest,2,0.6,0,9) blend=4
+      c limb (-9,19.4,0,2.4) (chest,-4,-6.6,0,3) blend=2
     `,
-    walk: stride(4.5, 2.8),
-    parts: {
-      ...feathered('wingF', [4, 32], 'back', -2, 0.5, 'v'),
-      tail: tail({ z: -1, depth: 0.25, rate: 1.2, hinge: [-20, 27], sculpt: `
-        joint root (-20,27,0)
-        b limb (-20,27,0,1.7) (-26,22,0,1.3) (-27,13,0,1.2) (-31,9,0,1.2)
-        m ball (-33,9,0,3.4,2.8,2.4)
-      ` }),
-      head: head({ hinge: [14, 28], sculpt: `
-        joint root (14,28,0)
-        m ball (15,31,0,10,12,8)
-        n ball (17,33,3,8,10,6) blend=1
-        m spikes (8,40,2,4) (13,43,2,4) (18,44.5,2,4) dir=(-0.5,1,0)
-        m spikes (5,33,2,4) (5,27,2,4) (8,21,2,4) dir=(-1,-0.2,0)
-        b ball (24,33,0,6.4,6.4,5.6) blend=1
-        h limb (27,32,0,3.8) (32,30.6,0,3) blend=1
-        b ball (20,39.6,5,2.2,2.4,1.4) blend=0
-        k dot (34.6,32.4,0) size=2x2
-        p dot (33,30,2) size=2x1
-        k dot (27,35,5) size=3x2
-        e dot (27.6,35,6) size=1x1
-        y dot (22,41,4) size=1x1
-        t spikes (32,28.6,2,2.4) dir=(0,-1,0)
-      ` }),
-      jaw: jaw({ hinge: [25, 28.6], sculpt: `
-        joint root (25,28.6,0)
-        h limb (25,28.4,0,2.6) (30.5,27,0,2)
-        m ball (28,24.6,0,2.6,3,2) blend=1
-        t dot (31,28.6,1) size=1x1
-      ` }),
-      ...feathered('wingN', [6, 31], 'front', 5, 0, 'w'),
-    },
-  },
-  {
-    master: true,
+    tailArt: `
+      a limb (tail,2) (tail1,1.6) (tail2,1.4) (tail3,1.2) blend=1
+      m limb (tail3,0,-1,0,1.6) (tail3,0,2.4,0,2.6) (tail3,2,7,0,0.6) blend=0
+    `,
+    head: `
+      d limb (chest,3,2,0,9) (neck,1,0,0,9.4) blend=3
+      ${lock('d', 'chest', [-1, 7], [-7, 6], 3, 3)}
+      ${lock('d', 'chest', [-1, 2], [-6.6, -1], 4, 3)}
+      ${lock('d', 'chest', [1, -3], [-3, -8], 4, 3)}
+      ${lock('d', 'chest', [5, -5], [2.6, -11.6], 4, 3)}
+      ${lock('d', 'neck', [-3, 7], [-8, 10.6], 2, 3)}
+      ${lock('d', 'neck', [1, 9], [-3, 14], 2, 3)}
+      m limb (neck,2,-3,2,7) (neck,3,3,2,7) blend=3
+      ${lock('m', 'neck', [-1, 5], [-7, 6], 5, 2.8)}
+      ${lock('m', 'neck', [-2, 1], [-7.6, -1], 6, 2.8)}
+      ${lock('m', 'neck', [-1, -4], [-5, -9], 6, 2.8)}
+      ${lock('m', 'neck', [3, -7], [0.6, -13], 6, 2.8)}
+      ${lock('m', 'neck', [7, -8], [6.4, -13.6], 5, 2.4)}
+      ${lock('m', 'neck', [4, 8], [1, 13.4], 4, 2.6)}
+      f limb (head,-4,-4,3.4,3) (head,-4,3,3.4,3) blend=2
+      ${lock('f', 'head', [-3, 4], [-6.4, 8], 5, 2.2)}
+      ${lock('f', 'head', [-4, 0], [-9, 0], 6, 2.2)}
+      ${lock('f', 'head', [-3.6, -4], [-7.4, -8], 6, 2.2)}
+      a ball (head,0.6,0.4,0,5,5,4.8) blend=0
+      a limb (head,3.4,1.4,0,3.2) (head,9.4,0,0,2.4) blend=1.5
+      c limb (head,6,-2.4,0,2.8) (head,10,-2.4,0,2.3) blend=0.8
+      n ball (head,12,-0.2,0,1.2,1.1,1.6) blend=0
+      a ball (head,-2.4,5.4,3.6,2,2.2,1.3) blend=0
+      k line (head,2.6,2.6,6) (head,6,1.8,6) w=1
+      e dot (head,4.4,1.4,7) size=2x1
+      t dot (head,10,-4.6,2) size=1x2
+    `,
+    jaw: `
+      c limb (jaw,-1,0,0,2.6) (jaw,5,-1.4,0,1.9) blend=0
+      ${lock('m', 'jaw', [3, -2], [2, -7.6], 1.4, 2)}
+      r line (jaw,2,0.8,2) (jaw,6,0,2) w=1
+    `,
+    over: feathers({ on: 'chest', x: -2, y: 31, near: 'w', far: 'q', tip: 'o', arm: 'c', armFar: 'q', elbow: [-6, 7], hand: [-7, 17], len: 25, from: 126, fan: 70, n: 7 }),
+    ...beat,
+    brow: [5, 1], mouth: [6, 0],
+    marks: { wing: ['wing2'] },
+  }),
+  // Off moles: no neck, a loaf of velvet on hands; the hand is a spade set
+  // sideways, nearly as wide as the head; the hind feet are nothing much.
+  quad({
     name: 'mole_king',
     about: 'The mole king: velvet black, hands like shovels, a crown he found.',
-    cx: 1,
-    mats: { b: '#3c3640:fur', h: '#544c5a:fur+1', l: '#463e4a:fur', f: '#28222c:fur', p: '#e8a0a0', c: '#f4e8d0!', y: '#e8b830:metal+1', r: '#e04050!', k: '#100c12!', n: '#f0a8a8' },
-    sculpt: `
-      joint root (0,16,0)
-      ${legs({ f: [12, 13], b: [-16, 12], z: 7, r: [5, 4, 3], rb: [5, 3.4, 2.6], foot: [4, 1.9], paw: 'p', claw: 'c', off: 5, bend: [2, -1] })}
-      part body
-      b ball (-12,16,0,14.5,14,11)
-      b ball (6,16.5,0,14,13,10.5) blend=6
-      h limb (10,26,0,4) (-12,27,0,5) blend=5
-      p ball (16,4.4,9,6,4.4,2.6) blend=1
-      c spikes (20,6,10,5) (21,4,10,5) (20,2,10,5) dir=(1,-0.25,0)
+    cx: 3,
+    on: 'soles',
+    mats: { ...FACE, a: '#585068:fur', c: '#d89890', p: '#dc9c94', w: '#f0e4cc', y: '#dcaa38', n: '#e87c84', q: '#e04050!', e: '#ffffff!' },
+    hip: [-14, 16], chest: [6, 17], z: 6.6, footY: 2.6, paw: 'p', sock: 'a', claw: 'w', clawLen: 4, toe: 3.4, toeBack: 2.6,
+    spine: { neck: [13, 18], head: [19, 17.4], jaw: [21, 15] },
+    thick: { front: [6.4, 5, 4.4, 3.8, 4.4, 3.4], back: [6.6, 4, 3, 2.2, 2.1, 1.7] },
+    stance: { fl: 1, fr: 9, bl: 0, br: -5 },
+    step: 8, lift: 3, crouch: 2, lunge: 7,
+    tail: [[-25, 16], [-31, 18]], tailArt: 'p limb (tail,1.5) (tail1,0.6) blend=0',
+    body: `
+      a limb (hip,-3,0.6,0,9) (hip,2,2.4,0,11.4) (-4,19.4,0,12.4) (chest,-2,2,0,12) (chest,3,1.4,0,10.6) blend=4
     `,
-    walk: stride(3, 2),
-    parts: {
-      tail0: tail({ hinge: [-25, 18], sculpt: `
-        joint root (-25,18,0)
-        p limb (-25,18,0,1.6) (-30,15,0,1.2) (-33,11,0,0.8)
-      ` }),
-      head: head({ hinge: [15, 18], sculpt: `
-        joint root (15,18,0)
-        b ball (16,18,0,9,9.5,8)
-        b limb (22,17,0,6) (31,14.6,0,3) blend=3
-        n limb (32,14.4,0,2.4) (37,14,0,2) blend=1
-        n spikes (38,15,0,3) dir=(1,0.8,0)
-        n spikes (38,14,0,3) dir=(1,0,0)
-        n spikes (38,13,0,3) dir=(1,-0.8,0)
-        k dot (24,20,5) size=2x1
-        c dot (29,12.6,3) size=1x2
-        c dot (31,12.4,3) size=1x2
-        y ball (15,27.4,0,6,1.8,5.4) blend=0
-        y spikes (10,28,2,5) (13,28.6,3,5) (17,28.6,3,5) (20,28,2,5) dir=(0,1,0)
-        r dot (15,27.6,6) size=2x1
-        h line (28,17,4) (33,20,5) w=1
-        h line (28,15,4) (33,10,5) w=1
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,4,1.4,0,10) (neck,-1,0,0,8) (head,-2,0,0,6) (head,3,-0.2,0,4) (head,9,-1,0,2.2) blend=3
+      n ball (head,11.6,-0.8,0,2.2,1.9,2) blend=0
+      k dot (head,2,2.6,5) size=2x2
+      e dot (head,2.4,2.8,6) size=1x1
+      p limb (head,3,-2.6,3,1.4) (head,8,-2.6,1.6,1) blend=0.5
+      y limb (head,-6.4,7.4,0,2) (head,-6.4,8.6,0,2.4) blend=0
+      y limb (head,-6,8,3.4,1.5) (head,-1,6.6,3.8,1.5) (head,3.4,5.2,2.6,1.5) blend=0
+      y limb (head,-6,8.6,2.6,1.4) (head,-7.6,14.6,2.6,0.6) blend=0
+      y limb (head,-1.2,7.4,3,1.5) (head,-0.6,14,3,0.6) blend=0
+      y limb (head,3,6,2.4,1.4) (head,5,11.6,2.4,0.6) blend=0
+      q dot (head,-1,7,6) size=2x2
+      t dot (head,8.6,-3.8,2) size=1x2
+    `,
+    jaw: `
+      p limb (jaw,-1,0,0,1.8) (jaw,5,-1,0,1.1) blend=0
+      r line (jaw,2,0.6,2) (jaw,5,0,2) w=1
+    `,
+    brow: [4, 2], mouth: [7, 0],
+  }),
+  // The same beast an age older, off naked mole rats and the star-nosed
+  // kind: its skin in rolls at the neck and flank, loose at the belly.
+  quad({
     name: 'first_digger',
     about: 'The first digger: older than any warren, blind, bald and wrinkled, a star of flesh for a nose.',
-    cx: 0,
-    mats: { b: '#c08c84:folds', h: '#d4a49a:folds+1', l: '#ac7a74', f: '#74504e', p: '#e06a78', q: '#f08a98!', c: '#f0e4c8', d: '#8e605c!', t: '#fff4d8!', g: '#8a8a5a:fur', k: '#2a1416!' },
-    sculpt: `
-      joint root (0,16,0)
-      ${legs({ f: [13, 13], b: [-17, 13], z: 7, r: [5, 4, 3], rb: [5.6, 3.6, 2.8], foot: [4.4, 1.9], claw: 'c', off: 5, bend: [2, -1.5] })}
-      part body
-      b ball (-13,16,0,14,12,10)
-      b ball (5,17.5,0,14,12.5,10) blend=6
-      h limb (12,27,0,4) (0,29,0,4.4) (-14,26.5,0,4) blend=5
-      d line (6,28,8) (4,20,10) (6,12,9) w=1
-      d line (-1,29,8) (-3,20,10) (-1,11,9) w=1
-      d line (-8,28,8) (-10,20,10) (-8,11,9) w=1
-      g spikes (8,30,0,3) (3,32,0,4) (-2,32.6,0,3) (-8,31,0,4) (-14,29.6,0,3) dir=(-0.6,1,0)
-      b ball (17,5,9,6.4,4.6,2.8) blend=1
-      c limb (21,7,10,1.6) (28,4,10,0.6) blend=0
-      c limb (21,4.6,10.6,1.6) (28,1.6,10,0.6) blend=0
-      c limb (20,2.6,10,1.5) (25,0.6,10,0.6) blend=0
+    cx: 3,
+    on: 'soles',
+    mats: { ...FACE, a: '#c08a80', c: '#dcaea0', p: '#d49a8c', w: '#ecdcb8', n: '#e0606e', q: '#ff98a0!', g: '#6e7c48' },
+    hip: [-15, 21], chest: [6, 24], z: 6.8, footY: 2.9, paw: 'p', sock: 'a', claw: 'w', clawLen: 5.4, toe: 3.8, toeBack: 3,
+    spine: { neck: [14, 25], head: [21, 24], jaw: [22.6, 20.8] },
+    thick: { front: [7, 5.4, 4.8, 4, 4.6, 3.4], back: [7.6, 4.8, 3.4, 2.5, 2.4, 1.9] },
+    stance: { fl: 1, fr: 10, bl: 1, br: -5 },
+    step: 9, lift: 3.4, crouch: 3, lunge: 8,
+    tail: [[-26, 21], [-33, 16], [-40, 15]], tailArt: 'p limb (tail,2.2) (tail1,1.5) (tail2,0.6) blend=1',
+    body: `
+      a limb (hip,-3,0,0,9) (hip,2,2.4,0,11.4) (-4,24.4,0,12.4) (chest,-1,1,0,12.6) (chest,3,1.4,0,11.6) blend=4
+      u line (-10,32,8) (-8,24,11) (-10,15,9) w=1
+      u line (-5,35,7) (-3,26,12) (-5,15,10) w=1
+      u line (chest,-6,12,6) (chest,-4,3,12) (chest,-6,-7,10) w=1
+      g limb (chest,-5,12.6,0,1.6) (chest,1,12.6,0,1.4) blend=0
+      g limb (-8,35,1,1.6) (-3,36.6,1,1.4) blend=0
     `,
-    walk: stride(3, 2),
-    parts: {
-      tail: tail({ z: -1, rate: 1.2, hinge: [-26, 18], sculpt: `
-        joint root (-26,18,0)
-        b limb (-26,18,0,2) (-31,13,0,1.4) (-36,11,0,0.8)
-      ` }),
-      head: head({ hinge: [16, 19], sculpt: `
-        joint root (16,19,0)
-        b ball (17,19,0,8.6,8.6,7.6)
-        h limb (22,19,0,6) (31,17.6,0,4) blend=3
-        d line (15,27,5) (14,20,8) w=1
-        d line (19,26.5,5) (18,19,8) w=1
-        d line (23,24,5) (23,20,7) w=1
-        p ball (34.6,17.8,0,2,3,3) blend=1
-        q spikes (35,20.4,1,4) dir=(0.6,1,0)
-        q spikes (35.6,19,1,4) dir=(1,0.5,0)
-        q spikes (36,17.6,1,4) dir=(1,-0.1,0)
-        q spikes (35.4,15.6,1,4) dir=(0.8,-0.8,0)
-        q spikes (34.4,21,1,4) dir=(-0.1,1,0)
-        d line (26,21,6) (29,21,5) w=1
-        t spikes (33,14.4,1.6,4) (31,14.4,2,4) dir=(0.2,-1,0)
-      ` }),
-      jaw: jaw({ hinge: [25, 14.6], sculpt: `
-        joint root (25,14.6,0)
-        b limb (24,14.4,0,2.8) (31,12,0,1.8)
-        t spikes (32,13,1,3) dir=(0.2,1,0)
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,5,1.4,0,10.4) (neck,8.6) blend=4
+      a limb (neck,3,0,0,8) (head,-1,0,0,7) (head,4,-0.4,0,5) (head,9,-1,0,3.4) blend=2
+      u line (neck,-2,8,3) (neck,-1,0,9) (neck,-3,-8,5) w=1
+      u line (neck,2,8,3) (neck,3.4,0,9) (neck,1,-8,5) w=1
+      u line (head,-2,6.4,3) (head,-0.6,0,8) (head,-2,-6,4) w=1
+      u line (head,1.6,2.6,7) (head,5,1.6,7) w=1
+      n ball (head,11.6,-0.8,0,2.6,2.6,2.6) blend=0
+      n limb (head,12,0.6,1,1.3) (head,13.6,5,2,1) (head,16.4,8,2,0.5) blend=0
+      n limb (head,13,0.4,2,1.3) (head,17,2.6,3,1) (head,20.4,3,3,0.5) blend=0
+      n limb (head,13,-1.4,2,1.3) (head,17.4,-2.6,3,1) (head,20.4,-2,3,0.5) blend=0
+      n limb (head,12,-2.4,1,1.3) (head,14,-6.4,2,1) (head,17,-8.4,2,0.5) blend=0
+      q dot (head,12.6,0,4) size=2x2
+    `,
+    jaw: `
+      c limb (jaw,-2,0,0,2.6) (jaw,5.6,-1.6,0,1.7) blend=0
+      t dot (jaw,3,1.6,2) (jaw,6,0.8,2) size=1x2
+      r line (jaw,2,0.8,3) (jaw,6,0.2,3) w=1
+    `,
+    brow: [3, 3], mouth: [7, 0],
+  }),
+  // Off gazelles and impala: the barrel small and high, tucked up behind;
+  // the neck set on steep; the legs two fifths of it, all bone below.
+  quad({
     name: 'white_hart',
     about: 'The white hart: slender, snow white, its antlers gold.',
-    cx: 0,
-    mats: { b: '#dce0ec:fur', h: '#f6f8ff:fur+1', l: '#ccd2e2', f: '#98a0ba', k: '#202436!', e: '#8ad0ff!', a: '#e0b040:metal+1', g: '#b88428:metal', o: '#5a6078', n: '#6a7090' },
-    sculpt: `
-      joint root (0,26,0)
-      ${legs({ f: [10, 25], b: [-13, 25], z: 4, r: [4, 1.9, 1.4], rb: [5.4, 2, 1.4], foot: [2, 1.6], paw: 'o', bend: [0, -5], off: 5 })}
-      part body
-      b ball (-11,27,0,8,7.5,6)
-      b limb (-8,27,0,6.2) (2,26.5,0,6) blend=4
-      b ball (8,28,0,8,8.4,6.4) blend=3
-      h limb (8,34.5,0,3) (-11,33,0,3) blend=4
-      h ball (12,24,0,4,5,4.6) blend=2
+    cx: 1,
+    on: 'hooves',
+    mats: { ...FACE, a: '#cdd6ea', c: '#f0f2fa', e: '#4aa8e8!', o: '#5a6484', n: '#3c4260!', y: '#dca838', q: 'y-1' },
+    hip: [-13, 34], chest: [6, 33], z: 3.4, footY: 1.6, paw: 'o', toe: 1, step: 11, lift: 6,
+    spine: { neck: [13, 41], head: [18, 49], jaw: [20, 47] },
+    thick: { front: [4.4, 2.6, 2, 1.3, 1.4, 1.2], back: [6, 3.4, 2.1, 1.4, 1.5, 1.2] },
+    tail: [[-20, 36], [-22, 31]], tailArt: 'c limb (tail,1.6) (tail1,1.8) (tail1,-0.4,-4,0,0.6) blend=1',
+    body: `
+      a limb (hip,-3,0,0,5.6) (hip,2,1,0,6.6) (-3,33.6,0,6.2) (chest,-4,0.4,0,7.4) (chest,2,0.6,0,7.8) (chest,5.4,1.6,0,5.6) blend=3
+      c limb (chest,2,-5,0,3) (chest,7,-1,0,3.4) blend=2
     `,
-    walk: stride(5, 3.5),
-    parts: {
-      tail0: tail({ hinge: [-18, 31], sculpt: `
-        joint root (-18,31,0)
-        h limb (-18,31,0,2) (-22,32,0,2.2) (-24,30,0,1.2)
-      ` }),
-      head: head({ hinge: [11, 33], sculpt: `
-        joint root (11,33,0)
-        b limb (10,31,0,6) (15,38,0,4.4) (18,43,0,3.6) blend=3
-        h ball (14,33,0,4,6,4.4) blend=3
-        b ball (20.5,45,0,4.6,4.2,3.8) blend=2
-        h limb (23,44,0,2.8) (30,41.6,0,1.9) blend=2
-        b limb (16.5,47,3,1.6) (11.5,49,4.6,0.7) blend=1
-        n dot (31,42,0) size=2x2
-        k dot (22,46,4) size=3x2
-        e dot (22.4,46,5) size=1x1
-        ${antler('g', 18, 48, -2.4, { k: 0.95, r: 1 })}
-        ${antler('a', 19, 48, 2.4, { r: 1.1 })}
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,3,4,0,6.4) (neck,-0.6,-1,0,4.2) (head,-2,-1,0,3) blend=3
+      ${lock('c', 'chest', [9, 1], [8, -6], 1.4, 2)}
+      ${lock('c', 'chest', [6, -2], [4.6, -9], 1.8, 2)}
+      ${antlers('y', 'q', 0.95)}
+      a ball (head,-0.4,0.2,0,3.7,3.4,3.2) blend=1.5
+      a limb (head,2,0,0,2.4) (head,7,-2,0,1.8) (head,10.6,-3.4,0,1.5) blend=1.5
+      n ball (head,11.6,-3.2,0,0.9,1,1.1) blend=0
+      a limb (head,-2,2,2.6,1.5) (head,-8,3.6,5,0.5) blend=0.5
+      k dot (head,2,0.8,4) size=2x2
+      e dot (head,2.4,1,5) size=1x1
+    `,
+    jaw: 'a limb (jaw,-1,0,0,1.6) (jaw,5.6,-3.2,0,1.1) blend=0',
+    brow: [3, 1], mouth: [8, -2],
+  }),
+  // The same bones on a beast three times the weight, off red deer in rut
+  // and moose: a hump, a shag at the throat, thick below the knee.
+  quad({
     name: 'elder_stag',
     about: 'The elder stag: grey as bark, moss on its back, its antlers in leaf.',
-    cx: 0,
+    cx: 1,
+    on: 'hooves',
     drop: ['front'],
-    mats: { b: '#7a7062:fur', h: '#928876:fur+1', l: '#5c5248:fur', f: '#3e3630', m: '#5a8a38:leaf', v: '#3e6a2a:leaf', k: '#161210!', e: '#a0ff70!', a: '#8a6e50:wood', g: '#64503c:wood', o: '#2a2420', w: '#a89c86:fur+1' },
-    sculpt: `
-      joint root (0,25,0)
-      ${legs({ f: [12, 24], b: [-14, 24], z: 5, r: [5, 2.6, 2], rb: [6.4, 2.8, 2], foot: [2.7, 2], paw: 'o', bend: [0, -5], off: 5 })}
-      part body
-      b ball (-12,26,0,9,9,7)
-      b limb (-9,26,0,7.6) (2,25.5,0,7.4) blend=4
-      b ball (9,28,0,10,10.5,8) blend=3
-      w ball (14,23,0,6,8,6) blend=2
-      w limb (13,18,3,3.4) (13,12,2,1) blend=2
-      m limb (9,37,0,3) (0,34,0,2.6) (-12,34,0,3.4) blend=1
-      v limb (5,34,7,1.8) (4,28,8,0.6) blend=0
-      v limb (-6,33,7,1.8) (-7,26,7.6,0.6) blend=0
-      m limb (-13,33,6,2) (-15,27,7,0.7) blend=0
+    mats: { ...FACE, a: '#7e6c5c:fur', c: '#ab9878', d: '#56463e', e: '#b0ff70!', b: '#94704a', q: 'b-1', g: '#5c8c3a', o: '#30262a', n: '#241c1e!' },
+    hip: [-15, 34], chest: [6, 34], z: 4.6, footY: 2, paw: 'o', sock: 'd', toe: 1.4, step: 10, lift: 5,
+    spine: { neck: [14, 40], head: [21, 45], jaw: [23, 42.6] },
+    thick: { front: [5.6, 3.4, 2.7, 2, 2.1, 1.8], back: [7.4, 4.4, 2.9, 2, 2.1, 1.8] },
+    tail: [[-24, 36], [-25, 31]], tailArt: 'c limb (tail,1.8) (tail1,1.4) (tail1,0,-3,0,0.6) blend=1',
+    body: `
+      a limb (hip,-4,0,0,7) (hip,2,1,0,8.2) (-4,33.6,0,8.4) (chest,-3,0.4,0,10) (chest,2,1,0,10) (chest,5,2,0,7.4) blend=4
+      a limb (chest,-5,7,0,4.6) (chest,0,8.4,0,4.8) blend=4
+      g limb (hip,4,8,0,2.4) (-6,42,0,2.8) (chest,-6,10.4,0,3) (chest,0,12,0,2.4) blend=2
+      ${lock('g', 'chest', [-5, 9], [-6.6, 2], 7)}
+      ${lock('g', 'chest', [-9, 8], [-10, 2.6], 7, 1.6)}
+      ${lock('g', 'hip', [4, 7], [3, 1], 6, 1.8)}
     `,
-    walk: stride(4.5, 3),
-    parts: {
-      head: head({ hinge: [13, 34], sculpt: `
-        joint root (13,34,0)
-        b limb (11,32,0,7.4) (17,38,0,5.6) blend=3
-        w ball (17,31,0,5.6,7.6,5.4) blend=3
-        w limb (17,26,0,3) (17,20,0,0.8) blend=2
-        b ball (22,40.5,0,5.6,5,4.6) blend=2
-        h limb (25,39.5,0,3.6) (33,36.6,0,2.6) blend=2
-        b limb (17.6,43,3.6,1.8) (11.5,44.6,5.4,0.7) blend=1
-        k dot (34.6,37.4,0) size=2x2
-        k dot (24.6,41.6,5) size=3x2
-        e dot (25,41.6,6) size=1x1
-        ${antler('g', 19, 44, -3, { k: 1.05, r: 1.3 })}
-        ${antler('a', 20.5, 44, 3, { k: 1.12, r: 1.5 })}
-        m ball (12.5,57,5,3,2.2,2) blend=0
-        m ball (18,64.6,6,3.4,2.2,2) blend=0
-        v ball (8.5,61,6,3.2,2.4,2) blend=0
-        v limb (13,57,6,1) (12.6,50,6,0.5) blend=0
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,4,4.4,0,8) (neck,-0.6,-0.4,0,5.8) (head,-2,-0.6,0,4.2) blend=3
+      c limb (chest,8,0,0,5) (neck,3,-3,0,4) blend=3
+      ${lock('c', 'chest', [11, 1], [10, -8], 2, 2.6)}
+      ${lock('c', 'chest', [7, -2], [5.4, -11], 2.6, 2.6)}
+      ${lock('c', 'neck', [5, -3], [5, -10.6], 2, 2.4)}
+      ${antlers('b', 'q', 1.05, 'g')}
+      a ball (head,-0.4,0.4,0,4.6,4.2,4) blend=1.5
+      a limb (head,2.4,0,0,3.2) (head,8,-2.4,0,2.4) (head,12,-4,0,2.1) blend=1.5
+      n ball (head,13.4,-3.8,0,1.1,1.2,1.4) blend=0
+      a limb (head,-2,2,3.4,1.8) (head,-8.6,2.6,6,0.6) blend=0.5
+      k dot (head,2.4,0.8,5) size=2x2
+      e dot (head,2.8,1,6) size=1x1
+    `,
+    jaw: `c limb (jaw,-1,0,0,2.2) (jaw,7,-4,0,1.5) blend=0
+      ${lock('c', 'jaw', [4, -4], [3, -9.6], 1, 1.6)}`,
+    brow: [3, 1], mouth: [8, -2],
+  }),
+  // Off sea lions and walrus: all its weight in the chest, propped on the
+  // fore flippers, falling straight away to nothing at the hind ones.
+  quad({
     name: 'bull_walrus',
     about: 'The bull walrus: a wall of wrinkled hide on flippers, tusks as long as your arm.',
-    cx: -4,
-    mats: { b: '#8a5a48', h: '#a4705a+1', d: '#623c32!', l: '#74483a', f: '#4e3028', t: '#f4ecd4', k: '#180e0c!', e: '#ffd880!', w: '#d8c0a0', q: '#c49a80' },
-    sculpt: `
-      joint root (0,14,0)
-      joint chest (8,18,0) parent=root
-      part body
-      b ball (chest,0,0,0,14,17,12)
-      b limb (0,15,0,14) (-14,11,0,10.5) (-24,6.4,0,5.6) blend=6
-      h limb (10,32,0,4) (-6,26,0,5) (-18,18,0,4) blend=5
-      d line (3,31,9) (0,22,13) (3,12,13) w=1
-      d line (-4,28,9) (-7,19,13) (-5,9,12) w=1
-      d line (-11,24,9) (-14,16,11) (-12,7,10) w=1
-      l limb (13,11,9,5) (16,3,11,3) (22,1.6,12,1.8) blend=2
-      f limb (18,8,-8,4) (22,2,-9,2.4) (26,1.4,-9,1.4) blend=1
-      l limb (-25,5,3,3.6) (-31,3,4,2.4) (-32,1.6,5,1.4) blend=2
-      f limb (-25,6,-3,3) (-31,6,-4,2) (-32,6,-4,1) blend=1
+    cx: -2,
+    mats: { ...FACE, a: '#96644e', c: '#b98a6c', f: '#6c4438', o: '#ecdcb8', q: '#e8d0b0!', e: '#ffd880!', n: '#2c1816!', s: '#c49a80!' },
+    hip: [-20, 9], chest: [3, 22], z: 7, footY: 1.7, paw: 'f', sock: 'f', toe: 5, toeBack: -5.6,
+    front: { elbow: [-0.1, 0.5], wrist: [-0.1, 0.18], foot: [0.02, 0] },
+    back: { knee: [0.1, 0.7], hock: [-0.5, 0.3], foot: [-1.1, 0] },
+    spine: { neck: [10, 32], head: [16, 38] },
+    thick: { front: [6.4, 4.6, 3.8, 2.8, 2.2, 1.3], back: [5, 3.6, 2.8, 2.2, 2, 1] },
+    stance: { fl: 1, fr: 7, bl: 0, br: -3 },
+    step: 7, lift: 2.4, crouch: 3, lunge: 7,
+    body: `
+      a limb (hip,-5,-1,0,6.4) (hip,2,1.6,0,9) (-8,16,0,12.4) (chest,-2,-1,0,15) (chest,1,3,0,14) blend=4
+      c limb (chest,8,-8,0,6) (chest,8,2,0,7) blend=3
+      u line (-15,23,7) (-12,14,12) (-14,5,9) w=1
+      u line (-9,29,7) (-6,18,13) (-9,6,10) w=1
+      s line (chest,-3,9,13) (chest,1,1,15) w=1
+      s line (chest,0,9,13) (chest,3,3,15) w=1
     `,
-    idle: [{}, { 'chest.move': '(0,0.6,0)' }, { 'chest.move': '(0,1.2,0)' }, { 'chest.move': '(0,0.6,0)' }],
-    parts: {
-      head: head({ hinge: [14, 28], sculpt: `
-        joint root (14,28,0)
-        b ball (15,28,0,9.6,10,9)
-        h ball (18,31,0,7,7,7) blend=4
-        q ball (25,27,2.6,4.6,4.4,4.4) blend=1
-        q ball (25,27,-2.6,4.6,4.4,4.4) blend=1
-        d line (8,34,6) (10,24,9) w=1
-        d line (12,37,4) (13,22,9) w=1
-        k dot (28.6,30,2) size=2x1
-        k dot (22,33,6) size=3x2
-        e dot (22.4,33,7) size=1x1
-        w line (27,26.4,6) (31,24,7) w=1
-        w line (25,25.4,7) (28,22,8) w=1
-        w line (28,28,6) (32,27,7) w=1
-        t limb (24.6,24,5,2) (26,14,5.6,1.7) (24.6,5,5,0.7) blend=0
-        t limb (28,24,-3,1.8) (30,14,-3.4,1.5) (29,6,-3,0.6) blend=0
-      ` }),
-    },
-  },
-  {
-    master: true,
+    head: `
+      a limb (chest,2,8,0,13) (neck,9.6) (head,-1,0,0,7.4) blend=4
+      u line (neck,-6,7,6) (neck,-2,0,10) (neck,-1,-9,9) w=1
+      u line (neck,-1,9,4) (neck,3,1,9) (neck,4,-7,7) w=1
+      a ball (head,1,1,0,6.8,6.2,6) blend=2
+      o limb (head,8,-4,-2.6,1.9) (head,10.4,-14,-3,1.6) (head,9.6,-23,-3,0.6) blend=0
+      c ball (head,7.6,-1.8,1.6,4.8,4,4) blend=1.2
+      n ball (head,10.6,1.4,0,1.4,1.1,1.8) blend=0
+      o limb (head,6,-4,4,2.2) (head,8,-15,5,1.9) (head,6.4,-27,5,0.6) blend=0
+      k dot (head,3.6,3.4,6) size=2x2
+      e dot (head,4,3.6,7) size=1x1
+      u line (head,2,5.4,6) (head,6,4.6,6) w=1
+      k dot (head,8,-1,6) (head,10,-2,6) (head,7,-3,6) size=1x1
+      q line (head,10,-4.6,4) (head,11,-8,4) w=1
+      q line (head,11.6,-3.6,3) (head,13,-7,3) w=1
+    `,
+    brow: [5, 3], mouth: [9, -5],
+  }),
+  // A monitor lizard's trunk on a cat's legs, a neck like a heron's: the
+  // body one long run from the jaw to the end of the tail.
+  quad({
     name: 'chained_drake',
     about: 'The chained drake: red, ridged, a broken chain still hung from its collar.',
-    cx: -1,
-    mats: { b: '#a83424:scales', h: '#c84a30:scales+1', l: '#98301f:scales', f: '#5e1c18:scales', y: '#d8a868', d: '#7a2018', w: '#c86a3c:membrane', v: '#8a3c2a:membrane', i: '#6a6a78:metal+1', k: '#1a0c0c!', e: '#ffe040!', t: '#f4ecd0!', o: '#e8d8b0' },
-    sculpt: `
-      joint root (0,20,0)
-      ${legs({ f: [11, 20], b: [-13, 20], z: 5.4, r: [4.6, 3, 2.6], rb: [6.6, 3.2, 2.6], foot: [3.6, 1.8], claw: 'o', bend: [-1.5, -5], off: 5 })}
-      part body
-      b ball (-11,22,0,9,8.5,7)
-      b limb (-8,22,0,7.6) (3,22,0,7.4) blend=4
-      b ball (9,24,0,8.4,9,7.4) blend=3
-      y limb (12,16,0,3.4) (0,15.6,0,3.6) (-9,17,0,3) blend=2
-      d spikes (6,32,0,4) (1,30.6,0,4) (-4,30,0,4) (-9,30,0,4) (-14,29,0,3) dir=(-0.5,1,0)
+    cx: -4,
+    breathes: true,
+    mats: { ...FACE, a: '#b4402e', c: '#dca868', d: '#74202e', w: '#dc7c44', q: '#94402c', i: '#707890', j: '#a8b0c4', e: '#ffe040!', o: '#e6d8b4', n: '#4a141c!' },
+    hip: [-14, 25], chest: [5, 27], z: 4.6, paw: 'a', claw: 'o', clawLen: 2.2, toe: 2.8, footY: 2,
+    spine: { neck: [12, 35], neck2: [15, 43], head: [20, 47], jaw: [22, 44.8] },
+    tail: [[-22, 24], [-31, 18], [-40, 15], [-48, 18]],
+    thick: { front: [5, 3.4, 2.8, 2, 2.2, 1.9], back: [7, 4.4, 2.9, 1.9, 2.2, 1.9] },
+    step: 10, lift: 4.4, lash: 1.4, nod: 0.7,
+    body: `
+      a limb (hip,-3,0,0,6.6) (hip,2,1,0,7.8) (-4,26,0,7.4) (chest,-3,0.4,0,8.6) (chest,2,1,0,8.6) (chest,5,2.6,0,6.6) blend=4
+      c limb (-9,20.6,0,2.6) (chest,-3,-6.4,0,3.4) (chest,5,-3.4,0,4.6) blend=2
+      u line (chest,4,-6,5) (chest,8,-4,4) w=1
+      u line (chest,6,-2.6,5) (chest,10,0,4) w=1
+      ${[[-12, 34], [-7, 34], [-2, 35.4], [3, 37]].map(([x, y]) => `d limb (${x},${y - 1},0,1.5) (${x - 3},${y + 3},0,0.5) blend=0`).join('\n')}
     `,
-    walk: stride(4, 3),
-    parts: {
-      ...webbed('wingF', [2, 30], 'back', -3, 0.6, 'v', 'f'),
-      tail: tail({ z: -1, depth: undefined, rate: undefined, phase: undefined, hinge: [-18, 22], sculpt: `
-        joint root (-18,22,0)
-        b limb (-17,22,0,4.6) (-26,16,0,3.4) (-35,15,0,2.4) (-43,20,0,1.4)
-        d spikes (-23,21,0,3) (-28,19,0,3) (-33,18,0,3) dir=(-0.3,1,0)
-        d limb (-43,20,0,1.4) (-46,24,0,2.6) (-49,28,0,0.6) blend=0
-      ` }),
-      head: head({ hinge: [12, 29], sculpt: `
-        joint root (12,29,0)
-        b limb (10,27,0,6) (17,35,0,4.4) (21,41,0,3.8) blend=3
-        y limb (15,27,0,2.8) (21,35,0,2) blend=1
-        d spikes (9,34,0,3) (12,38,0,3) (15,42,0,3) dir=(-0.9,0.6,0)
-        i limb (12.6,38,3.6,1.8) (17,36,4.4,1.8) (21,33,3.6,1.8) blend=0
-        i ball (20,30,5,1.6,2,1) blend=0
-        i ball (20.6,26,5,1,2,1.4) blend=0
-        i ball (20,22,5,1.6,2,1) blend=0
-        i ball (20.6,18,5,1,2,1.4) blend=0
-        i ball (20,14,5,1.6,2,1) blend=0
-        b ball (24,43.6,0,5.4,4.6,4.6) blend=2
-        h limb (27,43,0,3.6) (37,40.6,0,2.4) blend=2
-        o limb (21,47,3,1.6) (15,50,4,1.2) (11,54,4.4,0.5) blend=0
-        o limb (22.6,47,-3,1.5) (17.6,51,-4,1.1) (14,55,-4,0.5) blend=0
-        k dot (27,45,5) size=3x2
-        e dot (27.6,45,6) size=2x1
-        k dot (37,42,2) size=1x1
-        t spikes (36.6,38.6,1.6,2.6) (33,39,2,2) (30,39.6,2,2) dir=(0,-1,0)
-      ` }),
-      jaw: jaw({ amp: 1.3, hinge: [25, 39.6], sculpt: `
-        joint root (25,39.6,0)
-        b limb (24.6,39.4,0,2.8) (31,37,0,2) (36,36.2,0,1.4)
-        t dot (35.4,38,1) size=1x2
-        t dot (32,38.8,2) size=1x1
-      ` }),
-      ...webbed('wingN', [0, 30], 'front', 8, 0, 'w', 'h'),
-    },
-  },
+    tailArt: `
+      a limb (tail,2,0.6,0,5.8) (tail1,3.8) (tail2,2.5) (tail3,1.3) blend=2
+      ${[['tail', 0, 5], ['tail', -5, 2.6], ['tail1', -1, 3.6], ['tail1', -5.6, 2]].map(([j, x, y]) => `d limb (${j},${x},${y - 1},0,1.3) (${j},${x - 2.8},${y + 2.4},0,0.5) blend=0`).join('\n')}
+      d sheet (tail3,1,-1,0) (tail3,-2,5,0) (tail3,-8,7,0) (tail3,-6,0,0)
+    `,
+    head: `
+      a limb (chest,4,4,0,7) (neck,-0.6,-1,0,5) (neck2,-0.4,-1,0,3.9) (head,-2,-0.6,0,3.7) blend=3
+      c limb (chest,8,1,0,4) (neck,3,-2,0,3) (neck2,2.6,-2,0,2.2) blend=2
+      u line (chest,8,5,3) (chest,11.6,5,2) w=1
+      u line (neck,2,0,3) (neck,5.4,-0.6,2) w=1
+      u line (neck,3,4,3) (neck,5.6,3.6,2) w=1
+      ${[['neck', -5, 1], ['neck', -4, 6], ['neck2', -4, 2]].map(([j, x, y]) => `d limb (${j},${x + 1},${y - 0.6},0,1.4) (${j},${x - 3},${y + 2.4},0,0.5) blend=0`).join('\n')}
+      i limb (neck,-5,2.4,3,1.5) (neck,0,0.6,5,1.5) (neck,5,-1.6,2.6,1.5) blend=0
+      ${[[3, -4], [3.4, -7], [3, -10], [3.4, -13], [3, -16]].map(([x, y], i) => `${i % 2 ? 'j' : 'i'} dot (neck,${x},${y},8) size=${i % 2 ? '1x3' : '3x2'} loose`).join('\n')}
+      d limb (head,0.6,3,-3,1.7) (head,-5,7,-4,1.2) (head,-9.4,11,-4,0.5) blend=0
+      a ball (head,0,0.4,0,4.8,4.2,4.2) blend=1.5
+      a limb (head,3,0.4,0,3) (head,9,-0.8,0,2.2) (head,13,-1.4,0,1.8) blend=1.5
+      n dot (head,13.6,0,3) size=1x1
+      o limb (head,-1.6,3,2.8,1.8) (head,-8,5.6,3.6,1.4) (head,-13,9.6,4,0.5) blend=0
+      d limb (head,-3,-1,3.6,1.3) (head,-7.6,-2.6,4.4,0.5) blend=0
+      k line (head,2.4,2.2,5) (head,6,1.2,5) w=1
+      e dot (head,4,1.4,6) size=2x1
+      t dot (head,12.4,-3.8,2) (head,9.4,-3.4,2) size=1x2
+    `,
+    jaw: `
+      c limb (jaw,-1,0,0,2.2) (jaw,5.6,-1.6,0,1.6) (jaw,10,-1.6,0,1.1) blend=0
+      r line (jaw,3,0.4,2) (jaw,9,-0.4,2) w=1
+    `,
+    over: skins({ on: 'chest', x: -1, y: 32, near: 'w', far: 'q', bone: 'a', boneFar: 'd', vein: 'q', hook: 'o' }),
+    ...beat,
+    brow: [4, 2], mouth: [10, 0],
+    marks: { wing: ['wing2'] },
+  }),
 ];

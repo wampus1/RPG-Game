@@ -141,6 +141,7 @@ test('the barrow\'s masters are all painted by hand, every part in place', () =>
   assert.equal(names.length, 22);
   for (const k of names) {
     const D = FORGE[k];
+    if (D && D.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(D && D.pix, `${k} is painted`);
     const A = BARROW_BOSS_ART[k];
     assert.ok(A.body.rows.length, `${k} has a body`);

@@ -391,6 +391,7 @@ test('the version and its step', () => {
 test('the Hollow Hill\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(MOUND_BOSS_ART).sort(), ['fair_king', 'hill_sleeper']);
   for (const [k, A] of Object.entries(MOUND_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);

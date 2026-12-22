@@ -16,6 +16,7 @@ import { beginTex, makeTex, drawTex, drawRim, texScale, bigTex, paletteFor, TEXE
 import { mapWorld } from './bossrig.js';
 import { rigUpdate, drawLeg } from './bossart.js';
 import { TILE, LH } from '../config.js';
+import { wholeFrame } from './rigged.js';
 import { FORGE, FRAMES as FORGE_FRAMES, forgeFrame, drawParts, breathOf } from './forge.js';
 import { drawScratch, drawScratchRim, snapScratch } from './bosstex.js';
 import { animOf } from './bossanim.js';
@@ -260,14 +261,17 @@ function drawForged(r, ctx, e, sx, feetY) {
   const rate = st.walk ? (D.walkFps || 16) : st.rage ? fps * 1.5 : fps;
   e.artPhase = (e.artPhase ?? (e.id || 0) * 0.37) + (r.frameDt || 0) * (rate / FORGE_FRAMES);
   const f = Math.floor((e.artPhase % 1) * FORGE_FRAMES) % FORGE_FRAMES;
-  const img = forgeFrame(e.species, f, st, r.time);
+  const A = animOf(r, e);
+  // (Drawn whole: the very frame of what it's doing.)
+  const n = D.whole ? wholeFrame(D.whole, e, A, e.artPhase % 1, st) : 0;
+  const look = D.whole && D.whole.looks ? Object.keys(D.whole.looks).find((k) => st[k]) : null;
+  const img = D.whole ? forgeFrame(e.species, 0, look ? { n, look } : { n }) : forgeFrame(e.species, f, st, r.time);
   const lu = r.bodyLunge(e, vd);
   const x = Math.round(sx + 8 + lu.x);
   const y = Math.round(feetY + 1 + lu.y + (e.rise || 0));
   if (e.burrowed && !D.burrowed) return true;
   const flip = !!e.faceR;
   const big = D.size > 64;
-  const A = animOf(r, e);
   const sc = beginTex(x, y, big);
   const rig = (e.rig ||= {});
   const dt = rig.lastT === undefined ? 0 : Math.max(0, Math.min(0.1, r.time - rig.lastT));
@@ -280,7 +284,13 @@ function drawForged(r, ctx, e, sx, feetY) {
   const t = f / FORGE_FRAMES;
   const J = { t, st, f, b: breathOf(t, D.breath ?? 1), sway: Math.sin(t * Math.PI * 2) };
   if (D.joints) D.joints(J, t, st);
-  const R = { r, ctx: sc, e, st, J, A, t: r.time, dt, drift: flip ? -drift : drift, x, y, flip, ox: x - D.ax, oy: y - D.ay, phase: e.artPhase % 1, D };
+  const R = { r, ctx: sc, e, st, J, A, t: r.time, dt, drift: flip ? -drift : drift, x, y, flip, n, ox: x - D.ax, oy: y - D.ay, phase: e.artPhase % 1, D };
+  // (What comes off one drawn whole is still placed as on the old picture
+  // of it, sixty-four across.)
+  if (D.whole) {
+    R.ox = x - 32;
+    R.oy = y - 62;
+  }
   mapWorld(x, y, 1);
   if (D.under) D.under(R);
   // (Legs of its own, each foot planted in the world: see bossart.js.)
@@ -293,14 +303,25 @@ function drawForged(r, ctx, e, sx, feetY) {
     sc.translate(-x, 0);
   }
   if (D.behind) D.behind(R);
-  drawParts(R, D, 'back');
-  sc.drawImage(img, R.ox, R.oy);
-  drawParts(R, D, 'front');
+  if (D.whole) sc.drawImage(img, x - D.ax, y - D.ay);
+  else {
+    drawParts(R, D, 'back');
+    sc.drawImage(img, R.ox, R.oy);
+    drawParts(R, D, 'front');
+  }
   if (D.front) D.front(R);
   sc.restore();
   if (legs) legs(1);
   if (D.over) D.over(R);
-  const pose = poseOf(r, e, D.size / 64, true);
+  const pose = poseOf(r, e, D.whole ? D.whole.span || 1 : D.size / 64, true);
+  // (One drawn whole crouches and rears in its own frames: its picture's
+  // only pushed about a little on top of that.)
+  if (D.whole && e.dying === undefined && A.k !== 'blink') {
+    if (pose.rot) pose.rot *= 0.3;
+    if (pose.shear) pose.shear *= 0.3;
+    if (pose.sx !== undefined) pose.sx = 1 + (pose.sx - 1) * 0.4;
+    if (pose.sy !== undefined) pose.sy = 1 + (pose.sy - 1) * 0.4;
+  }
   const box = { w: D.size, h: D.size, tx0: -D.ax, ty0: -D.ay, img: null, forged: true, big };
   if (e.dying !== undefined && e.dying >= 0.55 && !(e._anim && e._anim.dust)) Object.assign(box, snapScratch(-D.ax - 8, -D.ay - 8, D.size + 16, D.size + 16));
   const a = ctx.globalAlpha;

@@ -337,13 +337,12 @@ test('the version and its step', () => {
 test('the Imperial Catacomb\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(CATA_BOSS_ART).sort(), ['bronze_wolf', 'last_emperor']);
   for (const [k, A] of Object.entries(CATA_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  assert.ok(CATA_BOSS_ART.bronze_wolf.walk, 'the wolf strides');
   for (const n of ['head', 'armN', 'armF', 'blade', 'cape']) assert.ok(CATA_BOSS_ART.last_emperor.parts[n], `the emperor's ${n}`);
-  for (const n of ['head', 'jaw', 'tail0']) assert.ok(CATA_BOSS_ART.bronze_wolf.parts[n], `the wolf's ${n}`);
 });

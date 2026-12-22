@@ -382,14 +382,13 @@ test('the version and its step', () => {
 test('the Hollow\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(GROVE_BOSS_ART).sort(), ['elder_stag', 'hollow_oak', 'thorn_queen']);
   for (const [k, A] of Object.entries(GROVE_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  // (The stag's moss is painted on its antlers now; it strides.)
-  assert.ok(!FORGE.elder_stag.front && FORGE.elder_stag.walk);
   // (The oak by its season: its winter, its eyes lit as it winds up, its
   // crown in each season's leaves; its crown hung where the forged one was.)
   const px = (st) => forgePaint('hollow_oak', 0, st).d.join(',');

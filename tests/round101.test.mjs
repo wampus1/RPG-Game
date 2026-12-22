@@ -442,6 +442,7 @@ test('the kiln-key is an item, and drawn', () => {
 test('the Kiln-Deep\'s masters are painted by hand, every part in place', () => {
   assert.deepEqual(Object.keys(FORGE_BOSS_ART).sort(), ['kiln_king', 'molten_heart', 'slag_titan']);
   for (const [k, A] of Object.entries(FORGE_BOSS_ART)) {
+    if (FORGE[k]?.whole) continue; // (Drawn whole since Round 158: see its test.)
     assert.ok(SPECIES[k], `${k} is a species`);
     assert.ok(FORGE[k] && FORGE[k].pix, `${k} is painted`);
     assert.equal(A.size, 64);

@@ -6,8 +6,14 @@
 //   PREVIEW=dir                   also a picture of each sheet to look at
 // The game doesn't need ArtSystem, or this: only what it writes.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
+import os from 'node:os';
+import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { paint as colour, isFlat } from './paint.mjs';
+import { legsAt } from '../art/rig/legs.mjs';
 import { lay, TIMES } from '../art/kit.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +21,7 @@ const ROOT = path.join(HERE, '..');
 const AS = [process.env.ARTSYSTEM, path.join(ROOT, '..', 'ArtSystem'), path.join(ROOT, '..', 'wampus1', 'artsystem')].find((d) => d && fs.existsSync(path.join(d, 'dist/src/session.js')));
 if (!AS) throw new Error('Where is ArtSystem? Clone it, `npm install && npm run build` in it, and set ARTSYSTEM= to its folder.');
 const { Session } = await import(pathToFileURL(path.join(AS, 'dist/src/session.js')));
+const { readSculpt, solveJoints, stillPose, renderSculpt } = await import(pathToFileURL(path.join(AS, 'dist/src/core/sculpt.js')));
 const png = await import(pathToFileURL(path.join(AS, 'dist/src/render/png.js')));
 export const OUT = '#1c1622';
 const AB = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$%&*+-/<=>?@^~';
@@ -82,116 +89,143 @@ function sculpted(c, mats, pose) {
 }
 
 // ---------------------------------------------------------------- masters
-// A master (`master: true`): its body, standing and in the four steps of
-// its stride (`walk`, or four breaths of its own, `idle`), and its `parts`,
-// each a figure of its own cut out at its `hinge` and turned about it in
-// the game by its `role` (see src/render/forge.js). All of them built in
-// the one space, so a part's put where it belongs without measuring.
-const ROOM = 112;
-// (A lone spike's a limb to a point: the tool only knows rows of them.)
-const lone = (l) => {
-  const m = /^(\S) spikes \(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\) dir=\(([-\d.]+),([-\d.]+),([-\d.]+)\)$/.exec(l);
-  if (!m) return l;
-  const [x, y, z, n, a, b, c] = m.slice(2).map(Number);
-  const k = n / Math.hypot(a, b, c);
-  return `${m[1]} limb (${x},${y},${z},1.1) (${x + a * k},${y + b * k},${z + c * k},0.4) blend=0`;
-};
-function figure(c, mats, sculpt, pose = {}) {
-  const body = sculpt.trim().split('\n').map((l) => lone(l.trim())).filter(Boolean);
-  const used = new Set(body.filter((l) => l[1] === ' ').map((l) => l[0]));
-  const m = Object.fromEntries(Object.entries(mats).filter(([k]) => used.has(k)));
-  const turn = Object.entries(pose).map(([k, v]) => `${k}=${v}`).join(' ');
-  const p = paint(ROOM, script(ROOM, m, body, 'sculpt', c.outline || 'out', `size=${ROOM}x${ROOM} yaw=${VIEW[c.view || 'side']} pitch=0 shadow=none`, turn ? [`pose fig p ${turn}`] : []), c.name, true);
-  if (c.alpha) for (let i = 3; i < p.d.length; i += 4) if (p.d[i]) p.d[i] = Math.min(p.d[i], c.alpha);
-  return p;
+// A master (`rig`): one figure on a skeleton, posed for each frame of each
+// thing it does (`anims`: each pose as ArtSystem writes it, or as a list of
+// joints), and every frame lit whole. `mats` in ArtSystem's own words: a
+// #hex there is given a ramp from near black to near white. `marks`: joints
+// whose places the game wants (`[joint, x, y]`, moved off by that much).
+const ROOM = 128;
+const VIEW_YAW = { side: 0, front: 90, back: -90 };
+const EVEN = [0.049, 0.237, 0.43, 0.697, 0.9]; // (so its tones go up evenly with the light)
+const models = new Map();
+function modelOf(c, mats) {
+  const key = JSON.stringify([c.name, Object.entries(mats).map(([k, v]) => [k, isFlat(v)])]);
+  if (models.has(key)) return models.get(key);
+  const m = Object.entries(mats).map(([k, v]) => `${k}=#808080${isFlat(v) ? '!' : ''}`).join(' ');
+  const text = [`canvas pixel ${ROOM}x${ROOM}`, `sculpt fig size=${ROOM}x${ROOM} yaw=${VIEW_YAW[c.view || 'side']} pitch=0 ${m}`,
+    ...c.model.trim().split('\n').map((l) => l.trim()).filter(Boolean), 'end'].join('\n');
+  const s = new Session();
+  const r = s.apply(text, {});
+  if (r.failed) throw new Error(`${c.name}:\n${r.text.split('\n').filter((l) => !/^(ramp|color)/.test(l)).join('\n')}`);
+  const node = [...s.doc.nodes.values()].find((n) => n.props?.sculpt);
+  const model = readSculpt(node.props);
+  model.levels = Object.fromEntries(Object.keys(mats).map((k) => [k, EVEN]));
+  const got = { s, model, rest: solveJoints(model, stillPose()).at };
+  models.set(key, got);
+  return got;
 }
-// (A window onto a picture.)
+function rigFrame(c, mats, pose) {
+  const yaw = VIEW_YAW[c.view || 'side'];
+  const { s, model, rest } = modelOf(c, mats);
+  const { feet, ...body } = pose;
+  const words = Object.entries(body).map(([k, v]) => `${k}=${v}`).join(' ');
+  let now = stillPose();
+  if (words) {
+    const r = s.apply(`pose fig p ${words}`, {});
+    if (r.failed) throw new Error(`${c.name}: ${words}\n${r.text}`);
+    now = JSON.parse([...s.doc.nodes.values()].find((n) => n.props?.sculpt).props.poses).p;
+  }
+  let at = solveJoints(model, now).at;
+  if (feet) {
+    const go = legsAt(c.legs, feet, (n) => at.get(n).p);
+    for (const [n, p] of Object.entries(go)) now.move[n] = p.map((v, i) => v - rest.get(n).p[i]);
+    at = solveJoints(model, now).at;
+  }
+  const r = renderSculpt(model, now, 'top_left', (k) => ({ n: isFlat(mats[k]) ? 1 : 10, base: 4, finish: 'matte', fixed: isFlat(mats[k]), relief: c.planes?.includes(k) ? 'planes' : undefined, group: k }));
+  const flat = (q) => (yaw === 0 ? [-q[0], -q[1]] : [yaw > 0 ? q[2] : -q[2], -q[1]]);
+  const hip = flat((at.get('hip') || at.get(model.joints[0].name)).p);
+  const d = colour({ rows: r.rows, tones: r.tones, w: ROOM, h: ROOM, mats, at: [Math.round(hip[0]) + model.ox, Math.round(hip[1]) + model.oy] });
+  const marks = Object.fromEntries(Object.entries(c.marks || {}).map(([k, [j, dx = 0, dy = 0]]) => {
+    const [x, y] = flat(at.get(j).p);
+    return [k, [Math.round(x - dx), Math.round(y - dy)]];
+  }));
+  return { w: ROOM, h: ROOM, d, ox: model.ox, oy: model.oy, marks };
+}
+// (Drawn once for each way a master's written, and kept: ART_CACHE.)
+const STORE = process.env.ART_CACHE || path.join(os.tmpdir(), 'tessera-art');
+const MADE_BY = createHash('sha1').update(['art.mjs', 'paint.mjs', '../art/rig/legs.mjs'].map((f) => fs.readFileSync(path.join(HERE, f), 'utf8')).join('')).digest('hex');
+const storeOf = (c) => path.join(STORE, `${c.name}-${createHash('sha1').update(MADE_BY + JSON.stringify(c)).digest('hex').slice(0, 16)}.json`);
+function kept(c) {
+  const f = storeOf(c);
+  if (!fs.existsSync(f)) {
+    fs.mkdirSync(STORE, { recursive: true });
+    const m = rigged(c);
+    fs.writeFileSync(f, JSON.stringify({ text: m.text, view: m.view.map((p) => ({ ...p, d: zlib.deflateRawSync(p.d).toString('base64') })) }));
+  }
+  const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+  return { text: m.text, view: m.view.map((p) => ({ ...p, d: new Uint8Array(zlib.inflateRawSync(Buffer.from(p.d, 'base64'))) })) };
+}
+function rigged(c) {
+  const groups = {};
+  const imgs = [];
+  for (const [g, list] of Object.entries(c.anims)) {
+    groups[g] = [imgs.length, list.length];
+    for (const p of list) imgs.push(rigFrame(c, c.mats, p));
+  }
+  // The window all of them fit in; and theirs on the square the game keeps
+  // (its feet's middle, x = `cx`, halfway along, two up from the bottom).
+  const b = [ROOM, ROOM, 0, 0];
+  for (const p of imgs) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[(y * p.w + x) * 4 + 3]) {
+    b[0] = Math.min(b[0], x);
+    b[1] = Math.min(b[1], y);
+    b[2] = Math.max(b[2], x);
+    b[3] = Math.max(b[3], y);
+  }
+  if (b[0] < 1 || b[1] < 1 || b[2] > ROOM - 2) console.log(`${c.name}: runs off its picture (${b})`);
+  const w = b[2] - b[0] + 1;
+  const h = b[3] - b[1] + 1;
+  const cx = c.cx || 0;
+  const { ox, oy } = imgs[0];
+  const X = b[0] - (ox - cx);
+  // (Its soles on the ground line, and not through it.)
+  const sink = Math.max(0, b[3] - oy - 1);
+  const Y = b[1] - oy - sink;
+  const reach = Math.max(-X, X + w, (-Y + 2) / 2);
+  const size = c.size || (reach <= 47 ? 96 : 128);
+  const pal = [null];
+  const seen = new Map();
+  const bytes = new Uint8Array(w * h * imgs.length);
+  imgs.forEach((p, n) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = ((y + b[1]) * p.w + x + b[0]) * 4;
+      if (!p.d[i + 3]) continue;
+      const k = `#${[0, 1, 2].map((q) => p.d[i + q].toString(16).padStart(2, '0')).join('')}`;
+      if (!seen.has(k)) {
+        seen.set(k, pal.length);
+        pal.push(k);
+      }
+      bytes[(n * h + y) * w + x] = seen.get(k);
+    }
+  });
+  if (pal.length > 255) throw new Error(`${c.name}: too many colours`);
+  // (The same figure in other colours, for a state of its: every pixel of
+  // every frame, so the colours can be matched one to one.)
+  const looks = {};
+  for (const [k, m] of Object.entries(c.looks || {})) {
+    const to = new Array(pal.length).fill(null);
+    let n = 0;
+    for (const list of Object.values(c.anims)) for (const p of list) {
+      const q = rigFrame(c, { ...c.mats, ...m }, p);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = bytes[(n * h + y) * w + x];
+        const i = ((y + b[1]) * q.w + x + b[0]) * 4;
+        if (v && !to[v]) to[v] = `#${[0, 1, 2].map((z) => q.d[i + z].toString(16).padStart(2, '0')).join('')}`;
+      }
+      n++;
+    }
+    looks[k] = to;
+  }
+  const marks = {};
+  for (const k of Object.keys(c.marks || {})) marks[k] = imgs.map((p) => [p.marks[k][0] + cx, p.marks[k][1] - sink]);
+  const j = (v) => JSON.stringify(v).replace(/"([a-zA-Z_]\w*)":/g, '$1:').replace(/"/g, "'").replace(/([,:])(?=\S)/g, '$1 ');
+  const data = zlib.deflateRawSync(bytes, { level: 9 }).toString('base64');
+  const text = `  // ${c.about}\n  ${c.name}: {\n    size: ${size}, w: ${w}, h: ${h}, x: ${size / 2 + X}, y: ${size - 2 + Y}, n: ${imgs.length},${c.alpha ? ` alpha: ${c.alpha},` : ''}${c.span ? ` span: ${c.span},` : ''}\n    groups: ${j(groups)},\n    marks: ${j(marks)},${c.drop ? `\n    drop: ${j(c.drop)},` : ''}\n    pal: ${j(pal)},${c.looks ? `\n    looks: ${j(looks)},` : ''}\n    data: '${data}',\n  },`;
+  return { text, view: imgs.map((p) => crop(p, b[0], b[1], w, h)) };
+}
 function crop(p, x0, y0, w, h) {
   const d = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const X = x + x0;
-    const Y = y + y0;
-    if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) continue;
-    d.set(p.d.subarray((Y * p.w + X) * 4, (Y * p.w + X) * 4 + 4), (y * w + x) * 4);
-  }
+  for (let y = 0; y < h; y++) d.set(p.d.subarray(((y + y0) * p.w + x0) * 4, ((y + y0) * p.w + x0 + w) * 4), y * w * 4);
   return { w, h, d };
-}
-const isOut = (d, i) => d[i + 3] && `#${[0, 1, 2].map((k) => d[i + k].toString(16).padStart(2, '0')).join('')}` === OUT.toLowerCase();
-function boundsOf(p) {
-  let b = [p.w, p.h, 0, 0];
-  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[(y * p.w + x) * 4 + 3]) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
-  return b;
-}
-function master(c) {
-  const size = c.size || 64;
-  const cx = c.cx || 0;
-  const front = c.view === 'front';
-  // (On the body's picture: its middle, `cx`, at the middle of it, the
-  // ground two up from the bottom.)
-  const spot = ([x, y]) => (front ? [size / 2 + x, size - 2 - y] : [size / 2 + cx - x, size - 2 - y]).map(Math.round);
-  const on = (p, [x, y]) => (front ? [p.at[0] + x, p.at[1] - y] : [p.at[0] - x, p.at[1] - y]).map(Math.round);
-  const run = c.walk || c.idle;
-  const imgs = [{}, ...run].slice(c.walk ? 0 : 1).map((t) => {
-    const p = figure(c, c.mats, c.sculpt, t);
-    const [ox, oy] = on(p, [0, 0]);
-    const [bx, by] = spot([0, 0]);
-    const out = crop(p, ox - bx, oy - by, size, size);
-    const b = boundsOf(p);
-    if (b[0] < ox - bx || b[2] >= ox - bx + size || b[1] < oy - by || b[3] >= oy - by + size) console.log(`${c.name}: its body's cut off (${b.map((v, i) => v - (i % 2 ? oy - by : ox - bx))})`);
-    return out;
-  });
-  const packed = pack(imgs);
-  const parts = {};
-  const where = {};
-  for (const [n, q] of Object.entries(c.parts || {})) {
-    const { sculpt, hinge, mats, open: _, ...rest } = q;
-    const p = figure(c, { ...c.mats, ...mats }, sculpt);
-    const b = boundsOf(p);
-    const x0 = b[0] - 1;
-    const y0 = b[1] - 1;
-    const pic = crop(p, x0, y0, b[2] - b[0] + 3, b[3] - b[1] + 3);
-    const [hx, hy] = on(p, hinge);
-    where[n] = { hinge, px: hx - x0, py: hy - y0, pic };
-    const up = q.parent && where[q.parent];
-    const at = up ? [up.px + (front ? 1 : -1) * (hinge[0] - up.hinge[0]), up.py - (hinge[1] - up.hinge[1])].map(Math.round) : spot(hinge);
-    where[n].at = at;
-    // (Where a head's hung on its body there's no edge between them: its
-    // outline's rubbed out there, for the body to show through.)
-    const open = q.open ?? (q.role === 'head' ? 13 : 0);
-    if (open && !up) for (let y = 0; y < pic.h; y++) for (let x = 0; x < pic.w; x++) {
-      const i = (y * pic.w + x) * 4;
-      const X = at[0] + x - (hx - x0);
-      const Y = at[1] + y - (hy - y0);
-      if (!isOut(pic.d, i) || Math.hypot(X - at[0], Y - at[1]) > open || X < 0 || Y < 0 || X >= size || Y >= size) continue;
-      const j = (Y * size + X) * 4;
-      if (imgs[0].d[j + 3] && !isOut(imgs[0].d, j)) pic.d[i + 3] = 0;
-    }
-    const k = pack([pic]);
-    parts[n] = `${n}: { px: ${hx - x0}, py: ${hy - y0}, at: [${at}], ${Object.entries(rest).filter(([, v]) => v !== undefined).map(([a, v]) => `${a}: ${typeof v === 'string' ? `'${v}'` : v}`).join(', ')}, pix: {\n        ${js({ ...k, frames: [] }).replace(/\n    frames: \[\n\n    \],/, '').replace(/\n/g, '\n    ')}\n      } }`;
-  }
-  // To look at: standing, whole.
-  const V = 100;
-  const view = imgs.map((im) => {
-    const d = new Uint8Array(V * V * 4);
-    const put = (p, X, Y) => {
-      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.d[(y * p.w + x) * 4 + 3] && X + x >= 0 && X + x < V && Y + y >= 0 && Y + y < V) d.set(p.d.subarray((y * p.w + x) * 4, (y * p.w + x) * 4 + 4), ((Y + y) * V + X + x) * 4);
-    };
-    const L = (V - size) / 2;
-    const T = V - size;
-    const at = (n) => {
-      const w = where[n];
-      const u = c.parts[n].parent;
-      const o = u ? at(u) : [L, T];
-      return [o[0] + w.at[0] - w.px, o[1] + w.at[1] - w.py];
-    };
-    const list = Object.keys(where).sort((a, b) => (c.parts[a].z || 0) - (c.parts[b].z || 0));
-    for (const n of list) if (c.parts[n].layer === 'back') put(where[n].pic, ...at(n));
-    put(im, L, T);
-    for (const n of list) if (c.parts[n].layer !== 'back') put(where[n].pic, ...at(n));
-    return { w: V, h: V, d };
-  });
-  const text = `  // ${c.about}\n  ${c.name}: {\n    size: ${size},\n    breathY: ${c.breathY ?? size},\n    ${c.walk ? 'walk: [1, 4]' : 'idle: [0, 4]'},${c.drop ? `\n    drop: ${JSON.stringify(c.drop).replace(/"/g, "'")},` : ''}\n    body: {\n    ${js(packed)}\n    },\n    parts: {\n${Object.values(parts).map((t) => `      ${t},`).join('\n')}\n    },\n  },`;
-  return { text, view };
 }
 
 // One frame, lit, with what's see-through in it put in as it is.
@@ -261,10 +295,23 @@ export async function drawSheet(name) {
   const out = [];
   const preview = [];
   const only = (process.env.ONLY || '').split(',').filter(Boolean);
+  // (Four at a time, each drawing its share for the store.)
+  const due = mod.default.filter((c) => c.rig && (!only.length || only.includes(c.name)) && !fs.existsSync(storeOf(c)));
+  if (process.env.SHARE) {
+    for (const c of due) kept(c);
+    return;
+  }
+  if (due.length > 1) {
+    const hands = Math.min(4, due.length);
+    await Promise.all(Array.from({ length: hands }, (_, i) => new Promise((ok) => {
+      const names = due.filter((_c, k) => k % hands === i).map((c) => c.name).join(',');
+      spawn(process.execPath, [fileURLToPath(import.meta.url), name], { stdio: 'inherit', env: { ...process.env, ONLY: names, SHARE: '1' } }).on('close', ok);
+    })));
+  }
   for (const c of mod.default) {
     if (only.length && !only.includes(c.name)) continue;
-    if (c.master) {
-      const m = master(c);
+    if (c.rig) {
+      const m = kept(c);
       out.push(m.text);
       preview.push(m.view);
       continue;
@@ -302,7 +349,7 @@ export async function drawSheet(name) {
 // A sheet to look at: a row to each, its frames across, on grass.
 function picture(file, rows) {
   const S = +(process.env.SCALE || 4);
-  const cell = Math.max(...rows.flat().map((p) => p.w)) + 2;
+  const cell = Math.max(...rows.flat().flatMap((p) => [p.w, p.h])) + 2;
   const W = Math.max(...rows.map((r) => r.length)) * cell * S;
   const H = rows.length * cell * S;
   const d = new Uint8Array(W * H * 4);

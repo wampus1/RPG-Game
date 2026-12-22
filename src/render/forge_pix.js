@@ -90,4 +90,23 @@ installPix(CHAMPION_BOSS_ART);
 installPix(RIFT_BOSS_ART);
 installPix(GULLET_BOSS_ART);
 // (Round 158: built in space and seen from the side; see art/masters.mjs.)
-installPix(GREAT_BEAST_ART);
+
+// (Round 158) A master drawn whole, every frame of all it does (see
+// rigged.js). What it gives off is kept, but for what's drawn in now
+// (`drop`).
+export function installWhole(art) {
+  for (const [k, A] of Object.entries(art)) {
+    const D = FORGE[k];
+    if (!D) continue;
+    MASTER_ART[k] = A;
+    D.whole = A;
+    D.pix = null;
+    D.size = A.size;
+    D.ax = A.size / 2;
+    D.ay = A.size - 2;
+    D.legs = null;
+    for (const n of A.drop || []) delete D[n];
+  }
+}
+
+installWhole(GREAT_BEAST_ART);

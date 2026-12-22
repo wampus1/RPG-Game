@@ -9,6 +9,7 @@ import { CREATURE_LOOKS, lookFrame } from '../src/render/sprites.js';
 import { drawHumanoid, OUTFIT_COLORS } from '../src/render/people.js';
 import { steedPixels } from '../src/render/steeds.js';
 import { FORGE } from '../src/render/forge.js';
+import { wholePx } from '../src/render/rigged.js';
 import '../src/render/bossbody.js';
 import { STEPS } from '../src/game/migrate.js';
 
@@ -23,14 +24,27 @@ test('every drawing in art/ is in the game, whole', async () => {
     assert.deepEqual(Object.keys(made).sort(), src.default.map((c) => c.name).sort(), `${f}: run node tools/art.mjs`);
     for (const c of src.default) {
       const d = made[c.name];
-      if (c.master) {
-        // A master: its body, every frame, and each part cut out at its hinge.
-        assert.deepEqual(lint({ ...d.body, size: d.size }, c.name), []);
-        assert.equal(d.body.rows.length, d.size);
-        assert.equal(d.body.frames.length, (c.walk || c.idle).length + (c.walk ? 1 : 0));
-        assert.deepEqual(Object.keys(d.parts), Object.keys(c.parts || {}));
-        for (const [n, q] of Object.entries(d.parts)) assert.ok(q.pix.rows.length && Number.isFinite(q.px + q.py), `${c.name}'s ${n}`);
-        assert.equal(FORGE[c.name].pix.body, d.body, `${c.name} is the one the game draws`);
+      if (c.rig) {
+        // A master: every frame of all it does, whole (src/render/rigged.js).
+        const n = Object.values(c.anims).reduce((k, l) => k + l.length, 0);
+        assert.equal(d.n, n, `${c.name}: run node tools/art.mjs`);
+        for (const g of ['idle', 'strike', 'roar', 'hurt']) assert.ok(d.groups[g], `${c.name} has its ${g}`);
+        for (const [k, l] of Object.entries(d.marks)) assert.equal(l.length, n, `${c.name}: where its ${k} is, in every frame`);
+        assert.ok(d.x >= 0 && d.y >= 0 && d.x + d.w <= d.size && d.y + d.h <= d.size, `${c.name} fits its square`);
+        assert.equal(FORGE[c.name].whole, d, `${c.name} is the one the game draws`);
+        const seen = new Set();
+        for (let i = 0; i < n; i++) {
+          const p = wholePx(d, i);
+          let on = 0;
+          let h = 0;
+          for (let q = 0; q < p.d.length; q += 4) if (p.d[q + 3]) {
+            on++;
+            h = (h * 31 + q + p.d[q]) >>> 0;
+          }
+          assert.ok(on > 200, `${c.name}, frame ${i}: there's something there`);
+          seen.add(h);
+        }
+        assert.ok(seen.size > n * 0.8, `${c.name}: its frames differ`);
         continue;
       }
       assert.deepEqual(lint(d, c.name), []);

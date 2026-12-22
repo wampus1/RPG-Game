@@ -19,6 +19,7 @@ import { Paint, hash2 } from './paint.js';
 import { Part } from './bossrig.js';
 import { grid, frameRows } from './pixart.js';
 import { keepPixels } from './pixels.js';
+import { wholePx, markOf } from './rigged.js';
 
 export const FORGE = {};
 export function forge(defs) {
@@ -60,6 +61,7 @@ function toCanvas(px) {
 // feather), its edge drawn in, and what glows laid over that.
 export function forgePaint(species, f, st = {}) {
   const D = FORGE[species];
+  if (D.whole) return wholePx(D.whole, st.n || 0, st.look);
   if (D.pix) return pixBody(D, f, st);
   const t = f / FRAMES;
   const J = { t, st, b: breathOf(t, D.breath ?? 1), sway: Math.sin(t * TAU), f };
@@ -394,6 +396,12 @@ export function inPose(R, ctx, pose, fn) {
 // (as drawn in `front`/`behind`, or `inPose`).
 export function partAt(R, name, lx, ly) {
   const D = R.D;
+  // (One drawn whole, frame by frame, says where its head or its blade is
+  // in each: see rigged.js.)
+  if (D.whole) {
+    const [x, y] = markOf(D.whole, R.n || 0, name);
+    return { x: R.x + x, y: R.y + y, ang: 0 };
+  }
   if (!R.placed) R.placed = placeParts(R, D);
   const p = R.placed[name];
   const q = D.parts[name];
