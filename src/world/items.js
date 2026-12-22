@@ -133,7 +133,7 @@ Object.setPrototypeOf(ITEMS, new Proxy(Object.prototype, {
 const NOTES = {
   letter: ['Sealed Letter', 'letter'], ransom: ['Ransom Note', 'letter'], orders: ['Written Orders', 'dispatch'], map: ['Rough Map', 'scroll'],
   confession: ['Signed Confession', 'scroll'], warrant: ['Warrant', 'dispatch'], contract: ['Blood Contract', 'scroll'], will: ['Last Will', 'scroll'],
-  deed: ['Deed', 'scroll'], list: ['List of Names', 'scroll'], plea: ['Desperate Letter', 'letter'], invite: ['Invitation', 'letter'], token: ['Pardon', 'dispatch'],
+  deed: ['Deed', 'scroll'], list: ['List of Names', 'scroll'], plea: ['Desperate Letter', 'letter'], invite: ['Invitation', 'letter'], unsent: ['Unsent Letter', 'letter'], token: ['Pardon', 'dispatch'],
 };
 function deriveNote(k) {
   const [, th, n, kind] = String(k).split('~');

@@ -1272,6 +1272,15 @@ export const STEPS = [
       log.push('Rulers reign far longer now, and most thrones pass on quietly. People have reasons for what they do, and take sides by who they love and who they can\'t stand: ask them why. Your quest log (O) has been made over.');
     },
   },
+  {
+    // (Round 156. What people have been through is kept from here on; what's
+    // already over can't be asked about.)
+    to: '1.56.0',
+    game(game, log) {
+      void game;
+      log.push('What happens to people in one story stays with them, and is a reason in the next: ask them why, and see what it goes back to in your quest log (O). And there are new stories: grudges settled, debts repaid, inventions, blight, bad laws, price wars, and letters from the dark.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

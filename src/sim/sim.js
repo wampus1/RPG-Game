@@ -1016,6 +1016,9 @@ export class Sim {
     m *= priceMult(this.game.hero);
     // (Round 66: what the world's mods have things cost.)
     m *= rule('buy');
+    // (Round 156: two shops out to ruin each other, or in it together.)
+    const war = e && e.priceWar;
+    if (war && war.until > this.today() && war.ids.includes(rec.idx) && rec.visitor === undefined) m *= war.m;
     // Laws: outsiders pay the tariff; an open market takes a little off.
     if (lawOn(npc.layout, 'tariff') && !this.isCitizen(s.id)) m *= 1.1;
     if (lawOn(npc.layout, 'openMarket')) m *= 0.95;
@@ -2637,7 +2640,7 @@ export class Sim {
       emo: packFeelings(r.emo), mem: packMemories(r.mem, day), op: r.op,
       // (Round 136) What they're after, whom they're looking for, and when
       // they'll next set their heart on something (see mind/ambition.js).
-      spouse: r.spouse, amb: r.amb || undefined, seek: r.seek || undefined, ambCd: r.ambCd, strike: r.strike, friends: r.friends,
+      spouse: r.spouse, past: r.past && r.past.length ? r.past : undefined, amb: r.amb || undefined, seek: r.seek || undefined, ambCd: r.ambCd, strike: r.strike, friends: r.friends,
       // (A cook's own recipes: see game/cooking.js.)
       ...(r.recipes && r.recipes.length ? { recipes: r.recipes } : {}),
       // A drilled guard keeps the toughness drill gave them.

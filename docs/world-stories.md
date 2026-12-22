@@ -261,6 +261,26 @@ The last is the real test of "influenced by individuals", and it can be automate
   about; `ripple` spreads thanks; `whyTopics` is where they ask why, and ask someone to
   have a word with their own.
 
+### What came before (Round 156)
+
+- **Marks.** `past.js`. `leaveMarks` runs as a story ends: `FELT` (by kind of story,
+  role and outcome) says what it leaves, as a tag and a clause; it's kept on the record
+  as `past` (four at most, half gone in 90 days), with whose doing it was (`w`) and who
+  playing helped (`pl`). Family get a fainter one. New kinds of story give their own row
+  with `addFelt`.
+- **Scars.** The great stories leave `S.scars`, by town or realm. Nothing is left by a
+  plot that was never found out.
+- **As motives.** `pastMotives` gives `motive` a reason for each mark, ended to suit what
+  they're after (`SO`), and the story it's `from`. `pastFact` turns that story into a
+  fact, so the new one can be followed back to it.
+- **As beginnings.** `leadsOn`, once or twice a day: someone with an unused mark three to
+  sixty days old begins one of `LEADS`. It counts against the director's day. `gen`
+  weakens a grudge each time it's handed on, so quarrels don't go round for ever.
+- **New stories.** `motifs/echoes.js` (reckoning, old_debt, the_book) and
+  `motifs/crafts.js` (invention: `tech.addPoints`; masterpiece: `starKey`; blight:
+  `econ.blight`; hard_law: `econ.laws`; price_war: `econ.priceWar`; old_bones: the works;
+  wild_colt: the stables; lost_below: `fallen` in the dungeons).
+
 Succession comes first because it touches the most (family, towns, watch, faith,
 neighbours) while needing the fewest new systems.
 

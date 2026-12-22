@@ -88,6 +88,12 @@ const WHY = {
   vendetta: [['hanged', 60, 'sid'], ['death', 20, 'sid'], ['blood', 60, 'sid']],
   apprentice: [['death', 15, 'sid'], ['war', 60, 'civ']],
   den: [['famine', 25, 'sid'], ['battle', 15, 'civ']],
+  // (Round 156)
+  invention: [['war', 60, 'civ'], ['famine', 40, 'sid'], ['reform', 40, 'sid']],
+  masterpiece: [['war_over', 40, 'civ'], ['battle', 40, 'civ'], ['raid', 20, 'sid']],
+  blight: [['raid_war', 25, 'sid'], ['eruption', 40, null], ['raid', 12, 'sid']],
+  hard_law: [['refused', 25, 'sid'], ['riot', 30, 'sid'], ['crushed', 60, 'sid'], ['reform', 40, 'sid']],
+  price_war: [['famine', 30, 'sid'], ['war_over', 40, 'civ'], ['theft', 15, 'sid']],
 };
 export const hasCauses = (m) => !!WHY[m];
 

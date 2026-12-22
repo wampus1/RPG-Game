@@ -32,3 +32,5 @@ import './fallout.js';
 import './landmarks.js';
 import './work.js';
 import './haven.js';
+import './echoes.js';
+import './crafts.js';

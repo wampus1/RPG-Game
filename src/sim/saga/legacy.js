@@ -120,6 +120,15 @@ function makeTale(S, th) {
   return t;
 }
 
+// (Round 156) The same, of a smaller story (see motifs/echoes.js): kept by
+// whoever's writing it till it's done.
+export function taleOf(S, th, about, what) {
+  const lines = th.hist.filter((h) => !h.hidden).map((h) => ({ day: Math.max(1, Math.floor(h.at / DAY)), text: h.text }));
+  if (lines.length < 3 || th.sid === null) return null;
+  const who = Object.entries(th.vars.mot || {}).filter(([k]) => th.names[k] && th.names[k] !== about).slice(0, 3).map(([k, m]) => ({ name: th.names[k], claim: 'was in it from the start', why: m.t }));
+  return { id: `t${th.id}`, arc: th.m, outcome: th.outcome, title: th.title, sid: th.sid, civ: null, from: Math.max(1, Math.floor(th.born / DAY)), to: S.day, lines: lines.slice(0, 26), root: [], who: [{ name: about, claim: 'was at the heart of it', why: what || 'it was nobody\'s fault' }, ...who] };
+}
+
 // Someone near who writes: in a week or two, there's a book.
 function setWriting(S, t, rng) {
   const s0 = S.game.world.ow.settlements[t.sid];

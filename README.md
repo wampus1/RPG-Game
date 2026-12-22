@@ -12083,6 +12083,49 @@ and what a grown town looks like.
   events have leaves (NOW, WHO DECIDES, WHAT TO DO, SO FAR), and show each
   claimant's motive, and who they are to each other and to you.
 
+## Round 156: What came before
+
+- **Old stories are reasons for new ones.** When a story ends, everyone in it keeps
+  something from it: they were ruined, shown up, jilted, wronged, helped out of a
+  hole, or ashamed of what they did. That becomes a motive in whatever they're in
+  next. Someone who lost the vote may pick a quarrel with whoever won it. Someone who
+  was made a fool of in love may go to the dice table. Close family carry it too, more
+  lightly. It fades by half in three months.
+- **It matters who did it, and who helped.** They hold it against the one who did it.
+  If you were the one who helped, they remember that it was you.
+- **The great stories mark whole towns.** People who saw the square cleared, or came
+  home from a lost war, have that as a reason afterwards. Whoever has been through the
+  most is likelier to be the one who starts the next rising.
+- **You can follow it back.** The quest log (O) says "It goes back to the Vane Debt,
+  day 12" under someone's reason, and so will they, if you ask them why.
+- **People act on it.** Each day, someone with a thing on their mind may do something
+  about it: settle a score, start a feud, stand for the hall, open a shop, go courting,
+  borrow, gamble or steal.
+- **Three stories that come out of other stories.**
+  - *A reckoning*: someone means to get even. Talk them down, get the other one to say
+    sorry, warn them, or tell them how to do it.
+  - *An old debt*: someone repays whoever helped them, or tries to make amends for what
+    they did. It may be you they're looking for. Take it, refuse it, or have them pass it on.
+  - *A book*: somebody is writing it all down, and somebody in it would sooner they
+    didn't. It's really published, with the names in or changed, unless it ends up on the fire.
+- **Eight stories out of the town's own work**, each of which changes the thing it's about:
+  - *An invention* brings the town closer to what it's studying, or takes the roof off.
+  - *A masterpiece*: a fine sword to buy, hang in the hall, or give to the watch.
+  - *Blight* cuts what the farms grow until it's cured, burnt out or passes. Frightened
+    people look for someone to blame.
+  - *A bad law*: sign the petition or speak to the mayor. If you govern the town, you decide.
+  - *A price war*: two shops a quarter cheaper until one gives in. Settle it, back one,
+    or talk them into fixing their prices, and the town pays.
+  - *Bones under a building site*: bury them, build over them, or find out whose they
+    were, which can start a feud sixty years late.
+  - *A horse nobody can ride* bolts from the stable, and the town is a horse short until
+    it's found.
+  - *Someone who never came back* from a dungeon left a letter there, with their body,
+    and somebody at home is waiting for it.
+- Neighbours and adventurers see to some of these if you don't: fetching, finding the
+  horse, going down for the letter.
+- Fixed: a business's story was sometimes called "Ada's A pie stall".
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

@@ -33,6 +33,7 @@ import {
   addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, tiesDay, firstName, full, guardFor, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
+import { urge } from '../past.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
 
 const tid = (th) => `t${th.id}`;
@@ -56,7 +57,8 @@ function leaderOf(S, L, not) {
   const g = groupsOf(L).find((q) => !q.out && ['tax', 'hunger', 'mayor', 'safety'].includes(q.k));
   const r = g && L.npcs[g.lead];
   if (free(r) && r !== not && r.job !== 'guard') return r;
-  const v = (q) => nature(q).bravery + nature(q).temper * 0.5 + nature(q).sociability * 0.4 + (q.skills?.leadership || 0) * 0.5 + ((q.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.3 : 0) + (isSore(S, q) ? 0.6 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, q.idx, S.day >> 3) % 1000) / 1000) * 0.5;
+  // (Round 156: and whoever's been through something: see past.js.)
+  const v = (q) => urge(q, S.day) * 1.1 + nature(q).bravery + nature(q).temper * 0.5 + nature(q).sociability * 0.4 + (q.skills?.leadership || 0) * 0.5 + ((q.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.3 : 0) + (isSore(S, q) ? 0.6 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, q.idx, S.day >> 3) % 1000) / 1000) * 0.5;
   return residents(L).filter((q) => free(q) && q !== not && !['mayor', 'guard', 'noble'].includes(q.job) && q.councillor === undefined).sort((a, b) => v(b) - v(a))[0] || null;
 }
 

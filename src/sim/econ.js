@@ -810,7 +810,8 @@ function produce(L, rec, rng) {
     case 'farmer':
       // Moist fields (recent rain, or water carried from the well) yield more.
       // (Watermills: more from the same fields.)
-      if (rng.chance(0.5 * (0.5 + sk.farming) * (e.moist ? 1.5 : 1) * (L.sim && L.sim.tech && L.sim.tech.has(L.settlement, 'mills') ? 1.5 : 1) * (L.sim && L.sim.tech && L.sim.tech.has(L.settlement, 'crop_rotation') ? 1.3 : 1) * (L.sim && L.sim.tech ? 1 + L.sim.tech.fxOf(L.settlement, 'farms') : 1))) invAdd(rec.inv, e.cropFocus && e.crops.includes(e.cropFocus) && rng.chance(0.6) ? e.cropFocus : rng.pick(e.crops), rng.int(1, 3));
+      // (Round 156: blight in the fields: a third of what there'd be.)
+      if (rng.chance(0.5 * ((e.blight || 0) > (L.sim ? L.sim.today() : 0) ? 0.33 : 1) * (0.5 + sk.farming) * (e.moist ? 1.5 : 1) * (L.sim && L.sim.tech && L.sim.tech.has(L.settlement, 'mills') ? 1.5 : 1) * (L.sim && L.sim.tech && L.sim.tech.has(L.settlement, 'crop_rotation') ? 1.3 : 1) * (L.sim && L.sim.tech ? 1 + L.sim.tech.fxOf(L.settlement, 'farms') : 1))) invAdd(rec.inv, e.cropFocus && e.crops.includes(e.cropFocus) && rng.chance(0.6) ? e.cropFocus : rng.pick(e.crops), rng.int(1, 3));
       return;
     case 'baker': {
       if (!biz) return;

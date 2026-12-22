@@ -34,6 +34,7 @@ import {
   addClaimant, capOf, civOfArc, claimant, count, drop, tiesDay, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, sentence, speaker, stance, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
+import { urge } from '../past.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
 
 const tid = (th) => `t${th.id}`;
@@ -71,7 +72,7 @@ function teaching(S, L, rng) {
 
 // Who'd say it aloud.
 function preacherOf(S, L, not) {
-  const v = (r) => (devout(r) ? 0.8 : 0) + nature(r).sociability * 0.6 + nature(r).bravery * 0.7 + (isSore(S, r) ? 0.4 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, r.idx, S.day >> 4) % 1000) / 1000) * 0.6;
+  const v = (r) => urge(r, S.day) * 0.7 + (devout(r) ? 0.8 : 0) + nature(r).sociability * 0.6 + nature(r).bravery * 0.7 + (isSore(S, r) ? 0.4 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, r.idx, S.day >> 4) % 1000) / 1000) * 0.6;
   const busy = new Set(liveArcs(S).flatMap((t) => (t.vars.c || []).filter((c) => c.ref.sid === L.settlement.id).map((c) => c.ref.idx)));
   return residents(L).filter((r) => free(r) && !not.includes(r) && !busy.has(r.idx) && !['mayor', 'guard', 'noble', 'priest'].includes(r.job) && r.councillor === undefined && !residents(L).some((q) => q !== r && full(q) === full(r))).sort((a, b) => v(b) - v(a))[0] || null;
 }

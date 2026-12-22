@@ -20,6 +20,7 @@
 //
 // The shapes (who claims what, how it's decided, what comes after) are
 // each their own motif: see motifs/succession.js.
+import { pastFact } from './past.js';
 import { resolve, nameOf, pidOf, playerName } from './refs.js';
 import { alive, mayorOf, DAY } from '../econ.js';
 import { hash4, clamp } from '../../util/rng.js';
@@ -237,8 +238,9 @@ export function addClaimant(S, th, L, r, by, claim) {
   const n = nature(r);
   const k = 'abcd'[th.vars.c.length];
   const m = drive(S, th, L, r, by);
+  if (m.from) th.because = [...new Set([...(th.because || []), pastFact(S, m.from)])];
   const c = {
-    k, ref: { t: 'rec', sid: L.settlement.id, idx: r.idx }, name: full(r), by, claim, why: m.t, mk: m.k, will: Math.round(clamp(0.35 + n.bravery * 0.3 + n.diligence * 0.2 + (1 - n.kindness) * 0.2 + (by === 'heir' ? 0.1 : 0) + (['grudge', 'grief', 'love'].includes(m.k) ? 0.08 : 0), 0.2, 1) * 100) / 100,
+    k, ref: { t: 'rec', sid: L.settlement.id, idx: r.idx }, name: full(r), by, claim, why: m.t, mk: m.k, from: m.from || null, will: Math.round(clamp(0.35 + n.bravery * 0.3 + n.diligence * 0.2 + (1 - n.kindness) * 0.2 + (by === 'heir' ? 0.1 : 0) + (['grudge', 'grief', 'love'].includes(m.k) ? 0.08 : 0), 0.2, 1) * 100) / 100,
     wont: wont(r), way: null, fails: 0, next: S.day, out: null, did: [],
   };
   th.vars.c.push(c);

@@ -13,7 +13,7 @@
 import { C } from './ascii.js';
 import { DAY } from '../sim/econ.js';
 import { arcs, civOfArc, claimant, firstName, hinges, plain, powerName, running, whyNot, whyStands } from '../sim/saga/arc.js';
-import { tie, tiePl } from '../sim/saga/why.js';
+import { theStory, tie, tiePl } from '../sim/saga/why.js';
 import { WANTS, WAYS } from '../sim/saga/moves.js';
 import { canSpeak, declareFor, formWords, speakAll } from '../sim/saga/motifs/succession.js';
 import { namesKnown, planOf } from '../sim/saga/motifs/conspiracy.js';
@@ -189,6 +189,7 @@ export function drawArc(S, th, pid, kit) {
     row([[0, `${on ? '►' : ' '} ${c.name}${tag}`, c.out ? C.dim : on ? C.white : col, open ? () => onPick(c.k) : null]]);
     put(`${upper(c.claim)}.${K.c[c.k] === 2 && c.way ? ` ${firstName(c)} ${WAYS[c.way].text}.` : ''}`, C.fg, 2);
     if (c.why && !c.out) put(`Why: ${c.why}.`, '#c4b48e', 2);
+    if (c.from && !c.out) put(`It goes back to ${theStory(c.from.ti)}, day ${Math.max(1, c.from.d)}.`, C.purple, 2);
     toYou(S, pid, c.ref, put);
     for (const q of v.c.slice(0, i)) {
       const t = c.ref.t === 'rec' && q.ref.t === 'rec' && c.ref.sid === q.ref.sid ? tie(recAt(S, c.ref), recAt(S, q.ref)) : null;

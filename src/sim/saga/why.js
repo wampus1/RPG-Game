@@ -22,6 +22,8 @@ import { AMBITIONS } from '../mind/ambition.js';
 import { resolve } from './refs.js';
 import { isSore, soreWhy } from './legacy.js';
 import { clamp, hash4 } from '../../util/rng.js';
+import { pastFact, pastMotives, theStory } from './past.js';
+export { theStory };
 
 const KIN = { partner: 1, child: 1, parent: 1, sibling: 1, household: 1 };
 const WORD = { partner: 'partner', child: 'child', parent: 'parent', sibling: 'sibling', household: 'housemate', friend: 'friend', workmate: 'workmate' };
@@ -117,6 +119,8 @@ export function motive(S, L, r, o = {}) {
     if (fit.length) out.push({ k: KIND[k] || k, v: v + luck(k) * 0.24, t: fit[Math.floor(luck(`${k}?`) * fit.length)].replace(/\{n\}/g, n), w });
   };
   const say = (k, v, t, w) => out.push({ k, v, t, w });
+  // (Round 156: what the stories they've been in have made of them.)
+  for (const q of pastMotives(S, L, r, o)) out.push(q);
   if (isSore(S, r) && goal !== 'heart') say('grudge', 1.2, soreWhy(r), r.sore.idx);
   const mem = (r.mem || []).filter((m) => m.v < 0 && (!m.h || m.s > 0.6)).sort((a, b) => b.s - a.s);
   if (goal !== 'heart') {
@@ -167,9 +171,9 @@ export const LOVES = {
   grudge: ['rumour', 'threaten', 'poison', 'arrest', 'seize', 'price', 'ban'], grief: ['rally', 'promise', 'table', 'preach', 'rouse'], wrong: ['rally', 'promise', 'rouse', 'relief'],
   need: ['promise', 'heist', 'toll', 'buyout', 'spoils'], love: ['court', 'marry', 'nightcall', 'table', 'withdraw'], ambition: ['court', 'marry', 'gift', 'envoy'], greed: ['gift', 'abroad', 'buyout', 'spoils', 'toll'],
   faith: ['preach', 'sign', 'debate', 'ban'], pride: ['debate', 'rally', 'court_watch', 'arrest'], temper: ['threaten', 'rally', 'heist', 'rouse'], duty: ['promise', 'court_watch', 'patrol', 'relief'],
-  kindness: ['promise', 'relief', 'share', 'pardon', 'table'], fear: ['patrol', 'withdraw', 'hire', 'warn_off'],
+  kindness: ['promise', 'relief', 'share', 'pardon', 'table'], debt: ['promise', 'share', 'relief', 'gift'], guilt: ['pardon', 'relief', 'withdraw', 'promise'], fear: ['patrol', 'withdraw', 'hire', 'warn_off'],
 };
-export const MOTIVE_WORD = { grudge: 'a grudge', grief: 'grief', wrong: 'an old wrong', need: 'need', love: 'love', ambition: 'ambition', greed: 'money', faith: 'faith', pride: 'pride', temper: 'temper', duty: 'duty', kindness: 'kindness', fear: 'fear' };
+export const MOTIVE_WORD = { grudge: 'a grudge', grief: 'grief', wrong: 'an old wrong', need: 'need', love: 'love', ambition: 'ambition', greed: 'money', faith: 'faith', pride: 'pride', temper: 'temper', duty: 'duty', kindness: 'kindness', fear: 'fear', debt: 'a debt', guilt: 'a bad conscience' };
 
 // A clause about them, said by them.
 export const asI = (t) => t.replace(/\bthey were\b/g, 'I was').replace(/\bthey're\b/g, 'I\'m').replace(/\bthey are\b/g, 'I am').replace(/\bthey\b/g, 'I').replace(/\bthem\b/g, 'me').replace(/\btheir\b/g, 'my');
@@ -244,12 +248,15 @@ export function pullOf(S, th, r, c) {
 // Those whose part in it nobody's supposed to know till it's over.
 const SECRET = { murder: ['killer'], thief: ['thief'], infiltrator: ['spy'], smuggle: ['contact', 'fence'], double: ['local'], hidden_noble: ['noble'], spy: ['spy'], ill_luck: ['cause'] };
 // Who's against whom in it, and who it's for.
-const FOE = { feud: ['a', 'b'], rivalry: ['a', 'b'], honour_duel: ['a', 'b'], election: ['a', 'b'], strike: ['lead', 'mayor'], moneylender: ['debtor', 'lender'], witch_hunt: ['lead', 'accused'], murder: ['killer', 'victim'] };
-const DEAR = { courtship: { a: 'b', b: 'a' }, runaway: { parent: 'youth' }, gambler: { kin: 'gambler' }, murder: { asker: 'victim' }, reconcile: { x: 'y', y: 'x' } };
+const FOE = { feud: ['a', 'b'], rivalry: ['a', 'b'], honour_duel: ['a', 'b'], election: ['a', 'b'], strike: ['lead', 'mayor'], moneylender: ['debtor', 'lender'], witch_hunt: ['lead', 'accused'], murder: ['killer', 'victim'],
+  reckoning: ['who', 'on'], invention: ['maker', 'doubter'], hard_law: ['bold', 'mayor'], price_war: ['a', 'b'], the_book: ['writer', 'about'] };
+const DEAR = { courtship: { a: 'b', b: 'a' }, runaway: { parent: 'youth' }, gambler: { kin: 'gambler' }, murder: { asker: 'victim' }, reconcile: { x: 'y', y: 'x' }, old_debt: { who: 'to' } };
 // What sort of thing it is that they're after (see SAY).
 const GOAL = {
   feud: 'fight', rivalry: 'fight', honour_duel: 'fight', election: 'power', strike: { lead: 'power', mayor: 'hold' }, moneylender: 'hold', witch_hunt: { lead: 'fight', accused: 'hold' }, courtship: 'heart',
   runaway: { youth: 'fight', parent: 'hold' }, gambler: 'hold', murder: { asker: 'hold', killer: 'fight' }, apprentice: 'hold', reconcile: 'mend', sore_loser: 'fight', plea: 'hold',
+  venture: 'power', reckoning: { who: 'fight', on: 'hold' }, old_debt: 'mend', the_book: { writer: 'power', about: 'hold' }, invention: { maker: 'power', doubter: 'hold' }, masterpiece: 'power', blight: 'hold',
+  hard_law: { bold: 'power', mayor: 'hold' }, price_war: 'fight', old_bones: { builder: 'hold', keeper: 'mend' }, wild_colt: 'mend', lost_below: 'mend',
 };
 const goalOf = (th, role) => (typeof GOAL[th.m] === 'string' ? GOAL[th.m] : GOAL[th.m]?.[role]) || 'hold';
 // What each wants out of it.
@@ -258,6 +265,9 @@ const WANT = {
   election: { a: 'to keep the hall', b: 'the hall' }, strike: { lead: 'to be listened to', mayor: 'everyone back at work' }, moneylender: { debtor: 'to keep a roof overhead', lender: 'what they\'re owed' },
   witch_hunt: { lead: 'somebody to blame', accused: 'to be let alone' }, courtship: { a: '{o}, for good', b: '{o}, for good' }, runaway: { youth: 'a life of their own', parent: 'their child home' }, gambler: { gambler: 'to win it back', kin: 'them home, with the money' },
   murder: { asker: 'to know who did it' }, apprentice: { youth: 'to learn the trade', master: 'someone to leave the workshop to' }, reconcile: { x: 'an apology', y: 'to be forgiven' }, sore_loser: { loser: 'to have it all counted again' }, plea: { giver: 'the trouble gone' },
+  venture: { owner: 'something of their own' }, reckoning: { who: 'to get even', on: 'to be let alone' }, old_debt: { who: 'to put it right' }, the_book: { writer: 'to have it told', about: 'some say in how it\'s told' },
+  invention: { maker: 'to see it work', doubter: 'it gone, before it hurts somebody' }, masterpiece: { smith: 'to make one thing perfectly' }, blight: { farmer: 'the field saved' }, hard_law: { bold: 'the law struck out', mayor: 'the law kept, and a quiet life' },
+  price_war: { a: 'the other one to give in first', b: 'the other one to give in first' }, old_bones: { builder: 'to get on with the job', keeper: 'the dead done right by' }, wild_colt: { handler: 'to ride that horse' }, lost_below: { kin: 'to know what happened' },
 };
 const small = (th) => th && th.vars && !th.vars.arc;
 // (A motive, not just a nature, in stories where people act on one.)
@@ -284,8 +294,14 @@ export function motivesOf(S, th, role) {
   const r = recIn(S, th, role);
   const L = r && S.sim.layoutOf(th.cast[role].sid);
   if (!L) return null;
-  const m = motive(S, L, r, { goal: goalOf(th, role), foe: other(S, th, role, FOE), dear: other(S, th, role, DEAR) });
-  return (all[role] = { k: m.k, t: m.t });
+  const m = motive(S, L, r, { goal: goalOf(th, role), foe: other(S, th, role, FOE), dear: other(S, th, role, DEAR), led: th.vars.ledBy === r.idx ? th.vars.led : null });
+  all[role] = { k: m.k, t: m.t };
+  // (Round 156: out of an older story: so this one can be followed back.)
+  if (m.from) {
+    all[role].from = m.from;
+    if (!secretRole(th, role)) th.because = [...new Set([...(th.because || []), pastFact(S, m.from)])];
+  }
+  return all[role];
 }
 
 const secretRole = (th, role) => !th.done && (SECRET[th.m] || []).includes(role);
@@ -314,7 +330,7 @@ export function peopleIn(S, th, pid) {
       if (t && t.k === 'foe' && !t.bond) ties.push(`can't stand ${nameOf(q.r)}`);
       else if (u && u.k !== 'workmate' && !(u.k === 'foe' && !u.bond)) ties.push(`${own(nameOf(q.r))} ${u.word}`);
     }
-    out.push({ role, name: nameOf(r), dead: !alive(r), job: r.age === 'child' ? 'child' : r.job, want: wantOf(S, th, role), why: m ? m.t : null, kind: m ? m.k : null, you: tiePl(S, pid, r, ref.sid), ties });
+    out.push({ role, name: nameOf(r), dead: !alive(r), job: r.age === 'child' ? 'child' : r.job, want: wantOf(S, th, role), why: m ? m.t : null, kind: m ? m.k : null, from: (m && m.from) || null, you: tiePl(S, pid, r, ref.sid), ties });
   }
   return out;
 }
@@ -343,6 +359,9 @@ export const COOL = {
   feud: { roles: ['a', 'b'], cool: (th, role) => { th.vars[role === 'a' ? 'calmA' : 'calmB'] = true; }, done: (th, role) => !!th.vars[role === 'a' ? 'calmA' : 'calmB'] },
   honour_duel: { roles: ['a', 'b'], cool: (th, role) => { th.vars.cool = (th.vars.cool || 0) + 1; (th.vars.cooled ||= {})[role] = 1; }, done: (th, role) => !!(th.vars.cooled || {})[role] },
   rivalry: { roles: ['a', 'b'], cool: (th, role) => { th.vars.heat = Math.max(0, (th.vars.heat || 0) - 0.2); th.vars.warm = Math.min(1, (th.vars.warm || 0) + 0.15); (th.vars.cooled ||= {})[role] = 1; }, done: (th, role) => !!(th.vars.cooled || {})[role] },
+  // (Round 156)
+  reckoning: { roles: ['who'], cool: (th, role) => { th.vars.calm = (th.vars.calm || 0) + 1; (th.vars.cooled ||= {})[role] = 1; }, done: (th, role) => !!(th.vars.cooled || {})[role] },
+  price_war: { roles: ['a', 'b'], cool: (th, role) => { if (th.vars.purse) th.vars.purse[role] -= 10; (th.vars.cooled ||= {})[role] = 1; }, done: (th, role) => !!(th.vars.cooled || {})[role] },
   witch_hunt: { roles: ['lead'], cool: (th, role) => { th.vars.calmed = (th.vars.calmed || 0) + 1; (th.vars.cooled ||= {})[role] = 1; }, done: (th, role) => !!(th.vars.cooled || {})[role] },
 };
 // Each day of it, somebody who loves one of them may have a word (or, if
@@ -483,6 +502,8 @@ export function whyRespond(S, npc, pid, id, arg, kit) {
     if (!at) return { lines: ['It doesn\'t, any more.'] };
     const m = at.c ? { t: at.c.why } : motivesOf(S, th, at.role);
     const lines = [`${cap(asI(m.t))}.`];
+    const from = at.c ? at.c.from : m.from;
+    if (from) lines.push(`(It goes back to ${theStory(from.ti)}, on day ${Math.max(1, from.d)}.)`);
     if (at.c && at.c.claim) lines.unshift('You want to know why? I\'ll tell you.');
     const want = !at.c && wantOf(S, th, at.role);
     if (want) lines.push(`I want ${asI(want)}. That's all I want.`);

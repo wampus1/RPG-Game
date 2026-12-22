@@ -543,6 +543,9 @@ export class DungeonRun {
       gear.slice(0, 7).forEach((k, j) => {
         slots[j] = { item: k, count: 1 };
       });
+      // (Round 156: something somebody's asked for: see lost_below in
+      // sim/saga/motifs/crafts.js.)
+      if (typeof f.kept === 'string') slots[7] = { item: f.kept, count: 1 };
       if (f.coins) slots[8] = { item: 'coin', count: Math.min(64, f.coins) };
       w.setBlock(x + 1, FY, z, B.bones, 0);
       f.placed = true;

@@ -33,6 +33,7 @@ import { asSeat } from '../../game/party.js';
 import { R, refKey, sameRef, resolve, isAlive, nameOf, NameOf, whereOf, entOf, pidOf, seatOfPid, playerOf, playerName, townMid, directions, poss } from './refs.js';
 import { Director } from './director.js';
 import { rememberStory } from './memory.js';
+import { leadsOn, leaveMarks } from './past.js';
 import { legacy } from './legacy.js';
 import { MOVED, helperFor, motivesOf, ripple, stepIn, wordOf } from './why.js';
 import { Facts, hasCauses } from './facts.js';
@@ -498,6 +499,8 @@ export class Saga {
     // (Round 79) Remembered by its town, if anyone playing had a hand in it.
     try {
       rememberStory(this, th);
+      // (Round 156) And by everyone who was in it (see past.js).
+      leaveMarks(this, th);
     } catch (e) {
       this.fault(null, e);
     }
@@ -885,6 +888,20 @@ export class Saga {
     // shuffled order (see director.js).
     const rng = new RNG(hash4(this.game.seed | 0, d, 0x5a9a));
     this.director.newDay(d, rng);
+    // (Round 156) First, whoever has something on their mind from the last
+    // one (see past.js): it counts as one of the day's.
+    for (let i = 0; i < 2 && rng.chance(i ? 0.35 : 0.85); i++) {
+      try {
+        const q = leadsOn(this, rng, (k) => MOTIFS[k] && this.room(MOTIFS[k]) && this.director.allows(MOTIFS[k], rng));
+        const th = q && this.begin(q.m, q.o);
+        if (th) {
+          q.used.u = 1;
+          this.director.begun(MOTIFS[q.m], th);
+        }
+      } catch (e) {
+        this.fault(null, e);
+      }
+    }
     for (const M of rng.shuffle(Object.values(MOTIFS))) {
       // (Round 83: the odd jobs on the boards, each day's own, aren't
       // counted against the stories the director lets start: it shapes
@@ -1818,7 +1835,7 @@ export class Saga {
       threads: this.threads.map((t) => ({ ...t, near: undefined })),
       next: this.next, taskNext: this.taskNext, people: this.people, named: this.named, dens: this.dens, tally: this.tally,
       lastHour: this.lastHour, started: this.started, chronicle: this.chronicle, queue: this.queue.slice(-50),
-      director: this.director.save(), facts: this.facts.save(), memories: this.memories, marked85: !!this.marked85, songs: this.songs || [], tales: this.tales || [],
+      director: this.director.save(), facts: this.facts.save(), memories: this.memories, marked85: !!this.marked85, songs: this.songs || [], tales: this.tales || [], scars: this.scars || [],
     };
   }
 
@@ -1852,6 +1869,7 @@ export class Saga {
     this.marked85 = !!d.marked85;
     this.songs = d.songs || [];
     this.tales = d.tales || [];
+    this.scars = d.scars || [];
   }
 
   // ------------------------------------------------------------ for the journal

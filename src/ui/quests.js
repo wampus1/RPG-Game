@@ -11,7 +11,7 @@ import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { MOTIFS, pidOf, nameOf, lcFirst } from '../sim/saga/core.js';
-import { closeTo, peopleIn, tiePl } from '../sim/saga/why.js';
+import { closeTo, peopleIn, theStory, tiePl } from '../sim/saga/why.js';
 import { DAY } from '../sim/econ.js';
 import { ARC_PAGES, ageEntries, allTold, arcAction, arcAt, drawArc, drawFact } from './ages.js';
 
@@ -22,6 +22,8 @@ const SOFT = '#c4b48e';
 const LW = 30;
 
 const OUTCOME = {
+  apology: 'they said sorry', evened: 'they got even', blows: 'it came to blows', heard: 'the town listened', unheard: 'nobody listened', repaid: 'paid back', published: 'in print, names and all', praised: 'in print', softened: 'in print, with other names', burnt: 'burnt',
+  repealed: 'the law struck out', upheld: 'the law kept', defied: 'broken anyway', beaten: 'one shop closed', truce: 'a truce', fixed: 'in it together', 'brought home': 'word brought home', gentled: 'gentled',
   saved: 'seen to', cleared: 'cleared', slain: 'slain', fallen: 'fallen', freed: 'freed', escaped: 'escaped', ransomed: 'ransomed', joined: 'joined the outlaws',
   cast_out: 'cast out', recovered: 'recovered', lost: 'lost', faded: 'faded away', over: 'over', fled: 'fled', cooled: 'cooled', avenged: 'avenged',
   honoured: 'settled with honour', cowed: 'backed down', humbled: 'humbled', taken: 'taken', collected: 'collected', lapsed: 'lapsed', jailed: 'jailed',
@@ -481,6 +483,7 @@ export class QuestWindow extends Window {
         if (p.you) put(`${p.you.word[0].toUpperCase()}${p.you.word.slice(1)}.`, p.you.v > 0 ? '#ffb0c8' : C.orange, 2);
         if (p.want && !p.dead) put(`Wants ${p.want}.`, C.fg, 2);
         if (p.why) put(`Why: ${p.why}.`, SOFT, 2);
+        if (p.from) put(`It goes back to ${theStory(p.from.ti)}, day ${Math.max(1, p.from.d)}.`, C.purple, 2);
         for (const t of p.ties) put(`${t[0].toUpperCase()}${t.slice(1)}.`, C.cyan, 2);
       });
     }

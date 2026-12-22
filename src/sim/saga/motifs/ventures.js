@@ -20,7 +20,7 @@
 //     prize marrow), each sure they're the best. It may end in a contest
 //     you judge, in a friendship, in a feud, or in something else entirely.
 import { motif, R, nameOf } from '../core.js';
-import { pick, say, layoutOf, laidTowns, townName, townMid, adults, fullName, kinOf, recOf, purse, has, nat, single, blood, spotNear, persuade, repWith, isRec, someone } from './lib.js';
+import { pick, say, cap, layoutOf, laidTowns, townName, townMid, adults, fullName, kinOf, recOf, purse, has, nat, single, blood, spotNear, persuade, repWith, isRec, someone } from './lib.js';
 import { makePerson } from '../actors.js';
 import { alive, DAY, ledger } from '../../econ.js';
 import { retrain } from '../../../entities/npcgen.js';
@@ -50,7 +50,7 @@ motif({
   family: 'ventures',
   max: 4,
   key: (o) => `venture:${o.cast.owner.sid}:${o.cast.owner.idx}`,
-  title: (th) => `${th.names.owner}'s ${th.vars.biz[0].toUpperCase()}${th.vars.biz.slice(1).replace(/^a |^an /, '')}`,
+  title: (th) => `${th.names.owner}'s ${cap(th.vars.biz.replace(/^an? /, ''))}`,
   scan(S, rng) {
     if (!rng.chance(0.07)) return null;
     for (const L of rng.shuffle(laidTowns(S)).slice(0, 3)) {
@@ -919,6 +919,7 @@ motif({
       repWith(S, L, winner, 15);
       repWith(S, L, loser, -15);
       const sore = loser && (nat(loser, 'temper') > 0.6 || has(loser, 'proud'));
+      th.vars.won = w;
       S.end(th, 'judged', `${nameOf(S, R.pl(pid))} judged between them: ${th.names[w]} has ${th.vars.over}. ${sore ? `${th.names[l]} hasn't spoken to anyone since.` : `${th.names[l]} took it with a good grace, and a better pie next year.`}`, { news: [th.sid] });
       return { lines: [isRec(npc, th.cast[w]) ? 'HA! I knew it! Did you hear that? Did EVERYONE hear that?' : sore ? 'You\'re a fool, then. A blind fool.' : '...Fair enough. Next year, though. Next year.'] };
     }
