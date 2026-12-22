@@ -314,13 +314,14 @@ function drawForged(r, ctx, e, sx, feetY) {
   if (legs) legs(1);
   if (D.over) D.over(R);
   const pose = poseOf(r, e, D.whole ? D.whole.span || 1 : D.size / 64, true);
-  // (One drawn whole crouches and rears in its own frames: its picture's
-  // only pushed about a little on top of that.)
+  // (One drawn whole crouches, leans and rears in its own frames, and is
+  // put on the screen pixel for pixel. Leant or squashed besides, by however
+  // little, its rows came out doubled and dropped.)
   if (D.whole && e.dying === undefined && A.k !== 'blink') {
-    if (pose.rot) pose.rot *= 0.3;
-    if (pose.shear) pose.shear *= 0.3;
-    if (pose.sx !== undefined) pose.sx = 1 + (pose.sx - 1) * 0.4;
-    if (pose.sy !== undefined) pose.sy = 1 + (pose.sy - 1) * 0.4;
+    pose.rot = 0;
+    pose.shear = 0;
+    pose.sx = 1;
+    pose.sy = 1;
   }
   const box = { w: D.size, h: D.size, tx0: -D.ax, ty0: -D.ay, img: null, forged: true, big };
   if (e.dying !== undefined && e.dying >= 0.55 && !(e._anim && e._anim.dust)) Object.assign(box, snapScratch(-D.ax - 8, -D.ay - 8, D.size + 16, D.size + 16));
@@ -330,7 +331,8 @@ function drawForged(r, ctx, e, sx, feetY) {
   ctx.globalAlpha = a * fade;
   const wind = e.windup ? Math.min(1, e.windup.t / Math.max(0.05, e.windup.dur)) : 0;
   const tint = bossTint(e);
-  const k = Math.min(1, 0.2 + 0.12 * Math.sin(r.time * 3 + (e.id || 0)) + wind * 0.6 + (e.flash > 0 ? 0.5 : 0));
+  // (And its light round it only as a blow comes: it's an edge of its own.)
+  const k = Math.min(1, (D.whole ? -0.02 : 0.2 + 0.12 * Math.sin(r.time * 3 + (e.id || 0))) + wind * 0.6 + (e.flash > 0 ? 0.5 : 0));
   drawScratchRim(ctx, x, y, pose, big, wind > 0.6 && Math.floor(r.time * 12) % 2 ? '#ffffff' : tint[0], k);
   drawScratch(ctx, x, y, pose, big);
   ctx.globalAlpha = a;

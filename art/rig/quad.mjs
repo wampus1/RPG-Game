@@ -43,9 +43,13 @@ export function quad(o) {
     if (n !== 'jaw') up = n;
   }
   (o.tail || []).forEach((p, i) => J.push(`joint tail${i || ''} ${P(p[0], p[1], p[2] || 0)} parent=${i ? `tail${i > 1 ? i - 1 : ''}` : 'hip'}`));
+  // (`biped`: a bird, on its hind legs alone.)
+  if (o.biped) delete legs.front;
   for (const [s, k] of [['l', 1], ['r', -1]]) {
-    J.push(`joint sh_${s} ${P(sx, cy, z * k)} parent=chest`, `joint th_${s} ${P(hx, hy, z * k)} parent=hip`);
+    if (!o.biped) J.push(`joint sh_${s} ${P(sx, cy, z * k)} parent=chest`);
+    J.push(`joint th_${s} ${P(hx, hy, z * k)} parent=hip`);
     for (const [ns, g] of [[['el', 'wr', 'pw', 'pt'], legs.front], [['kn', 'hk', 'ft', 'tt'], legs.back]]) {
+      if (!g) continue;
       [g.E, g.W, g.F, [g.F[0] + g.T[0], g.F[1]]].forEach((p, i) => J.push(`joint ${ns[i]}_${s} ${P(p[0], p[1], (z + [0.4, 0.8, 1, 1][i]) * k)} parent=root`));
     }
   }
@@ -53,23 +57,41 @@ export function quad(o) {
   // foot, toes], `back` [thigh, knee, calf, hock, foot, toes] across.
   const fr = o.thick?.front || [4.6, 3.3, 2.9, 2, 2.1, 1.9];
   const br = o.thick?.back || [6, 4, 3, 1.9, 2.1, 1.9];
-  const claws = (j, r) => (o.claw ? `${o.claw} spikes (${j},${n1(r * 0.5)},${n1(-r * 0.25)},${n1(r * 0.5)},${o.clawLen || 1.8}) (${j},${n1(r * 0.5)},${n1(-r * 0.45)},${n1(-r * 0.4)},${o.clawLen || 1.8}) step=1.6 dir=(1,-0.35,0)` : '');
+  // Its feet, as they're seen from the side: a round toe in front and the
+  // knuckles of two more behind it, a claw to each with skin between them.
+  // Diggers' claws (`clawLen` 4 and up) are long, and fan.
+  const foot = (j, r, c) => {
+    if (o.toes === false) return '';
+    const k = j.endsWith('_l') ? 1 : -1;
+    const L = o.clawLen || 1.8;
+    const out = [`${c} limb (${j},${n1(-r * 0.5)},0.3,${k * 0.6},${n1(r * 0.8)}) (${j},${n1(r * 0.7)},${n1(-r * 0.12)},${k * 0.6},${n1(r * 0.72)}) blend=0.5`];
+    if (!o.claw) return out[0];
+    const tip = n1(r * 1.25);
+    if (L >= 4) {
+      for (const [dx, y, y2, z] of [[0, 1.4, 0.4, -1], [-1.6, -0.2, -1.6, 1]]) out.push(`${o.claw} limb (${j},${n1(tip + dx)},${y},${k * (2 + z)},1.2) (${j},${n1(tip + dx + L)},${y2},${k * (2 + z)},0.4) blend=0`);
+      out.push(`u line (${j},${n1(tip - 1)},0.4,${k * 4}) (${j},${n1(tip + L * 0.7)},-0.6,${k * 4}) w=1`, `u line (${j},${n1(tip - 4)},1.4,${k * 5}) (${j},${n1(tip - 2)},-0.4,${k * 5}) w=1`);
+      return out.join('\n');
+    }
+    out.push(`${o.claw} limb (${j},${tip},${n1(-r * 0.1)},${k},0.9) (${j},${n1(tip + L * 0.7)},${n1(-r * 0.55)},${k},0.4) blend=0`);
+    for (const dx of [-2.6, -5.4]) out.push(`${o.claw} dot (${j},${n1(tip + dx)},${n1(-r * 0.3)},${k * 6}) size=${L > 2.2 ? '2x2' : '1x2'}`);
+    return out.join('\n');
+  };
   const mid = (a, b, k) => [(b[0] - a[0]) * k, (b[1] - a[1]) * k];
   const leg = (s, A, sock, paw) => {
     const k = s === 'l' ? 1 : -1;
-    const f = mid(legs.front.E, legs.front.W, 0.3);
+    const f = o.biped ? null : mid(legs.front.E, legs.front.W, 0.3);
     const h = mid(legs.back.E, legs.back.W, 0.35);
     return `
       ${A} limb (th_${s},${n1(-br[0] * 0.12)},${n1(-br[0] * 0.15)},${-k * 1.5},${br[0]}) (th_${s},1.5,${n1(-br[0] * 0.75)},0,${n1(br[0] * 0.82)}) (kn_${s},${br[1]}) blend=${o.meld ?? 3}
       ${A} limb (kn_${s},${br[1]}) (kn_${s},${n1(h[0])},${n1(h[1])},0,${br[2]}) (hk_${s},${br[3]}) blend=1.5
       ${sock} limb (hk_${s},${br[3]}) (ft_${s},${n1(br[4] * 0.92)}) blend=1
       ${paw} limb (ft_${s},${br[4]}) (tt_${s},${br[5]}) blend=1
-      ${claws(`tt_${s}`, br[5])}
-      ${A} limb (sh_${s},${n1(-fr[0] * 0.5)},${n1(fr[0] * 0.8)},${-k * 2},${n1(fr[0] * 0.9)}) (sh_${s},0,0,${-k},${fr[0]}) (el_${s},${fr[1]}) blend=${o.meld ?? 3}
+      ${foot(`tt_${s}`, br[5], paw)}
+      ${o.biped ? '' : `${A} limb (sh_${s},${n1(-fr[0] * 0.5)},${n1(fr[0] * 0.8)},${-k * 2},${n1(fr[0] * 0.9)}) (sh_${s},0,0,${-k},${fr[0]}) (el_${s},${fr[1]}) blend=${o.meld ?? 3}
       ${A} limb (el_${s},${fr[1]}) (el_${s},${n1(f[0])},${n1(f[1])},0,${fr[2]}) (wr_${s},${fr[3]}) blend=1.5
       ${sock} limb (wr_${s},${fr[3]}) (pw_${s},${n1(fr[4] * 0.92)}) blend=1
       ${paw} limb (pw_${s},${fr[4]}) (pt_${s},${fr[5]}) blend=1
-      ${claws(`pt_${s}`, fr[5])}
+      ${foot(`pt_${s}`, fr[5], paw)}`}
       ${o.legArt ? o.legArt(s) : ''}`;
   };
   const paw = o.paw || 'a';
@@ -83,8 +105,8 @@ export function quad(o) {
   const model = `${J.join('\n')}\n${Object.entries(parts).filter(([, t]) => t).map(([n, t]) => `part ${n}\n${t}`).join('\n')}`;
 
   // ---------------------------------------------------------------- how it moves
-  const stand = { fl: legs.front.F[0], fr: legs.front.F[0], bl: legs.back.F[0], br: legs.back.F[0] };
-  const st = { fl: -1.5, fr: 4, bl: 2.5, br: -3.5, ...o.stance };
+  const stand = { ...(o.biped ? {} : { fl: legs.front.F[0], fr: legs.front.F[0] }), bl: legs.back.F[0], br: legs.back.F[0] };
+  const st = { fl: -2, fr: 6.5, bl: 4, br: -5, ...o.stance };
   // (A foot's forward, up, how far its shank leans over it, how its toes point.)
   const feet = (d = {}) => Object.fromEntries(Object.entries(stand).map(([k, x]) => {
     const [a = 0, b = 0, roll = 0, toe = 0] = d[k] || [];
@@ -94,21 +116,21 @@ export function quad(o) {
   const swing = (t, k = 1) => Object.fromEntries(T.map((n, i) => [n, n1(Math.sin(t * Math.PI * 2 - i * 0.9) * 6 * k * (o.lash ?? 1))]));
   const pose = (d, p, t) => ({ feet: feet(d), ...(t || {}), ...p });
   const nk = o.nod ?? 1;
-  const J0 = (v) => (o.jaw ? { jaw: n1(-v * (o.gape ?? 1)) } : {});
+  const J0 = (v) => (o.jaw ? { jaw: n1(-Math.max(v * (o.gape ?? 1), o.ajar ?? 0)) } : {});
   const step = o.step ?? 9;
   const lift = o.lift ?? 4;
   const walk = Array.from({ length: 8 }, (_, i) => {
     const t = i / 8;
-    const d = Object.fromEntries(Object.entries(GAIT).map(([k, ph]) => {
+    const d = Object.fromEntries(Object.entries(GAIT).filter(([k]) => k in stand).map(([k, ph]) => {
       const [a, b, r, toe] = footfall(t + ph, step, lift);
       return [k, [a - st[k], b, r, toe]];
     }));
     const bob = Math.cos(t * Math.PI * 4) * (o.bob ?? 0.6);
-    return pose(d, { 'hip.move': P(0, bob, 0), chest: n1(Math.sin(t * Math.PI * 4 + 0.6) * 1.2), neck: n1(Math.sin(t * Math.PI * 4 + 1.6) * 2.4 * nk), ...J0(2), ...(o.walk?.(t) || {}) }, swing(t));
+    return pose(d, { 'hip.move': P(0, bob, 0), chest: n1(Math.sin(t * Math.PI * 4 + 0.6) * 1.2), neck: n1(Math.sin(t * Math.PI * 4 + 1.6) * 2.4 * nk), ...J0(1 + (o.ajar ?? 0)), ...(o.walk?.(t) || {}) }, swing(t));
   });
   const idle = [0, 1, 2, 3].map((i) => {
     const s = Math.sin((i / 4) * Math.PI * 2);
-    return pose({}, { 'chest.move': P(0, s * 0.5, 0), neck: n1(s * 2 * nk), head: n1(-s * 1.5), ...J0(i === 1 ? 3 : 0), ...(o.idle?.(i / 4) || {}) }, swing(i / 4, 0.8));
+    return pose({}, { 'chest.move': P(0, s * 0.5, 0), neck: n1(s * 2 * nk), head: n1(-s * 1.5), ...J0((i === 1 ? 3 : 0) + (o.ajar ?? 0)), ...(o.idle?.(i / 4) || {}) }, swing(i / 4, 0.8));
   });
   const c = o.crouch ?? 3.5;
   const l = o.lunge ?? 8;

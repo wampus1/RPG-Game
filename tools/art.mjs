@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { paint as colour, isFlat } from './paint.mjs';
+import { paint as colour, isFlat, TONES, BASE } from './paint.mjs';
 import { legsAt } from '../art/rig/legs.mjs';
 import { lay, TIMES } from '../art/kit.mjs';
 
@@ -91,25 +91,24 @@ function sculpted(c, mats, pose) {
 // ---------------------------------------------------------------- masters
 // A master (`rig`): one figure on a skeleton, posed for each frame of each
 // thing it does (`anims`: each pose as ArtSystem writes it, or as a list of
-// joints), and every frame lit whole. `mats` in ArtSystem's own words: a
-// #hex there is given a ramp from near black to near white. `marks`: joints
+// joints), and every frame lit whole. `mats`: see tools/paint.mjs. `marks`: joints
 // whose places the game wants (`[joint, x, y]`, moved off by that much).
-const ROOM = 128;
+const ROOM = 192;
+// (How big a master is to how it's written: `scale` its own.)
+const SCALE = 1.4;
 const VIEW_YAW = { side: 0, front: 90, back: -90 };
-const EVEN = [0.049, 0.237, 0.43, 0.697, 0.9]; // (so its tones go up evenly with the light)
 const models = new Map();
 function modelOf(c, mats) {
   const key = JSON.stringify([c.name, Object.entries(mats).map(([k, v]) => [k, isFlat(v)])]);
   if (models.has(key)) return models.get(key);
   const m = Object.entries(mats).map(([k, v]) => `${k}=#808080${isFlat(v) ? '!' : ''}`).join(' ');
-  const text = [`canvas pixel ${ROOM}x${ROOM}`, `sculpt fig size=${ROOM}x${ROOM} yaw=${VIEW_YAW[c.view || 'side']} pitch=0 ${m}`,
+  const text = [`canvas pixel ${ROOM}x${ROOM}`, `sculpt fig size=${ROOM}x${ROOM} yaw=${VIEW_YAW[c.view || 'side']} pitch=0 scale=${c.scale || SCALE} ${m}`,
     ...c.model.trim().split('\n').map((l) => l.trim()).filter(Boolean), 'end'].join('\n');
   const s = new Session();
   const r = s.apply(text, {});
   if (r.failed) throw new Error(`${c.name}:\n${r.text.split('\n').filter((l) => !/^(ramp|color)/.test(l)).join('\n')}`);
   const node = [...s.doc.nodes.values()].find((n) => n.props?.sculpt);
   const model = readSculpt(node.props);
-  model.levels = Object.fromEntries(Object.keys(mats).map((k) => [k, EVEN]));
   const got = { s, model, rest: solveJoints(model, stillPose()).at };
   models.set(key, got);
   return got;
@@ -131,19 +130,21 @@ function rigFrame(c, mats, pose) {
     for (const [n, p] of Object.entries(go)) now.move[n] = p.map((v, i) => v - rest.get(n).p[i]);
     at = solveJoints(model, now).at;
   }
-  const r = renderSculpt(model, now, 'top_left', (k) => ({ n: isFlat(mats[k]) ? 1 : 10, base: 4, finish: 'matte', fixed: isFlat(mats[k]), relief: c.planes?.includes(k) ? 'planes' : undefined, group: k }));
+  // (Which light is which tone, found in the first frame and kept to.)
+  const r = renderSculpt(model, now, 'top_left', (k) => ({ n: isFlat(mats[k]) ? 1 : TONES, base: BASE, finish: /:metal$/.test(mats[k]) ? 'metal' : 'matte', fixed: isFlat(mats[k]), relief: c.planes?.includes(k) ? 'planes' : undefined, group: k }));
+  model.levels = { ...r.levels, ...model.levels };
+  const S = c.scale || SCALE;
   const flat = (q) => (yaw === 0 ? [-q[0], -q[1]] : [yaw > 0 ? q[2] : -q[2], -q[1]]);
-  const hip = flat((at.get('hip') || at.get(model.joints[0].name)).p);
-  const d = colour({ rows: r.rows, tones: r.tones, w: ROOM, h: ROOM, mats, at: [Math.round(hip[0]) + model.ox, Math.round(hip[1]) + model.oy] });
+  const d = colour({ rows: r.rows, tones: r.tones, w: ROOM, h: ROOM, mats });
   const marks = Object.fromEntries(Object.entries(c.marks || {}).map(([k, [j, dx = 0, dy = 0]]) => {
     const [x, y] = flat(at.get(j).p);
-    return [k, [Math.round(x - dx), Math.round(y - dy)]];
+    return [k, [Math.round((x - dx) * S), Math.round((y - dy) * S)]];
   }));
   return { w: ROOM, h: ROOM, d, ox: model.ox, oy: model.oy, marks };
 }
 // (Drawn once for each way a master's written, and kept: ART_CACHE.)
 const STORE = process.env.ART_CACHE || path.join(os.tmpdir(), 'tessera-art');
-const MADE_BY = createHash('sha1').update(['art.mjs', 'paint.mjs', '../art/rig/legs.mjs'].map((f) => fs.readFileSync(path.join(HERE, f), 'utf8')).join('')).digest('hex');
+const MADE_BY = createHash('sha1').update(['art.mjs', 'paint.mjs', '../art/rig/legs.mjs'].map((f) => fs.readFileSync(path.join(HERE, f), 'utf8')).join('') + JSON.parse(fs.readFileSync(path.join(AS, 'package.json'), 'utf8')).version).digest('hex');
 const storeOf = (c) => path.join(STORE, `${c.name}-${createHash('sha1').update(MADE_BY + JSON.stringify(c)).digest('hex').slice(0, 16)}.json`);
 function kept(c) {
   const f = storeOf(c);
@@ -174,14 +175,14 @@ function rigged(c) {
   if (b[0] < 1 || b[1] < 1 || b[2] > ROOM - 2) console.log(`${c.name}: runs off its picture (${b})`);
   const w = b[2] - b[0] + 1;
   const h = b[3] - b[1] + 1;
-  const cx = c.cx || 0;
+  const cx = Math.round((c.cx || 0) * (c.scale || SCALE));
   const { ox, oy } = imgs[0];
   const X = b[0] - (ox - cx);
   // (Its soles on the ground line, and not through it.)
   const sink = Math.max(0, b[3] - oy - 1);
   const Y = b[1] - oy - sink;
   const reach = Math.max(-X, X + w, (-Y + 2) / 2);
-  const size = c.size || (reach <= 47 ? 96 : 128);
+  const size = c.size || [96, 128, 160, 192, 224].find((q) => reach <= q / 2 - 1);
   const pal = [null];
   const seen = new Map();
   const bytes = new Uint8Array(w * h * imgs.length);
@@ -295,6 +296,11 @@ export async function drawSheet(name) {
   const out = [];
   const preview = [];
   const only = (process.env.ONLY || '').split(',').filter(Boolean);
+  // (QUICK=1: four of its poses, to look at while a master's being made.)
+  if (process.env.QUICK) {
+    only.push(...(only.length ? [] : mod.default.map((c) => c.name)));
+    for (const c of mod.default) if (c.rig) c.anims = { idle: [c.anims.idle[0]], walk: [c.anims.walk ? c.anims.walk[1] : c.anims.idle[1]], strike: [c.anims.strike[1]], roar: [c.anims.roar[1]] };
+  }
   // (Four at a time, each drawing its share for the store.)
   const due = mod.default.filter((c) => c.rig && (!only.length || only.includes(c.name)) && !fs.existsSync(storeOf(c)));
   if (process.env.SHARE) {

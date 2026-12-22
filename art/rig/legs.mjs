@@ -37,6 +37,7 @@ export function legsAt(L, feet, at) {
     fl: [['el_l', 'wr_l', 'pw_l', 'pt_l'], 'sh_l', L.front, 1], fr: [['el_r', 'wr_r', 'pw_r', 'pt_r'], 'sh_r', L.front, 1],
     bl: [['kn_l', 'hk_l', 'ft_l', 'tt_l'], 'th_l', L.back, -1], br: [['kn_r', 'hk_r', 'ft_r', 'tt_r'], 'th_r', L.back, -1],
   })) {
+    if (!G || !feet[k]) continue; // (a bird: hind legs only)
     const [fx, fy, roll = 0, toe = 0] = feet[k];
     const A = at(top);
     const shank = turn([G.W[0] - G.F[0], G.W[1] - G.F[1]], -roll);

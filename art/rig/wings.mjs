@@ -14,14 +14,17 @@ export function feathers(o) {
     const s = Math.sign(z);
     const x = o.x + (s < 0 ? o.apart ?? 3 : 0);
     out.push(`joint ${w} (${x},${o.y},${z}) parent=${o.on}`, `joint ${w}1 (${x + ex},${o.y + ey},${z + s * 2}) parent=${w}`, `joint ${w}2 (${x + hx},${o.y + hy},${z + s * 2}) parent=${w}1`);
-    const n = o.n || 7;
+    const n = o.n || 9;
     for (let i = 0; i < n; i++) {
       const k = i / (n - 1);
       const a = ((o.from ?? 104) + k * (o.fan ?? 88)) * Math.PI / 180;
       const l = L * (1 - k * 0.42);
-      const at = (q) => `${n1(Math.cos(a) * l * q)},${n1(Math.sin(a) * l * q)},${n1(s * (2 - i * 0.35))}`;
-      const j = k < 0.55 ? `${w}2` : `${w}1`;
-      out.push(`${c} limb (${j},0,0,${n1(s * (2 - i * 0.35))},2) (${j},${at(0.6)},2.5) (${j},${at(1)},0.8) blend=0`);
+      // (The hand's feathers grow from the hand, the arm's along the arm.)
+      const j = k < 0.45 ? `${w}2` : `${w}1`;
+      const b = k < 0.45 ? 0 : 1 - (k - 0.45) / 0.55;
+      const [rx, ry] = [(hx - ex) * b, (hy - ey) * b];
+      const at = (q) => `${n1(rx + Math.cos(a) * l * q)},${n1(ry + Math.sin(a) * l * q)},${n1(s * (2 - i * 0.25))}`;
+      out.push(`${c} limb (${j},${at(0)},2) (${j},${at(0.6)},2.5) (${j},${at(1)},0.8) blend=0`);
       if (tip) out.push(`${tip} limb (${j},${at(0.72)},2.6) (${j},${at(1.02)},0.9) blend=0`);
     }
     for (let i = 0; i < 4; i++) {
