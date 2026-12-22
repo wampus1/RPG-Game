@@ -288,6 +288,9 @@ export function cleanCtx(ctx, keep = false) {
   ctx.imageSmoothingEnabled = false;
 }
 
+// (Round 158) A person's walk: a step, their feet together, the other.
+const WALK = [1, 0, 2, 0];
+
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -2977,7 +2980,7 @@ export class Renderer {
         if (mount) lift = this.drawMount(ctx, e, mount, sx, feetY);
         // (Down on one knee, a bout lost: low, as if sitting on nothing.)
         const kneel = e.kneelT > 0 && !mount && !e.moving;
-        const frame = e.actionTimer > 0 && !mount && !kneel && !e.sitting ? 3 : e.raft || mount || kneel ? 4 : e.moving ? 1 + (Math.floor(this.time * 7) % 2) : e.sitting ? 4 : 0;
+        const frame = e.actionTimer > 0 && !mount && !kneel && !e.sitting ? 3 : e.raft || mount || kneel ? 4 : e.moving ? WALK[Math.floor(this.time * 9) % 4] : e.sitting ? 4 : 0;
         const dir = mount ? (e._seat ?? 1) : this.viewDir(e.dir);
         // Guard up: the shield comes off the arm and up in front of them
         // (see drawRaisedShield); the blade's held across instead.

@@ -105,6 +105,8 @@ function lightUp(p, pm, flat) {
       else if (q === SKIN && up === HAIR) k[i] -= 0.35;
       if ((q === SHOE_L || q === SHOE_R) && !dn) k[i] -= 0.7;
       if ((q === CLOTH || q === CAPE || q === OVER) && !dn) k[i] -= 0.35;
+      // (Round 158: the body in the shade of the arm beside it.)
+      if ((UNDER_HEAD.has(q) && at(x + 1, y) === ARM_R && up !== NECK) || (UNDER_HEAD.has(q) && at(x - 1, y) === ARM_L)) k[i] -= 1.1;
       if (q === HAT && dn && dn !== HAT && dn !== HAIR) k[i] -= 0.5;
     }
   }
@@ -200,6 +202,7 @@ export const GEAR = {
 };
 
 const GOLD = '#d8b040';
+const ROUND_HATS = new Set(['helmet', 'hood', 'cowl', 'ashhood', 'ashhelm', 'kav', 'lcap', 'scarf', 'cap', 'miner', 'bandana', 'galea', 'clayhelm', 'mushcap', 'souwester', 'shellhelm', 'beret']);
 
 // (Round 66) A mod's gear look ('modgear<n>': see mod/gear.js), or null.
 function modGear(v) {
@@ -274,9 +277,17 @@ export function drawHumanoid(look, dir, frame, extra = null) {
   const legY = torsoY + torsoH;
   const legH = CHAR_H - 2 - legY;
   const side = dir === 1 || dir === 3;
+  const lL = walk > 0 ? legH - 2 : legH;
+  const rL = walk < 0 ? legH - 2 : legH;
   const front = dir === 0;
   const back = dir === 2;
   const flip = dir === 3;
+  // (Round 158) Drawn again: legs with daylight between them, that stride
+  // from the hip when seen from the side; arms two pixels wide from a
+  // rounded shoulder; a round head, with ears. Where each leg is, facing
+  // you:
+  const LX = 4;
+  const RX = 9;
   const S = (x, y, c) => {
     const X = flip ? CHAR_W - 1 - x : x;
     const Y = y + SPR_PAD;
@@ -314,21 +325,22 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     part = SHOE_L;
     R(1, legY + legH, 4, 2, shoeC);
   } else if (!side) {
-    const lL = walk > 0 ? legH - 1 : legH;
-    const rL = walk < 0 ? legH - 1 : legH;
+    // (The hips, and a leg either side; walking, one's lifted.)
     part = LEG_L;
-    R(5, legY, 3, lL, pantsC);
+    R(LX, legY, 4, 1, pantsC);
+    R(LX, legY + 1, 3, lL - 1, pantsC);
     part = LEG_R;
-    R(8, legY, 3, rL, pantsC);
+    R(RX - 1, legY, 4, 1, pantsC);
+    R(RX, legY + 1, 3, rL - 1, pantsC);
     part = SHOE_L;
-    R(5, legY + lL, 3, 2, shoeC);
+    R(LX, legY + lL, 3, 2, shoeC);
     part = SHOE_R;
-    R(8, legY + rL, 3, 2, shoeC);
+    R(RX, legY + rL, 3, 2, shoeC);
     // (A toe catching the light.)
     if (front && !skel) {
       part = FLAT;
-      S(5, legY + lL, lit(shoeC, 1.4));
-      S(8, legY + rL, lit(shoeC, 1.4));
+      S(LX, legY + lL, lit(shoeC, 1.4));
+      S(RX, legY + rL, lit(shoeC, 1.4));
     }
   } else if (walk === 0) {
     part = LEG_L;
@@ -337,24 +349,36 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     R(5, legY + legH, 5, 2, shoeC);
     if (!skel) as(FLAT, () => S(5, legY + legH, lit(shoeC, 1.4)));
   } else {
-    const f = walk > 0 ? 1 : -1;
-    part = LEG_L;
-    R(6 - f, legY, 3, legH, dim(pantsC, 0.7));
-    part = SHOE_L;
-    R(5 - f, legY + legH, 4, 2, dim(shoeC, 0.7));
-    part = LEG_R;
-    R(7 + f, legY, 3, legH, pantsC);
-    part = SHOE_R;
-    R(6 + f, legY + legH, 4, 2, shoeC);
-    if (!skel) as(FLAT, () => S(6 + f, legY + legH, lit(shoeC, 1.4)));
+    // A stride: one leg out in front, its heel down; the other behind,
+    // bent, up on its toe.
+    const near = walk > 0;
+    const leg = (fore, far) => {
+      const pc = far ? dim(pantsC, 0.8) : pantsC;
+      const sc = far ? dim(shoeC, 0.8) : shoeC;
+      const h1 = Math.ceil(legH / 2);
+      const d = fore ? -1 : 1;
+      part = far ? LEG_L : LEG_R;
+      R(6 + d, legY, 3, h1, pc);
+      R(fore ? 4 : 8, legY + h1 - 1, 3, 1, pc);
+      R(fore ? 3 : 10, legY + h1, 3, legH - h1 - (fore ? 0 : 1), pc);
+      part = far ? SHOE_L : SHOE_R;
+      if (fore) R(2, legY + legH, 4, 2, sc);
+      else {
+        R(10, legY + legH - 1, 3, 2, sc);
+        R(9, legY + legH, 2, 1, sc);
+      }
+      if (!skel && !far) as(FLAT, () => S(fore ? 2 : 10, legY + legH - (fore ? 0 : 1), lit(shoeC, 1.4)));
+    };
+    leg(!near, true);
+    leg(near, false);
   }
   // (Knees: a crease across the trousers.)
   if (!skel && !sit && legH >= 5) {
     const ky = legY + Math.floor(legH / 2);
     part = FLAT;
     if (!side) {
-      if (walk >= 0) S(6, ky, dim(pantsC, 0.6));
-      if (walk <= 0) S(9, ky, dim(pantsC, 0.6));
+      if (walk <= 0) S(LX + 1, ky, dim(pantsC, 0.6));
+      if (walk >= 0) S(RX + 1, ky, dim(pantsC, 0.6));
     }
   }
   // (The Stiltfolk roll their trousers to the knee: bare shins.)
@@ -363,19 +387,19 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     const sh = legH - Math.ceil(legH / 2);
     if (!side) {
       part = LEG_L;
-      R(5, sy, 3, sh - (walk > 0 ? 1 : 0), skinC);
+      R(LX, sy, 3, sh - (walk > 0 ? 2 : 0), skinC);
       part = LEG_R;
-      R(8, sy, 3, sh - (walk < 0 ? 1 : 0), skinC);
+      R(RX, sy, 3, sh - (walk < 0 ? 2 : 0), skinC);
       part = FLAT;
-      R(5, sy - 1, 3, 1, lit(pantsC, 0.6));
-      R(8, sy - 1, 3, 1, lit(pantsC, 0.6));
+      R(LX, sy - 1, 3, 1, lit(pantsC, 0.6));
+      R(RX, sy - 1, 3, 1, lit(pantsC, 0.6));
     } else if (walk === 0) {
       part = LEG_L;
       R(6, sy, 4, sh, skinC);
       as(FLAT, () => R(6, sy - 1, 4, 1, lit(pantsC, 0.6)));
     } else {
       part = LEG_R;
-      R(7 + (walk > 0 ? 1 : -1), sy, 3, sh, skinC);
+      R(walk > 0 ? 3 : 10, sy, 3, sh - (walk > 0 ? 0 : 1), skinC);
     }
   }
 
@@ -805,8 +829,8 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       const knee = (c, glow) => {
         as(glow ? FLAT : METAL, () => {
           if (!side) {
-            G(5, ky, 3, 1, c);
-            G(8, ky, 3, 1, c);
+            G(LX, ky, 3, 1, c);
+            G(RX, ky, 3, 1, c);
           } else G(6, ky, 4, 1, c);
         });
       };
@@ -818,17 +842,21 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       const bc = hex(GEAR[gear.feet]?.shoes || '#4a2e1a');
       if (!sit) {
         part = gear.feet === 'iron' || gear.feet === 'plate' ? METAL : SHOE_L;
+        const m = part === METAL;
+        const cuff = (x, y) => {
+          R(x, y, 3, 2, bc);
+          as(FLAT, () => R(x, y, 3, 1, lit(bc, 0.8)));
+        };
         if (!side) {
-          R(5, legY + legH - 2, 3, 2, bc);
-          part = part === METAL ? METAL : SHOE_R;
-          R(8, legY + legH - 2, 3, 2, bc);
-          as(FLAT, () => {
-            R(5, legY + legH - 2, 3, 1, lit(bc, 0.8));
-            R(8, legY + legH - 2, 3, 1, lit(bc, 0.8));
-          });
-        } else {
+          cuff(LX, legY + lL - 2);
+          part = m ? METAL : SHOE_R;
+          cuff(RX, legY + rL - 2);
+        } else if (!walk) {
           R(6, legY + legH - 2, 4, 2, bc);
           as(FLAT, () => R(6, legY + legH - 2, 4, 1, lit(bc, 0.8)));
+        } else {
+          cuff(10, legY + legH - 3);
+          cuff(3, legY + legH - 2);
         }
       }
     }
@@ -905,6 +933,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       else {
         part = armMetal ? METAL : q;
         R(x, torsoY, 1, ah, armC);
+        if (!small && !skel) R(x === 3 ? 2 : 13, torsoY + 1, 1, ah - 1, armC);
         if (!skel && !armMetal && armC !== skinC) as(FLAT, () => S(x, torsoY + ah - 1, dim(armC, 0.7)));
         part = FLAT;
         S(x, torsoY + ah, x === 3 ? handC : dim(handC, 0.5));
@@ -935,26 +964,40 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     }
   } else if (!side) {
     const swing = frame === 3 ? -2 : walk;
-    const ah = torsoH - 1;
+    const ah = torsoH - (small ? 1 : 0);
     for (const [x, q, up] of [[3, ARM_L, swing > 0], [12, ARM_R, swing < 0]]) {
       const y0 = torsoY + (up ? -1 : 0);
       part = armMetal ? METAL : q;
+      // (Two across, but for a child's, or bare bone; the outer side
+      // begins lower, for the round of the shoulder.)
+      const thick = !small && !skel;
+      const ox = x === 3 ? 2 : 13;
       R(x, y0, 1, ah, armC);
+      if (thick) R(ox, y0 + 1, 1, ah - 1, armC);
       // A cuff, or the edge of a sleeve, and the hand.
-      if (!skel && !armMetal && armC !== skinC) as(FLAT, () => S(x, y0 + ah - 1, dim(armC, 0.7)));
-      if (robe && !skel) as(FLAT, () => S(x === 3 ? 2 : 13, y0 + ah - 1, armC));
+      const x0 = thick ? Math.min(x, ox) : x;
+      const w = thick ? 2 : 1;
+      if (!skel && !armMetal && armC !== skinC) as(FLAT, () => R(x0, y0 + ah - 1, w, 1, dim(armC, 0.7)));
+      if (robe && thick) as(FLAT, () => S(x === 3 ? 1 : 14, y0 + ah - 1, dim(armC, 0.4)));
       part = FLAT;
-      S(x, y0 + ah, x === 3 ? handC : dim(handC, 0.5));
+      R(x0, y0 + ah, w, 1, x === 3 ? handC : dim(handC, 0.5));
+      if (thick) S(ox, y0 + ah, x === 3 ? dim(handC, 0.35) : dim(handC, 0.9));
     }
   } else {
-    const ax = frame === 3 ? 4 : 7 + walk;
+    // (Swinging against the near leg: the forearm goes further than the
+    // shoulder does.)
+    const sw = frame === 3 ? 0 : walk;
+    const ax = frame === 3 ? 4 : 7;
+    const up = Math.ceil((torsoH - 2) / 2);
+    const fx = ax + sw * 2;
     part = armMetal ? METAL : ARM_R;
-    R(ax, torsoY + 1, 2, torsoH - 2, armC);
+    R(ax, torsoY + 1, 2, up, armC);
+    R(sw ? ax + sw : ax, torsoY + 1 + up - (sw ? 1 : 0), 2, torsoH - 2 - up + (sw ? 1 : 0), armC);
     as(FLAT, () => {
       S(ax + 1, torsoY + 1, dim(armC, 0.5));
-      if (!armMetal && armC !== skinC && !skel) R(ax, torsoY + torsoH - 2, 2, 1, dim(armC, 0.6));
-      R(ax, torsoY + torsoH - 1, 2, 1, handC);
-      S(ax + 1, torsoY + torsoH - 1, dim(handC, 0.5));
+      if (!armMetal && armC !== skinC && !skel) R(sw ? ax + sw : ax, torsoY + torsoH - 2, 2, 1, dim(armC, 0.6));
+      R(fx, torsoY + torsoH - 1, 2, sw ? 1 : small ? 1 : 2, handC);
+      S(fx + 1, torsoY + torsoH - 1, dim(handC, 0.5));
       if (frame === 3) {
         R(2, torsoY + 2, 3, 2, handC);
         S(2, torsoY + 3, dim(handC, 0.6));
@@ -1115,6 +1158,42 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       });
     }
   }
+  // (Round 158) The crown rounded off, the nape too, and the ears.
+  const off = (x, y) => {
+    const X = flip ? CHAR_W - 1 - x : x;
+    p.clear(X, y + SPR_PAD);
+    pm[(y + SPR_PAD) * CHAR_W + X] = 0;
+    flat[(y + SPR_PAD) * CHAR_W + X] = 0;
+  };
+  if (skel) {
+    for (const x of [hx, hx + 7]) {
+      off(x, hy);
+      off(x, hy + headH - 1);
+    }
+  } else {
+    if (style !== 'afro' && style !== 'spiky') {
+      off(hx, hy);
+      off(hx + 7, hy);
+    } else if (style === 'afro') {
+      off(hx - 1, hy - 2);
+      off(hx + 8, hy - 2);
+    }
+    const bare = !['long', 'braids', 'wavy', 'afro', 'curly', 'pigtails'].includes(style);
+    if (back && bare) {
+      off(hx, hy + headH - 2);
+      off(hx + 7, hy + headH - 2);
+      part = SKIN;
+      R(6, hy + headH - 1, 4, 1, skinC);
+    }
+    if (bare) {
+      part = FLAT;
+      if (side) S(hx + 5, hy + 4, dim(skinC, 0.5));
+      else {
+        S(hx - 1, hy + 4, skinC);
+        S(hx + 8, hy + 4, dim(skinC, 0.8));
+      }
+    }
+  }
   // Marks on the face (paint, ink, a blush, a mole), under the eyes.
   const mark = look.mark;
   part = FLAT;
@@ -1159,19 +1238,23 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       R(hx + 2, hy + 6, 4, 1, eye);
       for (let x = hx + 2; x < hx + 6; x += 2) S(x, hy + 6, hex('#e8e4d4'));
     } else {
+      // (Two high, dark at the lid, their colour under it.)
+      S(hx + 2, hy + 3, dim(eye, 1));
+      S(hx + 5, hy + 3, dim(eye, 1));
       S(hx + 2, hy + 4, eye);
       S(hx + 5, hy + 4, eye);
       if (style !== 'bald' || look.beard) {
-        S(hx + 2, hy + 3, mix(skinC, hairC, 0.45));
-        S(hx + 5, hy + 3, mix(skinC, hairC, 0.45));
+        S(hx + 2, hy + 2, mix(skinC, hairC, 0.6));
+        S(hx + 5, hy + 2, mix(skinC, hairC, 0.6));
       }
       if (!look.beard || look.beardStyle === 'stubble' || look.beardStyle === 'chinstrap') S(hx + 3, hy + 6, dim(skinC, 1.1));
     }
   } else if (side) {
     if (skel) R(hx, hy + 3, 2, 2, eye);
     else {
+      S(hx + 1, hy + 3, dim(eye, 1));
       S(hx + 1, hy + 4, eye);
-      if (style !== 'bald' || look.beard) S(hx + 1, hy + 3, dim(hairC, 0.4));
+      if (style !== 'bald' || look.beard) S(hx + 1, hy + 2, mix(skinC, hairC, 0.6));
       S(hx - 1, hy + 4, skinC);
       S(hx, hy + 6, dim(skinC, 0.9));
     }
@@ -1593,11 +1676,30 @@ export function drawHumanoid(look, dir, frame, extra = null) {
         break;
     }
   }
+  // (Round 158) A hat that fits the head's as round as it is.
+  if (ROUND_HATS.has(hat)) {
+    for (let y = -SPR_PAD; y < hy + 2; y++) {
+      const on = [];
+      for (let x = 0; x < CHAR_W; x++) if (p.alpha(flip ? CHAR_W - 1 - x : x, y + SPR_PAD)) on.push(x);
+      if (on.length < 8) continue;
+      off(on[0], y);
+      off(on[on.length - 1], y);
+      break;
+    }
+  }
   if (outfit === 'hunter' && !hat) {
-    // (The hunter's hood, pushed back.)
+    // (The hunter's hood.)
     part = HAT;
-    R(hx - 1, hy - 1, 10, 2, hex(oc.hood));
-    as(FLAT, () => R(hx, hy, 8, 1, dim(hex(oc.hood), 0.7)));
+    const hc = hex(oc.hood);
+    R(hx + 1, hy - 1, 6, 1, hc);
+    R(hx, hy, 8, 2, hc);
+    if (back) R(hx, hy + 2, 8, headH - 3, hc);
+    else if (side) R(hx + 5, hy + 2, 3, headH - 2, hc);
+    else {
+      R(hx - 1, hy + 1, 1, 5, hc);
+      R(hx + 8, hy + 1, 1, 5, hc);
+    }
+    as(FLAT, () => R(hx, hy + 1, side ? 5 : 8, 1, dim(hc, 0.7)));
   }
   if (outfit === 'hunter' && !back && !skel) {
     // (A quiver's strap across the chest.)

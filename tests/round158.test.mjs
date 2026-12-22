@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lint } from '../src/render/pixart.js';
 import { CREATURE_LOOKS, lookFrame } from '../src/render/sprites.js';
+import { drawHumanoid, OUTFIT_COLORS } from '../src/render/people.js';
+import { steedPixels } from '../src/render/steeds.js';
 import { STEPS } from '../src/game/migrate.js';
 
 const dir = new URL('../art/', import.meta.url);
@@ -53,6 +55,28 @@ test('colours of their own: a sow pink or tan', () => {
   assert.notEqual(at(0), at(1));
   assert.notEqual(at(1), at(2));
   assert.equal(at(0), at(3), 'and round again');
+});
+
+test('people: legs apart that stride, whatever they wear', () => {
+  const look = { skin: '#d8a070', hair: '#5a3420', shirt: '#4a7a5a', pants: '#4a4458', shoes: '#3a2418', hairStyle: 'short' };
+  const wide = (p, y) => {
+    const on = [];
+    for (let x = 0; x < p.w; x++) if (p.alpha(x, y)) on.push(x);
+    return on.length ? on[on.length - 1] - on[0] + 1 : 0;
+  };
+  const still = drawHumanoid(look, 1, 0);
+  const step = drawHumanoid(look, 1, 1);
+  assert.ok(wide(step, step.h - 3) > wide(still, still.h - 3) + 3, 'a stride is longer than a stand');
+  for (const outfit of Object.keys(OUTFIT_COLORS)) {
+    for (let d = 0; d < 4; d++) for (let f = 0; f < 5; f++) assert.ok(drawHumanoid({ ...look, outfit }, d, f).d.some(Boolean), outfit);
+  }
+});
+
+test('a horse is flat: one of three pictures, whichever way it heads', () => {
+  const at = (a) => Buffer.from(steedPixels('horse', { coat: 2, saddle: true, banner: '#3060c0' }, a).px.buffer).toString('base64');
+  const seen = new Set();
+  for (let i = 0; i < 48; i++) seen.add(at((i / 48) * Math.PI * 2));
+  assert.equal(seen.size, 4, 'left, right, toward you and away');
 });
 
 test('the save step for it', () => {
