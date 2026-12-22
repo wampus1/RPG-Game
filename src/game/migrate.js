@@ -1289,6 +1289,14 @@ export const STEPS = [
       log.push('What people say, and what you read in the old places, in books and about the towns, has been gone over and rewritten where it sounded stale.');
     },
   },
+  {
+    // (Round 158. Only pictures changed; nothing saved is any different.)
+    to: '1.58.0',
+    game(game, log) {
+      void game;
+      log.push('Beasts and monsters are being drawn again, and move more: they breathe, walk in four steps, lunge and flinch.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

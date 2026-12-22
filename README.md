@@ -12145,6 +12145,21 @@ and what a grown town looks like.
   together from its parts when it's opened, so some of its sentences may read differently.
 - `tests/round157.test.mjs` counts the worst habits, so they don't come back.
 
+## Round 158: Drawn again
+
+- **The creatures are being drawn again**, a batch at a time, starting with the oldest
+  pictures. Same sizes, same dark outline, same light from the upper left; seen flat
+  from the side as before. New shapes: shoulders and haunches, antlers, tusks, fleece.
+- **They move more.** Each breathes as it stands, walks in four steps, lunges as it
+  strikes and flinches when it's hit, where most had two frames in all.
+- **Drawn so far:** the beasts of the fields and woods, the slime, the ghoul and the
+  will-o'-the-wisp.
+- **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
+  body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
+  tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
+  them, and writes the rows the game reads into `src/render/art/`. The game itself needs
+  neither.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

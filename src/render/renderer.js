@@ -2890,7 +2890,7 @@ export class Renderer {
       const sheet = creatureSheet('sheep', 0);
       const sz = sheet.height;
       const frames = sheet.width / (sz * 2);
-      const f = e.moving ? Math.floor(this.time * 6) % frames : 0;
+      const f = lookFrame('sheep', { moving: e.moving, id: 0 }, this.time) ?? 0;
       const flip = e.dir === 3 ? frames : 0;
       ctx.drawImage(sheet, (f + flip) * sz, 0, sz, sz, sx + 8 - sz / 2, Math.round(feetY - sz + 1), sz, sz);
     } else if (e.kind === 'creature') {
