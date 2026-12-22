@@ -74,6 +74,12 @@ test('a dead ruler is succeeded, and a town that loses its mayor elects another'
   game.sim.recordDeath(capL, old, 'old age', null, game.day);
   assert.equal(R.ruler(civ), null);
   R.court(civ, capL, game.day + 1, new RNG(1));
+  // (Round 150: a disputed throne waits to be settled, but not for ever.)
+  if (!R.ruler(civ)) {
+    assert.ok(game.sim.saga.live().some((t) => t.m === 'succession' && t.vars.civ === civ.id), 'empty only while it\'s being settled');
+    game.day += 10;
+    R.court(civ, capL, game.day, new RNG(1));
+  }
   const next = R.ruler(civ);
   assert.ok(next && next !== old && alive(next), 'someone new rules');
   assert.ok(capL.econ.ledger.some((n) => /is dead/.test(n.text) && /now leads/.test(n.text)), 'the succession is posted');
