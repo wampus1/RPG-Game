@@ -252,7 +252,9 @@ motif({
   key: (o) => `pretender:${o.vars.civ}`,
   title: (th, S) => `The Claim of ${th.names.claimant}`,
   seeds: [{ on: 'crowned', make: (ev, S) => {
-    if (Math.random() > 0.35) return null;
+    // (Round 150: a throne that's been fought over already has had its
+    // claimants; and the world's first rulers have no one to dispute them.)
+    if (ev.arc !== undefined || ev.first || S.rng({ seed: ev.sid, steps: ev.idx }, 0x9e7).next() > 0.35) return null;
     const L = layoutOf(S, ev.sid);
     if (!L) return null;
     const rival = adults(L).filter((r) => r.idx !== ev.idx && (r.job === 'noble' || r.councillor !== undefined) && r.ruler === undefined)[0];
@@ -341,6 +343,13 @@ function settle(th, S, rng) {
   const civ = civOf(S, th.vars.civ);
   const L = layoutOf(S, th.sid);
   const c = resolve(S, th.cast.claimant);
+  // (Round 150) Towns nobody carried a letter to make up their own minds.
+  const told = new Set([...(th.vars.gave_claimant || []), ...(th.vars.gave_ruler || [])]);
+  for (const sid of th.vars.towns || []) {
+    if (told.has(sid)) continue;
+    const e = layoutOf(S, sid)?.econ;
+    th.vars.lean += rng.chance(0.3 + Math.min(0.3, (e?.unrest || 0) * 0.3)) ? 1 : -1;
+  }
   if (th.vars.lean > 0 && c && L && civ && alive(c) && S.sim.realms.crown) {
     S.sim.realms.crown(civ, L, c, S.day, (t) => `${t} has taken the throne, the towns behind them.`);
     S.end(th, 'usurped', `${th.names.claimant} took the throne of ${civName(civ)}, with the towns behind them. ${th.names.ruler} fled.`, { news: [th.sid, ...th.vars.towns] });

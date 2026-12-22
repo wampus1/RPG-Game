@@ -16,6 +16,8 @@ import { deserted } from './civic.js';
 import { retrain } from '../entities/npcgen.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { REALM_FORMS, formFromLegacy } from './realmforms.js';
+import { pidOf } from './saga/refs.js';
+import { holdsThrone } from './saga/motifs/succession.js';
 
 // Titles of a realm's ruler, by what the realm calls itself.
 const MONARCH_TITLES = { Jarldom: 'Jarl', Thanedom: 'Thane', Sultanate: 'Sultan', Emirate: 'Emir', Caliphate: 'Caliph', Satrapy: 'Satrap', Protectorate: 'Protector', Hegemony: 'Hegemon' };
@@ -163,6 +165,8 @@ export class Realms {
     const R = this.realm(civ);
     const list = this.members(civ);
     if (!list.length) return null;
+    // (Round 150: the seat stays where it is while it's being fought over.)
+    if (this.sim.saga && list.some((s) => s.id === R.capital) && this.sim.saga.live().some((t) => t.m === 'succession' && t.vars.civ === civ.id && t.node !== 'war')) return this.game.world.ow.settlements[R.capital];
     const rank = (s) => (s.type === 'city' ? 1000 : s.type === 'town' ? 500 : 0) + this.popOf(s);
     const best = list.reduce((m, s) => (rank(s) > rank(m) ? s : m));
     const cur = this.game.world.ow.settlements[R.capital];
@@ -243,9 +247,10 @@ export class Realms {
   }
 
   // ------------------------------------------------------------ the court
-  crown(civ, L, rec, day, how) {
+  crown(civ, L, rec, day, how, o = {}) {
     const R = this.realm(civ);
     const f = formOf(civ);
+    const first = !R.ruler && R.since === null;
     for (const p of [R.ruler, ...R.council]) {
       const o = this.recOf(p);
       if (o && o !== rec && o.ruler === civ.id) delete o.ruler;
@@ -261,7 +266,7 @@ export class Realms {
     if (e && !e.dead) e.look = rec.look;
     R.ruler = { sid: L.settlement.id, idx: rec.idx };
     R.since = day;
-    this.sim.saga?.emit('crowned', { civ: civ.id, sid: L.settlement.id, idx: rec.idx, day });
+    this.sim.saga?.emit('crowned', { civ: civ.id, sid: L.settlement.id, idx: rec.idx, day, name: `${shortTitle(civ)} ${fullName(rec)}`, first, ...o });
     // How much the realm asks of its towns depends on the ruler.
     const k = rec.personality?.kindness ?? 0.5;
     R.share = Math.round(clamp(TRIBUTE.max - k * (TRIBUTE.max - TRIBUTE.min), TRIBUTE.min, TRIBUTE.max) * 100) / 100;
@@ -300,7 +305,13 @@ export class Realms {
     const title = shortTitle(civ);
     const cur = this.recOf(R.ruler);
     // (Round 122) A player named heir, or chosen by the council.
+    // (Round 150: or it's being fought over, by whatever means: the court
+    // waits on it. See saga/motifs/succession.js.)
+    const S = this.sim.saga;
+    const open = S && !R.head && R.ruler && !this.ruler(civ);
+    if (open && S.live().some((t) => t.m === 'succession' && t.vars.civ === civ.id) && holdsThrone(S, civ)) return;
     if (!this.ruler(civ) && R.ruler && !R.head && this.sim.crown && this.sim.crown.succession(civ, L, cur, day)) return;
+    if (open && holdsThrone(S, civ)) return;
     if (!this.ruler(civ)) {
       const first = !R.ruler;
       const next = this.successor(civ, L, cur);
@@ -603,7 +614,7 @@ export class Realms {
     const capL = this.sim.layoutOf(R.capital);
     if (!capL || !capL.econ) return 0;
     // (Round 121: halved for a while, at a governor's petition.)
-    const cut = (this.sim.office && this.sim.office.of(s.id) && this.sim.office.of(s.id).tributeCut > day) || (this.sim.crown && this.sim.crown.relieved(civ, s.id, day)) ? 0.5 : 1;
+    const cut = (this.sim.office && this.sim.office.of(s.id) && this.sim.office.of(s.id).tributeCut > day) || (this.sim.crown && this.sim.crown.relieved(civ, s.id, day)) || (L.econ.tributeEase || 0) > day ? 0.5 : 1;
     const n = Math.min(L.econ.treasury, Math.floor(L.econ.taxY * R.share * cut));
     if (n <= 0) return 0;
     L.econ.treasury -= n;
@@ -701,6 +712,7 @@ export class Realms {
     L.econ.secedeVotes = 0;
     L.econ.unrest = 0;
     L.econ.independence = null;
+    this.sim.saga?.emit('secession', { sid: s.id, from: old.id, to: civ.id, joined: !!to });
     if (to) {
       this.shift(old, to, -60, day);
       const text = `${s.name} has renounced the ${old.name.replace(/^The /, '')} and sworn itself to the ${to.name.replace(/^The /, '')}!`;
@@ -920,6 +932,9 @@ export class Realms {
     r.incidents++;
     const by = { killed: -14, robbed: -6, attacked: -5 }[kind] ?? -4;
     this.shift(a, b, by, day);
+    // (Round 150: whoever did it is known; wars have started over less.)
+    const pid = kind === 'killed' && this.sim.saga ? pidOf(this.game.player) : null;
+    if (kind === 'killed' || kind === 'robbed') this.sim.saga?.emit('merchant_harmed', { sid: hostS.id, host: a.id, from: b.id, how: kind, pid });
     const L = this.game.world.layouts.get(fromS.id);
     if (L && L.econ && kind === 'killed') ledger(L, day, `One of our merchants was killed in ${hostS.name}, a town of the ${a.name.replace(/^The /, '')}. People are angry.`);
   }

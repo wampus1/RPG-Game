@@ -11892,6 +11892,33 @@ and what a grown town looks like.
 - **People keep their places of work.** When a house was enlarged, some
   townsfolk in the same town ended up working at the wrong spot.
 
+## Round 150: Who comes after
+
+- **Rulers live longer, and their end is seen coming.** Old age takes a
+  ruler over some days, with the whole realm watching. If nobody disputes
+  who's next, it goes as it always did.
+- **Otherwise it's fought over.** The heir, and one or two others (a captain
+  of the watch, another child, a noble, a merchant, another town's mayor),
+  each go about it their own way: visits, promises, purses, rumours,
+  threats, a marriage, foreign coin, poison. The towns, the watch, the
+  temple, the court and the merchants each lean for reasons they'll tell
+  you. Two or three days after the death they gather at the capital.
+- **It can end many ways.** The heir, or someone better liked; a bargain; a
+  wedding; the hall taken by night, or the watch refusing; a council in
+  place of a throne; or a rising, with a real war and one realm or two at
+  the end of it. Promises are kept or broken, and broken ones remembered.
+- **You can lean on any of it.** Speak up for someone to those who speak for
+  the towns, carry a claimant's letter (or show it to a rival), nurse the
+  old ruler or ask whom they'd name, find out secrets and use them, talk a
+  guard out of drawing a blade, declare for a town you govern, or speak
+  before the gathering. If you do nothing, it still plays out.
+- **GREAT EVENTS, in the quest log (O).** Who wants it, who stands with them
+  as far as you've been told, what it turns on, what you could do, and how
+  it came to this. Under it, the world's great events, each with why it
+  happened and what came of it.
+- **Wars remember how they began.** Ask about a war, and people can tell you
+  what led to it. A claimant sheltered over the border can start one.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

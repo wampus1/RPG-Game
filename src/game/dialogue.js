@@ -787,6 +787,9 @@ function realmTalk(npc, game) {
     lines.push(sc >= 30 ? pick(rng, [`We're winning the war with the ${foe}. ${last ? `You heard about ${last.name}?` : ''}`.trim(), `The ${foe} will be suing for peace soon, mark my words.`])
       : sc <= -30 ? pick(rng, [`The war with the ${foe} is going badly. ${tired ? 'Everyone\'s sick of it.' : 'We need every arm we can get.'}`, `I pray the ${foe} don't come this far.`])
         : pick(rng, [`We're at war with the ${foe}, over ${war.why}. ${tired ? 'It\'s dragged on too long.' : 'Neither side has the upper hand yet.'}`, `War with the ${foe}. ${war.plan ? `They say the armies meet outside ${game.world.ow.settlements[war.plan.def]?.name || 'the border'} tomorrow.` : 'Every few days, another battle.'}`]));
+    // (Round 150: and what it came of, further back than that.)
+    const back = sim.saga && sim.saga.facts.whyWar(war.id, sagaPidOf(game.player));
+    if (back) lines.push(`How did it start? ${back.join(' ')} And then it was war.`);
     if (R.decrees.draft === 'all' && rng.chance(0.6)) lines.push('They\'ve even put spears in the children\'s hands. It isn\'t right.');
   } else {
     const lord = sim.politics.lordOf(civ);
@@ -1092,6 +1095,7 @@ export function whereIs(L, other, game) {
     }
     case 'home': return 'at home';
     case 'mourn': case 'funeral': return 'at the graveyard';
+    case 'gathering': return 'at the gathering on the square';
     case 'event': return act.kind === 'wedding' ? 'at the wedding, by the square' : 'at the feast, by the square';
     case 'poster': return 'going round town with posters';
     case 'build': return act.event ? 'by the square, with the builders' : 'at the building site';

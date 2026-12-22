@@ -71,6 +71,7 @@ export function describeActivity(e) {
     case 'home': return e.weather ? `home out of the ${weatherWord(e.weather)}` : 'at home';
     case 'mourn': return 'mourning at a grave';
     case 'funeral': return 'at a funeral';
+    case 'gathering': return 'at the gathering';
     case 'event': return e.role === 'couple' ? 'getting married' : e.kind === 'wedding' ? 'at a wedding' : e.role === 'dance' ? 'dancing' : e.kind === 'fete' ? 'at the celebration' : 'at the feast';
     case 'poster': return e.mode === 'down' ? 'taking down posters' : 'putting up posters';
     case 'bury': return 'setting a gravestone';

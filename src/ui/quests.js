@@ -2,13 +2,15 @@
 // of, the stories you've had a hand in (each with what came of it, and what
 // it came of), and your name in the world: how famous, how feared among the
 // outlaws, the grudges held against you, the bands you're at peace with.
+// (Round 150: and the great events of the world, and why: see ages.js.)
 import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { MOTIFS, pidOf, nameOf, lcFirst } from '../sim/saga/core.js';
 import { DAY } from '../sim/econ.js';
+import { ageEntries, arcAction, arcAt, drawArc, drawFact } from './ages.js';
 
-const TABS = [['tasks', ' TASKS '], ['heard', ' HEARD OF '], ['stories', ' STORIES '], ['name', ' YOUR NAME ']];
+const TABS = [['tasks', ' TASKS '], ['heard', ' HEARD OF '], ['stories', ' STORIES '], ['events', ' GREAT EVENTS '], ['name', ' YOUR NAME ']];
 const BG = 'rgba(24,20,16,0.96)';
 
 const OUTCOME = {
@@ -17,7 +19,7 @@ const OUTCOME = {
   honoured: 'settled with honour', cowed: 'backed down', humbled: 'humbled', taken: 'taken', collected: 'collected', lapsed: 'lapsed', jailed: 'jailed',
   justice: 'justice done', won: 'won', drawn: 'drawn', lit: 'lit', home: 'home again', moved: 'moved on', void: 'void', scattered: 'scattered', betrayed: 'betrayed', left: 'left', recovered_: 'recovered',
   merged: 'became part of another story', wed: 'wed', parted: 'parted', eloped: 'eloped', graduated: 'graduated', expelled: 'sent down', unmasked: 'unmasked', undone: 'undone', celebrated: 'celebrated', spoiled: 'spoiled',
-  cut_short: 'cut short by a death', blood: 'ended in blood', reunited: 'reunited', found: 'found', kept: 'kept', born: 'born', adopted: 'adopted', opened: 'opened', closed: 'closed', crowned: 'crowned', raised: 'raised', sung: 'sung', freed_: 'set free',
+  cut_short: 'cut short by a death', heir: 'the heir rules', chosen: 'the realm chose', bargain: 'a bargain struck', seized: 'taken by force', put_down: 'a coup put down', shamed: 'a claimant disgraced', council: 'ruled by a council now', two_realms: 'two realms now', overthrown: 'won by war', usurped: 'usurped', blood: 'ended in blood', reunited: 'reunited', found: 'found', kept: 'kept', born: 'born', adopted: 'adopted', opened: 'opened', closed: 'closed', crowned: 'crowned', raised: 'raised', sung: 'sung', freed_: 'set free',
 };
 
 export class QuestWindow extends Window {
@@ -58,6 +60,7 @@ export class QuestWindow extends Window {
       return out.sort((a, b) => b.t.posted - a.t.posted);
     }
     if (this.tab === 'stories') return S.storiesFor(pid).map((th) => ({ th }));
+    if (this.tab === 'events') return ageEntries(S, pid);
     return [];
   }
 
@@ -68,7 +71,7 @@ export class QuestWindow extends Window {
     // The tabs.
     let tx = 2;
     for (const [id, label] of TABS) {
-      const n = id === 'name' ? '' : `${this.entriesCount(game, id)}`;
+      const n = id === 'name' || id === 'events' ? '' : `${this.entriesCount(game, id)}`;
       const text = n ? `${label.trimEnd()} ${n} ` : label;
       const on = this.tab === id;
       const hov = this.hovering(tx, 1, text.length, 1);
@@ -108,7 +111,7 @@ export class QuestWindow extends Window {
     if (this.sel >= this.scroll + Math.floor(rows / 2)) this.scroll = this.sel - Math.floor(rows / 2) + 1;
     for (let y = top; y < this.h - 3; y++) g.put(LW + 1, y, '│', C.faint);
     if (!list.length) {
-      const msg = { tasks: 'You haven\'t taken anything on. Folk with something to ask have a ! over their heads; ask around: "Heard of any trouble round here?"', heard: 'Nothing you\'ve heard of that needs doing. Ask in town, or read a notice board.', stories: 'No stories yet: the world has its own going on, and you\'ll find yourself in one soon enough.' }[this.tab];
+      const msg = { tasks: 'You haven\'t taken anything on. Folk with something to ask have a ! over their heads; ask around: "Heard of any trouble round here?"', heard: 'Nothing you\'ve heard of that needs doing. Ask in town, or read a notice board.', stories: 'No stories yet: the world has its own going on, and you\'ll find yourself in one soon enough.', events: 'Nothing the whole world talks of, yet. When a ruler fails, a war begins or a town breaks away, it\'s told here, with what brought it on.' }[this.tab];
       wrap(msg, LW - 2).forEach((l, i) => g.text(2, top + i, l, C.dim));
       return;
     }
@@ -118,11 +121,11 @@ export class QuestWindow extends Window {
       const cur = k === this.sel;
       const hov = this.hovering(1, y, LW, 2);
       g.fill(1, y, LW, 2, ' ', C.fg, cur ? C.bgSel : hov ? 'rgba(60,50,30,0.8)' : undefined);
-      const title = e.t ? e.t.title : e.th.title;
+      const title = e.f ? e.f.text : e.t ? e.t.title : e.th.title;
       const col = e.ready ? C.green : e.th && e.th.done ? C.dim : C.fg;
       const lines = wrap(title, LW - 3);
-      g.text(2, y, `${e.ready ? '?' : e.t ? '•' : e.th.done ? '·' : '◆'} ${lines[0]}`, cur ? C.white : col, undefined, LW - 1);
-      const sub = e.ready ? `Done: go back to ${e.t.giverName || 'them'}` : e.t ? (lines[1] || this.subOf(e, game)) : `${e.th.done ? OUTCOME[e.th.outcome] || e.th.outcome : 'going on'} · ${MOTIFS[e.th.m]?.family || ''}`;
+      g.text(2, y, `${e.ready ? '?' : e.f ? '·' : e.t ? '•' : e.th.done ? '·' : '◆'} ${lines[0]}`, cur ? C.white : col, undefined, LW - 1);
+      const sub = e.f ? `${lines[1] ? `${lines[1].slice(0, LW - 15)}${lines[2] || lines[1].length > LW - 15 ? '…' : ''} · ` : ''}day ${Math.max(1, Math.floor(e.f.at / DAY))}` : e.ready ? `Done: go back to ${e.t.giverName || 'them'}` : e.t ? (lines[1] || this.subOf(e, game)) : e.arc ? e.th.done ? this.cameTo(e.th) : 'going on' : `${e.th.done ? OUTCOME[e.th.outcome] || e.th.outcome : 'going on'} · ${MOTIFS[e.th.m]?.family || ''}`;
       g.text(4, y + 1, sub, cur ? C.hi : C.faint, undefined, LW - 4);
       this.hit(1, y, LW, 2, () => {
         this.sel = k;
@@ -149,16 +152,44 @@ export class QuestWindow extends Window {
       if (on) this.hit(bx, y, w, 1, fn);
       return bx + w + 2;
     };
-    let bx = btn(x, 'Mark on map', !!this.markAt(e, game), () => this.mark(e, game), C.cyan);
+    let bx = x;
+    if (!e.f) bx = btn(x, 'Mark on map', !!this.markAt(e, game), () => this.mark(e, game), C.cyan);
+    if (e.f) return;
+    // (A great story: a word for the one chosen on its page, where yours
+    // counts.)
+    const act = e.arc ? arcAction(game.sim.saga, e.arc, this.pid(game), this.pickOf(e.arc)) : null;
+    if (act) bx = btn(bx, `${act.label} (K)`, true, () => this.act(e, game), C.green);
+    if (e.arc) return;
     const sure = this.confirmDrop === this.dropKey(e);
     bx = btn(bx, sure ? 'Give it up? Again to be sure' : 'Give up', this.droppable(e, game).length > 0, () => this.giveUp(e, game), sure ? C.orange : C.fg);
     void bx;
+  }
+
+  // The claimant chosen on a great story's page (the first still in it, till
+  // you choose).
+  pickOf(th) {
+    const on = th.vars.c.filter((c) => !c.out);
+    return on.some((c) => c.k === this.pick) ? this.pick : on[0]?.k;
+  }
+
+  // How a great story ended, in a few words.
+  cameTo(th) {
+    return th.outcome === 'cut_short' ? 'came to nothing' : OUTCOME[th.outcome] || th.outcome;
+  }
+
+  act(e, game) {
+    const a = e.arc && arcAction(game.sim.saga, e.arc, this.pid(game), this.pickOf(e.arc));
+    if (!a) return;
+    a.fn();
+    this.ui.audio?.play('select');
   }
 
   // Where on the map a task (or a story you're in) is.
   // (Round 85: where the task's guide says: see Saga.guide.)
   markAt(e, game) {
     const S = game.sim.saga;
+    if (e.f) return null;
+    if (e.arc) return e.th.done ? null : arcAt(S, e.arc);
     const t = this.taskOf(e, game);
     if (t) return S.guide(t, this.pid(game)).at;
     if (e.th.done) return null;
@@ -168,6 +199,7 @@ export class QuestWindow extends Window {
   // The task an entry's about (a story's: the one of yours in it, else
   // its first open one).
   taskOf(e, game) {
+    if (e.f || e.arc) return null;
     if (e.t) return e.t;
     const S = game.sim.saga;
     const pid = this.pid(game);
@@ -192,12 +224,12 @@ export class QuestWindow extends Window {
   droppable(e, game) {
     const S = game.sim.saga;
     const pid = this.pid(game);
-    const tasks = e.t ? [e.t] : e.th.tasks;
+    const tasks = e.f || e.arc ? [] : e.t ? [e.t] : e.th.tasks;
     return tasks.filter((t) => t.status === 'open' && S.claimedBy(t, pid));
   }
 
   dropKey(e) {
-    return e.t ? `t${e.t.id}` : `th${e.th.id}`;
+    return e.f ? `f${e.f.id}` : e.t ? `t${e.t.id}` : `th${e.th.id}`;
   }
 
   // Asked once more first (a stray click shouldn't cost you a quest).
@@ -229,11 +261,15 @@ export class QuestWindow extends Window {
     const S = game.sim.saga;
     const pid = this.pid(game);
     const out = [];
-    const put = (text, col = C.fg) => {
-      for (const l of wrap(text, w)) out.push([l, col]);
+    const put = (text, col = C.fg, inset = 0) => {
+      for (const l of wrap(text, w - inset)) out.push([' '.repeat(inset) + l, col]);
     };
     const gap = () => out.push(['', C.fg]);
-    if (e.t) {
+    // (A line in more than one colour, its bits placed across it.)
+    const row = (segs) => out.push(['', C.fg, segs]);
+    if (e.f) drawFact(S, e.f, pid, { put, gap });
+    else if (e.arc) drawArc(S, e.arc, pid, { put, row, gap, pick: this.pickOf(e.arc), onPick: (k) => { this.pick = k; }, outcome: this.cameTo(e.th) });
+    else if (e.t) {
       const t = e.t;
       put(t.title, C.hi);
       put(e.ready ? 'Done.' : S.claimedBy(t, pid) ? 'You\'ve taken this on.' : 'You\'ve heard of this.', e.ready ? C.green : C.cyan);
@@ -302,7 +338,15 @@ export class QuestWindow extends Window {
     }
     const maxScroll = Math.max(0, out.length - rows);
     this.dscroll = Math.max(0, Math.min(this.dscroll, maxScroll));
-    out.slice(this.dscroll, this.dscroll + rows).forEach(([l, col], i) => g.text(x, y0 + i, l, col, undefined, w));
+    out.slice(this.dscroll, this.dscroll + rows).forEach(([l, col, segs], i) => {
+      if (!segs) return void g.text(x, y0 + i, l, col, undefined, w);
+      for (const [sx, text, scol, fn] of segs) {
+        if (sx >= w) continue;
+        const hov = fn && this.hovering(x + sx, y0 + i, text.length, 1);
+        g.text(x + sx, y0 + i, text, hov ? C.white : scol, undefined, w - sx);
+        if (fn) this.hit(x + sx, y0 + i, Math.min(text.length, w - sx), 1, fn);
+      }
+    });
     this.scrollbar(g, x + w + 1, y0, rows, out.length);
   }
 
@@ -396,7 +440,7 @@ export class QuestWindow extends Window {
       this.setTab(ids[(ids.indexOf(this.tab) + 1) % ids.length]);
       return true;
     }
-    if (/^Digit[1-4]$/.test(code)) {
+    if (/^Digit[1-5]$/.test(code)) {
       this.setTab(ids[+code.slice(5) - 1]);
       return true;
     }
@@ -412,6 +456,9 @@ export class QuestWindow extends Window {
     else if (code === 'KeyM') {
       const e = list[this.sel];
       if (e) this.mark(e, game);
+    } else if (code === 'KeyK') {
+      const e = list[this.sel];
+      if (e) this.act(e, game);
     } else if (code === 'KeyG') {
       const e = list[this.sel];
       if (e) this.giveUp(e, game);

@@ -1225,6 +1225,13 @@ export const STEPS = [
       log.push('Builders will put rooms to let over the taverns of villages that have become towns, and join up bits of street that ran nowhere. In the pirates\' havens, whoever slept on the boards has a hammock.');
     },
   },
+  {
+    to: '1.50.0',
+    game(game, log) {
+      void game;
+      log.push('When a ruler fails now, more than one person may mean to come after them, and the towns, the watch and the court must choose. See GREAT EVENTS in the quest log (O).');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

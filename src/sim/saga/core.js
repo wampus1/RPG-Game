@@ -33,6 +33,7 @@ import { asSeat } from '../../game/party.js';
 import { R, refKey, sameRef, resolve, isAlive, nameOf, NameOf, whereOf, entOf, pidOf, seatOfPid, playerOf, playerName, townMid, directions, poss } from './refs.js';
 import { Director } from './director.js';
 import { rememberStory } from './memory.js';
+import { Facts } from './facts.js';
 import { storyOn } from '../../mod/rules.js';
 import { ITEMS } from '../../world/items.js';
 
@@ -125,6 +126,8 @@ export class Saga {
     // remembered (memory.js); and what's fired and why, for the story
     // debugger (ui/storydebug.js).
     this.director = new Director(this);
+    // (Round 150) The world's great events, and what each came of.
+    this.facts = new Facts(this);
     this.memories = [];
     this.traceLog = [];
     this.traceN = 0;
@@ -242,6 +245,12 @@ export class Saga {
     // (Round 79) Weighed by the director (see director.js).
     try {
       this.director.observe(ev);
+    } catch (e) {
+      this.fault(null, e);
+    }
+    // (Round 150) What matters is kept, with what brought it on.
+    try {
+      this.facts.observe(ev);
     } catch (e) {
       this.fault(null, e);
     }
@@ -374,7 +383,8 @@ export class Saga {
   // Room for another of this kind of story?
   room(M) {
     const live = this.live();
-    if (live.length >= MAX_THREADS) return false;
+    // (Round 150: the odd jobs on the boards take no story's place.)
+    if (!M.daily && live.reduce((n, t) => n + (MOTIFS[t.m]?.daily ? 0 : 1), 0) >= MAX_THREADS) return false;
     const fam = live.filter((t) => t.m === M.id).length;
     return fam < (M.max ?? 6);
   }
@@ -1752,7 +1762,7 @@ export class Saga {
       threads: this.threads.map((t) => ({ ...t, near: undefined })),
       next: this.next, taskNext: this.taskNext, people: this.people, named: this.named, dens: this.dens, tally: this.tally,
       lastHour: this.lastHour, started: this.started, chronicle: this.chronicle, queue: this.queue.slice(-50),
-      director: this.director.save(), memories: this.memories, marked85: !!this.marked85,
+      director: this.director.save(), facts: this.facts.save(), memories: this.memories, marked85: !!this.marked85,
     };
   }
 
@@ -1781,6 +1791,7 @@ export class Saga {
     this.chronicle = d.chronicle || [];
     this.queue = d.queue || [];
     this.director.load(d.director);
+    this.facts.load(d.facts);
     this.memories = d.memories || [];
     this.marked85 = !!d.marked85;
   }

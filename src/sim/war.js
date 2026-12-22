@@ -563,6 +563,9 @@ export class War {
     // A holy war, for the faithful under a foreign yoke (see religion.js).
     const hw = this.sim.religion && this.sim.religion.holyCause(a, b, amb, day);
     if (hw) out.push(hw);
+    // (Round 150) One who claims its throne, sheltered over the border.
+    const claim = this.sim.saga?.facts.last('shelter', 60, (f) => f.civs[0] === a.id && f.civs[1] === b.id);
+    if (claim) out.push({ k: 'claim', text: `${claim.text.replace(/^.*gave shelter to ([^,]+),.*$/, '$1')}, who claims its throne and is sheltered there` });
     // Starving, beside a neighbour's full granaries.
     const hf = this.sim.hardship && this.sim.hardship.hungryFor(a, b);
     if (hf) out.push({ k: 'farmland', text: `the farmland round ${hf.field.settlement.name}, with ${hf.from.settlement.name} starving` });
@@ -1599,6 +1602,8 @@ export class War {
     for (const id of w[winner]) w.weary[id] = (w.weary[id] || 0) + 0.025 + (winner === 'a' ? fallA.n / Math.max(1, nA) : fallB.n / Math.max(1, nB)) * 0.15;
     const rec = { day, name: plan.name, site: plan.site, biome: plan.biome, ta, tb, na: nA, nb: nB, la: fallA.n, lb: fallB.n, winner, decisive, live: !!live };
     w.battles.push(rec);
+    // (Round 150: told to the stories; a skirmish isn't.)
+    if (!plan.skirmish) this.sim.saga?.emit('battle', { war: w.id, a: w.lead.a, b: w.lead.b, winner: w.lead[winner], name: plan.name, dead: fallA.n + fallB.n, decisive });
     if (w.battles.length > 12) w.battles.shift();
     // (Round 145: a host's battle, or a skirmish, isn't the war's own: the
     // next one's still due.)
@@ -1794,6 +1799,7 @@ export class War {
     // The old capital lost: the realm's seat moves.
     if (old && this.realms.realm(old).capital === s.id) this.realms.pickCapital(old, day);
     w.captured = (w.captured || []).concat([{ sid: s.id, by: civ.id, day }]);
+    this.sim.saga?.emit('town_taken', { sid: s.id, war: w.id, by: civ.id, from: old ? old.id : null });
     if (this.game.currentSettlement === s) this.game.ui.msg(text, '#ff7060');
     return s;
   }

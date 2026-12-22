@@ -23,7 +23,7 @@ import { NODES } from '../mod/graph.js';
 import { DAY } from '../sim/econ.js';
 
 const TABS = ['Stories', 'Mods', 'Director'];
-const KIND_COL = { start: '#a0ffa0', node: '#c8d8ff', end: '#ffd080', event: '#a0c8c8', director: '#ffb0e0', peace: '#a0ffd0', branch: '#ffa080', lapse: '#ff9080', script: '#c0e0ff', command: '#ffe070', error: '#ff7060', log: '#e0e0e0', migrate: '#a0e0ff', var: '#d0c0ff' };
+const KIND_COL = { start: '#a0ffa0', node: '#c8d8ff', end: '#ffd080', event: '#a0c8c8', director: '#ffb0e0', peace: '#a0ffd0', branch: '#ffa080', lapse: '#ff9080', script: '#c0e0ff', command: '#ffe070', error: '#ff7060', log: '#e0e0e0', migrate: '#a0e0ff', var: '#d0c0ff', fact: '#f0c890', move: '#c0f0d0' };
 
 export class StoryDebugWindow extends Window {
   constructor(ui, game) {

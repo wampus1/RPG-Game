@@ -1,6 +1,9 @@
 # World stories: a design for the next step
 
-Status: a proposal. Nothing here is built yet.
+Status: step 1 of section 7 is built (Round 150, 1.50.0): the facts ledger
+(`src/sim/saga/facts.js`), the moves (`moves.js`), what the great stories share
+(`arc.js`), the succession (`motifs/succession.js`), and the GREAT EVENTS page
+(`src/ui/ages.js`). Steps 2 to 5 are still a proposal.
 
 **In short:** stop writing grand stories, and start running them. Give a few dozen
 people in the world real aims, a shared set of moves that change the world, and

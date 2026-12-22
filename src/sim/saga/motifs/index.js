@@ -8,6 +8,7 @@ import './players.js';
 import './people.js';
 import './crime.js';
 import './realm.js';
+import './succession.js';
 import './faith.js';
 import './world.js';
 import './academy.js';

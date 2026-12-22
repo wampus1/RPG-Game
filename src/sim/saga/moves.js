@@ -1,0 +1,335 @@
+// (Round 150) What someone who wants something can do about it.
+//
+// A claimant in a great story (see arc.js) looks round every day or two at
+// where everyone stands, and makes a move: calls on a mayor, gives their
+// word on something, sends a purse, blackens a rival's name, or worse. Which
+// one is weighed from their own nature, the way they've chosen to go about
+// it, what they have (coins, a sword arm, friends abroad), and what it's
+// worth just now. Each does something real, and each is kept as a fact:
+// some open, some secret, with someone who saw.
+//
+// `MOVES[k]`: { look(cx) => the ways it could be done now ([{ v: how much
+// it's worth, ... }]), act(cx, it) => did it work? }. `cx`: { S, th, c (the
+// claimant), r (their record), L (their town), rng }.
+import { stance, count, reason, running, claimant, speaker, powerName, drop, capOf, civOfArc, plain, recOfClaimant } from './arc.js';
+import { P as nature, residents, bond } from '../mind/common.js';
+import { remember, warm } from '../mind/memory.js';
+import { marry } from '../events.js';
+import { R } from './refs.js';
+
+const pick = (rng, a) => a[Math.floor(rng.next() * a.length)];
+const charm = (r) => 0.35 + nature(r).sociability * 0.4 + (r.skills?.charm ?? 0.3) * 0.3;
+
+// The ways of going about it, and what each inclines to.
+export const WAYS = {
+  law: { text: 'means to let the law speak for them', love: ['court', 'promise'] },
+  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry'] },
+  coin: { text: 'is opening their purse', love: ['gift', 'promise'] },
+  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize'] },
+  shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift'] },
+  abroad: { text: 'has had visitors from over the border', love: ['abroad', 'promise'] },
+};
+
+// The way someone like that would go about it (not one that's failed them).
+export function chooseWay(cx, not = null) {
+  const { r, c, th, rng } = cx;
+  const n = nature(r);
+  const w = {
+    law: c.by === 'heir' ? 0.9 : 0.1, friends: n.sociability * 0.9 + n.kindness * 0.3, coin: Math.min(0.9, (r.coins || 0) / 160),
+    steel: c.by === 'captain' ? 1 : n.bravery * 0.5 + n.temper * 0.4 - 0.2, shadow: c.wont.includes('rumour') ? 0 : (1 - n.kindness) * 0.9 - 0.1, abroad: th.vars.c.some((q) => q.abroad) ? 0 : (1 - n.kindness) * 0.35 + n.bravery * 0.2,
+  };
+  const ks = Object.keys(w).filter((k) => k !== not).sort((a, b) => w[b] + rng.next() * 0.35 - w[a] - rng.next() * 0.35);
+  return ks[0];
+}
+
+// What a power wants, that a claimant could give their word on.
+export const WANTS = {
+  tribute: { ask: 'lower tribute', gave: 'they gave us their word on the tribute', say: 'We send too much to the capital, and see too little of it.' },
+  grain: { ask: 'grain sent before winter', gave: 'they\'ve promised us grain', say: 'There are cupboards in this town with nothing in them. Whoever remembers that will have us.' },
+  guard: { ask: 'coin for a proper watch', gave: 'they\'ve promised to pay for our watch', say: 'We\'ve been raided, and nobody came. I want guards, not speeches.' },
+  works: { ask: 'help with the town\'s works', gave: 'they\'ve promised to help us build', say: 'There\'s work here that wants doing, and we can\'t pay for all of it.' },
+  pay: { ask: 'better pay', gave: 'they\'ve promised us our pay', say: 'My people stand out in the rain for a pittance. Start there.' },
+  alms: { ask: 'more alms', gave: 'they\'ve promised to be good to the temple', say: 'The roof leaks on the faithful. I pray for a ruler who looks up.' },
+  seat: { ask: 'a place at their right hand', gave: 'there\'s a place for me at their right hand', say: 'I\'ve served this court for years. I\'d like to go on doing so, from a little nearer the fire.' },
+  tolls: { ask: 'an end to the tariffs', gave: 'they\'ve promised to lift the tolls', say: 'Every toll is a hand in my pocket. Take the hand out, and we\'re friends.' },
+};
+export function wantOf(L, k) {
+  if (k !== 'town') return { watch: 'pay', temple: 'alms', court: 'seat', guild: 'tolls' }[k];
+  const e = L.econ;
+  if ((e.recent?.raids || 0) > 0 || !L.npcs.some((r) => r.job === 'guard' && r.alive !== false && !r.migrated)) return 'guard';
+  if (residents(L).filter((r) => (r.hungry || 0) >= 2).length > 2) return 'grain';
+  return (e.unrest || 0) > 0.5 || (e.tributeY || 0) > 12 ? 'tribute' : 'works';
+}
+
+// The powers worth going after, and how much: most, those undecided or only
+// just against; nothing, those already sure.
+function targets(cx, fn = null) {
+  const { th, c } = cx;
+  const out = [];
+  th.vars.p.forEach((p, i) => {
+    if (p.gone || typeof p.idx === 'string') return;
+    const s = stance(th, p);
+    if (s.margin >= 9 || (fn && !fn(p, i, s))) return;
+    const need = s.k === c.k ? (s.firm ? 0.05 : 0.45) : s.k === null ? 1 : s.firm ? 0.3 : 0.75;
+    out.push({ p, i, v: p.w * need });
+  });
+  return out;
+}
+const rivals = (cx) => running(cx.th).filter((q) => q !== cx.c);
+const top = (cx) => {
+  const n = count(cx.th);
+  const k = n.lead === cx.c.k ? n.second : n.lead;
+  return claimant(cx.th, k) || rivals(cx)[0] || null;
+};
+const recsOf = (cx, p) => speaker(cx.S, cx.th, p);
+
+// A fact of this story: what it came of is whatever set the story going (or
+// the thing it answers).
+export function deed(cx, k, text, o = {}) {
+  const { S, th } = cx;
+  const f = S.facts.add({ k, w: o.w ?? 2, text, sid: o.sid ?? th.vars.cap, civs: [th.vars.civ], who: o.who, by: o.by, secret: o.secret, wit: o.wit, because: o.because || [th.vars.facts[0]], data: { th: th.id, c: o.c ?? cx.c?.k } });
+  th.vars.facts.push(f.id);
+  if (th.vars.facts.length > 30) th.vars.facts.splice(1, 1);
+  return f;
+}
+
+// Someone who happened to see it.
+function witness(cx, L, not = []) {
+  const ids = new Set(not.map((r) => r && r.idx));
+  const ppl = residents(L).filter((r) => r.age !== 'child' && !ids.has(r.idx) && r.ruler === undefined);
+  return ppl.length ? R.rec(L.settlement.id, pick(cx.rng, ppl).idx) : null;
+}
+
+export const MOVES = {
+  // Calling on them, and talking.
+  court: {
+    look: (cx) => targets(cx, (p) => p.k !== 'watch').map((q) => ({ ...q, v: q.v * charm(cx.r) })),
+    act(cx, { p }) {
+      const { S, th, c, r, rng } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const like = 1 - Math.abs(nature(sp.rec).temper - nature(r).temper) * 0.6;
+      if (rng.chance(charm(r) * like)) {
+        reason(p, c.k, 'court', 0.3, pick(rng, ['they came and listened', 'they talk sense', 'they took the trouble to come here']), { own: true });
+        S.note(th, `${c.name} called on ${sp.name} of ${powerName(S, p)}, and was well received.`);
+        return true;
+      }
+      reason(p, c.k, 'court', -0.1, 'they talked a great deal and said nothing', { own: true });
+      S.note(th, `${c.name} called on ${sp.name} of ${powerName(S, p)}. It didn't go well.`);
+      return false;
+    },
+  },
+  court_watch: {
+    look: (cx) => targets(cx, (p) => p.k === 'watch').map((q) => ({ ...q, v: q.v * (0.3 + nature(cx.r).bravery * 0.7) })),
+    act(cx, { p }) {
+      const { S, th, c, r, rng } = cx;
+      const ok = rng.chance(0.3 + nature(r).bravery * 0.45 + (c.by === 'captain' ? 0.2 : 0));
+      reason(p, c.k, 'court', ok ? 0.35 : -0.1, ok ? 'they drill with us, and know our names' : 'they hold a sword like a ladle', { own: true });
+      S.note(th, ok ? `${c.name} spent the day at drill with the watch.` : `${c.name} came to drill with the watch, and was laughed at.`);
+      return ok;
+    },
+  },
+  // Their word on something the power wants. Kept, or not: see succession.
+  promise: {
+    look: (cx) => targets(cx, (p) => !(cx.th.vars.promises || []).some((q) => q.c === cx.c.k && q.p === cx.th.vars.p.indexOf(p))).map((q) => ({ ...q, v: q.v * (cx.c.tip === q.i ? 3 : 0.75 / (1 + 0.3 * (cx.th.vars.promises || []).filter((o) => o.c === cx.c.k).length)) })),
+    act(cx, { p, i }) {
+      const { S, th, c } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      p.want ||= wantOf(sp.L, p.k);
+      if (c.tip === i) c.tip = null;
+      const f = deed(cx, 'promise', `${c.name} promised ${powerName(S, p)} ${WANTS[p.want].ask}.`);
+      (th.vars.promises ||= []).push({ c: c.k, p: i, w: p.want, f: f.id });
+      reason(p, c.k, 'promise', 0.45, WANTS[p.want].gave, { fact: f.id });
+      S.note(th, `${c.name} gave ${powerName(S, p)} their word on ${WANTS[p.want].ask}.`, { news: p.k === 'town' ? [p.sid] : [] });
+      return true;
+    },
+  },
+  // A purse, quietly.
+  gift: {
+    look: (cx) => ((cx.r.coins || 0) < 40 ? [] : targets(cx).filter((q) => !(q.p.why.some((o) => o.tag === 'gift' && o.k === cx.c.k))).map((q) => ({ ...q, v: q.v * 0.8 }))),
+    act(cx, { p }) {
+      const { S, th, c, r } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const n = Math.min(80, 30 + Math.floor((r.coins - 40) * 0.4));
+      if (nature(sp.rec).kindness > 0.55 && nature(sp.rec).diligence > 0.5) {
+        const f = deed(cx, 'bribe', `${c.name} tried to buy ${sp.name}'s word, and was shown the door.`, { sid: p.sid, w: 2 });
+        reason(p, c.k, 'gift', -0.4, 'they tried to buy me', { own: true, fact: f.id });
+        S.note(th, f.text, { news: [p.sid] });
+        return false;
+      }
+      r.coins -= n;
+      sp.rec.coins = (sp.rec.coins || 0) + n;
+      const f = deed(cx, 'bribe', `${c.name} paid ${sp.name} ¤${n} for the word of ${powerName(S, p)}.`, { sid: p.sid, secret: true, wit: witness(cx, sp.L, [sp.rec, r]) });
+      reason(p, c.k, 'gift', 0.45, 'they\'ve been generous', { own: true, fact: f.id });
+      S.note(th, f.text, { hidden: true });
+      return true;
+    },
+  },
+  threaten: {
+    look: (cx) => targets(cx, (p) => p.k !== 'watch').map((q) => ({ ...q, v: q.v * (nature(cx.r).temper * 0.8 - 0.1) })),
+    act(cx, { p }) {
+      const { S, th, c, r } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const ok = nature(sp.rec).bravery < 0.35 + nature(r).bravery * 0.25;
+      const f = deed(cx, 'threat', ok ? `${c.name} frightened ${sp.name} into giving their word.` : `${c.name} threatened ${sp.name}, who wouldn't have it.`, { sid: p.sid, secret: ok, wit: ok ? witness(cx, sp.L, [sp.rec, r]) : null });
+      reason(p, c.k, 'threat', ok ? 0.4 : -0.45, ok ? 'I\'d rather not say why' : 'nobody threatens us', { own: true, fact: f.id });
+      S.note(th, f.text, ok ? { hidden: true } : { news: [p.sid] });
+      return ok;
+    },
+  },
+  // A word in the right ears about a rival.
+  rumour: {
+    look: (cx) => {
+      const q = top(cx);
+      return q ? [{ q, v: cx.th.vars.p.filter((p) => stance(cx.th, p).k === q.k).reduce((n, p) => n + p.w, 0) * 0.45 }] : [];
+    },
+    act(cx, { q }) {
+      const { S, th, c, rng } = cx;
+      const true0 = S.facts.list.find((f) => f.secret && f.data && f.data.th === th.id && f.data.c === q.k);
+      const what = true0 ? 'there\'s ugly talk about them, and I think it\'s true' : pick(rng, ['there\'s ugly talk about them', 'they say they drink', 'they say they laughed when they heard the news']);
+      let n = 0;
+      for (const p of th.vars.p) {
+        const sp = recsOf(cx, p);
+        if (!sp || !sp.rec || nature(sp.rec).kindness > 0.7 || !rng.chance(0.65)) continue;
+        reason(p, q.k, 'rumour', -0.2, what, { max: 0.45 });
+        n++;
+      }
+      const L = capOf(S, th);
+      if (L && q.ref.sid === th.vars.cap) {
+        for (const o of rng.shuffle(residents(L).filter((x) => x.idx !== q.ref.idx)).slice(0, 5)) {
+          remember(o, { k: 'rumour_bad', w: `n:${q.ref.idx}`, n: q.name.split(' ')[0], v: -0.4, s: 0.45, h: 1 }, S.day);
+          warm(o, `n:${q.ref.idx}`, -0.12);
+        }
+      }
+      deed(cx, 'rumour', `${c.name} spread ugly talk about ${q.name}.`, { secret: true, wit: L ? witness(cx, L, [cx.r]) : null, w: 1 });
+      // (The talk of it is news once, however often it's added to.)
+      const heard = (th.vars.talk ||= {});
+      S.note(th, `There's ugly talk going round about ${q.name}. Nobody can say who started it.`, heard[q.k] ? { hidden: true } : { news: [th.vars.cap] });
+      heard[q.k] = 1;
+      return n > 1;
+    },
+  },
+  // Two claims made one, or a claimant married into a power.
+  marry: {
+    look: (cx) => {
+      const { th, r, S } = cx;
+      const free = (q) => q.partner === null || q.partner === undefined;
+      if (!free(r) || r.sid !== undefined && cx.c.ref.sid !== th.vars.cap) return [];
+      const out = [];
+      for (const q of rivals(cx)) {
+        const o = recOfClaimant(S, q);
+        if (!o || q.ref.sid !== cx.c.ref.sid || !free(o) || blood(r, o) || (r.age === 'elder') !== (o.age === 'elder')) continue;
+        out.push({ q, o, v: 1.8 * (nature(r).kindness + nature(o).kindness) * (1.2 - q.will) });
+      }
+      return out;
+    },
+    act(cx, { q, o }) {
+      const { S, th, c, r, L, rng } = cx;
+      if (!rng.chance(0.35 + nature(o).kindness * 0.3 - q.will * 0.25 + (nature(r).sociability - 0.5) * 0.3)) {
+        S.note(th, `${c.name} asked for ${q.name}'s hand, and was refused.`, { news: [th.vars.cap] });
+        q.will = Math.min(1, q.will + 0.1);
+        return false;
+      }
+      marry(L, r, o);
+      S.sim.mind?.wedding?.(L, r, o);
+      deed(cx, 'wedding', `${c.name} and ${q.name} wed, and made one claim of two.`, { w: 4 });
+      for (const p of th.vars.p) {
+        const s = stance(th, p);
+        if (s.k === q.k) reason(p, c.k, 'wed', Math.min(0.7, s.margin + 0.15), `they and ${q.name.split(' ')[0]} are one house now`);
+      }
+      th.vars.wed = [c.k, q.k];
+      drop(S, th, q, 'wed', `${c.name} and ${q.name} are to be wed. Two claims have become one.`);
+      return true;
+    },
+  },
+  // A foreign court behind them. It won't be for nothing.
+  abroad: {
+    look: (cx) => {
+      if (cx.c.abroad !== undefined) return [];
+      const civ = civOfArc(cx.S, cx.th);
+      const near = cx.S.sim.realms.neighbourRealm(cx.S.game.world.ow.settlements[cx.th.vars.cap]);
+      if (!civ || !near || cx.S.sim.war.atWar(near)) return [];
+      return [{ near, v: count(cx.th).lead === cx.c.k ? 0.1 : 0.9 }];
+    },
+    act(cx, { near }) {
+      const { S, th, c, r, L } = cx;
+      if (!S.sim.realms.ruler(near)) return false;
+      c.abroad = near.id;
+      r.coins = (r.coins || 0) + 80;
+      const f = deed(cx, 'abroad', `${c.name} took the ${plain(near)}'s coin, and owes it a favour.`, { secret: true, wit: witness(cx, L, [r]), w: 3 });
+      f.civs = [th.vars.civ, near.id];
+      S.note(th, f.text, { hidden: true });
+      return true;
+    },
+  },
+  // Hurrying the old ruler along.
+  poison: {
+    look: (cx) => (cx.th.vars.dead || cx.th.vars.poisoned || count(cx.th).lead !== cx.c.k ? [] : [{ v: 0.8 }]),
+    act(cx) {
+      const { S, th, c, r } = cx;
+      const L = capOf(S, th);
+      const ruler = L && L.npcs[th.vars.ruler.idx];
+      if (!ruler || ruler.alive === false) return false;
+      th.vars.poisoned = c.k;
+      ruler.failing = S.day + 1;
+      const f = deed(cx, 'poison', `${c.name} had something put in ${th.vars.rulerName}'s cup.`, { secret: true, wit: witness(cx, L, [r, ruler]), w: 6 });
+      S.note(th, f.text, { hidden: true });
+      S.note(th, `${th.vars.rulerName} has taken a sudden turn for the worse.`, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // Enough.
+  withdraw: {
+    look: (cx) => {
+      const n = count(cx.th);
+      const mine = n.by[cx.c.k] || 0;
+      if (running(cx.th).length < 2 || mine >= n.total * 0.25) return [];
+      return [{ v: Math.max(0, 1.5 - cx.c.will * 1.8) + cx.c.fails * 0.25 + (cx.th.vars.dead && mine <= 1 ? 0.9 - cx.c.will * 0.6 : 0) }];
+    },
+    act(cx) {
+      const { S, th, c } = cx;
+      const q = top(cx);
+      if (q) for (const p of th.vars.p) if (stance(th, p).k === c.k) reason(p, q.k, 'heir_of', 0.3, `${c.name.split(' ')[0]} asked us to stand with them`);
+      deed(cx, 'withdrew', `${c.name} gave up their claim${q ? `, and spoke for ${q.name}` : ''}.`);
+      drop(S, th, c, 'withdrew', `${c.name} has given up their claim${q ? `, and asks their friends to stand with ${q.name}` : ''}.`);
+      return true;
+    },
+  },
+};
+const blood = (a, b) => ['child', 'parent', 'sibling', 'household'].includes(bond(a, b));
+
+// A claimant's turn: the best of what they could do, with a little of
+// chance in it. What they passed over is kept for the story debugger.
+export function turn(cx) {
+  const { S, th, c, rng } = cx;
+  c.way ||= chooseWay(cx);
+  if (c.fails >= 2) {
+    const was = c.way;
+    c.way = chooseWay(cx, was);
+    c.fails = 0;
+  }
+  const love = WAYS[c.way].love;
+  const all = [];
+  for (const [k, M] of Object.entries(MOVES)) {
+    if (c.wont.includes(k)) continue;
+    let opts = [];
+    try {
+      opts = M.look(cx);
+    } catch (e) {
+      S.fault(null, e);
+    }
+    for (const o of opts) if (o.v > 0) all.push({ k, o, v: o.v * (love.includes(k) ? 1.7 : ['rumour', 'poison', 'abroad', 'threaten', 'gift'].includes(k) ? 0.6 : 1) * (0.65 + rng.next() * 0.7) * (c.did[c.did.length - 1] === k ? 0.6 : 1) });
+  }
+  all.sort((a, b) => b.v - a.v);
+  const best = all[0];
+  if (!best || best.v < 0.12) return null;
+  const ok = MOVES[best.k].act(cx, best.o);
+  c.fails = ok ? 0 : c.fails + 1;
+  c.did.push(best.k);
+  if (c.did.length > 8) c.did.shift();
+  S.trace('move', `${c.name} (${c.way}): ${best.k}${best.o.p ? ` ${powerName(S, best.o.p)}` : best.o.q ? ` ${best.o.q.name}` : ''} ${ok ? 'worked' : 'failed'}; passed over ${all.slice(1, 4).map((q) => `${q.k} ${q.v.toFixed(2)}`).join(', ') || 'nothing'}`, th);
+  return best.k;
+}

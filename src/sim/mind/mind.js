@@ -120,6 +120,29 @@ export class Mind {
         }
         return L;
       }
+      // (Round 150) A battle, a town fallen, a town gone its own way.
+      case 'battle': {
+        const lost = ev.winner === ev.a ? ev.b : ev.a;
+        this.realmFeels(ev.winner, 'pride', 0.2, now);
+        this.realmFeels(lost, 'fear', 0.2, now);
+        return null;
+      }
+      case 'town_taken': {
+        const L = this.layout(ev.sid);
+        if (!L) return null;
+        for (const r of residents(L)) {
+          stir(r, P(r).temper > 0.55 ? 'anger' : 'fear', 0.4, now);
+          remember(r, { k: 'war', v: -0.7, s: 0.7 }, day);
+        }
+        return L;
+      }
+      case 'secession': {
+        const L = this.layout(ev.sid);
+        if (!L) return null;
+        for (const r of residents(L)) stir(r, 'pride', 0.35, now);
+        this.realmFeels(ev.from, 'anger', 0.12, now);
+        return L;
+      }
       case 'eruption': {
         for (const L of this.game.world.layouts.values()) {
           if (!L.econ || L.settlement.island !== 'kharos') continue;
@@ -227,6 +250,14 @@ export class Mind {
       }
     }
     return L;
+  }
+
+  // Something felt all over a realm (its id).
+  realmFeels(civId, what, v, now) {
+    for (const L of this.game.world.layouts.values()) {
+      if (!L.econ || !L.settlement?.civ || L.settlement.civ.id !== civId) continue;
+      for (const r of residents(L)) stir(r, what, v, now);
+    }
   }
 
   war(ev, now, day) {

@@ -53,6 +53,11 @@ function weigh(ev) {
     case 'war_raid': return 6;
     case 'war_declared': return 4;
     case 'troops_landed': return 5;
+    // (Round 150)
+    case 'arc_crisis': return 2;
+    case 'secession': return 3;
+    case 'battle': return 2;
+    case 'town_taken': return 4;
     case 'eruption': return 5;
     case 'player_died': return 6;
     case 'captured': return 5;

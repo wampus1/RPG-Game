@@ -68,6 +68,7 @@ import { Dungeons } from './dungeons.js';
 import { Cities } from './cities.js';
 import { Ancient } from './ancient.js';
 import { Saga } from './saga/core.js';
+import { pidOf } from './saga/refs.js';
 import { Mind, pkey } from './mind/mind.js';
 import { packFeelings } from './mind/emotion.js';
 import { packMemories } from './mind/memory.js';
@@ -1133,6 +1134,7 @@ export class Sim {
     rec.override = null;
     // (The stories hear of it: a widow, a feud, a vendetta.)
     this.saga?.emit('npc_died', { who: { t: 'rec', sid: s.id, idx: rec.idx }, cause, byPlayer: killer === 'player', job: rec.job, name: `${rec.name.first} ${rec.name.last}` });
+    if (rec.ruler !== undefined && this.saga) this.saga.emit('ruler_dead', { civ: rec.ruler, sid: s.id, who: { t: 'rec', sid: s.id, idx: rec.idx }, cause, pid: killer === 'player' ? pidOf(game.player) : null, name: `${rec.name.first} ${rec.name.last}` });
     if (!game.deadNpcs.has(s.id)) game.deadNpcs.set(s.id, new Set());
     game.deadNpcs.get(s.id).add(rec.idx);
     const ent = rec.ent;
@@ -2619,7 +2621,7 @@ export class Sim {
       lastMeal: r.lastMeal, grief: r.grief, override: r.override, away: r.away, leaving: r.leaving, trip: r.trip, errand: r.errand, roadwork: r.roadwork || null, readEdition: r.readEdition, doneKey: r.doneKey,
       hp: r.hp, alive: r.alive, traveler: r.traveler, sick: r.sick, deathDay: r.deathDay, cause: r.cause, stall: r.stall, snares: r.snares, tier: r.tier, shopDue: r.shopDue, wear: r.wear, gems: r.gems,
       migrated: r.migrated, home: r.home, bed: r.bed, household: r.household, children: r.children, partner: r.partner, age: r.age, grown: r.grown,
-      born: r.born, span: r.span, elderSince: r.elderSince, aged: r.aged, ruler: r.ruler, councillor: r.councillor, outing: r.outing, tripMem: r.tripMem,
+      born: r.born, span: r.span, elderSince: r.elderSince, aged: r.aged, failing: r.failing, ruler: r.ruler, councillor: r.councillor, outing: r.outing, tripMem: r.tripMem,
       drafted: r.drafted, raid: r.raid, soldier: r.soldier, captive: r.captive, walkHome: r.walkHome,
       // Ranks, vices, feuds, affairs, time in the cells, fortunes sought.
       life: r.life,

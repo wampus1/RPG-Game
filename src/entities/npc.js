@@ -528,6 +528,9 @@ export class NPC extends Entity {
       }
       case 'mourn': case 'funeral':
         return target(e.target, { face: 2, tag: e.act, near: 0 });
+      // (Round 150) Come to see who'll rule (see saga/motifs/succession.js).
+      case 'gathering':
+        return target(e.target, { near: 1, tag: 'gathering' });
       case 'bury':
         return target(e.target, { face: 2, tag: 'bury', near: 1 });
       case 'build': {
