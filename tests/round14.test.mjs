@@ -132,6 +132,13 @@ test('realms: rulers die like anyone, and someone succeeds them', () => {
   const old = R.ruler(civ);
   game.sim.recordDeath(L, old, 'old age', null, day);
   game.sim.civicDay(L, day + 1, new RNG(4));
+  // (Round 150: at once if nobody disputes it; else when it's been fought
+  // over, and never later than the court will wait.)
+  if (!R.ruler(civ)) {
+    assert.ok(game.sim.saga.live().some((t) => t.m === 'succession' && t.vars.civ === civ.id), 'empty only while it\'s being settled');
+    game.day += 10;
+    game.sim.civicDay(L, game.day, new RNG(4));
+  }
   const next = R.ruler(civ);
   assert.ok(next && next !== old, 'a new ruler');
   assert.ok(L.econ.ledger.some((l) => l.text.includes(`${old.name.first} ${old.name.last} is dead`)));
