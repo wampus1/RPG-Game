@@ -24,9 +24,14 @@ import { ATHANOR_BOSS_ART } from './art/athanor_bosses.js';
 import { CHAMPION_BOSS_ART } from './art/champion_bosses.js';
 import { RIFT_BOSS_ART } from './art/rift_bosses.js';
 import { GULLET_BOSS_ART } from './art/gullet_bosses.js';
+import { GREAT_BEAST_ART } from './art/great_beasts.js';
+
+// (Every master's picture as the game has it: the last put in.)
+export const MASTER_ART = {};
 
 export function installPix(art) {
   for (const [k, A] of Object.entries(art)) {
+    MASTER_ART[k] = A;
     const D = FORGE[k];
     if (!D) continue;
     D.size = A.size;
@@ -84,3 +89,5 @@ installPix(ATHANOR_BOSS_ART);
 installPix(CHAMPION_BOSS_ART);
 installPix(RIFT_BOSS_ART);
 installPix(GULLET_BOSS_ART);
+// (Round 158: built in space and seen from the side; see art/masters.mjs.)
+installPix(GREAT_BEAST_ART);

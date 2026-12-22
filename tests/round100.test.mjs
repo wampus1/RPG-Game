@@ -19,7 +19,7 @@ import { SPECIES } from '../src/entities/creature.js';
 import { GROVE_SPECIES } from '../src/entities/grovemobs.js';
 import { GROVE_MOBS } from '../src/render/art/grove_mobs.js';
 import { GROVE_SPRITES, groveTop, groveFront, groveFlat } from '../src/render/art/grove_tex.js';
-import { GROVE_BOSS_ART } from '../src/render/art/grove_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint, forgePartPx } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 import { groveLore, RULES } from '../src/world/deeps/grovelore.js';
@@ -28,6 +28,8 @@ import { addItem, countItem } from '../src/game/inventory.js';
 import { grT } from '../src/game/grovework.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
+
+const GROVE_BOSS_ART = artOf('GROVE');
 
 const rec = (s) => ({ id: `g${s}`, type: 'grove', isle: 'thessa', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Green Lady', y: 1201 }, townName: 'Quillcross' });
 // (A tile of a floor as built: `x` the world's.)

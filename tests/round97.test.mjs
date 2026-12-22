@@ -21,10 +21,12 @@ import { CRYPT_SPRITES } from '../src/render/art/crypt_tex.js';
 import { cryptLore, godOf, POSES } from '../src/world/deeps/cryptlore.js';
 import { snuff, relight } from '../src/game/cryptwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
-import { CRYPT_BOSS_ART } from '../src/render/art/crypt_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 import { stepsFor } from '../src/game/migrate.js';
+
+const CRYPT_BOSS_ART = artOf('CRYPT');
 
 const rec = (s, isle) => ({
   id: `c${s}`, type: 'crypt', seed: s * 7919 + 13, depth: 3, level: 1 + (s % 3), isle, name: 'the Lamp-Bearer\'s Crypt', townName: 'Hobb',

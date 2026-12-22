@@ -26,9 +26,11 @@ import { VAULT_OWN, DISCS } from '../src/world/deeps/vault.js';
 import { vtT, restore } from '../src/game/vaultwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { VAULT_BOSS_ART } from '../src/render/art/vault_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const VAULT_BOSS_ART = artOf('VAULT');
 
 const rec = (s) => ({ id: `v${s}`, type: 'vault', isle: 'ostria', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the First Emperor', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

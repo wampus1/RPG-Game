@@ -18,7 +18,7 @@ import { SPECIES } from '../src/entities/creature.js';
 import { KAV_SPECIES } from '../src/entities/kavmobs.js';
 import { KAV_MOBS } from '../src/render/art/kav_mobs.js';
 import { KAV_SPRITES } from '../src/render/art/kav_tex.js';
-import { KAV_BOSS_ART } from '../src/render/art/kav_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 import { kavTop, kavFront } from '../src/render/art/kav_tex.js';
@@ -26,6 +26,8 @@ import { kavLore, GLYPHS } from '../src/world/deeps/kavlore.js';
 import { KAV_OWN } from '../src/world/deeps/kavorent.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
+
+const KAV_BOSS_ART = artOf('KAV');
 
 const rec = (s, isle) => ({ id: `k${s}`, type: 'kavorent', seed: s * 7919 + 29, depth: 4, level: 2 + (s % 3), isle, name: 'The Humming Hill', townName: 'Hobb', vaults: [1] });
 const blockAt = (f, x, y, z) => {

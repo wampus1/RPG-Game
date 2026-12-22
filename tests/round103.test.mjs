@@ -24,9 +24,11 @@ import { countItem } from '../src/game/inventory.js';
 import { ccT, litNear, restore } from '../src/game/catawork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { CATA_BOSS_ART } from '../src/render/art/cata_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const CATA_BOSS_ART = artOf('CATA');
 
 const rec = (s) => ({ id: `c${s}`, type: 'catacomb', isle: 'velmarch', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Emperor Aurelian', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

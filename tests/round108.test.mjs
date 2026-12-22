@@ -24,9 +24,11 @@ import { MOUND_OWN } from '../src/world/deeps/mound.js';
 import { mdT, restore, DANCE, HARP_HOLD } from '../src/game/moundwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { MOUND_BOSS_ART } from '../src/render/art/mound_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const MOUND_BOSS_ART = artOf('MOUND');
 
 const rec = (s) => ({ id: `m${s}`, type: 'mound', isle: 'wyrd', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Fair King', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

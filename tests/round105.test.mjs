@@ -25,9 +25,11 @@ import { GUT_OWN } from '../src/world/deeps/gut.js';
 import { lvT, beatOf, restore } from '../src/game/gutwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { GUT_BOSS_ART } from '../src/render/art/gut_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const GUT_BOSS_ART = artOf('GUT');
 
 const rec = (s) => ({ id: `g${s}`, type: 'gut', isle: 'corrow', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Great Whale', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

@@ -12160,7 +12160,8 @@ and what a grown town looks like.
   people, and all they wear: round heads, arms with some thickness to them, legs that stride;
   a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues;
   beds and trades' benches, and dungeons' coffins, braziers, urns, bones and blight;
-  the islands' lamps and stones, ships' guns, the havens' plunder, and the quarters' statues, benches and casks.
+  the islands' lamps and stones, ships' guns, the havens' plunder, and the quarters' statues, benches and casks;
+  the great beasts among the masters (bear, mammoth, wolf, fox, lion, stags, moles, walrus, drake), modelled whole and seen from the side.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light

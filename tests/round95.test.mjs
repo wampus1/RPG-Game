@@ -13,11 +13,13 @@ import { interact as deepInteract } from '../src/game/deeps.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { BARROW_SPECIES } from '../src/entities/barrowmobs.js';
 import { BARROW_MOBS } from '../src/render/art/barrow_mobs.js';
-import { BARROW_BOSS_ART } from '../src/render/art/barrow_bosses.js';
+import { artOf } from './masters.mjs';
 import '../src/render/bossbody.js';
 import { FORGE } from '../src/render/forge.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
+
+const BARROW_BOSS_ART = artOf('BARROW');
 
 const rec = (s, isle) => ({ id: `d${s}`, type: 'barrow', seed: s * 7919 + 13, depth: 3, level: 1 + (s % 3), isle, name: 'Test Mound', origin: { who: 'the Grey Jarl', y: 211 }, fallen: [] });
 const blockAt = (f, x, y, z) => {

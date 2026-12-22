@@ -8,6 +8,8 @@ import { lint } from '../src/render/pixart.js';
 import { CREATURE_LOOKS, lookFrame } from '../src/render/sprites.js';
 import { drawHumanoid, OUTFIT_COLORS } from '../src/render/people.js';
 import { steedPixels } from '../src/render/steeds.js';
+import { FORGE } from '../src/render/forge.js';
+import '../src/render/bossbody.js';
 import { STEPS } from '../src/game/migrate.js';
 
 const dir = new URL('../art/', import.meta.url);
@@ -21,6 +23,16 @@ test('every drawing in art/ is in the game, whole', async () => {
     assert.deepEqual(Object.keys(made).sort(), src.default.map((c) => c.name).sort(), `${f}: run node tools/art.mjs`);
     for (const c of src.default) {
       const d = made[c.name];
+      if (c.master) {
+        // A master: its body, every frame, and each part cut out at its hinge.
+        assert.deepEqual(lint({ ...d.body, size: d.size }, c.name), []);
+        assert.equal(d.body.rows.length, d.size);
+        assert.equal(d.body.frames.length, (c.walk || c.idle).length + (c.walk ? 1 : 0));
+        assert.deepEqual(Object.keys(d.parts), Object.keys(c.parts || {}));
+        for (const [n, q] of Object.entries(d.parts)) assert.ok(q.pix.rows.length && Number.isFinite(q.px + q.py), `${c.name}'s ${n}`);
+        assert.equal(FORGE[c.name].pix.body, d.body, `${c.name} is the one the game draws`);
+        continue;
+      }
       assert.deepEqual(lint(d, c.name), []);
       for (const a of d.alts || []) assert.deepEqual(lint({ ...d, ...a }, c.name), []);
       assert.equal(d.rows.length, d.h || d.size);

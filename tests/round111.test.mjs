@@ -25,9 +25,11 @@ import { chT, restore, HOLD, onKill, raiseCursed, corpseNear } from '../src/game
 import { addItem, countItem } from '../src/game/inventory.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { CHAMPION_BOSS_ART } from '../src/render/art/champion_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const CHAMPION_BOSS_ART = artOf('CHAMPION');
 
 const rec = (s) => ({ id: `c${s}`, type: 'champion', isle: 'velmarch', seed: 1000 + s * 31, depth: 3, level: 4, vaultFloor: 1, origin: { who: 'the Last Champion', y: 612 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

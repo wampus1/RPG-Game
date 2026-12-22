@@ -24,9 +24,11 @@ import { addItem, countItem } from '../src/game/inventory.js';
 import { fgT, HAMMER, VENT, GRATE } from '../src/game/forgework.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { FORGE_BOSS_ART } from '../src/render/art/forge_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const FORGE_BOSS_ART = artOf('FORGE');
 
 const rec = (s) => ({ id: `f${s}`, type: 'forge', isle: 'kharos', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Kiln-King Azkar', y: 1201 }, townName: 'Cinderford' });
 const at = (f, x, y, z) => {

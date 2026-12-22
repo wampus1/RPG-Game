@@ -29,9 +29,11 @@ import { anT, restore, trace, quicken, RIPEN } from '../src/game/athanorwork.js'
 import { addItem, countItem } from '../src/game/inventory.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { ATHANOR_BOSS_ART } from '../src/render/art/athanor_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const ATHANOR_BOSS_ART = artOf('ATHANOR');
 
 const rec = (s) => ({ id: `a${s}`, type: 'athanor', isle: 'velmarch', seed: 1000 + s * 31, depth: 3, level: 4, vaultFloor: 1, origin: { who: 'the Divine Alchemist', y: 400 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

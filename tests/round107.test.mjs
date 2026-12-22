@@ -24,9 +24,11 @@ import { WARREN_OWN } from '../src/world/deeps/warren.js';
 import { wrT, restore, GIVE_AFTER } from '../src/game/warrenwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { WARREN_BOSS_ART } from '../src/render/art/warren_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const WARREN_BOSS_ART = artOf('WARREN');
 
 const rec = (s) => ({ id: `w${s}`, type: 'warren', isle: 'hollowmark', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the First Digger', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

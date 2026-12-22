@@ -23,9 +23,11 @@ import { rollKeg } from '../src/game/holdwork.js';
 import { addItem, countItem } from '../src/game/inventory.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { HOLD_BOSS_ART } from '../src/render/art/hold_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const HOLD_BOSS_ART = artOf('HOLD');
 
 const rec = (s, isle) => ({
   id: `h${s}`, type: 'holdout', seed: s * 7919 + 13, depth: 3, level: 1 + (s % 3), isle, name: 'Black Rat Holdout', townName: 'Hobb',

@@ -16,13 +16,15 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { MINE_SPECIES } from '../src/entities/minemobs.js';
 import { MINE_MOBS } from '../src/render/art/mine_mobs.js';
-import { MINE_BOSS_ART } from '../src/render/art/mine_bosses.js';
+import { artOf } from './masters.mjs';
 import '../src/render/bossbody.js';
 import { FORGE } from '../src/render/forge.js';
 import { mineLore } from '../src/world/deeps/minelore.js';
 import { igniteGas, propFall } from '../src/game/minework.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
+
+const MINE_BOSS_ART = artOf('MINE');
 
 const rec = (s, isle) => ({ id: `m${s}`, type: 'mine', seed: s * 7919 + 13, depth: 3, level: 1 + (s % 3), isle, name: 'Test Copper Mine', townName: 'Hobb', origin: { y: 211 }, fallen: [] });
 const blockAt = (f, x, y, z) => {

@@ -27,9 +27,12 @@ import { glT, restore, tremor, favoured, FAVOUR, BLOWS, FALL_DMG, upheave, lay, 
 import { addItem, countItem } from '../src/game/inventory.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { GULLET_BOSS_ART, ALINELIDAN_RINGS } from '../src/render/art/gullet_bosses.js';
+import { ALINELIDAN_RINGS } from '../src/render/art/gullet_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import { artState } from '../src/render/bossbody.js';
+
+const GULLET_BOSS_ART = artOf('GULLET');
 
 const rec = (s) => ({ id: `g${s}`, type: 'gullet', isle: 'ostria', seed: 1000 + s * 31, depth: 3, level: 4, vaultFloor: 1, origin: { who: 'the Alinelidan', y: 312 }, townName: 'Redwater' });
 const at = (f, x, y, z) => {

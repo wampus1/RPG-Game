@@ -26,9 +26,11 @@ import { SALT_OWN } from '../src/world/deeps/saltworks.js';
 import { swT, restore, SET_AFTER } from '../src/game/saltwork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { SALT_BOSS_ART } from '../src/render/art/salt_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const SALT_BOSS_ART = artOf('SALT');
 
 const rec = (s) => ({ id: `s${s}`, type: 'saltworks', isle: 'saltmere', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Salt Mother', y: 1201 }, townName: 'Quillcross' });
 const at = (f, x, y, z) => {

@@ -24,9 +24,11 @@ import { addItem, countItem } from '../src/game/inventory.js';
 import { gtT, TIDE, levelAt, tideLevel } from '../src/game/grottowork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { GROTTO_BOSS_ART } from '../src/render/art/grotto_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const GROTTO_BOSS_ART = artOf('GROTTO');
 
 const rec = (s) => ({ id: `g${s}`, type: 'grotto', isle: 'myrrow', seed: 1000 + s * 31, depth: 3, level: 2, vaultFloor: 1, origin: { who: 'the Pearl-Queen Kailani', y: 1201 }, townName: 'Saltmarrow' });
 const at = (f, x, y, z) => {

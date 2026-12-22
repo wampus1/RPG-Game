@@ -26,9 +26,11 @@ import { rfT, restore, beatOf, BRIDGE_ON, BRIDGE_WARN, FALL_DMG, burstAt, onKill
 import { findPath } from '../src/entities/pathfind.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
-import { RIFT_BOSS_ART } from '../src/render/art/rift_bosses.js';
+import { artOf } from './masters.mjs';
 import { FORGE, forgePaint } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
+
+const RIFT_BOSS_ART = artOf('RIFT');
 
 const rec = (s) => ({ id: `r${s}`, type: 'rift', isle: 'ostria', seed: 1000 + s * 31, depth: 3, level: 4, vaultFloor: 1, origin: { who: 'the Rift Crawler', y: 744 }, townName: 'Redwater' });
 const at = (f, x, y, z) => {
