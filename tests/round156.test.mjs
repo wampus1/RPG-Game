@@ -261,6 +261,8 @@ test('a law can be petitioned off the books, and a governor decides', () => {
   const holder = g.sim.office.holder;
   g.sim.office.holder = (q) => (q === sid ? { pid } : null);
   th = begin('hard_law', { bold: ref(b), mayor: ref(mayor) }, { law: id, need: 5 });
+  assert.ok(th.touched[pid], 'and told of it');
+  assert.match(S.guide(S.tasksOf(th, 'side')[0], pid).how, /your steward/);
   assert.ok(sagaTopics(npcOf(b), g).some((t) => t.id === 'sg7_decide'));
   ask(b, 'sg7_decide', `t${th.id}:yes`);
   assert.equal(th.outcome, 'repealed');

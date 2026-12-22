@@ -419,6 +419,13 @@ motif({
           reward: { rep: 0, renown: th.sid, renownPts: 3, renownWhy: 'speaking up about a law', fame: 0.5 },
         });
         t.rumour = `${th.names.bold} is getting up a petition against the ${law.name.toLowerCase()}`;
+        // (Someone playing who governs here: it's their answer that's wanted.)
+        const gp = hallPid(S, th.sid);
+        if (gp) {
+          S.hear(gp, t);
+          S.touch(th, gp);
+          S.tell(gp, `${th.names.bold} of ${L.settlement.name} has nailed a petition to the door of your hall, against the ${law.name.toLowerCase()}, and wants an answer from you.`, '#ffe0a0');
+        }
       },
       day(th, S, rng) {
         const p = about(S, th, 'bold', 'mayor');
@@ -443,7 +450,7 @@ motif({
       fade: 12,
     },
   },
-  tasks: { side: { how: (th, t, S) => `Sign ${th.names.bold}'s petition in ${townName(S, th.sid)}, or talk to ${th.names.mayor} at the hall, for it or against it.` } },
+  tasks: { side: { how: (th, t, S, pid) => hallPid(S, th.sid) === pid ? `Talk to ${th.names.bold} in ${townName(S, th.sid)}, and say whether the law stands. If you don't answer, your steward will.` : `Sign ${th.names.bold}'s petition in ${townName(S, th.sid)}, or talk to ${th.names.mayor} at the hall, for it or against it.` } },
   townTalk(th, npc, pid, S) {
     const out = [];
     const rules = hallPid(S, th.sid) === pid;
