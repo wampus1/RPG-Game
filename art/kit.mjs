@@ -85,10 +85,12 @@ export function block(name, about, mats, pics, o = {}) {
   const parts = {};
   const poses = {};
   for (const [k, v] of Object.entries(pics)) {
-    const list = Array.isArray(v) && Array.isArray(v[0]) ? v : Array.isArray(v) && typeof v[0] === 'number' ? [v] : [v].flat();
+    // One map (as it's written, or its rows, or `[x, y, map]`), or a list.
+    const one = (m) => typeof m === 'string' ? m.includes('\n') : typeof m[0] === 'number' || (typeof m[0] === 'string' && !m[0].includes('\n'));
+    const list = one(v) ? [v] : v;
     poses[k] = list.map((m, i) => {
       const id = `${k}_${i}`;
-      if (Array.isArray(m)) parts[id] = m;
+      if (typeof m[0] === 'number') parts[id] = m;
       else {
         const rows = rowsOf(m);
         parts[id] = [Math.floor((16 - Math.max(...rows.map((r) => r.length))) / 2), h - 1 - rows.length, rows];
@@ -109,3 +111,6 @@ export const CRAFT_MATS = [
   { p: '#6e6654:wood', t: '#877d68:wood+1', q: '#565040:wood', d: '#403c30:wood', i: '#46544c:metal+1', y: '#b8f080!' },
   { p: '#c4baa4:wood', t: '#dcd4c2:wood+1', q: '#a89e88:wood', d: '#86806c:wood', i: '#b89a64:metal+1', y: '#f4ece0!' },
 ];
+
+// A map turned about, left for right.
+export const mirror = (m) => rowsOf(m).map((r) => [...r].reverse().join(''));

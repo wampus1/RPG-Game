@@ -667,69 +667,6 @@ export const ISLE_SPRITES = {
     return p;
   },
 };
-ISLE_SPRITES.ash_brazier = (rot, st, f) => {
-  // A bowl of iron on a basalt foot, coals heaped in it, burning.
-  const p = spr();
-  p.rect(6, 18, 4, 8, '#3a3638');
-  p.hline(6, 9, 18, '#5a5456');
-  p.rect(5, 25, 6, 1, '#2a2628');
-  p.rect(3, 15, 10, 3, '#4a4448');
-  p.hline(3, 12, 15, '#6a6468');
-  p.hline(4, 11, 17, '#2a2628');
-  if (st) {
-    const o = f % 3;
-    p.rect(4, 14, 8, 1, '#c84a1a');
-    p.rect(5, 9 + (o === 1 ? 1 : 0), 6, 5, '#e05a18');
-    p.rect(6, 6 + o, 4, 6, '#f8a030');
-    p.rect(7, 10, 2, 3, '#fff0a0');
-    p.set(7 + (o === 2 ? 1 : 0), 4 + o, '#f8a030');
-  } else p.rect(4, 14, 8, 1, '#3a2a24');
-  return p.outline(OUT);
-};
-// Round 36. An Ashborn glass lamp: a basalt post, a bronze cage on it, a
-// globe of amber glass in the cage, the flame in it wavering.
-ISLE_SPRITES.glass_lamp = (rot, st, f) => {
-  const p = spr(TALL_H);
-  const H = TALL_H;
-  p.rect(6, H - 26, 4, 25, '#3a3638');
-  p.vline(6, H - 26, H - 2, '#5a5456');
-  p.rect(4, H - 3, 8, 2, '#2a2628');
-  p.hline(4, 11, H - 3, '#4a4648');
-  // The bronze cap and cage.
-  p.rect(5, H - 28, 6, 2, '#9a6a32');
-  p.hline(5, 10, H - 28, '#e0b060');
-  p.rect(4, H - 38, 8, 1, '#9a6a32');
-  p.hline(5, 10, H - 39, '#e0b060');
-  // The globe of amber glass, and the flame in it.
-  const o = f % 3;
-  for (let y = H - 37; y <= H - 29; y++) {
-    const w = y < H - 35 || y > H - 31 ? 2 : 3;
-    for (let x = 8 - w; x < 8 + w; x++) p.set(x, y, y < H - 33 ? '#ffb040' : '#e07a20');
-  }
-  p.set(6, H - 35, '#fff0c0');
-  p.rect(7, H - 34 + (o === 1 ? 1 : 0), 2, 3, '#fff8d0');
-  p.set(7 + (o === 2 ? 1 : 0), H - 35, '#ffffff');
-  for (const x of [5, 10]) p.vline(x, H - 37, H - 29, '#7a4a20');
-  return p.outline(OUT);
-};
-// A Mirefolk fog lantern: a crooked pole of bogwood, a lantern hung from
-// its crook, a cold green light in it (swaying a little).
-ISLE_SPRITES.fog_lantern = (rot, st, f) => {
-  const p = spr(TALL_H);
-  const H = TALL_H;
-  p.rect(4, H - 34, 2, 33, '#3e3a2e');
-  p.vline(4, H - 34, H - 2, '#5a5446');
-  p.line(5, H - 34, 10, H - 37, '#3e3a2e');
-  p.line(5, H - 33, 10, H - 36, '#2e2a22');
-  p.rect(2, H - 3, 6, 2, '#2e2a22');
-  const sw = f % 2;
-  p.vline(10 + sw, H - 36, H - 33, '#6a6a5a');
-  p.rect(8 + sw, H - 33, 5, 6, '#3e4a44');
-  p.rect(9 + sw, H - 32, 3, 4, '#b8f0a8');
-  p.set(9 + sw, H - 32, '#f0fff0');
-  p.hline(8 + sw, 12 + sw, H - 27, '#2e3a34');
-  return p.outline(OUT);
-};
 // (The great things in a square are drawn by render/pieces.js; these are
 // only what's shown of them small, as on a list.)
 for (const [k, c] of Object.entries({ fountain: '#80b8e0', heartfire: '#ff8030', heart_crystal: '#ff6040', great_glowcap: '#80d8ff', conch_fountain: '#f0d8c0' })) {
@@ -797,16 +734,6 @@ ISLE_SPRITES.kelp = (rot, st, f) => {
   }
   return p.outline(OUT);
 };
-// A giant clam on the sand, its ridged shells a little open.
-ISLE_SPRITES.giant_clam = () => {
-  const p = spr();
-  p.ellipse(8, 23, 7, 3, '#a89890');
-  p.ellipse(8, 20, 7, 3, '#c8b8b0');
-  for (let k = -2; k <= 2; k++) p.line(8 + k * 2, 17, 8 + k * 3, 22, '#9a8a82');
-  p.hline(3, 13, 21, '#d870a0');
-  p.set(8, 21, '#fff8f0');
-  return p.outline(OUT);
-};
 // The way into a Wildwood Hollow: a dark hollow between two great roots.
 ISLE_SPRITES.hollow_door = () => {
   const p = spr(40);
@@ -849,21 +776,6 @@ ISLE_SPRITES.grotto_mouth = () => {
   for (const x of [4, 9, 12]) p.set(x, 17 + (x % 3), '#80c8e8');
   return p;
 };
-// The islands' trades, at work.
-ISLE_SPRITES.millstone = () => {
-  // A great round stone on its edge in a frame, a sack of flour by it.
-  const p = spr();
-  p.rect(1, 22, 14, 4, '#6a4a2a');
-  p.hline(1, 14, 22, '#8a6438');
-  p.ellipse(7, 15, 6, 6, '#8a8680');
-  p.ellipse(7, 15, 5, 5, '#a8a49c');
-  p.ellipse(7, 15, 1, 1, '#4a4440');
-  for (let a = 0; a < 6; a++) p.set(7 + Math.round(Math.cos(a) * 3.5), 15 + Math.round(Math.sin(a) * 3.5), '#7a766e');
-  p.rect(12, 17, 3, 5, '#e8dcc0');
-  p.hline(12, 14, 17, '#c8b898');
-  p.set(13, 16, '#a89878');
-  return p.outline(OUT);
-};
 ISLE_SPRITES.glass_kiln = (rot, st, f) => {
   // A domed kiln of black brick, its mouth white-hot; a blob of glass
   // glowing on the end of a blowpipe.
@@ -880,46 +792,6 @@ ISLE_SPRITES.glass_kiln = (rot, st, f) => {
   p.ellipse(15, 8, 1, 1, o === 2 ? '#ffd070' : '#f8a030');
   p.set(4 + o, 6 - o, '#8a8088', 140);
   p.set(9 - o, 4, '#8a8088', 100);
-  return p.outline(OUT);
-};
-ISLE_SPRITES.spore_bed = (rot, st, f) => {
-  // A long box of black peat, mushrooms crowding up out of it: brown, red,
-  // and the glowcaps, pulsing.
-  const p = spr();
-  p.rect(0, 20, 16, 6, '#5a3e24');
-  p.hline(0, 15, 20, '#7a5632');
-  p.rect(1, 18, 14, 2, '#2e2218');
-  const glow = f % 2 ? '#b8f0e0' : '#90e0d0';
-  p.rect(2, 14, 1, 4, '#e8dcc8');
-  p.ellipse(2, 13, 2, 1, '#8a5a3a');
-  p.rect(6, 12, 1, 6, '#e8dcc8');
-  p.ellipse(6, 11, 3, 2, '#b83a2a');
-  p.set(5, 10, '#f0e8d8');
-  p.set(7, 11, '#f0e8d8');
-  p.rect(10, 15, 1, 3, '#d8e8e0');
-  p.ellipse(10, 14, 2, 1, glow);
-  p.rect(13, 13, 1, 5, '#d8e8e0');
-  p.ellipse(13, 12, 2, 2, glow);
-  p.set(13, 11, '#ffffff');
-  return p.outline(OUT);
-};
-ISLE_SPRITES.pearl_table = () => {
-  // A low table of driftwood, open shells on it and a little heap of
-  // pearls; a basket of oysters under it.
-  const p = spr();
-  p.rect(0, 15, 16, 3, '#9a8a6a');
-  p.hline(0, 15, 15, '#b8a888');
-  p.rect(1, 18, 2, 8, '#7a6a4a');
-  p.rect(13, 18, 2, 8, '#7a6a4a');
-  p.ellipse(4, 13, 3, 2, '#d8d0c0');
-  p.ellipse(4, 13, 2, 1, '#e8b8b0');
-  p.set(4, 13, '#ffffff');
-  p.ellipse(11, 13, 3, 2, '#c8c0b0');
-  for (const [x, y] of [[8, 13], [9, 14], [8, 14], [10, 12]]) p.set(x, y, '#f4f0ff');
-  p.rect(5, 21, 6, 4, '#a8844a');
-  p.hline(5, 10, 21, '#c8a060');
-  p.set(6, 20, '#5a5a6a');
-  p.set(8, 20, '#4a4a5a');
   return p.outline(OUT);
 };
 export const ISLE_ANIM = { steam_vent: 4 };

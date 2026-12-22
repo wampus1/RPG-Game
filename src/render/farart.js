@@ -10,7 +10,7 @@
 // turquoise; whalebone; sparkling salt brick; blue glaze; cob; drystone
 // without a lick of mortar; thatch roped and weighted against the gales.
 import { Px, hex, shade, mix } from './pixel.js';
-import { speckle, frontify, cobble, spr, OUT, TALL_H } from './textures.js';
+import { speckle, frontify, cobble, spr, TALL_H } from './textures.js';
 import { LH } from '../config.js';
 
 export const FAR_P = {
@@ -976,54 +976,6 @@ export function farPlant(name, v, rand) {
 
 // ---------------------------------------------------------------- sprites
 export const FAR_SPRITES = {};
-// A great whale's rib, curving up out of the sand, taller than a man.
-FAR_SPRITES.whale_rib = (rot) => {
-  const p = spr(TALL_H);
-  const H = TALL_H;
-  const dir = rot % 2 ? -1 : 1;
-  for (let k = 0; k < 30; k++) {
-    const t = k / 30;
-    const x = 8 + dir * Math.round(Math.sin(t * Math.PI * 0.8) * 5 - 2);
-    const y = H - 3 - k;
-    const w = t < 0.8 ? 2 : 1;
-    for (let i = 0; i < w; i++) p.set(x + i, y, i === 0 ? '#f6eedc' : '#d0c4a6');
-  }
-  p.set(8, H - 4, '#a89a80');
-  p.ellipse(8, H - 2, 3, 1, '#c8bc9e');
-  return p.outline(OUT);
-};
-// Clusters of white salt crystal, cubes on cubes.
-FAR_SPRITES.salt_crystal = () => {
-  const p = spr();
-  for (const [x, y, s] of [[5, 24, 4], [10, 25, 3], [8, 20, 3], [12, 21, 2]]) {
-    p.rect(x - s / 2, y - s, s, s, '#f4f4f8');
-    p.hline(Math.round(x - s / 2), Math.round(x + s / 2) - 1, y - s, '#ffffff');
-    p.vline(Math.round(x + s / 2) - 1, y - s, y - 1, '#c8ccd8');
-  }
-  p.set(8, 18, '#e8f8ff');
-  return p.outline(OUT);
-};
-// A tall standing stone, lichened, a rune cut in it that glows faintly.
-FAR_SPRITES.standing_stone = () => {
-  const p = spr(TALL_H);
-  const H = TALL_H;
-  for (let y = H - 30; y < H - 1; y++) {
-    const w = y < H - 26 ? 3 : 4;
-    for (let x = 8 - w; x < 8 + w; x++) p.set(x, y, x < 7 ? '#8a8a84' : x < 9 ? '#7a7a74' : '#64645e');
-  }
-  for (const [x, y] of [[5, H - 20], [9, H - 12], [6, H - 7]]) p.set(x, y, '#a8b058');
-  for (const [x, y] of [[7, H - 22], [7, H - 21], [7, H - 20], [8, H - 21], [6, H - 19]]) p.set(x, y, '#a8f0ff');
-  return p.outline(OUT);
-};
-// A cairn: stones heaped by hand, one on another.
-FAR_SPRITES.cairn = () => {
-  const p = spr();
-  for (const [x, y, rx, ry, c] of [[8, 24, 6, 2, '#7a7a76'], [7, 21, 5, 2, '#8a8a84'], [9, 18, 4, 2, '#7a7a74'], [8, 15, 3, 2, '#9a9a94'], [8, 12, 2, 1, '#8a8a84']]) {
-    p.ellipse(x, y, rx, ry, c);
-    p.hline(x - rx + 1, x, y - ry, '#b0b0aa');
-  }
-  return p.outline(OUT);
-};
 
 // The ways into the far lands' own old places (see world/sites.js).
 // An arch's opening: round-headed (`point`: pointed, as Saltmere builds).

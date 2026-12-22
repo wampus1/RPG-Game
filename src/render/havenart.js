@@ -5,7 +5,6 @@
 // gallows, a sea chest. Hooked into textures.js.
 import { Px, shade, hex } from './pixel.js';
 import { LH } from '../config.js';
-import { SHIP_SPRITES } from './shipart.js';
 
 const OUT = '#1c1622';
 const SPR = 28;
@@ -144,26 +143,6 @@ export const HAVEN_SPRITES = {
     }
     return p.outline(OUT);
   },
-  shore_gun: (rot) => SHIP_SPRITES.ship_cannon(rot),
-  // The plunder, heaped: a chest with its lid up and coin spilling, a
-  // sack, a candlestick, a bolt of silk.
-  plunder_heap() {
-    const p = spr();
-    p.rect(1, 18, 9, 8, WOOD[0]);
-    p.hline(1, 9, 18, WOOD[2]);
-    p.rect(1, 14, 9, 3, WOOD[1]);
-    p.hline(1, 9, 21, '#c8a040');
-    p.set(5, 22, '#e0c050');
-    for (const [x, y] of [[2, 17], [4, 16], [6, 17], [8, 16], [3, 15], [7, 15]]) p.set(x, y, '#f0d050');
-    for (const [x, y] of [[10, 25], [11, 24], [12, 25], [3, 26]]) p.set(x, y, '#f0d050');
-    p.ellipse(12, 21, 3, 4, '#a89060');
-    p.set(12, 17, '#7a6440');
-    p.rect(9, 12, 1, 6, '#e0c050');
-    p.rect(8, 11, 3, 1, '#e0c050');
-    p.rect(13, 23, 3, 3, '#8a3a7a');
-    p.hline(13, 15, 23, '#b85aa0');
-    return p.outline(OUT);
-  },
   // The Articles: a board under a little roof of its own, the parchment
   // nailed to it, a dagger driven through the foot of it.
   articles_board() {
@@ -183,18 +162,6 @@ export const HAVEN_SPRITES = {
     p.set(8, 22, '#c8a040');
     return p.outline(OUT);
   },
-  // The stocks: a heavy beam on two posts, three holes in it.
-  stocks() {
-    const p = spr();
-    p.rect(2, 16, 2, 10, WOOD[1]);
-    p.rect(12, 16, 2, 10, WOOD[1]);
-    p.rect(1, 15, 14, 5, WOOD[0]);
-    p.hline(1, 14, 15, WOOD[2]);
-    p.hline(1, 14, 17, WOOD[3]);
-    for (const x of [3, 7, 11]) p.ellipse(x + 0.5, 17, 1, 1, '#1a1410');
-    p.rect(6, 15, 4, 1, '#5a5a66');
-    return p.outline(OUT);
-  },
   // The gallows: two posts and a beam, a brace, the rope hanging with its
   // noose, swaying (the state's frame is still).
   gallows() {
@@ -208,19 +175,6 @@ export const HAVEN_SPRITES = {
     p.ellipse(12, 21, 1.5, 2, ROPE);
     p.clear(12, 21);
     p.rect(0, 37, 6, 3, '#4a4038');
-    return p.outline(OUT);
-  },
-  // A sea chest: iron-bound, its lock, a little sand still on its lid.
-  sea_chest() {
-    const p = spr();
-    p.rect(1, 17, 14, 9, WOOD[0]);
-    p.rect(1, 14, 14, 4, WOOD[2]);
-    p.hline(1, 14, 14, shade(hex(WOOD[2]), 1.2));
-    for (const x of [3, 12]) p.vline(x, 14, 25, '#3a3a44');
-    p.hline(1, 14, 18, '#3a3a44');
-    p.rect(7, 18, 2, 3, '#c8a040');
-    p.set(7, 20, '#1a1410');
-    for (const [x, y] of [[5, 14], [10, 14], [11, 15]]) p.set(x, y, '#e0d0a0');
     return p.outline(OUT);
   },
 };

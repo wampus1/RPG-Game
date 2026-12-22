@@ -8,6 +8,7 @@ import { mulberry32, hash4 } from '../util/rng.js';
 import { frameOf } from './pixart.js';
 import { FITTINGS } from './art/fittings.js';
 import { PROPS } from './art/props.js';
+import { PLACES } from './art/places.js';
 import { dungeonTop, dungeonFront, dungeonFlat, bonesSprite, DSPRITES, DANIM } from './dungeontex.js';
 import { isleTop, isleFront, islePlant, ISLE_SPRITES } from './isleart.js';
 import { farTop, farFront, farPlant, FAR_ROT_TOP, FAR_SPRITES, FAR_ANIM } from './farart.js';
@@ -1823,7 +1824,7 @@ export function drawnSprite(def) {
     return frameOf({ ...def, ...(CRAFT && def.alts ? def.alts[CRAFT - 1] : null) }, g[0] + (f % g[1]));
   };
 }
-for (const [k, def] of Object.entries({ ...FITTINGS, ...PROPS })) SPRITES[k] = drawnSprite(def);
+for (const [k, def] of Object.entries({ ...FITTINGS, ...PROPS, ...PLACES })) SPRITES[k] = drawnSprite(def);
 export { speckle, frontify, cobble, bricks, planks, randomWalk, spr, P, OUT };
 
 export function buildTextures() {
