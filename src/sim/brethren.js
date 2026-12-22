@@ -605,7 +605,7 @@ export class Brethren {
         } else {
           c.state = 'gone';
           if (r) delete r.havenRank;
-          this.note(G.id, `${c.name} has taken a realm's pardon and given up the sea. Turncoat.`, day);
+          this.note(G.id, `${c.name} has taken a realm's pardon and given up the sea. They've bought a cottage.`, day);
         }
       }
     }
@@ -827,7 +827,7 @@ export class Brethren {
       G.treasury += 50;
       mood(-0.08);
       if (R) R.pressure = Math.max(0, (R.pressure || 0) - 2);
-      return `They were rowed back to the ${rn}, for ¤50. Nobody sang that night.`;
+      return `They were rowed back to the ${rn}, for ¤50. There was a row over how to share it.`;
     }
     return 'They were given a boat, and a day\'s start.';
   }

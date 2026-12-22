@@ -1281,6 +1281,14 @@ export const STEPS = [
       log.push('What happens to people in one story stays with them, and is a reason in the next: ask them why, and see what it goes back to in your quest log (O). And there are new stories: grudges settled, debts repaid, inventions, blight, bad laws, price wars, and letters from the dark.');
     },
   },
+  {
+    // (Round 157. Only words changed; nothing saved is any different.)
+    to: '1.57.0',
+    game(game, log) {
+      void game;
+      log.push('What people say, and what you read in the old places, in books and about the towns, has been gone over and rewritten where it sounded stale.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

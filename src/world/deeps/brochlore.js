@@ -123,8 +123,8 @@ export function brochLore(rec, n, boss = null) {
       return {
         title: 'A Symbol Stone',
         lines: [kind === 1
-          ? 'A salmon, cut in the stone by the broch\'s builders, over two discs joined. Nobody knows what it meant. The keepers said it meant "the sea gives".'
-          : 'A crescent, cut in the stone by the broch\'s builders, a broken arrow through it. Nobody knows what it meant. The keepers said it meant "the light holds".'],
+          ? 'A salmon, cut in the stone by the broch\'s builders, over two discs joined. The keepers said it meant "the sea gives". It might only be a salmon.'
+          : 'A crescent, cut in the stone by the broch\'s builders, a broken arrow through it. The keepers said it meant "the light holds", though they weren\'t the ones who cut it.'],
       };
     },
     // A note in a sea-kist.
@@ -177,7 +177,7 @@ export function brochLore(rec, n, boss = null) {
     // (One line, as you come down.)
     arrive() {
       return rng.pick([
-        'The wind howls in the slits. Somewhere below, the sea booms in the stair.',
+        'The wind howls in the slits. You can hear the sea booming at the foot of the stair.',
         'It stinks of fish-oil and wrack.',
         'A lamp gutters in its niche, and something in the wall goes quiet.',
         'Water drips from every stone.',

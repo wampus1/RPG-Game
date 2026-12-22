@@ -302,7 +302,7 @@ motif({
         if (persuade(S, npc, rng, 0.35, nat(npc.rec, 'temper') * 0.3)) {
           th.vars.cheer++;
           S.note(th, `A fight nearly started at ${th.vars.name}, and ${nameOf(S, R.pl(pid))} talked it down.`, { by: pid });
-          return { lines: [pick(rng, ['...You\'re right. You\'re right. Who wants a drink?', 'Fine. But only because the music\'s good.'])] };
+          return { lines: [pick(rng, ['...You\'re right. Who wants a drink?', 'Fine. But only because the music\'s good.'])] };
         }
         th.vars.brawled = true;
         return { lines: ['Stay out of it!', '(They shove past you. Fists fly.)'], close: true };
@@ -335,7 +335,7 @@ function contest(th, S, rng, npc, pid) {
     const win = rng.chance(0.45 + (S.game.hero && S.game.hero.stats ? (S.game.hero.stats.con || 2) * 0.05 : 0.1));
     if (win) {
       prize(th, S, pid, 'eating');
-      return { lines: ['(You eat. And eat. And eat. The last one standing, chewing.)', 'A winner! Somebody fetch them a bucket, just in case.'] };
+      return { lines: ['(You eat until the bench goes blurry. You\'re the last one still chewing.)', 'A winner! Somebody fetch them a bucket, just in case.'] };
     }
     return { lines: ['(You eat four in a row and slow down. The baker\'s apprentice, beside you, is on their ninth.)', 'Beaten by a lad half your size! Ha! Better luck next year.'] };
   }
@@ -347,7 +347,7 @@ function contest(th, S, rng, npc, pid) {
   champ.title = 'Strongest in Town';
   S.actor(th, { key: 'ring', kind: 'npc', role: 'champion', hostile: true, at: { x: m.x + 2, z: m.z + 2 }, person: champ, orders: { target: pid, brave: true, cry: 'Into the ring!' } });
   th.vars.ringFor = pid;
-  return { lines: ['Into the ring, then! First to yield loses.', '(No blades: fists. Probably.)'], close: true };
+  return { lines: ['Into the ring, then! First to yield loses.', '(No blades: fists only. The last one brought a ladle.)'], close: true };
 }
 
 function prize(th, S, pid, kind) {
@@ -568,7 +568,7 @@ motif({
       if (yes) S.note(th, `${nameOf(S, R.pl(pid))} took money to lose.`, { hidden: true, by: pid });
       else {
         S.person(pid).fame += 1;
-        S.note(th, `Someone tried to pay ${nameOf(S, R.pl(pid))} to lose. They told the herald.`, { by: pid, news: [th.sid] });
+        S.note(th, `Someone tried to pay ${nameOf(S, R.pl(pid))} to lose. They told the herald, who has written it on the board in large letters.`, { by: pid, news: [th.sid] });
       }
       return { lines: [yes ? '(The herald doesn\'t look at you. A nod passes across the square.)' : pick(rng, ['Good on you. I\'ll have the watch keep an eye out.', 'Ha! Someone\'s going to be out of pocket.'])] };
     }
@@ -734,7 +734,7 @@ motif({
         if (a === 'hero') {
           const nm = nameOf(S, R.pl(th.vars.hero));
           song = how === 'grand' ? pick(rng, [`${nm}, Who Wrestled the Storm`, `The Seven Labours of ${nm}`, `${nm} the Unbroken`]) : how === 'quiet' ? null : pick(rng, [`The Ballad of ${nm}`, `${nm}'s Road`, `A Song for ${nm}`]);
-          if (!song) return S.end(th, 'unsung', `${th.vars.bard} never sang the song about ${nm}: they asked them not to. "A shame," said the bard. "It had a good chorus."`);
+          if (!song) return S.end(th, 'unsung', `${th.vars.bard} never sang the song about ${nm}: they asked them not to. The bard has changed the name and is singing it anyway.`);
           const k = S.person(th.vars.hero);
           k.fame += how === 'grand' ? 3 : 2;
           if (how === 'grand' && rng.chance(0.4)) {
@@ -759,7 +759,7 @@ motif({
           const m = recOf(S, th.cast.mayor);
           if (m && (nat(m, 'temper') > 0.55 || has(m, 'proud'))) {
             S.dismissActor(th, 'bard');
-            return S.end(th, 'run out', `${th.vars.bard} sang "${song}" at the tavern. ${th.names.mayor} had them run out of town by morning. Everyone's humming it anyway.`, { news: [th.sid] });
+            return S.end(th, 'run out', `${th.vars.bard} sang "${song}" at the tavern. ${th.names.mayor} had them run out of town by morning. It's too late: the children all know it.`, { news: [th.sid] });
           }
           S.note(th, `${th.names.mayor} heard "${song}", and laughed louder than anyone. People like them better for it.`);
         } else if (a === 'love') {
@@ -778,7 +778,7 @@ motif({
         const s = L.settlement;
         for (const T of laidTowns(S).filter((q) => q !== L && Math.hypot(q.settlement.cx - s.cx, q.settlement.cz - s.cz) < 10).slice(0, 4)) S.rumour(T.settlement.id, s.id, `A new song's going round, from ${s.name}: "${song}".`);
         S.dismissActor(th, 'bard');
-        S.end(th, 'sung', `${th.vars.bard} sang "${song}" at the tavern in ${s.name}, and moved on. ${pick(rng, ['Half the town knows the chorus now.', 'It\'s being sung in three towns already.', 'Some love it. Some hum it against their will.'])}`, { news: [th.sid] });
+        S.end(th, 'sung', `${th.vars.bard} sang "${song}" at the tavern in ${s.name}, and moved on. ${pick(rng, ['Half the town knows the chorus now.', 'It\'s being sung in three towns already.', 'My mother\'s banned it from the kitchen.'])}`, { news: [th.sid] });
       },
     },
   },
@@ -789,7 +789,7 @@ motif({
     const out = [];
     if (a.role !== 'bard') return out;
     if (th.vars.hero === pid && !th.vars.how) {
-      out.push({ id: 'sgb_how', arg: `${tid(th)}:true`, label: 'Tell it as it happened. No more, no less.' });
+      out.push({ id: 'sgb_how', arg: `${tid(th)}:true`, label: 'Tell it as it happened, and put in the bit about the mud.' });
       out.push({ id: 'sgb_how', arg: `${tid(th)}:grand`, label: 'Make it grand. Dragons, if you like.' });
       out.push({ id: 'sgb_how', arg: `${tid(th)}:quiet`, label: 'I\'d rather you didn\'t sing about me at all.' });
     }
@@ -801,10 +801,10 @@ motif({
     if (id === 'sgb_how') {
       th.vars.how = String(arg).split(':')[1];
       S.touch(th, pid);
-      return { lines: [th.vars.how === 'true' ? 'An honest song! Rare as hen\'s teeth. I\'ll do you proud.' : th.vars.how === 'grand' ? 'Ha! Now you\'re talking. Was it three trolls, or four? Let\'s say six.' : 'Not at all? ...Well. It\'s your life. I suppose I\'ll sing about the weather.'] };
+      return { lines: [th.vars.how === 'true' ? 'An honest song! Rare as hen\'s teeth. I\'ll do you proud.' : th.vars.how === 'grand' ? 'Ha! Now you\'re talking. Was it three trolls, or four? Let\'s say six.' : 'Not at all? ...Well. I\'ve already rhymed your name with something. I\'ll have to use a goat.'] };
     }
     if (id === 'sgb_hear') {
-      return { lines: [pick(rng, ['(They play something that might be a tune, one day.) ...It needs work.', '"Oh the road was long and the night was cold, and the..." no. No. Not yet.', '(A lovely run of notes, then a wrong one, then a curse.)'])] };
+      return { lines: [pick(rng, ['(They play something that might be a tune, one day.) ...It needs work.', '"Oh the road was long and the night was cold, and the..." No. What rhymes with "cold" that isn\'t "old"?', '(A lovely run of notes, then a wrong one, then a curse.)'])] };
     }
     return null;
   },
@@ -863,7 +863,7 @@ motif({
           S.note(th, `There's a storm coming to ${L.settlement.name}, and the harvest isn't in.`, { news: [th.sid] });
           const t = S.post(th, {
             role: 'bring', kind: 'meet', title: `Help bring in ${L.settlement.name}'s harvest before the storm`, sid: th.sid, giver: th.cast.farmer || null, at, r: 10, days: 2,
-            pitch: say(rng, ['Storm by tomorrow night, and half the fields still standing. Every pair of hands. Please. Come out to the fields.', 'If the storm takes the harvest, we go hungry all winter. Out to the fields with you, if you\'ve a heart.'], {}),
+            pitch: say(rng, ['Storm by tomorrow night, and half the fields still standing. We need every pair of hands we can get. Come out to the fields, please.', 'If the storm takes the harvest, we go hungry all winter. Out to the fields with you, if you\'ve a heart.'], {}),
             reward: { coins: 10, rep: 15, renown: th.sid, renownPts: 3, renownWhy: 'bringing in the harvest', fame: 1, items: [['bread', 3]] },
           });
           t.offerLabel = 'You look like you haven\'t slept.';

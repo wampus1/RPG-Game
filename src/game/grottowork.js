@@ -100,7 +100,7 @@ export function interact(run, x, y, z, b) {
         return true;
       }
       if (!c || !c.pearl || S.taken[k2(x, z)]) {
-        game.ui.msg('Open, its mantle blue and spotted with light. Nothing in it.', '#c8d8e0');
+        game.ui.msg('Open, its mantle blue and spotted with light. The pearl\'s already gone.', '#c8d8e0');
         return true;
       }
       if (addItem(p.inv, 'pearl', 1) > 0) {

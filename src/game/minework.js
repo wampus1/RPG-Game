@@ -247,7 +247,7 @@ export function interact(run, x, y, z, b) {
 // What's written on something of the mine's with nothing set down for it.
 export const MINE_SAY = {
   miner_bunk: 'A straw tick, flattened to the shape of whoever slept in it. A boot under it, one only.',
-  tally_board: 'Brass tags on nails, green with the damp. Nobody\'s come to take them back.',
+  tally_board: 'Brass tags on nails, green with the damp. A few of the hooks are empty.',
   headframe: 'The wheel at the top of it hasn\'t turned in years. The rope still runs down into the dark.',
   survey_table: 'Rolled plans gone to pulp in the damp, and a broken rule.',
   lamp_tin: 'A miner\'s lamp-tin, its glass cracked, its wick long burned down.',

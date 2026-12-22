@@ -504,9 +504,9 @@ export function whyRespond(S, npc, pid, id, arg, kit) {
     const lines = [`${cap(asI(m.t))}.`];
     const from = at.c ? at.c.from : m.from;
     if (from) lines.push(`(It goes back to ${theStory(from.ti)}, on day ${Math.max(1, from.d)}.)`);
-    if (at.c && at.c.claim) lines.unshift('You want to know why? I\'ll tell you.');
+    if (at.c && at.c.claim) lines.unshift('Why? Have you got a minute?');
     const want = !at.c && wantOf(S, th, at.role);
-    if (want) lines.push(`I want ${asI(want)}. That's all I want.`);
+    if (want) lines.push(`I want ${asI(want)}. You'd want the same.`);
     if (me && me.k !== 'foe') lines.push(me.k === 'spouse' ? 'You know me. You knew that already.' : 'I wouldn\'t say that to just anyone.');
     S.touch(th, pid);
     return { lines };
@@ -516,7 +516,7 @@ export function whyRespond(S, npc, pid, id, arg, kit) {
   const on = th.vars.arc ? th.vars.c.filter((c) => !c.out) : [];
   if (id === 'sgy_kin' && k === undefined) {
     const mine = on.map((c) => ({ c, t: c.ref.t === 'rec' && c.ref.sid === sidOf(npc) ? tie(r, S.sim.layoutOf(c.ref.sid)?.npcs[c.ref.idx]) : null })).filter((q) => q.t).sort((a, b) => Math.abs(b.t.v) - Math.abs(a.t.v))[0];
-    const lines = [`My ${tie(r, w.r)?.word || 'friend'}, yes. ${th.vars.arc ? `${firstOf(w.r)}'s word counts for something in this. They ask me what I think, at supper.` : `I lie awake over it. ${firstOf(w.r)} won't listen to strangers.`}`];
+    const lines = [`My ${tie(r, w.r)?.word || 'friend'}, yes. ${th.vars.arc ? `${firstOf(w.r)}'s word counts for something in this. They ask me what I think, at supper.` : `I've tried shouting. I've tried cake. ${firstOf(w.r)} won't listen to strangers.`}`];
     if (mine) lines.push(mine.t.v > 0 ? `And ${mine.c.name.split(' ')[0]}'s ${mine.t.kin ? 'family' : 'a friend'}, so you know where I stand.` : `And I wouldn't cross the road for ${mine.c.name.split(' ')[0]}.`);
     const choices = th.vars.arc ? on.slice(0, 3).map((c) => ({ id: 'sgy_kin', arg: `t${th.id}:${c.k}`, label: `Ask them to stand with ${c.name.split(' ')[0]}.` })) : [{ id: 'sgy_kin', arg: `t${th.id}:calm`, label: 'Ask them to let it go.' }];
     return { lines, choices, back: 'I only wondered.' };

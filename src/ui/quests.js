@@ -393,7 +393,7 @@ export class QuestWindow extends Window {
     const pid = this.pid(game);
     const t = e.t;
     title(t.title);
-    put(e.ready ? 'Done. Go back for your reward.' : e.heard ? 'You\'ve heard of this. Nobody\'s counting on you yet.' : 'You\'ve taken this on.', e.ready ? C.green : e.heard ? C.dim : C.cyan);
+    put(e.ready ? 'Done. Go back for your reward.' : e.heard ? 'You\'ve heard of this. You haven\'t agreed to help yet.' : 'You\'ve taken this on.', e.ready ? C.green : e.heard ? C.dim : C.cyan);
     head('WHAT TO DO');
     const gd = S.guide(t, pid);
     put(gd.how || (e.heard ? `Talk to ${t.giverName || 'whoever posted it'}, and say you'll do it.` : t.title), C.white);
@@ -570,7 +570,7 @@ export class QuestWindow extends Window {
       put(`A truce with ${b ? b.name : 'a band'}: ${Math.ceil((until - S.now) / DAY)} days left.`, C.green);
     }
     const priced = S.live().some((th) => (th.m === 'contract' || th.m === 'bounty') && th.cast.target.t === 'pl' && th.cast.target.pid === pid);
-    if (priced) put('There\'s a price on your head. You can feel it.', C.red);
+    if (priced) put('There\'s a price on your head. Somebody may come to collect it.', C.red);
     const held = S.live().find((th) => th.m === 'captive' && th.cast.captive.t === 'pl' && th.cast.captive.pid === pid);
     if (held) put(`You're held in ${nameOf(S, held.cast.band)}'s cage.`, C.red);
     head('DEEDS');

@@ -1813,7 +1813,7 @@ export class Game {
     const a = this.active.get(L.settlement.id);
     const lines = says || {
       nomads: ['A home, at last. Thank you!', 'We\'ll make you proud of us.'],
-      adventurer: ['Hang up my sword? ...Aye. Why not. This is a good place.', 'A roof that stays put. I could get used to that.'],
+      adventurer: ['Hang up my sword? ...Aye. Why not. This is a good place.', 'A bed of my own, and no more wet boots. Go on, then.'],
       visitor: ['A citizen! Wait till they hear back home.', 'I\'ll fetch my things. This is home now.'],
     }[kind] || null;
     ents.forEach((n, i) => {

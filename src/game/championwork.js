@@ -85,7 +85,7 @@ function openDoor(run, q, quiet) {
   game.audio?.play('chime', q.door);
   game.shake = Math.min(1, (game.shake || 0) + 0.3);
   game.renderer.emit(q.door.x, FY + 1.2, q.door.z, { n: 40, color: HOLY, up: 30, speed: 24, life: 1.2, glow: true });
-  game.ui.msg('The last stone kindles, and the bronze door of his oath swings in, slow and silent, as if a hand inside had opened it.', '#ffe070', true);
+  game.ui.msg('The last stone kindles, and the bronze door of his oath swings in without a creak.', '#ffe070', true);
 }
 function kneel(run, q, k) {
   const game = run.game;
@@ -303,7 +303,7 @@ export function interact(run, x, y, z, b) {
         p.buffs = (p.buffs || []).filter((q) => q.stat !== 'end' || q.name !== 'Remembered');
         p.buffs.push({ stat: 'end', n: 2, until: now + 180, name: 'Remembered' });
         game.renderer.emit(p.x, p.y + 1.2, p.z, { n: 20, color: HOLY, up: 18, speed: 10, life: 1, glow: true });
-        game.ui.msg('You leave a coin at the foot of the stone, and light the candle there. Something like a hand rests on your shoulder a moment: you are remembered. (Endurance +2, a while.)', '#fff0b0', true);
+        game.ui.msg('You leave a coin at the foot of the stone, and light the candle there. The flame stands up straight, and you feel better for having done it. (Endurance +2, a while.)', '#fff0b0', true);
       } else game.ui.msg('You leave a coin at the foot of the stone, and light the candle there.', '#e8d8b0');
       return true;
     }

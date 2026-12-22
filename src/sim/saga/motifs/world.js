@@ -67,7 +67,7 @@ motif({
     },
   },
   tasks: { core: {
-    thanks: () => ['A core... a real one. You don\'t know what you\'ve done for us. Here: the realm keeps its word.'],
+    thanks: () => ['A core... a real one. It\'s still warm! Here: the realm keeps its word.'],
     // (Round 85) The nearest Kavorent spire there is to go into.
     where: (th, t, S) => {
       const m = townMid(town(S, th.sid));
@@ -177,7 +177,7 @@ motif({
         if (L) for (const r of living(L)) r.hungry = Math.max(0, (r.hungry || 0) - 1);
         S.end(th, 'fed', `${nameOf(S, by)} brought food to ${townName(S, th.sid)} in the famine.`, { news: [th.sid] });
       },
-      thanks: () => ['You\'ve saved lives today. I mean that.'],
+      thanks: () => ['You\'ve saved lives today. I\'ve had the kettle on, if you\'ve a minute.'],
     },
   },
 });

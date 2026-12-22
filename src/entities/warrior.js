@@ -316,7 +316,7 @@ function bandit(n, wb, dt) {
     const [ox, oz] = FIRESIDE[n.rec.idx % FIRESIDE.length];
     if (far(n, h.x, h.z) > 4) return void goTo(n, h.x + ox, h.z + oz, 1);
     if (!n.moving && n.rng.chance(dt * 0.15)) n.face(h.x, h.z);
-    if (!n.moving && n.rng.chance(dt * 0.02) && n.distTo(pl) <= 14) n.say(n.rng.pick(['Pass the meat.', 'Quiet night.', 'Merchant comes by tomorrow, they say.', 'I miss home.', 'Who\'s on watch?']), 2.5);
+    if (!n.moving && n.rng.chance(dt * 0.02) && n.distTo(pl) <= 14) n.say(n.rng.pick(['Pass the meat.', 'My feet are cold.', 'Merchant comes by tomorrow, they say.', 'I miss home.', 'Who\'s on watch?']), 2.5);
     return;
   }
   // On a raid: whoever stands in the way (the watch, anyone with a blade
@@ -520,7 +520,7 @@ function outpostWatch(n, wb, dt) {
     return;
   }
   if (!n.moving && n.rng.chance(dt * 0.4)) n.face(p.out ? p.out.x : p.x, p.out ? p.out.z : p.z);
-  if (n.distTo(n.game.player) <= 6 && n.rng.chance(dt * 0.03)) n.say(n.rng.pick(['Quiet out there. Too quiet.', 'We\'ll see them coming a long way off.', 'Keep your eyes on the road.', 'Nothing gets past us.', 'Another cold night on the watch.', 'Light the beacon if you see anything.']), 2.4, '#ffe070');
+  if (n.distTo(n.game.player) <= 6 && n.rng.chance(dt * 0.03)) n.say(n.rng.pick(['Anybody moving out there? I can\'t see past the torches.', 'We\'ll see them coming a long way off.', 'Keep your eyes on the road.', 'Nothing gets past us.', 'Another cold night on the watch.', 'Light the beacon if you see anything.']), 2.4, '#ffe070');
 }
 
 // ------------------------------------------------------------ a siege

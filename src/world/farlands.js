@@ -428,7 +428,7 @@ const MORE = {
     events: [
       (s) => `A Triumph was held in ${s.name}: the legions marched under a new arch with the spoils of a whole province behind them.`,
       () => 'The aqueduct broke in the great earthquake, and for a summer every drop was carried up from the river in jars.',
-      (s) => `The Senate met in ${s.name} for a whole year while the capital burned, and the town never forgot the honour.`,
+      (s) => `The Senate met in ${s.name} for a whole year while the capital burned, and left without paying for the wine.`,
       () => 'A plague came in on a grain ship. The Emperor closed the gates, and the city lived; the ship\'s town did not.',
     ],
     chiefs: ['the Emperor Aurelian', 'the Empress Livia Magna', 'Consul Varro the Elder', 'the Legate Septimus Rufus'],
@@ -440,9 +440,9 @@ const MORE = {
     },
     piece: 'triumph_column',
     views: {
-      home: ['This is Velmarch, and the Empire is its heart. Every road on it was laid by a legion, and every road leads home.', 'North of the vineyards the land goes cold and the Rimeborn keep their reindeer. They were never conquered. They were never worth it, the Senate said.'],
-      wall: ['Far to the south-west there is a storm that never ends. The augurs say the gods put it there to keep something in.', 'Ships that sail toward it come back with their sails in rags, if they come back at all.'],
-      dagoni: ['Inside the storm? Islands, the old charts say: three of them. Nobody has been there in a thousand years.'],
+      home: ['This is Velmarch, and most of it\'s the Empire\'s. The legions laid the roads, so they\'re dead straight, even where there\'s a hill.', 'North of the vineyards the land goes cold and the Rimeborn keep their reindeer. The Senate has sent three armies up there, and voted each time to say no more about it.'],
+      wall: ['Far to the south-west there is a storm that never ends. The augurs have eleven explanations and charge for each.', 'Ships that sail toward it come back with their sails in rags, if they come back at all.'],
+      dagoni: ['Inside the storm? Islands, the old charts say: three of them. My uncle has one of the charts, but it\'s got wine on it.'],
     },
   },
   rime: {
@@ -450,7 +450,7 @@ const MORE = {
       () => 'The herds did not come back one spring. The noaidi drummed for nine nights, and on the tenth they came over the fell.',
       (s) => `The ice took the lake road to ${s.name} a week early, and a whole sledge train went down with it.`,
       () => 'The legions came north once. The Rimeborn let the winter fight for them, and only the eagles went home.',
-      () => 'The northern lights came down so low one winter that the children could touch them. Nobody born that year has ever been cold.',
+      () => 'The northern lights came down so low one winter that the children could touch them. They tried to hit them with snowballs.',
     ],
     chiefs: ['the Drum-King Sampo', 'Biret Bear-Sister', 'the Herdlord Aslak', 'Old Kerttu of the Lights'],
     look: { roofs: ['#4a6a34', '#566e3a', '#3e5a2c'], wall: '#6e646a', timber: '#4c4449', shape: 'steep' },
@@ -464,16 +464,16 @@ const MORE = {
     piece: 'frost_hearth',
     views: {
       home: ['The north of Velmarch is ours: the fells, the frozen lakes and the herds. The south is the Empire\'s, and they are welcome to its heat.', 'In winter the sun does not rise for forty days. We keep the frost hearth burning, and we sing.'],
-      wall: ['There is a storm in the south-west that the reindeer will not walk toward. The noaidi say it is the drum of a dead god.', 'Leave it be. Some things are not for going round.'],
+      wall: ['There is a storm in the south-west that the reindeer will not walk toward. They lie down and look at you.', 'I went as far as the shore once. The sledge blew away.'],
       dagoni: ['Islands inside the storm, the old songs say. Warm ones. I would not know what to do with a warm island.'],
     },
   },
   jade: {
     events: [
       (s) => `The great river flooded, and the Emperor ordered a dyke built round ${s.name}; it took ten thousand hands and stands to this day.`,
-      () => 'An examination was held for the whole realm, and a fisherman\'s son came first. He became Chancellor, and never forgot the river.',
+      () => 'An examination was held for the whole realm, and a fisherman\'s son came first. He became Chancellor, and had fish sent up from the river every week.',
       (s) => `A dragon was seen over the lake by ${s.name} at the Moon Festival. The harvest that year was the best in living memory.`,
-      () => 'The silk worms sickened, and for three years the court wore cotton. The poets wrote that it was the saddest fashion in history.',
+      () => 'The silk worms sickened, and for three years the court wore cotton. The poets complained that it itched.',
     ],
     chiefs: ['the First Emperor', 'the Jade Empress Lian', 'the Chancellor Bao the Unworried', 'General Feng of the Long Wall'],
     look: { roofs: ['#2a8a5a', '#2e9a62', '#24744c'], wall: '#f0e8d8', timber: '#a8202a', shape: 'steep' },
@@ -484,7 +484,7 @@ const MORE = {
     },
     piece: 'bell_pagoda',
     views: {
-      home: ['Ostria\'s green east is the Middle Kingdom, and the Jade Throne is the middle of it. Everything else is the edge of the world.', 'The Keshari of the red canyons pay tribute when they feel like it, which is not often. The court pretends not to notice.'],
+      home: ['Ostria\'s green east is the Middle Kingdom, and the Jade Throne sits in the middle of that. You\'ll need a permit for most of it.', 'The Keshari of the red canyons pay tribute when they feel like it, which is not often. The court pretends not to notice.'],
       wall: ['In the far south-west the sea is wrapped in a storm that has not ended since before the first dynasty. The sages call it the Knot.', 'The court astronomers say the stars over it are wrong.'],
       dagoni: ['There are said to be islands inside the Knot. The old maps mark them with a dragon curled round them, asleep.'],
     },
@@ -505,9 +505,9 @@ const MORE = {
     },
     piece: 'sun_wheel',
     views: {
-      home: ['The red canyons of Ostria are ours, and the mesas over them. We build up the cliffs where the floods cannot reach.', 'The Jade Court thinks the canyons are theirs. The canyons have their own opinion.'],
+      home: ['The red canyons of Ostria are ours, and the mesas over them. We build up the cliffs where the floods cannot reach.', 'The Jade Court thinks the canyons are theirs. Their last tax collector came down in a basket.'],
       wall: ['Away to the south-west, past the sea, there is a storm that has stood since the world was made. Spider Grandmother wove it, the elders say.', 'What she wove it round, she did not say.'],
-      dagoni: ['Islands, inside the storm? Then there are people there, wondering about us.'],
+      dagoni: ['Islands, inside the storm? I\'d like to know what they plant.'],
     },
   },
   corrow: {
@@ -526,9 +526,9 @@ const MORE = {
     },
     piece: 'jaw_arch',
     views: {
-      home: ['Corrow is a lonely rock between the two great lands, and the whales come here to die. We are what lives on what they leave.', 'Every house on the island has a whale in it somewhere: its ribs in the roof, its oil in the lamp.'],
-      wall: ['South-west there is the storm. The whales go round it, and so do we.', 'On a still night you can hear it, like a sea that never stops breaking.'],
-      dagoni: ['The whale-singers say there are islands inside the storm, and that the whales remember them.'],
+      home: ['Corrow is a lonely rock between the two great lands, and the whales come here to die. That\'s the smell. You stop noticing after a month.', 'Every house on the island has a whale in it somewhere: its ribs in the roof, its oil in the lamp.'],
+      wall: ['South-west there is the storm. My brother\'s boat came too near and lost her mast.', 'On a still night you can hear it from the north beach.'],
+      dagoni: ['The whale-singers say there are islands inside the storm, and that the whales go in to calve.'],
     },
   },
   salt: {
@@ -547,15 +547,15 @@ const MORE = {
     },
     piece: 'salt_obelisk',
     views: {
-      home: ['Saltmere is flat as a plate and white as one. We rake the pans, and the whole world puts our salt on its supper.', 'The lagoons are pink because of the shrimp, and the flamingos are pink because of the lagoons. Everything here is because of something else.'],
-      wall: ['West of here, far off, the sky goes dark and stays dark. That is the storm. Our salt ships keep well clear.', 'Grandmother said a ship came out of it once, burnt black, and nobody on it would say a word.'],
+      home: ['Saltmere is flat as a plate and white as one. We rake the pans, and the whole world puts our salt on its supper.', 'The lagoons are pink because of the shrimp, and the flamingos are pink because of the lagoons. Don\'t drink it. Visitors always drink it.'],
+      wall: ['West of here, far off, the sky goes dark and stays dark. That is the storm. Our salt ships keep well clear.', 'Grandmother said a ship came out of it once, burnt black, and the crew ate for two days before they\'d talk.'],
       dagoni: ['Islands inside it? They would want salt, I expect. Everybody wants salt.'],
     },
   },
   hollow: {
     events: [
       (s) => `A new sinkhole opened in the night right under ${s.name}'s square. The Hollowfolk were delighted, and dug a market into its sides.`,
-      () => 'The lantern trees went dark one autumn, every one. It was the longest winter in the burrows\' memory, until they lit again at midwinter.',
+      () => 'The lantern trees went dark one autumn, every one. The price of candles went up tenfold, until the trees lit again at midwinter.',
       () => 'Something came up from the deepest hollow and took the sheep. The burrow-wardens walled the shaft and never opened it again.',
       (s) => `A great moth, wings like sails, roosted on the moot-hall of ${s.name} for a week. It was taken for a blessing, and a new feast made of it.`,
     ],
@@ -569,8 +569,8 @@ const MORE = {
     piece: 'lantern_tree',
     views: {
       home: ['Hollowmark is all holes, if you ask the sea-folk. We say it is all doors. The best houses are dug into the sides of the hollows, out of the wind.', 'The lantern trees light the bottoms at night. You never need a candle here.'],
-      wall: ['There is a storm away west, the traders say, that never stops. We would just dig down until it went away.'],
-      dagoni: ['Islands in the storm? I hope they have good soil. You can tell a lot about folk by their soil.'],
+      wall: ['There is a storm away west, the traders say, that never stops. I\'d not last a day in it. I don\'t like a draught.'],
+      dagoni: ['Islands in the storm? I hope they have good soil. I\'d want to see some in a jar before I went.'],
     },
   },
   wyrd: {
@@ -578,7 +578,7 @@ const MORE = {
       () => 'The standing stones moved one night, all of them, a full pace to the left. Nobody saw it happen. The seers would not discuss it.',
       (s) => `A child of ${s.name} was taken by the fair folk and came back seven years later, not a day older, speaking only in rhyme.`,
       () => 'The aurora stayed in the sky through a whole summer, and the crops grew in the night as well as the day.',
-      (s) => `The ninth rune was carved again on the stone at ${s.name}. Everything went strange for a year, and then it went stranger.`,
+      (s) => `The ninth rune was carved again on the stone at ${s.name}. For a year the milk came out blue, and the clocks ran backwards on market days.`,
     ],
     chiefs: ['the Witch of the Ninth Rune', 'Fionn the Seer', 'the Antlered King', 'Maeve of the Hollow Hill'],
     look: { roofs: ['#5a7a3a', '#4e6a34'], wall: '#8a8a84', timber: '#5a5a54', shape: 'hut' },
@@ -589,9 +589,9 @@ const MORE = {
     },
     piece: 'stone_ring',
     views: {
-      home: ['The Wyrd Isle is never quite the same twice. The paths move. The hills are hollow. The stones listen.', 'The lights in the sky are the Lady\'s. On a good night they come right down to the circles and you can hear them hum.'],
-      wall: ['The storm in the south? It is a door, of course. Everything is a door, if you know the rune for it.'],
-      dagoni: ['The islands inside the storm are real. I have seen them in the smoke. I will not tell you what else I saw.'],
+      home: ['The Wyrd Isle is never quite the same twice. I\'ve had to give the postman a new map every spring.', 'The lights in the sky are the Lady\'s. On a good night they come right down to the circles and you can hear them hum.'],
+      wall: ['The storm in the south? It is a door, of course. I\'ve written to them about the noise.'],
+      dagoni: ['The islands inside the storm are real. I have seen them in the smoke. There was a man there hanging out washing.'],
     },
   },
   skerry: {
@@ -610,9 +610,9 @@ const MORE = {
     },
     piece: 'beacon',
     views: {
-      home: ['The Grey Skerries are rock and heather and wind, and the best fishing in the world. Nothing grows taller than your knee.', 'We keep the beacons lit for the ships of all the lands. It is the one thing everybody agrees we are good for.'],
-      wall: ['South of us is the storm. On a clear day you can see the top of it from the beacon cliff, like a mountain range made of cloud.', 'The fish will not go near it. That tells you enough.'],
-      dagoni: ['There are islands in there, the old Finnmen say. They rowed in once. They rowed out again very fast.'],
+      home: ['The Grey Skerries are rock and heather and wind, and the best fishing in the world. Nothing grows taller than your knee.', 'We keep the beacons lit for the ships of all the lands. Nobody pays us for the oil.'],
+      wall: ['South of us is the storm. On a clear day you can see the top of it from the beacon cliff, like a mountain range made of cloud.', 'The fish will not go near it. We lost two good nets finding that out.'],
+      dagoni: ['There are islands in there, the old Finnmen say. They rowed in once. They rowed out again in half the time.'],
     },
   },
 };

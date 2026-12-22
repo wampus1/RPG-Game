@@ -154,7 +154,7 @@ motif({
             if (has(r, 'stingy') || has(r, 'shrewd') || rng.chance(0.35)) {
               r.coins = (r.coins || 0) + th.vars.offer;
               payInvestors(th, S, 1.6);
-              return S.end(th, 'sold', `${th.names.owner} sold up to the city merchant for ¤${th.vars.offer}. ${pick(rng, ['They\'re building a bigger house.', 'They say they\'ll start another.', 'The new owners changed the sign. Nobody likes the new sign.'])}`, { news: [th.sid] });
+              return S.end(th, 'sold', `${th.names.owner} sold up to the city merchant for ¤${th.vars.offer}. ${pick(rng, ['They\'re building a bigger house.', 'They say they\'ll start another.', 'The new owners changed the sign. It\'s got a swan on it, and nobody knows why.'])}`, { news: [th.sid] });
             }
             S.note(th, `${th.names.owner} turned the merchant down: "It's not for sale."`);
           }
@@ -171,7 +171,7 @@ motif({
             return S.end(th, 'failed', `${th.names.owner}'s ${th.vars.biz.replace(/^a |^an /, '')} closed its doors. ${pick(rng, ['They\'re back at their old work.', 'They say they\'ll try again.', 'Their savings went with it.'])}`, { news: [th.sid] });
           }
           payInvestors(th, S, 1.1);
-          S.end(th, 'getting by', `${th.names.owner}'s ${th.vars.biz.replace(/^a |^an /, '')} gets by. Not rich, not ruined: open.`);
+          S.end(th, 'getting by', `${th.names.owner}'s ${th.vars.biz.replace(/^a |^an /, '')} gets by. They've had to let the lad go, but the door's still open.`);
         }
       },
       fade: 16,
@@ -184,7 +184,7 @@ motif({
   tasks: {
     invest: { how: (th, t, S) => `Talk to ${th.names.owner} in ${townName(S, th.sid)} and put money into their ${th.vars.biz.replace(/^a |^an /, '')} (¤10, ¤25 or ¤50).` },
     stock: { done(th) { th.vars.stock = true; }, thanks: () => ['Now I can open properly. Thank you!'] },
-    payout: { thanks: (th) => [`Your share, as I promised. ${th.vars.luck > 0.55 ? 'With interest. You earned it.' : 'It\'s not much. But it\'s honest.'}`] },
+    payout: { thanks: (th) => [`Your share, as I promised. ${th.vars.luck > 0.55 ? 'With interest. You earned it.' : 'I\'ve done the sign myself. The S is backwards.'}`] },
   },
   townTalk(th, npc, pid, S) {
     if (!isRec(npc, th.cast.owner) || th.node !== 'dreaming') return [];
@@ -260,7 +260,7 @@ motif({
         ], rng).to;
         th.vars.skill = 0.2;
         th.vars.misery = 0;
-        S.note(th, `${th.names.youth} has been taken on as ${fullName(m)}'s apprentice. ${th.vars.master === 'kind' ? `${first(m)} is patient with them.` : th.vars.master === 'hard' ? `${first(m)} works them from dawn to dark.` : `${first(m)} watches them closely. Too closely.`}`);
+        S.note(th, `${th.names.youth} has been taken on as ${fullName(m)}'s apprentice. ${th.vars.master === 'kind' ? `${first(m)} is patient with them.` : th.vars.master === 'hard' ? `${first(m)} works them from dawn to dark.` : `${first(m)} counts the nails every night after they've gone home.`}`);
         const kin = kinOf(L, y).find((k) => (y.parents || []).includes(k.idx));
         if (kin) {
           th.cast.kin = R.rec(th.sid, kin.idx);
@@ -270,7 +270,7 @@ motif({
         if (ITEMS.hammer && rng.chance(0.5)) {
           const t = S.post(th, {
             role: 'tools', kind: 'fetch', title: `Bring ${first(y)} a hammer of their own`, sid: th.sid, giver: th.cast.youth, item: 'hammer', n: 1,
-            pitch: `${first(m)} says a ${th.vars.trade} without their own tools is no ${th.vars.trade} at all. I can't afford one. Not yet.`,
+            pitch: `${first(m)} says a ${th.vars.trade} without their own tools is no ${th.vars.trade} at all. I've saved enough for the handle.`,
             reward: { coins: 0, rep: 12, fame: 0.5 },
           });
           t.offerLabel = 'How\'s the new trade?';
@@ -311,7 +311,7 @@ motif({
           } else if (th.vars.turn === 'love') {
             const c = (m.children || []).map((i) => L.npcs[i]).find((q) => q && alive(q) && q.age === 'adult' && single(L, q));
             if (c && !c.courting && !y.courting) {
-              S.note(th, `${th.names.youth} has eyes for ${fullName(c)}, ${first(m)}'s own child. ${first(m)} doesn't know. Yet.`);
+              S.note(th, `${th.names.youth} has eyes for ${fullName(c)}, ${first(m)}'s own child. ${first(m)} doesn't know.`);
               S.split(th, 'courtship', { cast: { a: th.cast.youth, b: R.rec(th.sid, c.idx), town: R.town(th.sid) }, sid: th.sid, vars: { met: `in ${first(m)}'s workshop` } });
             }
           } else if (th.vars.turn === 'praise') {
@@ -374,7 +374,7 @@ motif({
         th.vars.misery = Math.max(0, th.vars.misery - 0.5);
         if (th.vars.master === 'hard') th.vars.master = 'kind';
         S.note(th, `${nameOf(S, R.pl(pid))} had a word with ${th.names.master}. ${th.names.youth}'s days are easier now.`, { by: pid });
-        return { lines: [pick(rng, ['...Was I that bad? My own master was worse. I\'ll ease off.', 'Hm. Maybe. They\'re good, you know. Better than I was.'])] };
+        return { lines: [pick(rng, ['...Was I? My old master used to throw things. I\'ll ease off.', 'Hm. Maybe. They did a hinge last week that I\'d have been pleased with.'])] };
       }
       repWith(S, layoutOf(S, th.sid), npc.rec, -6);
       return { lines: ['How I train my apprentice is my business.'] };
@@ -559,10 +559,10 @@ const MOTIF_MAP = motif({
         S.townSay(pid, th.sid, -8);
         repWith(S, layoutOf(S, th.sid), r, -30);
         S.end(th, 'cheated', `${nameOf(S, R.pl(pid))} told ${th.names.finder} there was nothing under the stones. ${th.names.finder} had seen them spending old coin in the market.`, { news: [th.sid] });
-        return { lines: ['Nothing? Then where did all that old coin you\'ve been spending come from? Liar. LIAR.'], close: true };
+        return { lines: ['Nothing? You paid the baker with a coin with a dead king on it. I was behind you in the queue!'], close: true };
       }
       S.end(th, 'nothing', `${th.names.finder}'s map led to nothing, they were told.`, { hidden: true });
-      return { lines: [pick(rng, ['Nothing? ...Oh. Well. It was a long shot. Thank you for trying.', 'Ah. Grandfather always was a liar.'])] };
+      return { lines: [pick(rng, ['Nothing? ...Oh. I\'d already picked out a horse. Thank you for trying.', 'Ah. Grandfather always was a liar.'])] };
     }
     return null;
   },
@@ -579,7 +579,7 @@ function dug(th, t, pid, S, rng) {
   if (v === 'cursed') {
     S.complete(t, R.pl(pid));
     if (ITEMS.heirloom) S.give(pid, 'heirloom', 1);
-    S.tell(pid, 'You find a small iron box. Inside, wrapped in black cloth: a ring, cold as ice. The air goes still.', '#c8a0ff');
+    S.tell(pid, 'You find a small iron box. Inside, wrapped in black cloth: a ring, so cold it sticks to your fingers.', '#c8a0ff');
     S.split(th, 'ill_luck', { cast: { town: R.town(th.sid) }, sid: th.sid, vars: { cause: 'the iron box was dug up' } }, 'Since the box was dug up, strange things have been seen.');
     return S.end(th, 'cursed', `${nameOf(S, R.pl(pid))} dug up something that had been buried for a reason.`, { news: [th.sid] });
   }
@@ -708,7 +708,7 @@ motif({
       if (npc && npc.saga) npc.saga.follow = pid;
       S.game.world.ow.pin(th.vars.at.x, th.vars.at.z, th.vars.place, '?');
       S.go(th, 'going');
-      return { lines: ['Splendid! Lead on. I\'ll follow. Closely. Very closely.', '(Marked on your map. They\'ll follow you there.)'], close: true };
+      return { lines: ['Splendid! Lead on! I\'ll be just behind you, holding on to your belt.', '(Marked on your map. They\'ll follow you there.)'], close: true };
     }
     return null;
   },
@@ -799,7 +799,7 @@ motif({
           if (rng.chance(0.5)) {
             line += ` Even the ${f.vars.fa === recOf(S, th.cast.family)?.name.last ? f.vars.fb : f.vars.fa}s came, and worked all day without a word, and at the end of it shook hands.`;
             S.join(th, f, 'The barn raising ended the feud.');
-          } else line += ` The ${f.vars.fa === recOf(S, th.cast.family)?.name.last ? f.vars.fb : f.vars.fa}s stayed away. Everyone noticed.`;
+          } else line += ` The ${f.vars.fa === recOf(S, th.cast.family)?.name.last ? f.vars.fb : f.vars.fa}s stayed away. There was a whole table of pies left over.`;
         }
         if (!th.vars.planks && rng.chance(0.6)) {
           return S.end(th, 'half built', `${line} But there wasn't the timber: it stands half-built, roofless, until there is.`, { news: [th.sid] });
@@ -867,14 +867,14 @@ motif({
         S.note(th, say(rng, [
           '{a} and {b} each say they have {o}. Each says the other is a fraud.',
           '{a} won\'t hear a word said for {b}, and {b} won\'t let {a} forget it: {o}, and nothing else matters.',
-          'It started as a joke between {a} and {b}: {o}. It isn\'t a joke any more.',
+          'It started as a joke between {a} and {b}: {o}. They\'ve started keeping a tally on the tavern wall.',
         ], { a: th.names.a, b: th.names.b, o: th.vars.over }), { news: [th.sid] });
       },
       day(th, S, rng) {
         const a = recOf(S, th.cast.a);
         const b = recOf(S, th.cast.b);
         const L = layoutOf(S, th.sid);
-        if (!a || !b || !alive(a) || !alive(b) || !L) return S.end(th, 'over', 'One of them is gone. The other finds they miss it.');
+        if (!a || !b || !alive(a) || !alive(b) || !L) return S.end(th, 'over', 'One of them is gone. The other still keeps the tally.');
         // Round by round: one gets the better of the other.
         const w = rng.chance(0.5 + (nat(a, 'diligence') - nat(b, 'diligence')) * 0.4) ? 'a' : 'b';
         th.vars.score[w]++;
@@ -893,7 +893,7 @@ motif({
           return S.end(th, 'something else', `Somewhere in all the arguing, ${th.names.a} and ${th.names.b} stopped wanting to win. Nobody is more surprised than they are.`);
         }
         if (th.vars.warm >= 0.55 && th.vars.heat < 0.5) return S.end(th, 'friends', `${th.names.a} and ${th.names.b} called it a draw, and shook on it. They're friends now, if you can believe it, and the worst people to sit between at the tavern.`);
-        if (days > 14) S.end(th, 'settled', `${th.names[th.vars.score.a >= th.vars.score.b ? 'a' : 'b']} has the better of it, everyone agrees. The other one doesn't.`);
+        if (days > 14) S.end(th, 'settled', `${th.names[th.vars.score.a >= th.vars.score.b ? 'a' : 'b']} has the better of it, everyone agrees. The other says the judge was asleep.`);
       },
       fade: 20,
     },
@@ -921,14 +921,14 @@ motif({
       const sore = loser && (nat(loser, 'temper') > 0.6 || has(loser, 'proud'));
       th.vars.won = w;
       S.end(th, 'judged', `${nameOf(S, R.pl(pid))} judged between them: ${th.names[w]} has ${th.vars.over}. ${sore ? `${th.names[l]} hasn't spoken to anyone since.` : `${th.names[l]} took it with a good grace, and a better pie next year.`}`, { news: [th.sid] });
-      return { lines: [isRec(npc, th.cast[w]) ? 'HA! I knew it! Did you hear that? Did EVERYONE hear that?' : sore ? 'You\'re a fool, then. A blind fool.' : '...Fair enough. Next year, though. Next year.'] };
+      return { lines: [isRec(npc, th.cast[w]) ? 'HA! Would you come and say that again outside their window?' : sore ? 'Then you want your eyes seeing to.' : '...Fair enough. I\'ve already got the seed in for next year.'] };
     }
     if (id === 'sgv2_peace') {
       S.touch(th, pid);
       if (persuade(S, npc, rng, 0.25, th.vars.heat * 0.4)) {
         th.vars.warm = Math.min(1, th.vars.warm + 0.25);
         th.vars.heat = Math.max(0, th.vars.heat - 0.2);
-        return { lines: [pick(rng, ['...Maybe. Don\'t tell them I said so.', 'They ARE good at it. Annoyingly good.'])] };
+        return { lines: [pick(rng, ['...Maybe. Don\'t tell them I said so.', 'They are good at it. I\'ve been round the back to see how they do it.'])] };
       }
       return { lines: ['Enough? It\'ll be enough when they admit I\'m better.'] };
     }

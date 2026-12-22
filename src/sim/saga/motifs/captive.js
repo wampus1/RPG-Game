@@ -243,7 +243,7 @@ function guardsNear(S, b, th, r) {
   return out;
 }
 
-const JAILER_LINES = ['Comfortable?', 'Don\'t try anything.', 'Chief\'ll be along.', 'Nobody\'s coming for you.', 'Quiet in there.'];
+const JAILER_LINES = ['Comfortable?', 'Don\'t try anything.', 'Chief\'ll be along.', 'I\'ve bet a boot nobody comes for you.', 'Quiet in there.'];
 
 // ------------------------------------------------------------ the story
 motif({
@@ -513,7 +513,7 @@ motif({
         return b && b.camp ? [`They're held at ${poss(b.name)} camp, ${directions(town(S, b.near), b.camp.x, b.camp.z)}. There's a cage; the jailer has the key.`] : [];
       },
       status: (th) => [th.node === 'held' ? 'Still in the cage, as far as anyone knows.' : 'Out, I hear.'],
-      thanks: () => ['You brought them back. The whole town owes you.'],
+      thanks: () => ['You brought them back! You\'ll not pay for a drink here this year.'],
       // (Round 85) The cage, where it is now, and how to open it.
       where: (th, t, S) => {
         const b = bandOf(S, th);
@@ -538,10 +538,10 @@ motif({
       if (!me) return 'Not your business.';
       const plan = th.vars.plan;
       return plan === 'recruit' ? `So you're the one that's been killing my people. I could use someone like that. ${b ? b.name : 'We'} look after our own: a share of everything, and nobody hunting you. What do you say?`
-        : plan === 'ransom' ? `Your friends will pay ¤${th.vars.demand} to have you back. If they love you. We'll see.`
+        : plan === 'ransom' ? `Your friends will pay ¤${th.vars.demand} to have you back. If they can find it.`
           : 'You\'ll be an example to anyone else who thinks to cross us. At the end of it, out you go, with nothing.';
     }
-    if (a.role === 'captive') return th.node === 'held' ? pick(S.rng(th, 3), ['Please, get me out of here!', 'Have you come for me? Tell me you have.', 'They said nobody\'d come...']) : 'Thank you. Take me home?';
+    if (a.role === 'captive') return th.node === 'held' ? pick(S.rng(th, 3), ['Please, get me out of here!', 'Have you come for me? Please say it\'s not just another bucket.', 'They said nobody\'d come...']) : 'Thank you. Take me home?';
     return '...';
   },
   talk(th, a, npc, pid, S) {
@@ -603,7 +603,7 @@ motif({
           if (j) j.saga.leaving = true;
           if (b) setDoor(S, b, true);
           S.go(th, 'freed', `The jailer took one look at ${nameOf(S, R.pl(pid))}, threw down the key and ran.`, { by: R.pl(pid) });
-          return { lines: ['You\'re... you\'re THAT one. Here, here, take the key, I never saw you!'], close: true };
+          return { lines: ['Hang on, you\'re the one with the bounty. Here, here, take the key, I never saw you!'], close: true };
         }
         S.emit('outlaw_struck', { th: th.id, key: 'jailer', by: R.pl(pid) });
         return { lines: ['Or else what?', '(They reach for their blade.)'], close: true };
@@ -623,7 +623,7 @@ motif({
         if (e && e.saga) e.saga.follow = pid;
         const a = S.actorSpec(th, 'captive');
         if (a) a.orders = { ...(a.orders || {}), follow: pid };
-        return { lines: ['Yes. Yes, let\'s go, before they come back.'], close: true };
+        return { lines: ['Yes! Quick, before they come back. My foot\'s gone to sleep.'], close: true };
       }
       default:
         return null;
@@ -827,10 +827,10 @@ function partWays(th, S, e) {
   const where = place ? place.name : 'home';
   const line = !w ? pick(rng, [
     `I know where I am now. I can walk to ${where} from here. Thank you, for all of it.`,
-    'These are my own roads. Go on: I\'ll manage the rest. I won\'t forget this.',
+    'These are my own roads. Go on: I\'ll manage the rest. I\'m going to sleep for a week.',
   ]) : {
     partner: [`I can find my way from here. ${w[0]} must think I'm dead. I'm going straight to them.`, `${w[0]}'s waiting in ${where}. I can't keep them waiting another hour. Thank you!`],
-    child: [`${w[0]} will be watching the road for me. I know the way now. Thank you, with all my heart.`, `I'm going home to ${w[0]}. I can see the way from here. Bless you.`],
+    child: [`${w[0]} will be watching the road for me. I know the way now. Thank you. I'd given up, I really had.`, `I'm going home to ${w[0]}. I can see the way from here. I'll name the next goat after you.`],
     parent: [`I'm going home to ${w[0]}. I know these roads. Thank you, truly.`, `${w[0]} will have worn a hole in the floor waiting. I'll go on alone from here. Thank you!`],
     friend: [`From here I know the way. I'll go to ${w[0]} first: they'll have been out of their mind.`, `I'll find ${w[0]} and let them know I'm alive. Go on, I'm fine from here. Thank you.`],
   }[w[1]][rng.int(0, 1)];

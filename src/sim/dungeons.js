@@ -213,12 +213,12 @@ export class Dungeons {
     const d = cand[0].d;
     const where = dirFrom(s, d);
     const say = {
-      barrow: [`There's an old barrow ${where}. ${d.origin.short} Nobody goes near it.`, `You want old graves? ${cap(d.name)}, ${where}. The stone door's still sealed, last I heard.`],
-      mine: [`The old mine ${where}, the one that fell in. ${d.origin.short} You'd not get me down there.`, `They say there's still ore in ${d.name}, ${where}. And worse than ore.`],
+      barrow: [`There's an old barrow ${where}. ${d.origin.short} My dog won't walk past it.`, `You want old graves? ${cap(d.name)}, ${where}. The stone door's still sealed, last I heard.`],
+      mine: [`The old mine ${where}, the one that fell in. ${d.origin.short} You'd not get me down there.`, `They say there's still ore in ${d.name}, ${where}. There's crawlers in it now, mind.`],
       crypt: [`${cap(d.name)}, ${where}. ${d.origin.short} The water's black down there.`, `Out ${where} there's a ruined chapel with a hole in its floor. The crypt under it drowned, years back.`],
       holdout: [`${cap(d.name)}, ${where}: a nest of cutthroats in the caves. ${d.origin.short}`, `Bandits. In the caves ${where}. The watch won't go in.`],
-      kavorent: [`${cap(d.name)}, ${where}. The old ones built it, the tales say. The runes on it move.`, `Have you seen it? The spire ${where}? ${cap(d.name)}, my grandmother called it. Nothing grows near it.`],
-    }[d.type] || (d.mod ? [d.modRumour || `${cap(d.name)}, ${where}. Nobody who goes in says much about it after.`] : ISLE_TYPE_LORE[d.type].rumour(d, where));
+      kavorent: [`${cap(d.name)}, ${where}. The old ones built it, the tales say. I tried to copy the runes down, and they'd changed before I'd sharpened my pencil.`, `Have you seen it? The spire ${where}? ${cap(d.name)}, my grandmother called it. The grass is dead all round it.`],
+    }[d.type] || (d.mod ? [d.modRumour || `${cap(d.name)}, ${where}. My cousin went in, and came out with one shoe.`] : ISLE_TYPE_LORE[d.type].rumour(d, where));
     return { d, line: rng.pick(say) };
   }
 

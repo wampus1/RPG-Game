@@ -32,7 +32,7 @@ const DEEDS = [
 const VOWS = [
   'Let no one open this door while the hall stands.',
   'Who wakes them answers to them.',
-  'They keep the door. They will always keep the door.',
+  'They keep the door. Knock, and they will come.',
   'Go back up into the light. There is nothing here for the living.',
   'What was given to the dead is the dead\'s.',
 ];
@@ -138,7 +138,7 @@ export function barrowLore(rec, n) {
           'The hearth-guard swore to keep them, and keep them still.',
           'Seven winters they ruled the vale; seven hundred they have kept this hall.',
           'Their bride was laid beside them, living, to bind them to the mound.',
-          'They did not want to lie down. They were not asked.',
+          'They did not want to lie down. The lids were pegged from the outside.',
         ]),
         ...(clue ? [`Their name in stone, round the ring: ${clue.map((q) => `${QUARTERS[q.dir]}, ${SIGILS[q.k]}`).join('; ')}.`] : []),
         rng.pick(VOWS),

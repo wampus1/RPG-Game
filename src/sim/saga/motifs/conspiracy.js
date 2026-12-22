@@ -329,7 +329,7 @@ function bring(S, th) {
   hearOf(S, th, v.pl);
   S.sim.crown.crisis(civ, K, {
     key: `plot:${th.id}`, kind: 'crisis', crisis: 'plot', prio: 12, hours: 24, by: v.cap, title: `The captain has been given a name: ${name}`,
-    why: [`${v.case.name} says ${name} means to have the hall from you, by night. ${v.case.member ? 'They were in it themselves.' : 'They could be wrong. People are.'}`],
+    why: [`${v.case.name} says ${name} means to have the hall from you, by night. ${v.case.member ? 'They were in it themselves.' : 'They were drunk at the time, mind.'}`],
     opts: [{ label: `Arrest ${name}`, fx: { saga: [th.id, 'arrest'] } }, { label: 'Have them followed, and double the lamps', fx: { saga: [th.id, 'follow'] } }, { label: 'Do nothing. It\'s gossip', fx: { saga: [th.id, 'gossip'] } }],
     order: { crises: { cautious: 1, bold: 0 } },
   }, S.day, S.now);
@@ -529,7 +529,7 @@ function strike(S, th, rng) {
   S.note(th, f.text, { hidden: true });
   S.sim.recordDeath(L, ruler, planOf(th).said, null, S.day);
   retitle(S, th);
-  const line = v.plan === 'poison' ? `${v.rulerName} was well at supper, and dead by morning. A sudden sickness, the healers say. They say it rather quickly.` : `${v.rulerName} was found dead this morning, with a knife in them and the side door open. The watch is asking questions of everyone.`;
+  const line = v.plan === 'poison' ? `${v.rulerName} was well at supper, and dead by morning. A sudden sickness, the healers say. They've packed, too.` : `${v.rulerName} was found dead this morning, with a knife in them and the side door open. The watch is asking questions of everyone.`;
   S.note(th, line, { news: S.sim.realms.members(civOfArc(S, th)).map((s) => s.id) });
   for (const { pid } of S.players()) if (homeOf(S, pid) === v.cap || inTown(S, pid)?.id === v.cap) hearOf(S, th, pid, line);
   const o = rng.pick(residents(L).filter((q) => free(q) && !memberOf(th, q.idx) && !knowerOf(th, q.idx)));
@@ -659,7 +659,7 @@ motif({
         if (S.day >= v.night) return void strike(S, th, rng);
         whispers(S, th, rng);
         hush(S, th, rng);
-        if (v.alarm >= 2 && rng.chance(0.25)) return void over(S, th, 'called_off', `There were too many lamps lit in ${townName(S, v.cap)}. ${v.mem[0].name} sent word round: not now. Not ever, as it turned out.`);
+        if (v.alarm >= 2 && rng.chance(0.25)) return void over(S, th, 'called_off', `There were too many lamps lit in ${townName(S, v.cap)}. ${v.mem[0].name} sent word round: not now. They never did pick another night.`);
         if (!ready(S, th) && rng.chance(0.4)) {
           v.night = null;
           S.note(th, 'They\'ve lost someone they needed, and it\'s put off.', { hidden: true });
@@ -778,7 +778,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (!k) return { lines: ['No, no. It\'s nothing.'] };
       if (!once(`k${r.idx}`)) return { lines: ['Not today. Please.'] };
       S.touch(th, pid);
-      if (!persuade(S, npc, S.rng(th, r.idx + S.day * 7), 0.5, k.quiet ? 0.3 : 0)) return { lines: [k.quiet === 'scared' ? 'I\'ve a family. I didn\'t see anything. I didn\'t *see* anything.' : 'Me? No. I haven\'t been sleeping, that\'s all. It\'s the dogs.'] };
+      if (!persuade(S, npc, S.rng(th, r.idx + S.day * 7), 0.5, k.quiet ? 0.3 : 0)) return { lines: [k.quiet === 'scared' ? 'I\'ve a family. I was in bed. I was in bed all night with a poultice on.' : 'Me? No. I haven\'t been sleeping, that\'s all. It\'s the dogs.'] };
       (K.k ||= {})[r.idx] = 1;
       told(th, pid, k.of, k.name);
       const who = full(L.npcs[k.of]);
@@ -793,7 +793,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (!once(`s${r.idx}`)) return { lines: ['Ask me tomorrow. I\'m trying to be brave.'] };
       S.touch(th, pid);
       if (v.case) return { lines: ['The watch is already asking questions. I\'ll wait and see who they take.'] };
-      if (!persuade(S, npc, S.rng(th, r.idx + S.day * 11), 0.4 + (nature(r).bravery - 0.5) * 0.5, 0)) return { lines: ['Walk in there and say it? And then walk home, in the dark? No.'] };
+      if (!persuade(S, npc, S.rng(th, r.idx + S.day * 11), 0.4 + (nature(r).bravery - 0.5) * 0.5, 0)) return { lines: ['Walk in there and say it? And then walk home past their house? No.'] };
       k.told = true;
       inform(S, th, { by: r, of: k.of });
       return { lines: ['...All right. Now, before I think about it. Walk with me as far as the door?'] };
@@ -824,7 +824,7 @@ function respond(th, npc, pid, id, arg, S) {
       return { lines: ['Am I? I don\'t sleep. There\'s too much to think about.', `Tell me something. Do you think ${v.first} is good for this town? Honestly.`], choices: [{ id: 'sgo_join', arg: T, label: 'No. Somebody ought to do something.' }, { id: 'sgo_loyal', arg: T, label: 'Good enough. Why?' }], back: 'It\'s not for me to say.' };
     case 'sgo_loyal':
       told(th, pid, r.idx, null);
-      return { lines: ['No reason. Forget I asked. ...Really. Forget it.'] };
+      return { lines: ['No reason. I ask everybody that. ...I don\'t, actually. Forget it.'] };
     case 'sgo_join': {
       if (!m || v.done) return { lines: ['I don\'t know what you mean.'] };
       if (!once(`j${r.idx}`)) return { lines: ['Not today. I\'m still deciding about you.'] };
@@ -835,7 +835,7 @@ function respond(th, npc, pid, id, arg, S) {
       for (const q of v.mem) told(th, pid, q.idx, null, true);
       const f = S.facts.get(v.facts[0]);
       if (f) S.facts.tellPid(f, pid);
-      return { lines: [m === h ? `Then you should know why. ${sentenceI(v.why)}` : `It's ${h.name} you want to thank. Or curse.`, `This is how it'll be: ${planOf(th).text}.`, v.night ? `The night of day ${v.night - 1}. If you're with us, you're with us.` : `We're ${v.mem.length}. We're not enough, yet. ${v.plan === 'hall' ? 'Talk to the guards, if they like you.' : 'If you hear of anyone with a loose tongue, see to it.'}`] };
+      return { lines: [m === h ? `Then you should know why. ${sentenceI(v.why)}` : `It's ${h.name} you want to thank. Or curse.`, `This is how it'll be: ${planOf(th).text}.`, v.night ? `The night of day ${v.night - 1}. Wear something dark, and eat first.` : `We're ${v.mem.length}. We're not enough, yet. ${v.plan === 'hall' ? 'Talk to the guards, if they like you.' : 'If you hear of anyone with a loose tongue, see to it.'}`] };
     }
     case 'sgo_in':
       for (const q of v.mem) told(th, pid, q.idx, null, true);
@@ -847,7 +847,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (v.done) {
         if (!persuade(S, npc, S.rng(th, S.day * 17 + r.idx), 0.1 + nature(r).kindness * 0.3, 0)) return { lines: ['It has stayed hidden so far. I\'ll thank you to keep it that way.'] };
         v.case = { by: r.idx, name: m.name, pid: null, of: h.idx, member: true, at: S.day };
-        return { lines: ['...I see their face, you know. Every night. ...All right. I\'ll go to the captain in the morning.'] };
+        return { lines: ['...I\'ve not slept since I agreed to it. ...All right. I\'ll go to the captain in the morning.'] };
       }
       if (!persuade(S, npc, S.rng(th, S.day * 17 + r.idx), 0.42 + (planOf(th).kill ? (nature(r).kindness - 0.4) * 0.5 : 0), m.nerve * 0.32)) return { lines: [m === h ? 'I\'ve thought of nothing else for a month. You\'ve thought about it since breakfast.' : 'It\'s too late for that. They know I know.'] };
       if (m === h) {
@@ -861,7 +861,7 @@ function respond(th, npc, pid, id, arg, S) {
       (K.k ||= {})[r.idx] = 1;
       told(th, pid, h.idx, m.name, true);
       S.note(th, `${m.name} said they wanted no more to do with it.`, { hidden: true, by: pid });
-      return { lines: ['I never wanted to. I only didn\'t know how to say no.', `It's ${h.name}. It was always ${h.name}. I'm out of it.`], choices: [{ id: 'sgo_send', arg: T, label: 'Then tell the captain. Before it happens.' }], back: 'You\'ve done the right thing.' };
+      return { lines: ['I never wanted to. I only didn\'t know how to say no.', `It's ${h.name}. I'm out of it. I'm going to my sister's.`], choices: [{ id: 'sgo_send', arg: T, label: 'Then tell the captain, and be quick about it.' }], back: 'You\'ve done the right thing.' };
     }
     case 'sgo_price':
       if ((v.paid || {})[pid] || !m) return { lines: ['You\'ve had all you\'re getting.'] };
@@ -880,7 +880,7 @@ function respond(th, npc, pid, id, arg, S) {
     // --- the captain, or the ruler
     case 'sgo_warn': {
       const list = namesKnown(S, th, pid).slice(0, 5);
-      return { lines: [r.idx === v.ruler.idx ? 'You\'ve an odd look about you. Say it.' : 'I\'m listening. I want a name, mind. I can\'t arrest a feeling.'], choices: list.map((q) => ({ id: 'sgo_name', arg: `${T}:${q.of}`, label: `${q.name}.${q.from.length > 1 ? ` (${q.from.length} people say so)` : ''}` })), back: 'It\'s nothing. I was mistaken.' };
+      return { lines: [r.idx === v.ruler.idx ? 'You\'ve an odd look about you. Say it.' : 'I\'m listening. I want a name, mind. Last week it was somebody\'s dream.'], choices: list.map((q) => ({ id: 'sgo_name', arg: `${T}:${q.of}`, label: `${q.name}.${q.from.length > 1 ? ` (${q.from.length} people say so)` : ''}` })), back: 'It\'s nothing. I was mistaken.' };
     }
     case 'sgo_name': {
       const q = namesKnown(S, th, pid).find((o) => o.of === +x);
@@ -891,7 +891,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (m) {
         told(th, pid, r.idx, null, true);
         v.knows = v.knows.filter((o) => { if (o.of === +x) o.quiet = 'scared'; return true; });
-        return { lines: [`${q.name}. I see.`, 'And who else have you told? ...Nobody. Good. That\'s good. Leave it with me.', '(They don\'t write it down.)'] };
+        return { lines: [`${q.name}. I see.`, 'And who else have you told? ...Nobody. Good. Don\'t, then. Leave it with me.', '(They don\'t write it down.)'] };
       }
       if (!persuade(S, npc, S.rng(th, S.day * 19 + q.of), 0.3 + q.from.length * 0.17 + (q.sure ? 0.2 : 0), 0)) return { lines: [`${q.name}? On whose word? I can't go kicking in doors over gossip.`, 'Find somebody else who\'ll say the same, and come back.'] };
       if (v.in[pid]) delete v.in[pid];
@@ -906,7 +906,7 @@ function respond(th, npc, pid, id, arg, S) {
         return { lines: ['A long walk. ...I do like a walk.'] };
       }
       if (nature(r).diligence > 0.55 && !k) hears(S, th, r, h.idx, 'was asked to look the other way', S.rng(th, r.idx), true);
-      return { lines: ['I\'ll pretend you\'re drunk. This once.'] };
+      return { lines: ['I\'ll pretend you\'re drunk. Go home and have some water.'] };
     default:
       return null;
   }

@@ -227,16 +227,16 @@ function memoryLine(npc, game, talk) {
   const ago = game.day - m.day <= 2 ? 'the other day' : game.day - m.day <= 10 ? 'not long ago' : 'a while back';
   const w = m.why || (m.d > 0 ? 'good' : 'bad');
   const L = {
-    gift: [`${name}! I still think of ${m.item ? ITEM_THE(m.item) : 'the gift'} you gave me ${ago}.`, `You're the one who gave me ${m.item ? ITEM_THE(m.item) : 'that gift'}. I haven't forgotten.`],
-    favor: [`${name}! You helped me ${ago}. I won't forget it.`, `There's the one who helped me when I needed it. Good to see you.`],
-    saved: [`You saved my life out there, ${name}. Anything you need.`, `I'd not be standing here if not for you. Thank you again.`],
+    gift: [`${name}! I still think of ${m.item ? ITEM_THE(m.item) : 'the gift'} you gave me ${ago}.`, `I remember, you gave me ${m.item ? ITEM_THE(m.item) : 'that gift'}. I told everyone about it.`],
+    favor: [`${name}! You helped me ${ago}. My mother asks after you.`, `There's the one who helped me when I needed it. Good to see you.`],
+    saved: [`You saved my life out there, ${name}. Anything you need.`, `I've still got the scar, but I've got the arm too. Thank you again.`],
     bout: [`The one who bested me in a bout! I've been practising.`, `${name}! Fancy another bout one day? I owe you one.`],
-    kind: [`You were kind to me ${ago}. It meant a lot.`, `${name}, isn't it? You cheered me up ${ago}.`],
+    kind: [`You were kind to me ${ago}. I'd had a rotten week, too.`, `${name}, isn't it? You cheered me up ${ago}.`],
     good: [`I remember you, ${name}. You've been good to me.`, `Ah, ${name}. Always a friend here.`],
     insult: [`You! I remember what you said to me ${ago}.`, `Come to insult me again, have you?`],
-    crime: [`I saw what you did ${ago}. I haven't forgotten.`, `I know who you are. I saw you, ${ago}.`],
-    victim: [`You're the one who ${m.how || 'wronged me'}! I've not forgotten.`, `Stay away from me. I know what you did.`],
-    bad: [`I know who you are. I haven't forgotten.`, `You. I remember you.`],
+    crime: [`I was stood right behind you ${ago}. I told everyone about it.`, `I know who you are. I saw you, ${ago}.`],
+    victim: [`You're the one who ${m.how || 'wronged me'}! I'd like you to go away.`, `Stay away from me. I know what you did.`],
+    bad: [`I know who you are. My cousin pointed you out.`, `You. I remember you.`],
   };
   return pick(rng, L[w] || L[m.d > 0 ? 'good' : 'bad']);
 }
@@ -429,7 +429,7 @@ function openingRaw(npc, game) {
   }
   if (!entry.met) {
     entry.met = true;
-    if (p.kindness < 0.3) return pick(rng, ['What do you want?', 'Hmph. Another wanderer.', 'We don\'t get many visitors. We like it that way.', 'If you\'re selling something, I\'m not buying.', 'New, are you? Mind where you put your feet.']);
+    if (p.kindness < 0.3) return pick(rng, ['What do you want?', 'Hmph. Another wanderer.', 'We don\'t get many visitors. Mind the step, it\'s loose.', 'If you\'re selling something, I\'m not buying.', 'New, are you? Mind where you put your feet.']);
     return p.sociability > 0.65
       ? pick(rng, [`Good ${tw}, traveller! Welcome to ${s.name}!`, `Oh, a new face! Welcome to ${s.name}. And you are...? ${name}? Lovely.`, `Welcome, welcome! First time in ${s.name}? You picked a good ${tw} for it.`, `A visitor! Don't mind the mud, ${s.name} is nicer than it looks.`, `Hello! I know everyone here, so you must be new. I'm ${rec.name.first}.`, `Oh, hello! Lost, or just looking around?`])
       : pick(rng, [`Good ${tw}.`, `Hello. You're not from ${s.name}, are you?`, 'Oh. Hello there.', 'Hm. Can I help you?', `Passing through ${s.name}?`, 'Hello. Don\'t think I know you.']);
@@ -789,7 +789,7 @@ function realmTalk(npc, game) {
     const sc = side === 'a' ? war.score : -war.score;
     const tired = (war.weary[civ.id] || 0) > 0.5;
     const last = war.battles[war.battles.length - 1];
-    lines.push(sc >= 30 ? pick(rng, [`We're winning the war with the ${foe}. ${last ? `You heard about ${last.name}?` : ''}`.trim(), `The ${foe} will be suing for peace soon, mark my words.`])
+    lines.push(sc >= 30 ? pick(rng, [`We're winning the war with the ${foe}. ${last ? `You heard about ${last.name}?` : ''}`.trim(), `The ${foe} will be suing for peace soon. You see if they don't.`])
       : sc <= -30 ? pick(rng, [`The war with the ${foe} is going badly. ${tired ? 'Everyone\'s sick of it.' : 'We need every arm we can get.'}`, `I pray the ${foe} don't come this far.`])
         : pick(rng, [`We're at war with the ${foe}, over ${war.why}. ${tired ? 'It\'s dragged on too long.' : 'Neither side has the upper hand yet.'}`, `War with the ${foe}. ${war.plan ? `They say the armies meet outside ${game.world.ow.settlements[war.plan.def]?.name || 'the border'} tomorrow.` : 'Every few days, another battle.'}`]));
     // (Round 150: and what it came of, further back than that.)
@@ -807,7 +807,7 @@ function realmTalk(npc, game) {
   // Talk of breaking away (or of when they did).
   const ind = npc.layout.econ.independence ?? -1;
   if (civ.freed && civ.capital === s.id) lines.push(pick(rng, [`We answer to nobody now: free of the ${(game.world.ow.civs[civ.freed.from]?.name || 'old realm').replace(/^The /, '')} since day ${Math.max(1, civ.freed.day)}.`, 'Free! And we mean to stay that way.']));
-  else if (R.capital !== s.id && ind > 0.1) lines.push(ind > 0.3 ? pick(rng, ['Between us: half the town wants to go it alone. Maybe more.', `We pay ${capS ? capS.name : 'the capital'} and get nothing back. People are talking.`]) : 'Some say we\'d do better on our own. Talk, mostly.');
+  else if (R.capital !== s.id && ind > 0.1) lines.push(ind > 0.3 ? pick(rng, ['Between us: half the town wants to go it alone. Maybe more.', `We pay ${capS ? capS.name : 'the capital'} and get nothing back. People are talking.`]) : 'Some say we\'d do better on our own. They say it in the tavern, and then they go home.');
   if (R.decrees.armsBan && !npc.layout.econ.laws.armsBan) lines.push(`${who[0].toUpperCase() + who.slice(1)} forbids drawn weapons in every town of the realm, mind.`);
   // The neighbours.
   const others = (game.world.ow.civs || []).filter((o) => o !== civ);
@@ -860,7 +860,7 @@ function tripTalk(npc, game, id, arg) {
   if (tm.ev === 'wedding') lines.push(pick(rng, [`Beautiful! ${cap(tm.title)}: I cried, I don't mind saying.`, `${cap(tm.title)} was lovely. And the dancing after!`]));
   else if (tm.ev === 'feast') lines.push(pick(rng, [`The feast! I've never eaten so much in my life.`, `${tm.dest} knows how to throw a feast, I'll give them that.`]));
   else if (tm.ev === 'fete') lines.push(pick(rng, [`What a party! The whole of ${tm.dest} was out celebrating.`, `They're so proud of their town. And they should be.`]));
-  else lines.push(pick(rng, [`${tm.dest}? Busier than here. Nice enough, though.`, `Lovely. Quite different from ${s.name}.`, `I liked it. I'd go again.`]));
+  else lines.push(pick(rng, [`${tm.dest}? Busier than here. Nowhere to sit down, though.`, `Lovely. Quite different from ${s.name}.`, `I liked it. I'd go again.`]));
   if (sight) lines.push(pick(rng, [`You should see their ${sight}. We've nothing like it.`, `Their ${sight}'s a fine one. Made me a bit jealous.`]));
   if (tm.player) lines.push(pick(rng, [`But you know, you were there! Wasn't it grand, ${first}?`, `Good to have you along, ${first}.`]));
   else if (others.length) lines.push(`${listNames(others)} came too. ${pick(rng, ['We laughed the whole way back.', 'Never again on the same wagon, though!', 'Good company makes the road shorter.'])}`);
@@ -881,11 +881,11 @@ function companyTalk(npc, game, id) {
   switch (id) {
     case 'who':
       return { lines: [rec.role === 'guard' ? `${rec.name.first} ${rec.name.last}. I keep ${g.name} and its wagons safe on the road.` : rec.role === 'driver' ? `${rec.name.first} ${rec.name.last}. I drive the second wagon, and mind the horses.` : `${rec.name.first} ${rec.name.last}, trader. ${boss && boss.name.first === rec.name.first ? 'This is my company.' : `I ride with ${boss ? boss.name.first : 'the company'}.`}`,
-        pick(rng, ['We don\'t stop anywhere for long. That\'s the trade.', 'Home? The wagon\'s home.', 'Every town wants something the last one had.'])] };
+        pick(rng, ['We don\'t stop anywhere for long. The mules get fat if we do.', 'Home? The wagon\'s home.', 'Every town wants something the last one had.'])] };
     case 'co_route': {
       if (g.state === 'stay' && next) {
         const here = g.at === s.id;
-        return { lines: [here ? `We'll stay a day or two, and then on to wherever the road takes us.` : `${next.name}, and then who knows.`, pick(rng, ['Go where the coin is, that\'s the rule.', 'We follow the market, not a map.'])] };
+        return { lines: [here ? `We'll stay a day or two, and then on to wherever the road takes us.` : `${next.name}, and then who knows.`, pick(rng, ['Go where the coin is, that\'s the rule.', 'We go where the prices are. Last year that was three towns nobody had heard of.'])] };
       }
       return { lines: [next ? `To ${next.name}${next.civ && next.civ !== s.civ ? `, in the ${next.civ.name.replace(/^The /, '')}` : ''}. ${npc.caravan && npc.caravan.camp ? 'We\'ll be off at first light.' : 'We should make it by nightfall, or the next.'}` : 'Onward. There\'s always another town.'] };
     }
@@ -901,7 +901,7 @@ function companyTalk(npc, game, id) {
         lines.push(`We came from ${prev.name}.`);
         if (news.length) lines.push(`Last we heard there: ${news[news.length - 1].text}`);
       }
-      lines.push(pick(rng, ['Wolves took one of our horses last winter. We ride closer together now.', 'Roads are better than they were. Towns build them for trade, and trade is us.', 'Bandits? Not with our guard along.']));
+      lines.push(pick(rng, ['Wolves took one of our horses last winter. The grey one. She was a good horse.', 'Roads are better than they were. Towns build them for trade, and trade is us.', 'Bandits? Not with our guard along.']));
       return { lines: lines.slice(0, 3) };
     }
   }
@@ -926,7 +926,7 @@ function adventurerTalk(npc, game, id, arg) {
   switch (id) {
     case 'who':
       return { lines: [`${rec.name.first} ${rec.name.last}. ${home ? `Born in the ${home.name.replace(/^The /, '')}, but the road's my home now.` : 'No realm to call my own: the road is home.'}`,
-        adv.level >= 3 ? `You may have heard of me. ${adv.stays} towns, and more beasts than I care to count.` : adv.level === 2 ? 'A few years on the road. I can handle myself.' : 'Still new to this life, if I\'m honest. It suits me.'] };
+        adv.level >= 3 ? `You may have heard of me. ${adv.stays} towns, and more beasts than I care to count.` : adv.level === 2 ? 'A few years on the road. I can handle myself.' : 'Still new to this life, if I\'m honest. I still can\'t put a tent up on my own.'] };
     case 'adv_road': {
       const lines = [];
       if (prev) {
@@ -941,7 +941,7 @@ function adventurerTalk(npc, game, id, arg) {
         const st = sim.realms.standing(a, b);
         lines.push(st === 'hostile' ? `Mind yourself between the ${a.name.replace(/^The /, '')} and the ${b.name.replace(/^The /, '')}: no love lost there.` : st === 'friendly' ? `The ${a.name.replace(/^The /, '')} and the ${b.name.replace(/^The /, '')} are thick as thieves these days.` : `The ${a.name.replace(/^The /, '')} and the ${b.name.replace(/^The /, '')} eye each other like cats.`);
       }
-      lines.push(pick(rng, ['Beasts are bolder on the roads than they were.', 'Found a gem in a wolf\'s den once. Don\'t ask.', 'Every town\'s tavern swears its stew is the best. They\'re all wrong.']));
+      lines.push(pick(rng, ['Beasts are bolder on the roads than they were.', 'Found a gem in a wolf\'s den once. I had to go in after it with a stick.', 'Every town\'s tavern swears its stew is the best. They\'re all wrong.']));
       return { lines: lines.slice(0, 3) };
     }
     case 'adv_why':
@@ -977,7 +977,7 @@ function adventurerTalk(npc, game, id, arg) {
         ow.markExplored(Math.floor((t.cx + 0.5) * 64), Math.floor((t.cz + 0.5) * 36), 1);
         return { lines: [`Beasts have been raiding ${t.name}. They'd be glad of a blade, and they pay.`, `(${t.name} is marked on your map.)`] };
       }
-      return { lines: [pick(rng, ['Deep stone under the mountains: iron, gold, gems. And things that live in the dark.', 'The forests are full of game this season. And wolves that think the same.', 'Quiet everywhere, lately. Too quiet for my purse.'])] };
+      return { lines: [pick(rng, ['Deep stone under the mountains: iron, gold, gems. And things that live in the dark.', 'The forests are full of game this season, and the wolves have noticed.', 'I\'ve sold two pots and a ribbon since Monday. I can\'t live on that.'])] };
     }
     case 'adv_duel': {
       if (arg) {
@@ -1164,7 +1164,7 @@ function aboutPerson(npc, idx, game) {
   if (relWord) lines.push(`${first}? ${relWord}! ${o.age === 'child' ? `${first} is ${6 + (o.idx % 7)}, and a handful.` : `${first} is the ${job} here.`}`);
   else {
     const a = affinity(rec, o);
-    const view = a > 0.35 ? pick(rng, [`${first}? A good sort. One of the best.`, `Oh, I like ${first}.`]) : a < -0.35 ? pick(rng, [`${first}? Don't get me started.`, `Can't stand ${first}, honestly.`]) : pick(rng, [`${first}? I don't know them that well.`, `${first}... we say hello.`]);
+    const view = a > 0.35 ? pick(rng, [`${first}? A good sort. They lent me a ladder all winter.`, `Oh, I like ${first}.`]) : a < -0.35 ? pick(rng, [`${first}? Don't get me started.`, `Can't stand ${first}, honestly.`]) : pick(rng, [`${first}? I don't know them that well.`, `${first}... we say hello.`]);
     lines.push(`${view} ${o.age === 'child' ? `${first} is one of the children.` : `${first} is the ${job}.`}`);
   }
   let where = whereIs(L, o, game);
@@ -1192,7 +1192,7 @@ function workTalk(npc, game) {
   const J = JOBS[rec.job];
   if (npc.hired) return { lines: [`Right now my work is keeping you alive, ${game.playerName}.`] };
   if (npc.visit && npc.visit.guest) return { lines: [`Back in ${npc.visit.fromName} I'm a ${jobTitle(rec, npc.homeLayout.settlement).toLowerCase()}. Today I'm on holiday!`] };
-  if (npc.visit) return { lines: [`I buy cheap in ${npc.visit.fromName} and sell dear wherever I go. Mostly.`, 'The road is long, but the coin is good.'] };
+  if (npc.visit) return { lines: [`I buy cheap in ${npc.visit.fromName} and sell dear wherever I go. That's how it's supposed to work, anyway.`, 'The road is long, but the coin is good.'] };
   if (rec.age === 'child') return { lines: [pick(rng, ['Work? I\'m a kid! I play!', 'When I grow up I want to be a guard!', 'I help at home, sometimes.'])] };
   if (rec.job === 'retired') return { lines: ['I\'ve done my share of work, thank you very much.', 'Now I tend to my own business, and everyone else\'s.'] };
   const hours = J && J.start !== undefined ? ` I start at ${clock(J.start)} and finish at ${clock(J.end)}.` : '';
@@ -1205,7 +1205,7 @@ function workTalk(npc, game) {
     choices.push({ id: 'job', label: car.employs(npc) ? 'About my job here...' : 'Could you use a hand?' });
   } else if (rec.job === 'guard') {
     lines.push(`Long shifts, but somebody has to keep the peace.${hours}`);
-    lines.push(e.recent.thefts + e.recent.violence ? 'There\'s been trouble lately; we\'re stretched thin.' : 'Quiet lately. Just how I like it.');
+    lines.push(e.recent.thefts + e.recent.violence ? 'There\'s been trouble lately; we\'re stretched thin.' : 'Nothing to report. A cow got into the granary, that\'s about the size of it.');
     if (!car.isGuard(s.id)) {
       const ld = leaderOf(game, s);
       lines.push(ld ? `We could use more hands on the watch, ${ld.address}, if you've the coin to pay for them.` : 'We could use more hands on the watch, if you\'re a citizen. See the mayor.');
@@ -1340,7 +1340,7 @@ function plansTalk(npc, game) {
   return {
     lines: [
       `Plans for works nobody's built in a hundred years! Here: ¤${pay}, and the town's thanks.`,
-      cur ? `Our scholars are on ${cur.name.toLowerCase()}; these will speed them on.` : 'Our scholars will make something of them, mark my words.',
+      cur ? `Our scholars are on ${cur.name.toLowerCase()}; these will speed them on.` : 'Our scholars will make something of them. You see if they don\'t.',
     ],
   };
 }
@@ -1796,7 +1796,7 @@ function favorCheck(npc, game) {
   if (!r) return { lines: ['Hm?'] };
   const f = r.f;
   if (r.done) {
-    const lines = [f.kind === 'slay' ? 'You did it? The nights will be quieter now. Thank you!' : f.item === 'food' ? 'Oh, bless you. I was so hungry.' : pick(npc.rng, ['Just what I needed! Thank you!', 'You found it! Wonderful!'])];
+    const lines = [f.kind === 'slay' ? 'You did it? I can let the dog out at night again. Thank you!' : f.item === 'food' ? 'Oh, bless you. I was so hungry.' : pick(npc.rng, ['Just what I needed! Thank you!', 'You found it! Wonderful!'])];
     lines.push(r.paid ? `Here, ¤${r.paid} as promised.` : 'I\'ve nothing to give you, but I won\'t forget this.');
     return { lines: [...lines, `(${repLevel(game.sim.opinion(npc)).label})`] };
   }
@@ -2037,7 +2037,7 @@ function respondRaw(npc, game, id, arg) {
       else if (act.act === 'travel') {
         const q = sim.diplomacy.letters.find((m) => m.carrierIdx === rec.idx && m.from === s.id && m.status === 'carried');
         if (rec.errand && q) lines.push(`The mayor's paying me to take a letter to ${sim.diplomacy.town(q.to).name}. Can't stop long!`);
-        else if (rec.trip && rec.trip.raft) lines.push(`Taking my raft to ${sim.diplomacy.town(rec.trip.dest).name}. Beats walking, and the goods stay dry. Mostly.`);
+        else if (rec.trip && rec.trip.raft) lines.push(`Taking my raft to ${sim.diplomacy.town(rec.trip.dest).name}. Beats walking, and the goods stay dry as long as I sit still.`);
         else lines.push(q ? `Off to ${sim.diplomacy.town(q.to).name} with my goods, and a letter from the mayor.` : 'Off on the road with my goods!');
       }
       else if (act.act === 'visit' && npc.visit && npc.visit.guest) lines.push(`Just visiting from ${npc.visit.fromName}. Seeing the sights.`);
@@ -2045,7 +2045,7 @@ function respondRaw(npc, game, id, arg) {
       else if (act.act === 'help') {
         const par = npc.workingParent && npc.workingParent();
         const who = par ? ((rec.parents || []).indexOf(par.rec.idx) === 1 ? 'Dad' : 'Mum') : null;
-        lines.push(par ? pick(rng, [`Helping ${who}! I'm really good at it.`, `${who} says I'm a big help. Mostly.`]) : pick(rng, ['Just walking about. Nobody needs my help.', 'Looking for something to do.']));
+        lines.push(par ? pick(rng, [`Helping ${who}! I'm really good at it.`, `${who} says I'm a big help. I only dropped one thing today.`]) : pick(rng, ['Just walking about. Nobody needs my help.', 'Looking for something to do.']));
       } else if (act.act === 'wander' && rec.age === 'child') lines.push(pick(rng, ['Exploring! There\'s a cat round the back of the tavern.', 'Just walking. Seeing what\'s what.']));
       else if (act.act === 'hobby' && HOBBIES[act.hobby]) lines.push(pick(rng, [`Nothing beats ${HOBBIES[act.hobby].label} after a long day.`, `I'm fond of ${HOBBIES[act.hobby].label}.`]));
       else if (act.act === 'work' && p.diligence < 0.3) lines.push(pick(rng, ['Don\'t tell anyone I\'m slacking off.', 'Is it quitting time yet?']));
@@ -2098,12 +2098,12 @@ function respondRaw(npc, game, id, arg) {
         g.condoled = true;
         sim.changeRep(npc, p.kindness > 0.5 ? 4 : 2);
       }
-      return { lines: [pick(rng, ['Thank you. That means more than you know.', `Thank you. ${g.first} would have liked you.`, '...Thank you.', `Most people don't know what to say. Thank you for trying.`, `${g.first} always said this town was kind. I suppose they were right.`])] };
+      return { lines: [pick(rng, ['Thank you. That means more than you know.', `Thank you. ${g.first} would have liked you.`, '...Thank you.', `Most people don't know what to say. You did all right.`, `${g.first} always said this town was kind. I suppose they were right.`])] };
     }
     case 'howdied': {
       const g = griefOf(rec);
       if (!g) return { lines: ['...'] };
-      if (g.byPlayer) return { lines: ['You KNOW what happened. Get out of my sight.'], close: true };
+      if (g.byPlayer) return { lines: ['You KNOW what happened. How dare you ask me that?'], close: true };
       const Lh = npc.homeLayout || L;
       const dead = Lh.npcs[g.idx];
       const when = dead && dead.deathDay !== undefined ? ` on day ${dead.deathDay}` : '';
@@ -2111,8 +2111,8 @@ function respondRaw(npc, game, id, arg) {
       const unsolved = c === 'slain' && sim.justice.unsolved.some((u) => u.sid === Lh.settlement.id && u.victim === g.name);
       const line = c === 'slain' ? `Someone killed ${g.first}${when}. ${unsolved ? 'Nobody knows who. The guards keep asking who was seen nearby.' : 'I hope they rot for it.'}`
         : c.startsWith('killed by') ? `${g.first} was ${c}${when}. Out there, where the beasts roam.`
-          : c === 'old age' ? `${g.first} went peacefully${when}. It was their time, I suppose.`
-            : `${g.first} died${when}: ${c}. It happened so fast.`;
+          : c === 'old age' ? `${g.first} went peacefully${when}. They'd had their supper and gone to sleep.`
+            : `${g.first} died${when}: ${c}. I'd only seen them that morning.`;
       return { lines: [line, g.slot ? 'We buried them in the graveyard. I visit when I can.' : ''].filter(Boolean) };
     }
     case 'people':
@@ -2126,7 +2126,7 @@ function respondRaw(npc, game, id, arg) {
       const d = sim.chat(npc, 'kind');
       const lvl = repLevel(sim.opinion(npc));
       if (!d) return { lines: [pick(rng, ['Ha, you already said that today.', 'You\'re sweet, but we just chatted.', 'Yes, yes. Thank you.', 'Twice in a day? You\'ll turn my head.', 'I heard you the first time. Still nice, though.', 'Careful, I\'ll start to think you want something.'])] };
-      const first = p.kindness < 0.3 ? pick(rng, ['...Fine. Thanks, I suppose.', 'Hmph. You\'re not so bad.', 'What are you after?', 'Flattery won\'t get you a discount.', 'Right. Well. Good for you.']) : pick(rng, ['Oh, that\'s kind of you to say!', 'Ha! You\'re a charmer.', 'What a lovely thing to say.', 'Well, aren\'t you pleasant company!', 'You\'ve made my day, you know that?', 'Oh, stop it. No, go on.', 'Nobody\'s said that to me in years.', 'That\'s a nice thing to hear on a day like this.', 'Thank you! I\'m doing well, all things considered.']);
+      const first = p.kindness < 0.3 ? pick(rng, ['...Fine. Thanks, I suppose.', 'Hmph. You\'re not so bad.', 'What are you after?', 'Flattery won\'t get you a discount.', 'Right. Well. Good for you.']) : pick(rng, ['Oh, that\'s kind of you to say!', 'Ha! You\'re a charmer.', 'What a lovely thing to say.', 'Well, aren\'t you pleasant company!', 'You\'ve made my day, you know that?', 'Oh, stop it. No, go on.', 'Did my sister put you up to this?', 'That\'s a nice thing to hear on a day like this.', 'Thank you! I\'m doing well, all things considered.']);
       // Chatty folk ask you something back.
       if (rec.age !== 'child' && rng.chance(0.35 + p.sociability * 0.5)) {
         const q = askQuestion(npc, game);
@@ -2152,8 +2152,8 @@ function respondRaw(npc, game, id, arg) {
       sim.changeRep(npc, Math.round(3 + p.sociability * 2), 'kind');
       const k = d ? d.kind : 'calm';
       const lines = {
-        grief: ['{@slow}{c:...Thank you.} {.}It helps, having someone just... be here.', '{@slow}{c:You don\'t have to say anything. Just stay a minute.}', '{@slow}{c:{dead} would have liked you, I think.}'],
-        fear: ['{t:You really think so?} {.}All right. All right. I feel a little steadier.', 'Thank you. {.}I needed someone to say it.'],
+        grief: ['{@slow}{c:...Thank you.} {.}I\'ve not had anybody in since the funeral.', '{@slow}{c:Could you sit with me a bit? You needn\'t talk.}', '{@slow}{c:{dead} would have liked you, I think.}'],
+        fear: ['{t:You really think so?} {.}All right. My hands have stopped shaking, look.', 'Thank you. {.}I needed someone to say it.'],
         shame: ['{d:You\'re kind.} {.}Maybe it isn\'t as bad as I think.', '{d:Thank you. Truly.}'],
       }[k] || ['Thank you. That does help.', 'You\'re a good sort, {name}.'];
       const F = factsFor(npc, game, leaderOf);
@@ -2251,7 +2251,7 @@ function respondRaw(npc, game, id, arg) {
       const t = sim.ownHomeTerms(npc);
       if (!t.ok) return { lines: [{ have: 'You have a house already!', building: 'The builders are already at work on it.', inline: 'It\'s paid for: yours is in line for the builders, after the house they\'re on now.', queued: 'It\'s paid for: your house goes up on the next free lot. The builders are laying out a new street for it.', citizen: 'Only citizens may build here.' }[t.reason] || 'Not just now.'] };
       if (arg !== 'yes') {
-        const kin = sim.citizen.native ? 'Leaving the family home at last? Good for you.' : 'A place of your own? Of course.';
+        const kin = sim.citizen.native ? 'Leaving the family home at last? Your mother will cry, mind.' : 'A place of your own? Of course.';
         const where = t.after ? `as soon as they've finished ${t.after}'s${t.ahead ? ` (and ${t.ahead === 1 ? 'one more' : `${t.ahead} more`} waiting before yours)` : ''}` : t.plot ? 'on the free lot' : 'on the next lot we mark out (there\'s none free this minute; a new street is on its way)';
         return { lines: [kin, `The builders can put up a cottage ${where} for ¤${t.fee}. It takes a day or two once they start.`], choices: [{ id: 'ownhome', arg: 'yes', label: `Please do. (Pay ¤${t.fee})` }], back: 'I\'ll stay where I am for now.' };
       }
@@ -2535,7 +2535,7 @@ function respondRaw(npc, game, id, arg) {
       }
       const r = sim.justice.recordOf(s.id);
       if (r.convictions) lines.push(`And you... you have ${r.convictions} conviction${r.convictions > 1 ? 's' : ''} here. Repeat offenders get exile, or worse.`);
-      else if (rec.job === 'guard') lines.push(e.recent.thefts + e.recent.violence > 0 ? 'There\'s been some trouble lately. Keep your eyes open.' : 'Quiet as a graveyard. Just how I like it.');
+      else if (rec.job === 'guard') lines.push(e.recent.thefts + e.recent.violence > 0 ? 'There\'s been some trouble lately. Keep your eyes open.' : 'No trouble at all. We\'ve been playing cards.');
       return { lines: lines.slice(0, 4) };
     }
     case 'realm': return realmTalk(npc, game);
@@ -2675,7 +2675,7 @@ export function weatherTalk(npc, game) {
   if (kind === 'rain') {
     if (job === 'farmer') return [pick(rng, ['A good soaking rain. The fields drink it up: the crops grow twice as fast when the soil\'s wet.', 'Rain! Saves me hauling buckets from the well.'])];
     if (job === 'fisher') return ['Fish bite better in the rain, you know.'];
-    if (tr.includes('gloomy') || tr.includes('lazy')) return [pick(rng, ['Rain, rain, rain. I\'m not setting foot outside more than I have to.', 'Miserable. Just miserable.'])];
+    if (tr.includes('gloomy') || tr.includes('lazy')) return [pick(rng, ['Rain, rain, rain. I\'m not setting foot outside more than I have to.', 'It\'s gone down the back of my collar.'])];
     if (tr.includes('cheerful') || tr.includes('romantic')) return ['I love the sound of rain on the roof. Makes the tavern cosy.'];
     if (rec.age === 'child') return ['Mum says I can\'t splash in the puddles. I\'m going to anyway.'];
     return [pick(rng, ['Wet enough for you? My boots are soaked through.', 'Rain again. Good for the fields, I suppose.'])];
@@ -2875,7 +2875,7 @@ function family(npc, game) {
   if (kin === 'parent') lines.push(pick(rng, [`And you, ${you}: you'll always be my child, however big you get.`, `You know we're proud of you, ${you}. Don't let it go to your head.`]));
   if (kin === 'sibling') lines.push(rec.age === 'child' ? `You're my big ${pick(rng, ['sibling', 'hero'])}, ${you}!` : pick(rng, [`You and me, ${you}: we'll always be family, like it or not.`, `Mum still likes you best, ${you}.`]));
   const g = griefOf(rec);
-  if (g) lines.push(g.rel === 'family' ? `We lost ${g.first} ${g.cause ? `(${g.cause})` : ''}. The house is so quiet now.` : `My friend ${g.first} passed. I still can't believe it.`);
+  if (g) lines.push(g.rel === 'family' ? `We lost ${g.first} ${g.cause ? `(${g.cause})` : ''}. I keep laying a place for them.` : `My friend ${g.first} passed. I still can't believe it.`);
   if (rec.partner !== null && rec.partner !== undefined) {
     const pr = L.npcs[rec.partner];
     if (pr && alive(pr)) lines.push(pick(rng, [`My partner ${pr.name.first} is ${pr.job === 'retired' ? 'enjoying retirement' : 'the ' + jobTitle(pr, npc.settlement).toLowerCase()} here.`, `Have you met ${pr.name.first}? We share ${home ? (home.homeName || 'the house') : 'a house'}.`]));
@@ -2892,7 +2892,7 @@ function family(npc, game) {
   }
   const fr = (rec.friends || []).map((i) => L.npcs[i]).filter((r) => r && alive(r));
   if (fr.length) lines.push(`${fr[0].name.first} is my closest friend${fr.length > 1 ? `, and ${fr[1].name.first} too` : ''}.`);
-  if (!lines.length) lines.push(pick(rng, ['It\'s just me. I like the quiet.', 'No family to speak of. The town is my family.']));
+  if (!lines.length) lines.push(pick(rng, ['It\'s just me, and a cat who comes and goes.', 'No family to speak of. The town is my family.']));
   return lines;
 }
 

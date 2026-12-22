@@ -77,7 +77,7 @@ motif({
         if (th.vars.who === 'nobody') {
           const t = S.post(th, {
             role: 'home', kind: 'talk', title: `Find someone to take in ${c.name.first}`, sid: th.sid, giver: null,
-            pitch: `${c.name.first} sleeps in the stable now. Someone ought to take them in. Someone ought to ask.`,
+            pitch: `${c.name.first} sleeps in the stable now. The ostler gives them breakfast.`,
             reward: { coins: 0, rep: 15, renown: th.sid, renownPts: 4, renownWhy: `finding ${c.name.first} a home`, fame: 1 },
           });
           t.rumour = `${c.name.first}, orphaned, has nobody to take them in`;
@@ -135,7 +135,7 @@ motif({
       const t = S.tasksOf(th, 'home')[0];
       if (t) S.complete(t, R.pl(pid));
       takenIn(th, S, r, pid, rng);
-      return { lines: [pick(rng, ['...Yes. Yes, I will. I\'ve a room going spare, and I\'ve been lonely.', 'I knew their mother. Of course. Of course I will.', 'Hm. They\'d have to do their chores. ...Go on, then. Tell them to bring their things.'])] };
+      return { lines: [pick(rng, ['...Yes, I will. There\'s the back room. I\'ll have to move the onions.', 'I knew their mother. Of course I will. Have they had their dinner?', 'Hm. They\'d have to do their chores. ...Go on, then. Tell them to bring their things.'])] };
     }
     return { lines: [pick(rng, ['I\'ve mouths enough to feed. I\'m sorry.', 'I wish I could. I can\'t.', 'Not my business. Ask the temple.'])] };
   },
@@ -254,7 +254,7 @@ motif({
       S.complete(t, R.pl(pid));
       if (t.status === 'won') S.turnIn(t, pid);
     }
-    return { lines: ['You have? Oh, they\'ll weep. Thank you. Thank you!'] };
+    return { lines: ['You have? Oh, they\'ll weep. I\'ll have to hide it from my sister. Thank you!'] };
   },
 });
 
@@ -294,11 +294,11 @@ motif({
         S.note(th, `A letter came to ${townName(S, th.sid)}, addressed to ${th.vars.to}, who's been dead for years. It's ${what}: ${th.names.writer}, of ${T.settlement.name}.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'reply', kind: 'deliver', title: `Carry ${th.names.kin}'s reply to ${th.names.writer} in ${T.settlement.name}`, sid: th.sid, giver: th.cast.kin, target: th.cast.writer,
-          pitch: say(rng, ['Somebody has to tell them. I\'ve written it. I can\'t take it myself: it\'s two days on the road, and my knees.', 'They don\'t know. All these years, writing to a grave. Would you take my letter to them? Gently.'], {}),
+          pitch: say(rng, ['Somebody has to tell them. I\'ve written it. I can\'t take it myself: it\'s two days on the road, and my knees.', 'They don\'t know. That\'s a letter every spring for years. Would you take my letter to them? Gently.'], {}),
           reward: { coins: 12, rep: 15, fame: 1 },
         });
         t.offerLabel = 'You look like you\'ve had news.';
-        t.item = S.writeNote(th, 'letter', `To ${th.names.writer}`, [`I'm sorry to be the one to tell you: ${th.vars.to} died some years ago. Your letter came to me instead. ${pick(rng, ['They spoke of you, at the end. I didn\'t know who they meant until now.', 'Come and see where they\'re buried, if you like. You\'d be welcome at my table.', 'I don\'t know what was between you. But I\'d like to.'])} - ${th.names.kin}`]);
+        t.item = S.writeNote(th, 'letter', `To ${th.names.writer}`, [`I'm sorry to be the one to tell you: ${th.vars.to} died some years ago. Your letter came to me instead. ${pick(rng, ['They spoke of you, at the end. I didn\'t know who they meant until now.', 'Come and see where they\'re buried, if you like. You\'d be welcome at my table.', 'I found all your letters in a tin. I hope you don\'t mind that I read them.'])} - ${th.names.kin}`]);
         t.n = 1;
         th.vars.letter = t.item;
         if (th.vars.writer === 'debtor') {
@@ -333,7 +333,7 @@ motif({
         } else S.end(th, 'grief', `${th.names.writer} read the letter at the door, and closed the door, and didn't come out for three days.`);
         void by;
       },
-      thanks: () => ['From... oh. Oh. I didn\'t know. Thank you for bringing it. Thank you.'],
+      thanks: () => ['From... oh. So that\'s why the last three never got an answer. Thank you for bringing it.'],
     },
   },
 });
@@ -435,7 +435,7 @@ function reveal(th, S, L, heirs, rng, pid) {
   const names = heirs.map((r) => fullName(r));
   if (w === 'fair' || !heirs.length) {
     for (const r of heirs) r.coins = (r.coins || 0) + Math.floor(f / Math.max(1, heirs.length));
-    return S.end(th, 'fair', `${th.names.dead}'s will left ¤${f} shared fairly among ${names.join(', ') || 'the family'}. Nobody's happy, which is how you know it was fair.`, { news: [th.sid] });
+    return S.end(th, 'fair', `${th.names.dead}'s will left ¤${f} shared fairly among ${names.join(', ') || 'the family'}. Two of them have complained about the clock.`, { news: [th.sid] });
   }
   if (w === 'one') {
     const h = pick(rng, heirs);
@@ -527,7 +527,7 @@ motif({
         }
         if (th.vars.spark <= 0.15 || days > 14) {
           y.prodigy = null;
-          return S.end(th, 'faded', `${th.names.youth} doesn't talk about ${g.word} any more. ${pick(rng, [`${th.names.parent || 'Their family'} says it was a phase.`, 'Sometimes, late, you can hear them at it, alone.', 'They seem content. Maybe.'])}`);
+          return S.end(th, 'faded', `${th.names.youth} doesn't talk about ${g.word} any more. ${pick(rng, [`${th.names.parent || 'Their family'} says it was a phase.`, 'Sometimes, late, you can hear them at it, alone.', 'They whistle on the way to work now, a bit flat.'])}`);
         }
       },
       fade: 16,
@@ -545,7 +545,7 @@ motif({
       th.vars.encouraged = pid;
       th.vars.spark += 0.1;
       S.touch(th, pid);
-      return { lines: [pick(rng, ['You think so? Really? ...Then I won\'t.', 'Nobody\'s said that to me before. Not like they meant it.'])] };
+      return { lines: [pick(rng, ['You think so? ...Then I\'ll go and get my things back off the midden.', 'Nobody\'s said that to me before. I\'ll have to buy some brushes.'])] };
     }
     if (id === 'sgp_par') {
       th.vars.parentAsked = true;
@@ -554,7 +554,7 @@ motif({
         th.vars.stance = 'proud';
         th.vars.spark += 0.15;
         S.note(th, `${nameOf(S, R.pl(pid))} talked ${th.names.parent} round.`, { by: pid });
-        return { lines: ['...They do light up, don\'t they, when they\'re at it. All right. All right.'] };
+        return { lines: ['...They do light up, don\'t they, when they\'re at it. All right. But not at the table.'] };
       }
       return { lines: ['And who\'ll do their work here? You?'] };
     }
@@ -603,7 +603,7 @@ motif({
         S.note(th, `${th.names.walker} walks out of town every night, eyes open, and remembers nothing in the morning. ${th.names.kin} found them at ${th.vars.place} at dawn, with wet feet.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'follow', kind: 'meet', title: `Go to ${th.vars.place} by night and see what draws ${first(w)} there`, sid: th.sid, giver: th.cast.kin, at: th.vars.at, r: 4,
-          pitch: say(rng, ['Every night. Every night! I lock the door and they\'re gone by morning. I\'m frightened to follow. Would you?', 'The priest says it\'s nothing. The priest doesn\'t have to fetch them home at dawn. Go out there at night. See.'], {}),
+          pitch: say(rng, ['Every night! I lock the door and they\'re gone by morning. I\'m frightened to follow. Would you?', 'The priest says it\'s nothing. The priest doesn\'t have to fetch them home at dawn. Go out there at night. Take a coat.'], {}),
           reward: { coins: 12, from: th.cast.kin, rep: 12, fame: 0.5 },
         });
         t.offerLabel = 'You look worn out.';
@@ -647,7 +647,7 @@ motif({
           }
         }
         if (v === 'grief') return S.end(th, 'grief', `${nameOf(S, R.pl(pid))} followed ${th.names.walker} to ${th.vars.place}, and found them kneeling where ${pick(rng, ['their mother used to sit', 'they buried their dog as a child', 'a little grave nobody tends'])}, talking quietly. They're sleeping again, now someone knows.`);
-        if (v === 'wolf') return S.end(th, 'secret kept', `${nameOf(S, R.pl(pid))} followed ${th.names.walker} to ${th.vars.place}, and found them feeding a lame wolf from their own supper. "Don't tell," they said. "It's nearly healed."`, { hidden: true, by: pid });
+        if (v === 'wolf') return S.end(th, 'secret kept', `${nameOf(S, R.pl(pid))} followed ${th.names.walker} to ${th.vars.place}, and found them feeding a lame wolf from their own supper. They've called it Biscuit.`, { hidden: true, by: pid });
         return S.end(th, 'drinking', `${nameOf(S, R.pl(pid))} followed ${th.names.walker} to ${th.vars.place}: not sleepwalking at all, but a still, and a jug, and a great deal of singing.`, { news: [th.sid] });
       },
     },
@@ -721,7 +721,7 @@ motif({
     },
   },
   hello(th) {
-    return th.vars.truth === 'trickster' ? 'Morning! Lovely town. Lovely, trusting town.' : 'Do I look like someone you know? Everyone says I do.';
+    return th.vars.truth === 'trickster' ? 'Morning! Lovely town. Do you know, nobody\'s asked me for money all day?' : 'Do I look like someone you know? Everyone says I do.';
   },
   talk(th, a, npc, pid) {
     if (a.role !== 'double') return [];
@@ -735,7 +735,7 @@ motif({
     const rng = S.rng(th, 0xd0c);
     const L = layoutOf(S, th.sid);
     if (id === 'sgd3_who') {
-      return { lines: [th.vars.truth === 'twin' ? 'I was a foundling, left at a temple door. Raised in the south. I came looking for... I don\'t know what. And everyone calls me by someone else\'s name.' : th.vars.truth === 'trickster' ? 'Who am I? Who are any of us, really? (They smile a little too widely.)' : 'Just passing through! Is it the nose? It\'s always the nose.'] };
+      return { lines: [th.vars.truth === 'twin' ? 'I was a foundling, left at a temple door. Raised in the south. I came looking for... I don\'t know what. And everyone calls me by someone else\'s name.' : th.vars.truth === 'trickster' ? 'Who am I? I\'m on holiday. (They smile a little too widely.)' : 'Just passing through! I\'m told I\'ve got one of those noses.'] };
     }
     if (id === 'sgd3_meet') {
       th.vars.met = pid;

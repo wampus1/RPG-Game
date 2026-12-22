@@ -347,7 +347,7 @@ function say(th, S, act, rng, by = null) {
   } else {
     v.answer = 'silence';
     for (const p of v.p) reason(p, 'a', 'silence', 0.14, 'they didn\'t even answer');
-    S.note(th, `No answer has come from ${v.rulerName}. That's an answer too, people say.`, { news: [v.cap] });
+    S.note(th, `No answer has come from ${v.rulerName}. Whoever took the letter says it was read, and put under a paperweight.`, { news: [v.cap] });
   }
 }
 
@@ -381,7 +381,7 @@ function decide(th, S, rng) {
   if (share < 0.34) {
     calm(th, S, 0.5);
     S.note(th, `Noon came to ${L.settlement.name}, and ${a.name} stood on the square with a dozen others. They waited an hour.`);
-    return S.end(th, 'dispersed', `${a.name} went back to work the next day. Nobody spoke of it, much.`, { news: [v.cap] });
+    return S.end(th, 'dispersed', `${a.name} went back to work the next day. Somebody had left a pie on the step.`, { news: [v.cap] });
   }
   if (q.a > q.b * 1.8 && share >= 0.4) {
     S.note(th, q.over.length ? `At noon ${q.crowd} people stood on the square in ${L.settlement.name}. ${full(q.over[0])} of the watch took off their badge, and went and stood with them.` : `At noon ${q.crowd} people stood on the square in ${L.settlement.name}, and the watch looked at them, and went home.`);
@@ -709,7 +709,7 @@ function respond(th, npc, pid, id, arg, S) {
   const [, x, y] = String(arg).split(':');
   const r = npc.rec;
   if (!r) return null;
-  if (th.done || !['brewing', 'standoff'].includes(th.node)) return { lines: ['That\'s all over now.'] };
+  if (th.done || !['brewing', 'standoff'].includes(th.node)) return { lines: ['It\'s finished. I\'ve gone back to mending chairs.'] };
   const L = capOf(S, th);
   const [a, b] = [claimant(th, 'a'), claimant(th, 'b')];
   hearOf(S, th, pid);
@@ -722,13 +722,13 @@ function respond(th, npc, pid, id, arg, S) {
   if (id === 'sgs_tell' && +y === v.bought) {
     out(S, th, S.facts.get(+y), `${playerName(S.game, pid, S)} told everyone`, pid);
     S.touch(th, pid);
-    return { lines: ['Paid? They were *paid*? ...Say that again. Louder. Out there.'] };
+    return { lines: ['Paid? They were *paid*? ...Say that again. Come out on the step and say it louder.'] };
   }
   if (id.startsWith('sgs_')) return arcRespond(th, npc, pid, id, arg, S);
   switch (id) {
     case 'sgu_ask': {
-      const lines = [`It's ${v.about.text}. ${cap(v.about.ask)}: that's all anyone's asking.`, a.out ? `${a.name} was all for it, and now says go home. Make of that what you like.` : `${a.name} speaks for us. ${b.name} says wait. ${b.out ? '' : 'We\'ve waited.'}`.trim()];
-      if (th.node === 'standoff') lines.push(v.answer === 'grant' ? `And now ${v.rulerName} says yes. We'll see.` : v.answer === 'soldiers' ? 'And they\'ve sent soldiers. Soldiers!' : `We'll all be on the square at noon on day ${Math.floor(v.gather / DAY)}.`);
+      const lines = [`It's ${v.about.text}. ${cap(v.about.ask)}: that's what we want.`, a.out ? `${a.name} was all for it, and now says go home. Make of that what you like.` : `${a.name} speaks for us. ${b.name} says wait. ${b.out ? '' : 'We\'ve waited.'}`.trim()];
+      if (th.node === 'standoff') lines.push(v.answer === 'grant' ? `And now ${v.rulerName} says yes. We'll see.` : v.answer === 'soldiers' ? 'And they\'ve sent soldiers. They\'ve put them up at the inn, and we\'re paying for it.' : `We'll all be on the square at noon on day ${Math.floor(v.gather / DAY)}.`);
       Kn.c.a ||= 1;
       Kn.c.b ||= 1;
       const own = nature(r).bravery + (r.hungry || 0) * 0.2 + (L.econ.unrest || 0) * 0.15 - 0.3;
@@ -748,7 +748,7 @@ function respond(th, npc, pid, id, arg, S) {
       const n = count(th);
       const lines = c.k === 'a'
         ? [v.held ? 'They had me out of bed in my shirt. It hasn\'t changed my mind.' : `A week ago I was minding my own business. Then it was ${v.about.text}, and nobody else would say it.`, (n.by.a || 0) > (n.by.b || 0) ? 'They\'re with us. Most of them. It frightens me a little, if you want the truth.' : 'Everyone agrees with me, and nobody will stand next to me.']
-        : [nature(r).kindness > 0.55 ? 'They\'re not wrong. That\'s the worst of it. But I\'ve seen what the crown does to towns that try.' : 'What I\'m paid to. This will be settled, quietly or otherwise.', (n.by.b || 0) >= (n.by.a || 0) ? 'It\'ll blow over, if everybody keeps their head.' : 'I went to the square this morning, and nobody would meet my eye.'];
+        : [nature(r).kindness > 0.55 ? 'They\'re not wrong, to my mind. But I\'ve seen what the crown does to towns that try.' : 'What I\'m paid to. This will be settled, quietly or otherwise.', (n.by.b || 0) >= (n.by.a || 0) ? 'It\'ll blow over, if everybody keeps their head.' : 'I went to the square this morning, and nobody would meet my eye.'];
       const choices = [];
       if (!(v.pledged || {})[pid]) choices.push({ id: 'sgu_with', arg: `${T}:${c.k}`, label: 'I\'m with you.' });
       if ((v.asked || {})[`${pid}:soft${c.k}`] !== S.day) choices.push({ id: 'sgu_soft', arg: `${T}:${c.k}`, label: c.k === 'a' ? 'If they offer something, take it.' : 'Give them something. Before noon on that day.' });
@@ -798,7 +798,7 @@ function respond(th, npc, pid, id, arg, S) {
       const g = (v.guards || {})[r.idx];
       if (g === null) return { lines: ['I\'ll not lift a hand to them. I\'ve told the captain I\'ve a bad knee.'] };
       if (guardFor(S, th, r, 'a')) return { lines: ['Clear it? My mother will be on it. ...I\'ll be on it.'] };
-      return { lines: ['I\'d do as I\'m told. I wouldn\'t like it.'], choices: [{ id: 'sgu_spear', arg: T, label: 'Those are your neighbours. Don\'t.' }], back: 'I hope they don\'t ask you.' };
+      return { lines: ['I\'d do as I\'m told. I wouldn\'t like it.'], choices: [{ id: 'sgu_spear', arg: T, label: 'You buy your bread off half of them. Don\'t.' }], back: 'I hope they don\'t ask you.' };
     }
     case 'sgu_spear':
       if (!once(`g${r.idx}`)) return { lines: ['I heard you. Let me alone.'] };

@@ -47,10 +47,10 @@ export function chooseWay(cx, not = null) {
 // What a power wants, that a claimant could give their word on.
 export const WANTS = {
   tribute: { ask: 'lower tribute', gave: 'they gave us their word on the tribute', say: 'We send too much to the capital, and see too little of it.' },
-  grain: { ask: 'grain sent before winter', gave: 'they\'ve promised us grain', say: 'There are cupboards in this town with nothing in them. Whoever remembers that will have us.' },
+  grain: { ask: 'grain sent before winter', gave: 'they\'ve promised us grain', say: 'There are cupboards in this town with nothing in them. Whoever fills them will have us.' },
   guard: { ask: 'coin for a proper watch', gave: 'they\'ve promised to pay for our watch', say: 'We\'ve been raided, and nobody came. I want guards, not speeches.' },
   works: { ask: 'help with the town\'s works', gave: 'they\'ve promised to help us build', say: 'There\'s work here that wants doing, and we can\'t pay for all of it.' },
-  pay: { ask: 'better pay', gave: 'they\'ve promised us our pay', say: 'My people stand out in the rain for a pittance. Start there.' },
+  pay: { ask: 'better pay', gave: 'they\'ve promised us our pay', say: 'My people stand out in the rain for a pittance. They\'ve one pair of gloves between two.' },
   alms: { ask: 'more alms', gave: 'they\'ve promised to be good to the temple', say: 'The roof leaks on the faithful. I pray for a ruler who looks up.' },
   seat: { ask: 'a place at their right hand', gave: 'there\'s a place for me at their right hand', say: 'I\'ve served this court for years. I\'d like to go on doing so, from a little nearer the fire.' },
   tolls: { ask: 'an end to the tariffs', gave: 'they\'ve promised to lift the tolls', say: 'Every toll is a hand in my pocket. Take the hand out, and we\'re friends.' },
@@ -246,7 +246,7 @@ export const MOVES = {
         if (s.k === q.k) reason(p, c.k, 'wed', Math.min(0.7, s.margin + 0.15), `they and ${q.name.split(' ')[0]} are one house now`);
       }
       th.vars.wed = [c.k, q.k];
-      drop(S, th, q, 'wed', `${c.name} and ${q.name} are to be wed. Two claims have become one.`);
+      drop(S, th, q, 'wed', `${c.name} and ${q.name} are to be wed. They've ordered one big throne.`);
       return true;
     },
   },
@@ -364,7 +364,7 @@ export const MOVES = {
         r.coins = (r.coins || 0) + 80;
         const f = deed(cx, 'bought', `${c.name} paid ${q.name} ¤80 to let it drop.`, { w: 3, secret: true, wit: witness(cx, L, [r, cx.r]) });
         th.vars.bought = f.id;
-        drop(S, th, q, 'bought', `${q.name} says it's gone far enough, and that everyone should go home. Nobody knows what to make of it.`);
+        drop(S, th, q, 'bought', `${q.name} says it's gone far enough, and that everyone should go home. Half of them had only just got there.`);
         S.note(th, f.text, { hidden: true });
         return true;
       }

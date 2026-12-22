@@ -65,7 +65,7 @@ function makeshift(rec) {
 // What's said round a trading company's fire at night (see campLife).
 function campLines(n, c) {
   const to = c.to || 'the next town';
-  if (n.rec.role === 'guard') return ['Quiet out there. Too quiet.', 'I\'ll take first watch.', 'Keep the fire low. No sense calling anyone in.', 'Something moved by the trees. Just a fox, I think.'];
+  if (n.rec.role === 'guard') return ['I can\'t hear a single owl. There were three last night.', 'I\'ll take first watch.', 'Keep the fire low. You can see it from the road.', 'Something moved by the trees. Just a fox, I think.'];
   return [`Two more days to ${to}, if the weather holds.`, 'Pass the bread, would you?', 'The horses are restless tonight.', 'That axle won\'t last another hill.', `They'll pay well for cloth in ${to}.`, 'My feet are done for.', 'Bank the fire before you turn in.', 'Remember the inn at the last stop? Best stew in a month.'];
 }
 
@@ -3016,7 +3016,7 @@ export class NPC extends Entity {
       this.game.renderer.emit(t.x, t.y, t.z, { n: 5, color: ['#a86a3c', '#e8e0d0'], up: 20, speed: 25, life: 0.5, oy: -4 });
     } else {
       this.emoteShow('?', '#c8c8c8', 1.5);
-      if (this.distTo(this.game.player) < 12 && this.rng.chance(0.3)) this.say(this.rng.pick(['Empty. Again.', 'Nothing yet.']), 2);
+      if (this.distTo(this.game.player) < 12 && this.rng.chance(0.3)) this.say(this.rng.pick(['Nothing in it. I bought it full on market day, too.', 'Nothing yet.']), 2);
     }
   }
 
@@ -3231,7 +3231,7 @@ export class NPC extends Entity {
     // quarrel between you and the townsfolk is none of their business.
     if (this.adventurer) {
       if (witnessed && threat.kind === 'player') return;
-      if (this.state !== 'fight') this.say(this.rng.pick(threat.kind === 'player' ? ['Big mistake.', 'You want a fight? You\'ve got one.', 'Draw, then!'] : ['Leave this one to me!', 'Stand back, folks!', 'Come on, then!']), 2.5, '#ffb080');
+      if (this.state !== 'fight') this.say(this.rng.pick(threat.kind === 'player' ? ['Big mistake.', 'Right, put your hands up. I mean it.', 'Draw, then!'] : ['Leave this one to me!', 'Stand back, folks!', 'Come on, then!']), 2.5, '#ffb080');
       return this.engage(threat);
     }
     const close = victim && victim.rec && (this.rec.partner === victim.rec.idx || this.rec.children.includes(victim.rec.idx) || this.rec.parents.includes(victim.rec.idx) || (this.rec.friends || []).includes(victim.rec.idx));

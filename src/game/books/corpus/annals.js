@@ -69,7 +69,7 @@ export const FLOWS = {
 export const POOLS = {
   // ------------------------------------------------------------ preface
   'preface.purpose': [
-    'I have tried in these pages to set down the history of {histtown} from its founding to the year {year}, and to set it down truly.',
+    'I have tried in these pages to set down the history of {histtown} from its founding to the year {year}, with the dates as near as I can get them.',
     'This is the story of {histtown}: how it began, what it has suffered, and what it has made of itself.',
     'No one had written the whole history of {histtown} in one book before, and the old folk who remembered it were growing fewer every winter; so I began.',
     'A town keeps its history in odd places: in the temple rolls, in the names on the gravestones, in the stories old people tell when the fire is low. I have tried to gather it into one place.',
@@ -94,7 +94,7 @@ export const POOLS = {
     'I wrote this book because nobody else had.',
   ],
   'preface.purpose@lyrical': [
-    'Every town is a kind of song, sung over and over by everyone who has ever lived in it; this book is my attempt to write down the tune.',
+    'My mother used to tell me the history of {histtown} while she plucked hens, and I have never been able to think of the one without the other.',
     'Stand on the bridge at {histtown} at evening, when the smoke goes up from every chimney, and you will understand why I wanted to write this book.',
   ],
   'preface.sources': [
@@ -138,7 +138,7 @@ export const POOLS = {
   'preface.dedicate': [
     'I give this book to the people of {histtown}, who made its history and rarely had time to write it down.',
     'This book is for the children of {histtown}, so that they may know whose town it is, and what it cost.',
-    'To the memory of the dead of {histtown}, who are most of its people, and all of its past.',
+    'To my aunt, who read all of this before anyone else, and crossed out a good deal of it.',
   ],
 
   // ------------------------------------------------------------ the land
@@ -200,7 +200,7 @@ export const POOLS = {
     'It is written into the rolls in a careful hand, with no word of what the writer thought of it; perhaps the writer did not trust themselves to say.',
   ],
   'event.after.lore': [
-    'Life in {town} went on, as it must; but the thing was not forgotten.',
+    'Life in {town} went on, and by the autumn people were complaining about the price of bread again.',
     'It is still remembered every year, on the day itself, by those who keep such things.',
   ],
   'event.detail.good': [
@@ -210,20 +210,20 @@ export const POOLS = {
     'The old folk still speak of it as the best year {town} ever had, with the particular fondness people keep for good times that did not last.',
   ],
   'event.after.good': [
-    'The good fortune did not last for ever, as such things never do; but a great deal of what is finest in {town} was paid for out of it.',
+    'The good fortune lasted eleven years, by the rolls; and a great deal of what is finest in {town} was paid for out of it.',
     'Since then {town} has thought of itself as a lucky place, which is perhaps the most valuable thing a town can think.',
     'Much of what stands on the square today was built in those years.',
   ],
   'event.detail.bad': [
     'Families went hungry that winter, and more than one of them gave up and left {town} for good.',
-    'The worst of it fell, as the worst always does, on the poor; the {clergies} of {god} fed whom they could, and buried the rest.',
+    'It was the poor streets by the tannery that had it worst; the {clergies} of {god} fed whom they could, and buried the rest.',
     'It is remembered still as the black year, and the old folk lower their voices when they speak of it.',
     'Nobody living could remember a harder time, though the oldest of them insisted, with the satisfaction of the old, that worse was coming.',
   ],
   'event.after.bad': [
     'It took {town} a generation to recover, but recover it did.',
     'Afterwards the council made new rules, so that the like should not happen again; whether the rules were kept is another matter.',
-    'Those who lived through it were harder for it, or so they said, and they seldom spoke of it willingly.',
+    'Those who lived through it were harder for it, or so they said, and they kept a full cellar ever after.',
   ],
   'event.detail.oath': [
     'It was not done lightly: the elders argued through a whole winter before they agreed.',
@@ -428,10 +428,10 @@ export const POOLS = {
     'Sensible people laugh at it by daylight, and bar their shutters at night.',
   ],
   'legend.belief@scholar': [
-    'There is no evidence for any of it, which has never yet stopped a good story.',
+    'There is no evidence for any of it, and I have looked.',
   ],
   'legend.belief@storyteller': [
-    'I have been out there myself, once, at night. I did not stay long.',
+    'I have been out there myself, once, at night. I had left my hat behind, and I have not been back for it.',
   ],
   'legend.place': [
     'Some say it has something to do with {dungeon}, which lies {where}.',
@@ -472,12 +472,12 @@ export const POOLS = {
   'present.end': [
     'Here ends my history of {town}.',
     'What comes next is for another writer to set down.',
-    'The rest of the story is still being lived, and cannot yet be written.',
+    'I have left some blank leaves at the back, for whoever comes next.',
   ],
   'present.end@storyteller': [
     'And that, more or less, is {town}. Go and see it for yourself.',
   ],
   'present.end@lyrical': [
-    'The bells are ringing for the evening as I write this, as they have rung every evening for {age} years; I will let them have the last word.',
+    'The bells are ringing for the evening as I write this, as they have rung every evening for {age} years, and my supper is getting cold.',
   ],
 };

@@ -184,7 +184,7 @@ function sentry(n, wb, dt) {
     return strike(n, t, dt);
   }
   if (far(n, h.x, h.z) > 2) return void goTo(n, h.x, h.z, 1);
-  if (!n.moving && n.rng.chance(dt * 0.02)) n.say(n.rng.pick(wb.idle || ['Quiet out here.', 'Who\'s next on watch?', 'Cold tonight.']), 2.5);
+  if (!n.moving && n.rng.chance(dt * 0.02)) n.say(n.rng.pick(wb.idle || ['I should have brought a coat.', 'Who\'s next on watch?', 'Cold tonight.']), 2.5);
 }
 
 // ------------------------------------------------------------ those you talk to

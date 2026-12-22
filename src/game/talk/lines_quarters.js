@@ -32,7 +32,7 @@ R('q_on_play', 'open', { qOn: 'play', qFan: true }, [
   'A play tonight! I\'ll be the one weeping in the back row.',
 ]);
 R('q_on_service', 'open', { qOn: ['service', 'feast'], qFan: true, devout: true }, [
-  '{qShow} at {qAt}. You\'d be welcome, {name}. {.}Everyone is.',
+  '{qShow} at {qAt}. You\'d be welcome, {name}. {.}Wear something warm.',
   'I\'ll see you at {qPlace}? {qAt}. Bring nothing but yourself.',
 ]);
 R('q_on_auction', 'open', { qOn: 'auction', qFan: true }, [
@@ -45,7 +45,7 @@ R('q_on_expedition', 'open', { qOn: 'expedition', qFan: true }, [
 ]);
 R('q_on_any', 'open', { qOn: true, qCrowd: true, qFan: true }, [
   '{qShow} at {qPlace} today, {qAt}. Half the town will be there.',
-  'You\'re here for {qShow}, I suppose? {qAt}. Everyone is.',
+  'You\'re here for {qShow}, I suppose? {qAt}. You\'ll want to go early if you mean to sit.',
   'There\'s {qShow} at {qAt}, if you\'ve nothing better to do. {.}I haven\'t.',
 ]);
 R('q_now', 'open', { qOn: true, qNow: true, qCrowd: true, qFan: true, qThere: false }, [
@@ -61,7 +61,7 @@ R('q_there', 'open', { qNow: true, qThere: true }, [
 R('q_off_siege', 'open', { qOff: 'siege' }, [
   '{d:No {qOffShow} today.} Not with them camped outside the walls.',
   '{t:Who\'d sit in the stands with an army at the gate?} They\'ve called it off.',
-  '{d:They called off {qOffShow}.} {.}The temple\'s full, though. Funny, that.',
+  '{d:They called off {qOffShow}.} {.}The temple\'s packed instead. I had to stand.',
 ]);
 R('q_off_rain', 'open', { qOff: 'rain', qFan: true }, [
   '{d:They\'ve called off {qOffShow}.} This weather.',
@@ -71,10 +71,10 @@ R('q_off_rain', 'open', { qOff: 'rain', qFan: true }, [
 // ---- how the last went
 R('q_past_games', 'open', { qPast: 'games', qFan: true }, [
   'Were you at the games? {qRes}! {.}{w:I\'m still hoarse.}',
-  '{qRes}. {.}Nobody saw that coming. Well. I did. {.}I\'d have bet on it, if I\'d had the coin.',
+  '{qRes}. {.}I said so all week. {.}I didn\'t put any money on it, of course.',
 ]);
 R('q_past_races', 'open', { qPast: 'races', qFan: true }, [
-  '{qRes}. I had my money on the other one. {.}Of course I did.',
+  '{qRes}. I had my money on the other one. {.}I always have my money on the other one.',
   'Did you see the racing? {qRes}! {w:What a finish.}',
 ]);
 R('q_past_play_cheers', 'open', { qPast: 'play', qCheers: true, qFan: true }, [
@@ -83,36 +83,36 @@ R('q_past_play_cheers', 'open', { qPast: 'play', qCheers: true, qFan: true }, [
 ]);
 R('q_past_play_jeers', 'open', { qPast: 'play', qCheers: false, qFan: true }, [
   '"{qPastShow}"? {d:I want my evening back.}',
-  'Somebody threw a cabbage at the lead in "{qPastShow}". {.}It was me. {.}It was deserved.',
+  'Somebody threw a cabbage at the lead in "{qPastShow}". {.}It was me. {.}I\'d brought two.',
 ]);
 // ---- their work there
 R('q_job_gladiator', 'open', { qJob: 'gladiator' }, [
-  'The sand doesn\'t care who you were, {name}. Only who\'s standing at the end.',
+  'I was a cooper before this, {name}. The pay\'s better, and you get your dinner. Splinters are worse, though.',
   '{g:Come and watch me fight.} Or fight me yourself, if you\'ve the nerve.',
-  'Every scar\'s a crowd I sent home happy.',
+  'This scar was a trident. This one was a horse. This one I got shaving.',
 ]);
 R('q_job_gladiator_on', 'open', { qJob: 'gladiator', qOn: 'games' }, [
-  '{t:I fight today.} {.}Bet on me, or against me. Just come.',
+  '{t:I fight today.} {.}Bet on me, or against me. I get a cut of the gate either way.',
   'I\'m on the card at {qAt}. {.}If I don\'t see you after, {c:remember me kindly}.',
 ]);
 R('q_job_lanista', 'open', { qJob: 'lanista' }, [
-  'Fighters are like knives, {name}. Keep them sharp, keep them fed, and never trust one.',
+  'Do you know what fourteen fighters eat in a week, {name}? I do. I\'ve got the bill here.',
   'Looking for work? The school always needs someone who can take a hit.',
 ]);
 R('q_job_bookie', 'open', { qJob: 'bookie' }, [
-  'Odds on anything, {name}. {.}Anything at all.',
-  'The house always wins. {.}{c:I\'m the house.}',
+  'Odds on anything, {name}. {.}I\'ve a man here who\'s put two coins on the weather.',
+  'I lost my shirt to a priest last week. {.}{c:Don\'t bet with priests.}',
 ]);
 R('q_job_delver', 'open', { qJob: 'delver' }, [
-  '{d:Down again soon.} Every time a few less come back up.',
-  'You hear things down there. {.}{t:Breathing, sometimes. Not ours.}',
-  'Rope, lamp, nerve. {.}Lose any one of them and you don\'t come up.',
+  '{d:Down again soon.} I\'ve a sore knee and a new rope. I\'d like it the other way round.',
+  'You hear things down there. {.}{t:Last time something was breathing, and we\'d all stopped to listen.}',
+  'Take two lamps. {.}Everybody drops one.',
 ]);
 R('q_job_delver_on', 'open', { qJob: 'delver', qOn: 'expedition' }, [
   '{t:We go down at {qAt}.} {.}Say a word for us, would you?',
 ]);
 R('q_job_surgeon', 'open', { qJob: 'surgeon' }, [
-  'What the delve sends back up, I stitch. {.}When there\'s enough to stitch.',
+  'I stitch the delvers when they come up. {.}They never sit still, and they always want to keep the tooth.',
 ]);
 R('q_job_actor', 'open', { qJob: 'actor' }, [
   'Lines, lines, lines. {.}Don\'t ask me how the second act goes.',
@@ -122,30 +122,30 @@ R('q_job_actor_on', 'open', { qJob: 'actor', qOn: 'play' }, [
   '{t:"{qShow}" tonight.} {.}I\'ve been sick twice already. It\'s lucky, they say.',
 ]);
 R('q_job_musician', 'open', { qJob: 'musician' }, [
-  'Hum me something and I\'ll play it back to you. {.}Better.',
+  'Hum me something and I\'ll play it back to you. {.}I\'ll have to charge you if it\'s a long one.',
 ]);
 R('q_job_jockey', 'open', { qJob: 'jockey' }, [
   'Light as a feather, me. {.}Haven\'t had a proper supper in years.',
-  'Horses know if you\'re afraid. {.}So I\'m never afraid.',
+  'That grey tried to scrape me off on a post last week. {.}We won, though.',
 ]);
 R('q_job_groom', 'open', { qJob: 'groom' }, [
   'Mind the grey. {.}She bites. {.}She likes you, though, I can tell.',
 ]);
 R('q_job_vintner', 'open', { qJob: 'vintner' }, [
   'A good year, this. {.}I say that every year. {.}This year I mean it.',
-  'Wine\'s just patience in a barrel, {name}.',
+  'Don\'t lean on that barrel, {name}. It\'s got two years to go and it\'s touchy.',
 ]);
 R('q_job_beekeeper', 'open', { qJob: 'beekeeper' }, [
-  'Move slowly round the hives. {.}They don\'t mind you if you don\'t mind them.',
+  'Move slowly round the hives. {.}If one gets up your sleeve, don\'t clap.',
 ]);
 R('q_job_astronomer', 'open', { qJob: 'astronomer' }, [
-  'Up all night again. {.}The sky\'s not going to chart itself.',
+  'Up all night again. {.}It clouded over at two. I sat there anyway.',
 ]);
 R('q_job_monk', 'open', { qJob: ['monk', 'cleric'] }, [
   '{@slow}Peace on you, {name}. {.}Stay a while, if your road allows.',
 ]);
 R('q_job_attendant', 'open', { qJob: 'attendant' }, [
-  'The water\'s hot today. {.}Leave your troubles with your boots.',
+  'The water\'s hot today. {.}Boots there, clothes there, and mind the third step.',
 ]);
 R('q_job_gardener', 'open', { qJob: 'gardener' }, [
   'Mind the beds. {.}I\'ve been coaxing those roses since spring.',
@@ -154,13 +154,13 @@ R('q_job_founder', 'open', { qJob: ['founder', 'smith'] }, [
   'Hot work, {name}. {.}You get used to it. Or you don\'t, and you go and keep bees.',
 ]);
 R('q_job_sellsword', 'open', { qJob: 'sellsword' }, [
-  'Need a blade? {.}Coin first. Always coin first.',
+  'Need a blade? {.}I take half now. I\'ve been caught that way before.',
 ]);
 R('q_job_auctioneer', 'open', { qJob: 'auctioneer' }, [
   'Everything has a price, {name}. {.}My job\'s to find out how much higher it is than you think.',
 ]);
 R('q_job_antiquarian', 'open', { qJob: 'antiquarian' }, [
-  'Whoever built these walls knew things we\'ve forgotten. {.}I mean to find out what.',
+  'See that stone? No mortar in it, and you can\'t get a knife in the join. {.}I\'ve tried nine knives.',
 ]);
 R('q_job_showman', 'open', { qJob: ['showman', 'fortuneteller'] }, [
   '{w:Roll up, roll up!} {.}Oh, it\'s you. Roll up anyway.',
@@ -188,11 +188,11 @@ R('q_p_play', 'pair', { qPast: 'play', kid: false }, [
   'Did you see "{qPastShow}"? || I did. {.}I\'ve been humming the songs ever since.',
 ]);
 R('q_p_off', 'pair', { qOff: ['siege', 'rain'], kid: false }, [
-  'No {qOffShow} today, then. || {d:No. Nothing to do but stare at the walls.}',
+  'No {qOffShow} today, then. || {d:No. I\'ve washed my hair for nothing.}',
 ]);
 R('q_p_on', 'pair', { qOn: true, qNow: false, qCrowd: true, kid: false }, [
   'Going to {qShow}? || Wouldn\'t miss it. {qAt}, isn\'t it?',
-  'Are you going to {qPlace} later? || If the work lets me. It never does.',
+  'Are you going to {qPlace} later? || If I can get away. I\'ve forty of these to do first.',
 ]);
 
 export { RULES };

@@ -131,7 +131,7 @@ export function temperOf(rec) {
 }
 
 const ROGUE = ['Ha! Fat pickings, that one!', 'That\'s the life, captain!', 'Down she goes! Who\'s next?', 'Didn\'t care for her colours anyway.'];
-const QUALM = ['Captain... she never fired on us. I don\'t like this.', 'That was murder, not war. Once more and I\'m done with you.', 'I signed on to sail, not to drown honest folk.'];
+const QUALM = ['Captain... she never fired on us. I don\'t like this.', 'They\'d struck their flag, Captain. Once more and I\'m off this ship.', 'I signed on to sail, not to drown honest folk.'];
 const TURN = ['No more! I\'ll not serve a pirate!', 'Enough! Take her, lads, before she sinks us all!', 'Mutiny it is, then!'];
 
 // Her own hands: the rogues cheer; the honest grumble once, then mutiny.

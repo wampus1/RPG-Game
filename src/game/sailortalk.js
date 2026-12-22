@@ -177,7 +177,7 @@ export function sailorRespond(c, game, id, arg) {
       const lines = [`There's ${crew.length} of us aboard${T ? `; she wants ${T.crew} to sail her right` : ''}. ${crew.length < (T ? T.crew : 3) ? 'We\'re short-handed, captain: sign more on with Sailor\'s Articles.' : 'Enough hands for her.'}`];
       if (hurt) lines.push(`${hurt} of us ${hurt > 1 ? 'are' : 'is'} carrying wounds. A few days ashore would mend them.`);
       if (share !== null) lines.push(share <= 0 ? `And the lads are asking about shares, captain. They've had none${grumble >= 2 ? ', and they\'re talking about it below' : ''}.` : share >= 0.5 ? 'Half of every prize to the crew: they\'d follow you into a storm wall, captain.' : `A ${share >= 0.25 ? 'quarter' : 'tenth'} of every prize to the crew: fair enough, they say.`);
-      else lines.push(pick(rng, ['Spirits are good. Food could be better.', 'They\'re content, captain. Mostly.', 'The cook\'s biscuits have weevils again, but nobody\'s mutinied over it yet.']));
+      else lines.push(pick(rng, ['Spirits are good. Food could be better.', 'They\'re content, captain. The cook\'s sulking.', 'The cook\'s biscuits have weevils again, but nobody\'s mutinied over it yet.']));
       return { lines };
     }
     // ---------------------------------------------------------- the brethren
@@ -233,10 +233,10 @@ export function sailorRespond(c, game, id, arg) {
       if (c.role === 'merchant') lines.push(`${c.name}, merchant${home ? ` of ${home}` : ''}. I buy where it's cheap and sell where it's dear, and the sea's the quickest road between.`);
       else if (c.role === 'passenger') lines.push(`${c.name}. I've a cousin over the water who says there's land going cheap. We'll see.`);
       else lines.push(`${c.name}, ${roleName(c).toLowerCase()}${S ? ` of ${name}` : ''}${home ? `, out of ${home}` : ''}. ${b.years ? `${b.years} years at sea; I started ${b.begin}.` : 'This is my first voyage.'}`);
-      if (c.role === 'captain') lines.push(pick(rng, ['I had my first command at twenty-six. Ran her aground the first week. Never again.', 'I\'ve sailed every sea there is, bar the one beyond the storm wall. Nobody comes back from that.', 'A captain answers for every soul aboard. It sits heavy, some nights.']));
-      else if (c.role === 'gunner') lines.push('Deaf in one ear, these ten years. It\'s the price of the trade.');
-      else if (c.role === 'marine') lines.push('I fight. The sailors sail. That\'s the way of it.');
-      else if (c.role === 'pirate' || c.role === 'pirate_archer') lines.push(pick(rng, ['I was honest once. It paid badly.', 'The Articles give me a share like any other man. No king ever did.', 'There\'s a price on my head in three realms. I\'m quite proud of it.']));
+      if (c.role === 'captain') lines.push(pick(rng, ['I had my first command at twenty-six. Ran her aground the first week. On a sandbank with a tavern on it, luckily.', 'I\'ve sailed every sea there is, bar the one beyond the storm wall. Nobody comes back from that.', 'A captain answers for every soul aboard. I know all their mothers\' names.']));
+      else if (c.role === 'gunner') lines.push('Deaf in one ear, these ten years. You\'ll have to come round this side.');
+      else if (c.role === 'marine') lines.push('I fight. The sailors sail. We don\'t get in each other\'s way.');
+      else if (c.role === 'pirate' || c.role === 'pirate_archer') lines.push(pick(rng, ['I was honest once. It paid badly.', 'The Articles give me a share like any other man. Last share was four coins and a parrot.', 'There\'s a price on my head in three realms. I\'m quite proud of it.']));
       if (c.role !== 'merchant' && c.role !== 'passenger') lines.push(b.charm);
       return { lines };
     }
@@ -266,7 +266,7 @@ export function sailorRespond(c, game, id, arg) {
       const strength = W.k > 1.4 ? 'a gale' : W.k > 1.1 ? 'a stiff breeze' : W.k > 0.8 ? 'a good sailing breeze' : W.k > 0.5 ? 'light airs' : 'barely a breath';
       const w = game.weather;
       const sky = w && w.storm ? 'and a storm on top of it: double-reef the sails and pray' : w && w.kind === 'rain' ? 'and rain coming on' : w && w.kind === 'fog' ? 'and fog: keep a sharp lookout for rocks' : 'and the sky clear enough';
-      return { lines: [`${cap(strength)} from the ${from}, ${sky}.`, pick(rng, ['Sail with it on your quarter and she\'ll fly. Head into it and you\'ll go nowhere.', 'Square sails want it behind them; a fore-and-aft rig can claw up into it. Trim your sheets to it (the wheel at the helm) and she\'ll thank you.', 'Red sky at night, sailor\'s delight. Red sky in the morning, sailor\'s warning. Never fails. Mostly.'])] };
+      return { lines: [`${cap(strength)} from the ${from}, ${sky}.`, pick(rng, ['Sail with it on your quarter and she\'ll fly. Head into it and you\'ll go nowhere.', 'Square sails want it behind them; a fore-and-aft rig can claw up into it. Trim your sheets to it (the wheel at the helm) and she\'ll thank you.', 'Red sky at night, sailor\'s delight. Red sky in the morning, sailor\'s warning. It\'s been right twice since I\'ve been aboard.'])] };
     }
     case 'sl_news': {
       const lines = [];
@@ -301,11 +301,11 @@ export function sailorRespond(c, game, id, arg) {
       const n = (c.loreN = (c.loreN || 0) + 1);
       const TIPS = {
         captain: ['Weigh anchor before you set sail: from the wheel, R gives the order, and the hands at the capstan bring it up.', 'Never fight a bigger ship broadside to broadside. Rake her: cross her bow or stern and fire down her length.', 'A ship in a bottle\'s a ship you own: a shipwright sells them, and the sea gives her back where you uncork her.', 'Sailor\'s Articles from a shipwright sign hands on. No hands, no ship: one soul can\'t work her.'],
-        mate: ['Holes in her? A plank in your hand and a click on the hole mends it, inside or out.', 'Keep a hand at the pump in heavy weather. Water below makes her slow, then makes her sink.', 'A careful captain keeps spare planks aboard. A careless one swims.'],
+        mate: ['Holes in her? A plank in your hand and a click on the hole mends it, inside or out.', 'Keep a hand at the pump in heavy weather. Water below makes her slow, then makes her sink.', 'Keep spare planks aboard. You can\'t buy one halfway across.'],
         gunner: ['At a gun, the mouse wheel sets her elevation. Higher for further, but she\'ll drop short in a heavy swell.', 'Wait till she bears. A gun fired too early\'s a gun wasted, and a ball you\'ll want later.', 'Shot\'s sold by the blacksmith in any haven. Never sail short of it.'],
         marine: ['When they board, hold the rail. One man at the rail is worth three in the waist.', 'Never let them get a grapnel fast. Cut it, or you\'ll be fighting on your own deck.'],
         sailor: ['Square sails pull best with the wind behind; fore-and-aft sails can sail close into it.', 'Tie off a line with a round turn and two half hitches. Never a granny knot: they slip.', 'On the wheel, little and often. She turns slow and keeps turning after you stop.', 'Look at the horizon if you feel sick. Never at the deck.'],
-        merchant: ['Buy salt where it\'s made and sell it where it isn\'t. That\'s all of trade, really.', 'Pirates rarely take a ship that pays them off. A realm that pays tribute to the brethren sails safe.'],
+        merchant: ['Buy salt where it\'s made and sell it where it isn\'t. I bought my house that way.', 'Pirates rarely take a ship that pays them off. A realm that pays tribute to the brethren sails safe.'],
         passenger: ['I\'ve learned one thing: don\'t eat the biscuits.'],
       };
       const tips = TIPS[c.role] || TIPS.sailor;
@@ -317,9 +317,9 @@ export function sailorRespond(c, game, id, arg) {
         ['There\'s a light beyond the storm wall, some nights. Blue, and very steady. Old sailors say the Kavorent left it burning.', 'Nobody I know has ever gone to look.'],
         ['I saw a serpent once, off the outer isles. Long as three ships and grey as a stone.', 'The captain said it was a log. A log with eyes, then.'],
         ['My old captain buried his gold on a beach and drew a map of it, and was hanged before he could go back.', 'The map\'s out there still, they say. Every haven has someone selling one.'],
-        ['There\'s a haven the brethren keep, somewhere, where the realms\' ships never go. Shacks on stilts, and a gallows on the beach for turncoats.', 'Go there and you\'ll find what you\'re looking for. Or it\'ll find you.'],
+        ['There\'s a haven the brethren keep, somewhere, where the realms\' ships never go. Shacks on stilts, and a gallows on the beach for turncoats.', 'My uncle went there. He came back with one shoe and wouldn\'t discuss it.'],
         ['We were becalmed nine days once. On the eighth the cook started looking at the ship\'s boy funny.', 'Wind came up on the ninth. Lucky for the boy.'],
-        ['A drowned sailor rings the ship\'s bell at midnight, the night before a storm.', 'Heard it myself, twice. Both times, a storm.'],
+        ['A drowned sailor rings the ship\'s bell at midnight, the night before a storm.', 'Heard it myself, twice, and we had a storm both times.'],
       ];
       const y = YARNS[rngOf(c, (c.yarnN = (c.yarnN || 0) + 1)).int(0, YARNS.length - 1)];
       return { lines: y };

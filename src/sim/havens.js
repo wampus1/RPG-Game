@@ -307,7 +307,7 @@ export class Havens {
     const q = cand.find((c) => rng.chance(c.p));
     if (!q) {
       const lines = s.coast || isHaven(s)
-        ? [`Pirates? There's always talk. Black sails seen off the point, a fishing smack gone missing. Where they go after, nobody knows.`, `They say the brethren have a place of their own somewhere, far off on a lonely shore. If anyone here knows where, they're not saying.`, `Keep your purse close and your eyes on the horizon. That's all I know of pirates.`]
+        ? [`Pirates? There's always talk. Black sails seen off the point, a fishing smack gone missing. They never come in here to drink, or I'd have a few names for you.`, `They say the brethren have a place of their own somewhere, far off on a lonely shore. If anyone here knows where, they're not saying.`, `Keep your purse close and your eyes on the horizon. I sell rope, I don't ask who to.`]
         : [`Pirates? We're a long way from the sea here, friend.`, `Ask down at the coast. Fisherfolk hear things.`];
       return { line: rng.pick(lines) };
     }
@@ -320,7 +320,7 @@ export class Havens {
       : h.told && h.told[s.id]
         ? [`Everyone knows now: ${h.name}, ${where}, a nest of ${G.name}. One of ours came home from their stockade and told it.`]
         : {
-          fisher: [`I'll tell you, but you didn't hear it from me. Out ${where}, past where any sane boat goes, there's a cove the black ships run into: ${h.name}, the brethren call it. Shacks on the shore, and a gallows.`, `My cousin's boat was taken off the point, and they were held a while at a place called ${h.name}, ${where}. Came back thinner, and with stories.`],
+          fisher: [`I'll tell you, but you didn't hear it from me. Out ${where}, past where any sane boat goes, there's a cove the black ships run into: ${h.name}, the brethren call it. Shacks on the shore, and a gallows.`, `My cousin's boat was taken off the point, and they were held a while at a place called ${h.name}, ${where}. Came back thinner, and swearing in two languages.`],
           innkeeper: [`Sailors drink, and sailors talk. There's a haven of ${G.name} ${where}: ${h.name}. Don't go looking for it.`],
           barkeep: [`A one-eyed fellow paid in foreign coin last month, and when he'd had a few he wouldn't stop about ${h.name}, ${where}. A pirates' den, by the sound of it.`],
           guard: [`The watch knows more than it lets on. ${G.name} keep a haven ${where}, ${h.name}. The realm would give a good deal to know exactly where.`],
@@ -357,7 +357,7 @@ export class Havens {
     const s = this.settlement(h);
     const show = () => {
       if (h.razed) {
-        this.game.ui.msg(`You come upon what's left of ${h.name}: a pirates' haven, burned out by the ${h.razed.byName || 'realm'}. The gulls have it now.`, '#c8b8a0');
+        this.game.ui.msg(`You come upon what's left of ${h.name}: a pirates' haven, burned out by the ${h.razed.byName || 'realm'}. There's gulls nesting in the gallows.`, '#c8b8a0');
         return;
       }
       this.game.ui.msg(`You come upon ${h.name}, a haven of ${G.name}: shacks of salvage on the shore, black sails off it. (Marked on your map.)`, '#ff9070');
@@ -647,7 +647,7 @@ export class Havens {
         G.realms[C.id].stance = 'prey';
       }
       B.note(h.guild, `${h.name} is burned: the ${rn}'s marines came ashore and fired every shack. ${killed} of the brethren killed, ${taken} taken in chains${fled.length ? `, ${fled.length} fled${other ? ` to ${other.name}` : ' into the hills'}` : ''}.`, day);
-      B.tellMembers(h.guild, `${h.name} has been burned out by the ${rn}. It's gone, for good.`, '#ff7060');
+      B.tellMembers(h.guild, `${h.name} has been burned out by the ${rn}. There's nothing standing but the chimney.`, '#ff7060');
     }
     if (C) this.sim.realms.proclaim(C, day, `Our marines have burned out the pirates' haven at ${h.name}: ${killed} of them killed and ${taken} brought back in chains to hang.`);
     for (const p of this.game.everyone ? this.game.everyone() : [this.game.player]) {

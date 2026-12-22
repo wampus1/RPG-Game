@@ -429,13 +429,13 @@ export const FAR_TYPE_LORE = {
     name: (who) => `the Cathedral of ${who}`,
     text: (y, who, where, tn) => `In ${y}, the old workings ${where} were closed: dug so deep in the service of ${who} that they'd become a church, and the brine came up through the floor of it. ${tn ? `The salt of ${tn}` : 'The salt'} has tasted of tears ever since.`,
     short: (who, where) => `The old salt workings ${where}, dug so deep for ${who} they became a church.`,
-    rumour: (d, where) => [`${cap(d.name)}, ${where}. The salt there sings when the brine rises. Nobody goes down when it's singing.`, `The miners who never came up from ${d.name} are still down there, white as the walls. ${d.origin.short}`],
+    rumour: (d, where) => [`${cap(d.name)}, ${where}. The salt there sings when the brine rises. The dogs join in.`, `The miners who never came up from ${d.name} are still down there, white as the walls. ${d.origin.short}`],
   },
   warren: {
     who: ['the First Digger', 'the Old Mole', 'the Root-King', 'the Deep Sleeper', 'the Lantern Mother'],
     name: (who) => `the Warren of ${who}`,
-    text: (y, who, where, tn) => `In ${y}, ${tn ? `the folk of ${tn}` : 'the Hollowfolk'} dug into a burrow ${where} older than any of theirs, dug by ${who}, and stopped it up again in a hurry.`,
-    short: (who, where) => `There's a burrow ${where} older than any of ours, dug by ${who}.`,
+    text: (y, who, where, tn) => `In ${y}, ${tn ? `the folk of ${tn}` : 'the Hollowfolk'} dug into a burrow ${where} that wasn't on any of their maps, dug by ${who}, and stopped it up again in a hurry.`,
+    short: (who, where) => `There's a burrow ${where} that isn't one of ours. My grandad says it was dug by ${who}.`,
     rumour: (d, where) => [`${cap(d.name)}, ${where}. Round tunnels, perfectly round, going down further than anyone's dared follow.`, `Something's still digging under ${where}. You can feel it in your feet. ${d.origin.short}`],
   },
   mound: {
@@ -443,7 +443,7 @@ export const FAR_TYPE_LORE = {
     name: (who) => `the Hill of ${who}`,
     text: (y, who, where, tn) => `In ${y}, a piper of ${tn || 'the isle'} followed music into the hill ${where}, the court of ${who}. He came out the next morning, he said; but it was a hundred years later, and nobody knew him.`,
     short: (who, where) => `The hill ${where} is the court of ${who}. Go in, and you may not come out in the same year.`,
-    rumour: (d, where) => [`${cap(d.name)}, ${where}. Walk round it three times widdershins and the door appears. Don't.`, `Leave milk out for the hill ${where} and it'll leave you be. ${d.origin.short}`],
+    rumour: (d, where) => [`${cap(d.name)}, ${where}. Walk round it three times widdershins and the door appears. I did it for a bet, and I ran all the way home.`, `Leave milk out for the hill ${where} and it'll leave you be. ${d.origin.short}`],
   },
   broch: {
     who: ['the Beacon-Keeper Erling', 'the Storm Giant', 'the Wreckers', 'Old Finnman', 'the Selkie Mother'],

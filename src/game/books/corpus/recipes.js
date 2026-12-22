@@ -82,7 +82,7 @@ export const RECIPES = {
   crab_boil: {
     serves: 'a whole village after a good catch',
     steps: ['Fill the pot with water, put in the salt, and bring it to a rolling boil.', 'Lay the kelp in the bottom.', 'Put in the crab meat and boil it until it turns white through.', 'Tip it all out on the table and let everyone help themselves.'],
-    tip: 'Throw away any crab that smells of anything but the sea. The sea keeps some secrets for a reason.',
+    tip: 'Throw away any crab that smells of anything but the sea. I did not, once, and was in bed for a week.',
   },
   kelp_cakes: {
     serves: 'six',

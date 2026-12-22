@@ -482,7 +482,7 @@ export const WORM_BOSSES = {
     artSt: (e, st) => {
       if (e.jawT > 0) st.wind = 1;
     },
-    phaseLines: ['', '', 'It shudders, and the earth with it.', 'It has learned you. It is learning still.', 'The Gullet opens wider.', 'IT. IS. HUNGRY.'],
+    phaseLines: ['', '', 'It shudders, and the earth with it.', 'It has learned how you fight, and it won\'t fall for that again.', 'The Gullet opens wider.', 'IT. IS. HUNGRY.'],
     riseLine: '*the whole of the earth heaves, and it comes up again out of it*',
     tick: (c, dt) => {
       evoTick(c, dt);

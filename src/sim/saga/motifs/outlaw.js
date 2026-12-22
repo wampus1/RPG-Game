@@ -185,7 +185,7 @@ function lost(th, S) {
     return true;
   }
   if (civ && !civ.merged && s.civ === civ && !s.deserted && capOf(S, th)) return false;
-  S.end(th, 'cut_short', `${s.name} answers to somebody else now, and nobody's sure any more whose law it was.`);
+  S.end(th, 'cut_short', `${s.name} answers to somebody else now, and the watch have had to be told twice who pays them.`);
   return true;
 }
 
@@ -378,7 +378,7 @@ function hanged(th, S, m, how) {
   if (r) grudge(S, H, r, { ...lb.ref, name: lb.name }, 'hanged');
   const loved = count(th).by.a > count(th).total * 0.4;
   if (loved) L.econ.unrest = Math.min(3, (L.econ.unrest || 0) + 0.5);
-  S.end(th, how, `They hanged ${a.name} in ${L.settlement.name} at first light, to have it over before people were up. ${loved ? 'People were up. Nobody said anything. It was very loud.' : 'There was some cheering, and then it was market day.'}`, { news: [v.cap, ...v.p.filter((p) => p.k === 'town').map((p) => p.sid)] });
+  S.end(th, how, `They hanged ${a.name} in ${L.settlement.name} at first light, to have it over before people were up. ${loved ? 'People stood in their doorways in their nightshirts and watched them go through.' : 'There was some cheering, and then it was market day.'}`, { news: [v.cap, ...v.p.filter((p) => p.k === 'town').map((p) => p.sid)] });
   S.sim.bandits.wipedOut(b, S.day, how === 'outlaw_sold' ? 'one of their own' : `the watch of ${L.settlement.name}`, { t: 'town', sid: v.cap });
 }
 
@@ -556,7 +556,7 @@ motif({
           S.sim.realms.realm(civ).share = Math.max(S.sim.realms.realm(civ).share, 0.13);
           return void S.end(th, 'outlaw_king', `${a.name} has a tax on carts now, and a guard to collect it. Someone asked what the difference was. They're thinking of asking again, from the hills.`, { news: [v.cap] });
         }
-        S.end(th, 'outlaw_king', `${a.name} rules in ${s.name}, and can't be got to sit with their back to a door. There's bread on the steps of the hall, every morning, and nobody's asked to say who left it.`, { news: [v.cap] });
+        S.end(th, 'outlaw_king', `${a.name} rules in ${s.name}, and can't be got to sit with their back to a door. There's bread on the steps of the hall, every morning, and the baker says it's nothing to do with the bakery.`, { news: [v.cap] });
       },
     },
   },
@@ -679,7 +679,7 @@ function respond(th, npc, pid, id, arg, S) {
   const [, x] = String(arg).split(':');
   const r = npc.rec;
   if (!r) return null;
-  if (th.done || !['brewing', 'standoff'].includes(th.node)) return { lines: ['That\'s all over now.'] };
+  if (th.done || !['brewing', 'standoff'].includes(th.node)) return { lines: ['You\'re a bit late, that\'s done with.'] };
   const L = capOf(S, th);
   const band = bandOf(S, th);
   const [a, b] = [claimant(th, 'a'), claimant(th, 'b')];
@@ -698,7 +698,7 @@ function respond(th, npc, pid, id, arg, S) {
       Kn.c.b ||= 1;
       const here = v.p.find((p) => (p.k === 'farm' || p.k === 'town') && p.sid === L0sid(npc));
       const s = here && stance(th, here);
-      const lines = [`${a.name}: ${a.claim}.`, s && s.k === 'a' ? 'I wouldn\'t know anything about it. Nobody here would. You might remember that, if anyone asks.' : s && s.k === 'b' ? 'A thief\'s a thief. I bar my door now. I never used to.' : 'I\'ve heard they gave a man his own purse back. I\'ve heard they cut off his thumbs. I expect it was a different man.'];
+      const lines = [`${a.name}: ${a.claim}.`, s && s.k === 'a' ? 'I wouldn\'t know anything about it. Nobody here would. You might remember that, if anyone asks.' : s && s.k === 'b' ? 'A thief\'s a thief. They had my good kettle.' : 'I\'ve heard they gave a man his own purse back. I\'ve heard they cut off his thumbs. I expect it was a different man.'];
       if (v.pardon) lines.push('There\'s a pardon out for them, if they\'ll come in. I wonder would you, if you were them.');
       if (th.node === 'standoff') lines.push(`The soldiers go up at noon on day ${Math.floor(v.gather / DAY)}.`);
       return { lines, choices: [...[a, b].map((c) => ({ id: 'sgo_who', arg: `${T}:${c.k}`, label: `What's ${firstName(c)} like?` })), ...(v.friend !== undefined && !(v.found || {})[pid] ? [{ id: 'sgo_find', arg: T, label: 'If someone wanted to get word to them...?' }] : [])], back: 'I never asked.' };
@@ -714,7 +714,7 @@ function respond(th, npc, pid, id, arg, S) {
       S.touch(th, pid);
       if (r.idx !== v.friend && !persuade(S, npc, S.rng(th, r.idx + S.day), 0.45 + (nature(r).sociability - 0.5) * 0.3, 0.05)) return { lines: ['Someone would be a fool, then. Good day.'] };
       (v.found ||= {})[pid] = 1;
-      return { lines: r.idx === v.friend ? ['...Keep your voice down. You\'d want to talk to me.'] : [`...${v.friendName} bakes a great deal of bread, for one person. That's all I'll say. It's all I've said.`] };
+      return { lines: r.idx === v.friend ? ['...Keep your voice down. You\'d want to talk to me.'] : [`...${v.friendName} bakes a great deal of bread, for one person. Don't say I told you.`] };
     }
     case 'sgo_friend': {
       v.p.forEach((p, i) => p.k === 'crew' && learn(S, th, pid, i));
@@ -800,7 +800,7 @@ function respond(th, npc, pid, id, arg, S) {
       for (const p of v.p) if (p.k === 'crew') reason(p, 'b', 'found', 0.2, 'they know where we sleep');
       S.give(pid, 'coin', 25);
       S.note(th, `The watch in ${townName(S, v.cap)} knows where ${a.name} sleeps now. Somebody told them.`, { by: pid });
-      return { lines: ['Show me. ...By the stream. I walked past that. I walked *past* that.', 'Here. It isn\'t much. I\'d take it, and not talk about it.'] };
+      return { lines: ['Show me. ...By the stream. I walked past that! I stopped there and ate my lunch!', 'Here. It isn\'t much. I\'d take it, and not talk about it.'] };
     case 'sgo_name': {
       v.named = pid;
       S.touch(th, pid);
@@ -818,7 +818,7 @@ function respond(th, npc, pid, id, arg, S) {
       const f = v.facts.map((q) => S.facts.get(q)).find((q) => q && saw(S, q.id, r.idx, L0sid(npc), pid));
       if (!f) return { lines: ['Me? No.'] };
       if (!once(`w${r.idx}`)) return { lines: ['I said it was nothing.'] };
-      if (!persuade(S, npc, S.rng(th, r.idx + S.day), 0.5, 0.1)) return { lines: ['I mind my own business. It\'s a good business. I\'d like to keep it.'] };
+      if (!persuade(S, npc, S.rng(th, r.idx + S.day), 0.5, 0.1)) return { lines: ['I mind my own business. I sell buttons.'] };
       S.facts.tellPid(f, pid);
       S.touch(th, pid);
       return { lines: ['You didn\'t get this from me.', f.text] };

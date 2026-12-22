@@ -60,7 +60,7 @@ motif({
         th.vars.due = S.day + rng.int(3, 6);
         S.note(th, say(rng, [
           '{a} hasn\'t forgotten what happened. They cross the street now when they see {b} coming.',
-          '{a} has been seen standing outside {b}\'s at night. Not doing anything. Just standing.',
+          '{a} has been seen standing outside {b}\'s at night. They bring a stool.',
           'Somebody mentioned {b} at supper, and {a} put their knife down and went out.',
         ], { a: th.names.who, b: th.names.on }), { news: [th.sid] });
         const L = layoutOf(S, th.sid);
@@ -114,7 +114,7 @@ motif({
           b.coins = (b.coins || 0) - cost;
           mood(b, -0.3);
           S.emit('robbery', { sid: th.sid });
-          return S.end(th, 'evened', `Somebody broke into ${th.names.on}'s in the night and smashed what they could reach. Nobody saw who. Everybody knows who.`, { news: [th.sid] });
+          return S.end(th, 'evened', `Somebody broke into ${th.names.on}'s in the night and smashed what they could reach. A hammer was left behind with initials on it.`, { news: [th.sid] });
         }
         // (Told in the square: the town takes sides, by who they like.)
         const town = adults(L).filter((q) => q !== a && q !== b);
@@ -122,7 +122,7 @@ motif({
         if (v > 0) {
           for (const q of town.slice(0, 12)) warm(q, `n:${b.idx}`, -0.12);
           mood(b, -0.3);
-          return S.end(th, 'heard', `${th.names.who} stood on the well and told the whole square what ${th.names.on} had done. Nobody spoke for a while. Then nobody spoke to ${first(b)}.`, { news: [th.sid] });
+          return S.end(th, 'heard', `${th.names.who} stood on the well and told the whole square what ${th.names.on} had done. Then somebody's baby started crying, and people went home. They've been crossing the road from ${first(b)}.`, { news: [th.sid] });
         }
         mood(a, -0.3);
         S.end(th, 'unheard', `${th.names.who} stood on the well and told the whole square what ${th.names.on} had done. People looked at their shoes, and went back to work.`, { news: [th.sid] });
@@ -164,9 +164,9 @@ motif({
         th.vars.helpedBy = pid;
         const t = S.tasksOf(th, 'calm')[0];
         if (t && t.status === 'open') S.complete(t, R.pl(pid), `${playerName(S.game, pid, S)} sat with ${th.names.who} a long while.`);
-        return { lines: [`${cap(asI(th.vars.what || 'they were wronged'))}. That's what I keep saying to myself. Over and over.`, 'No. No, they\'re not worth it. ...Say it again tomorrow, if you\'re passing.'] };
+        return { lines: [`${cap(asI(th.vars.what || 'they were wronged'))}. I say it to the horse. I say it to the soup.`, 'No, they\'re not worth it. ...Tell me again tomorrow, if you\'re passing.'] };
       }
-      return { lines: ['You weren\'t there. It\'s easy to be wise about it when you weren\'t there.'] };
+      return { lines: ['You weren\'t there. You didn\'t have to clean up after.'] };
     }
     if (id === 'sg6_back') {
       if (!way) {
@@ -182,7 +182,7 @@ motif({
       if (way === 'tell') th.vars.backed = pid;
       repWith(S, L, a, 8);
       S.note(th, `${playerName(S.game, pid, S)} told ${th.names.who} ${{ tell: 'to say it out loud, in front of everyone', face: 'to say it to their face', night: 'to go at night' }[way]}.`, { by: pid, hidden: way === 'night' });
-      return { lines: [{ tell: 'In front of everyone. God. All right. All right, if you\'re there.', face: 'You\'re right. I\'ve been walking round it for weeks.', night: '...I never heard you say that. But I heard it.' }[way]] };
+      return { lines: [{ tell: 'In front of everyone. All right. If you stand at the front where I can see you.', face: 'You\'re right. I\'ve been walking round it for weeks.', night: '...I never heard you say that. But I heard it.' }[way]] };
     }
     if (id === 'sg6_sorry') {
       said(th, pid, 'on');
@@ -201,7 +201,7 @@ motif({
       th.vars.warned = pid;
       S.touch(th, pid);
       repWith(S, L, b, 8);
-      return { lines: [`${first(a)}? Would they? ...Yes. I suppose they would. Thank you. I'll sit up.`] };
+      return { lines: [`${first(a)}? Would they? ...I suppose they would. Thank you. I'll sit up, and I'll put the dog in the hall.`] };
     }
     return null;
   },
@@ -300,7 +300,7 @@ motif({
     const [, w] = String(arg).split(':');
     const n = Math.min(th.vars.gift, a.coins || 0);
     if (!w) {
-      return { lines: [`I was! Sit down. You'll have forgotten, I expect. I haven't: ${asI(th.vars.what)}. And that was you.`, n > 0 ? `I've put this by. ¤${n}. It's not much. I'd feel better if you had it.` : 'I\'ve nothing to give you for it. I wanted to say it, that\'s all.'], choices: [
+      return { lines: [`I was! Sit down. You'll have forgotten, I expect. I haven't: ${asI(th.vars.what)}. And that was you.`, n > 0 ? `I've put this by. ¤${n}. It's not much. I'd feel better if you had it.` : 'I\'ve nothing to give you for it. I\'m not much good at this. Do you want an onion?'], choices: [
         ...(n > 0 ? [{ id: 'sg6_thank', arg: `${tid(th)}:take`, label: 'Thank you. I\'ll take it.' }] : []),
         { id: 'sg6_thank', arg: `${tid(th)}:keep`, label: 'Keep it. You owe me nothing.' },
         { id: 'sg6_thank', arg: `${tid(th)}:pass`, label: 'Do it for somebody else, some day.' },
@@ -313,13 +313,13 @@ motif({
       S.give(pid, 'coin', n);
       repWith(S, L, a, 5);
       S.end(th, 'repaid', `${th.names.who} paid ${th.names.to} back, to the coin, and stood up straighter afterwards.`);
-      return { lines: ['There. That\'s that. You\'ve no idea how long I\'ve wanted to do that.'], close: true };
+      return { lines: ['There. That\'s that. I\'ve been carrying that jar about for a month.'], close: true };
     }
     if (w === 'keep') {
       repWith(S, L, a, 18);
       S.asPid(pid, () => S.sim.addRenown(th.sid, 2, 'asking nothing for a kindness'));
       S.end(th, 'repaid', `${th.names.to} wouldn't take a coin from ${th.names.who}. People have heard about it.`, { news: [th.sid] });
-      return { lines: ['You\'re a strange one. There\'s always a bed here for you. I mean it.'], close: true };
+      return { lines: ['You\'re a strange one. There\'s a bed here if you want it, and it\'s a good bed.'], close: true };
     }
     const poor = adults(L).filter((q) => q !== a && (q.coins || 0) < 12).sort((x, y) => (x.coins || 0) - (y.coins || 0))[0];
     if (poor) {
@@ -330,7 +330,7 @@ motif({
     }
     repWith(S, L, a, 10);
     S.end(th, 'passed on', poor ? `${th.names.who} took what they'd put by for ${th.names.to}, and gave it to ${poor.name.first} ${poor.name.last}, who needed it. "I was told to," they said.` : `${th.names.who} has promised ${th.names.to} to do the same for somebody else, some day.`, { news: [th.sid] });
-    return { lines: [poor ? `Somebody else. ...${poor.name.first}'s been going without. I'll take it round tonight.` : 'Somebody else. Yes. I like that.'], close: true };
+    return { lines: [poor ? `Somebody else. ...${poor.name.first}'s been going without. I'll take it round tonight.` : 'Somebody else. Yes. There\'s the widow by the mill.'], close: true };
   },
 });
 const asThey = (t) => t || 'they were helped once';
@@ -411,7 +411,7 @@ motif({
   townTalk(th, npc, pid) {
     if (!th.vars.copy) return [];
     if (isRec(npc, th.cast.writer) && once(th, pid, 'w')) {
-      return [...(th.vars.minds && !th.vars.soft ? [{ id: 'sg6_names', arg: tid(th), label: `Change the names. ${th.names.about.split(' ')[0]} has to live here.` }] : []), { id: 'sg6_true', arg: tid(th), label: 'Write it as it was. All of it.' }];
+      return [...(th.vars.minds && !th.vars.soft ? [{ id: 'sg6_names', arg: tid(th), label: `Change the names. ${th.names.about.split(' ')[0]} has to live here.` }] : []), { id: 'sg6_true', arg: tid(th), label: 'Write it as it was. Put the names in.' }];
     }
     if (th.vars.minds && isRec(npc, th.cast.about) && once(th, pid, 'a')) return [{ id: 'sg6_let2', arg: tid(th), label: 'Let them write it. People will be kinder than you think.' }];
     return [];
@@ -435,7 +435,7 @@ motif({
       const t = S.tasksOf(th, 'speak')[0];
       if (t && t.status === 'open') S.complete(t, R.pl(pid));
       S.note(th, `${playerName(S.game, pid, S)} talked ${th.names.writer} into changing the names.`, { by: pid });
-      return { lines: ['...Fine. Different names. A different town, even. They\'ll still know. But they won\'t be able to say so.'] };
+      return { lines: ['...Fine. Different names. A different town, even. They\'ll still know, but I can say it\'s a different baker.'] };
     }
     if (id === 'sg6_true') {
       said(th, pid, 'w');
@@ -443,7 +443,7 @@ motif({
       th.vars.soft = false;
       th.vars.met = true;
       repWith(S, L, npc.rec, 10);
-      return { lines: ['That\'s what I keep telling people! Nobody ever thanks you for it. Thank you.'] };
+      return { lines: ['That\'s what I keep telling people! I\'ve stopped getting asked to supper.'] };
     }
     if (id === 'sg6_let2') {
       said(th, pid, 'a');

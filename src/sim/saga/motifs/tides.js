@@ -121,13 +121,13 @@ motif({
       pay(S, pid, th.vars.ransom);
       if (t) S.complete(t, R.pl(pid));
       S.end(th, 'ransomed', `${nameOf(S, R.pl(pid))} paid the pirates' ransom for ${th.vars.hand}, taken with the ${th.vars.ship}. ${th.vars.hand} came home two days later.`, { news: [th.sid] });
-      return { lines: ['You... you\'d do that? For us? I\'ll send it with the next boat that\'ll go near them. Thank you. Thank you.'], close: true };
+      return { lines: ['You... you\'d do that? For us? I\'ll send it with the next boat that\'ll go near them. Thank you. I\'ll put a light in the window.'], close: true };
     }
     if (id === 'tid_cove') {
       if (t) S.accept(t, R.pl(pid));
       S.touch(th, pid);
       const c = coveSpot(S);
-      return { lines: [`${th.vars.cove}. Nobody who sails there comes back the same. If you mean it... find the ship that holds ${th.vars.hand}. Please.`, `(${c ? `${c.words}: marked on your map. ` : ''}You'll need a ship. Sail in close, and beat the pirate ships anchored there to free ${th.vars.hand}.)`], close: true };
+      return { lines: [`${th.vars.cove}. I wouldn't send my worst enemy there. If you mean it... find the ship that holds ${th.vars.hand}. Please.`, `(${c ? `${c.words}: marked on your map. ` : ''}You'll need a ship. Sail in close, and beat the pirate ships anchored there to free ${th.vars.hand}.)`], close: true };
     }
     return null;
   },
@@ -151,7 +151,7 @@ motif({
         S.note(th, `The ${th.vars.ship} went down fighting the ${th.vars.winner}${th.vars.off ? ` off ${th.vars.off}` : ''}. ${L.settlement.name} has lost sons and daughters to the sea.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'stone', kind: 'fetch', title: `Bring stone for the ${th.vars.ship}'s memorial in ${L.settlement.name}`, sid: th.sid, giver: m ? R.rec(th.sid, m.idx) : null, item: 'stone_bricks', n: 12,
-          pitch: say(rng, ['We\'ll raise a stone by the harbour, with every name of the {s}\'s crew on it. The mason\'s willing. We need the dressed stone: twelve blocks of it.', 'They\'ve no graves. The sea has them. The least we can do is a stone by the water, where their families can stand. Twelve blocks of dressed stone.'], { s: th.vars.ship }),
+          pitch: say(rng, ['We\'ll raise a stone by the harbour, with every name of the {s}\'s crew on it. The mason\'s willing. We need the dressed stone: twelve blocks of it.', 'There was nothing to bury. I\'d like us to put up a stone by the water, where their families can stand. Twelve blocks of dressed stone.'], { s: th.vars.ship }),
           reward: { coins: 30, from: R.town(th.sid), rep: 15, renown: th.sid, renownPts: 4, renownWhy: `the ${th.vars.ship}'s memorial`, fame: 1 },
         });
         t.rumour = `${L.settlement.name} wants stone for a memorial to the ${th.vars.ship}`;
@@ -220,7 +220,7 @@ motif({
     },
   },
   tasks: { hold: {
-    thanks: () => ['We held. We HELD. Drinks are on the watch tonight.'],
+    thanks: () => ['We held! I can\'t feel my arms. Drinks are on the watch tonight.'],
     where: (th, t, S) => townMid(S.game.world.ow.settlements[th.sid]),
     how: (th, t, S) => `Be in ${townName(S, th.sid)} tonight, when the ${th.vars.foe}'s soldiers attack, and help the watch drive them off.`,
   } },
@@ -252,7 +252,7 @@ motif({
         S.note(th, `${th.names.loser} lost the vote (${th.vars.what}), and says it was rigged. ${pick(rng, ['They\'re telling anyone who\'ll listen.', 'Some of their side agree.', 'They\'ve been seen packing.'])}`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'mend', kind: 'talk', title: `Talk ${first(r)} round before they leave ${L.settlement.name}`, sid: th.sid, giver: th.cast.loser,
-          pitch: say(rng, ['Rigged. Bought. You saw the coin going round. I\'ve given this town twenty years and it does THIS?', 'I won\'t live under it. I won\'t. There are other towns.'], {}),
+          pitch: say(rng, ['It was bought. You saw the coin going round. I\'ve given this town twenty years and it does THIS?', 'I won\'t live under it. I won\'t. There are other towns.'], {}),
           reward: { coins: 0, rep: 15, renown: th.sid, renownPts: 2, renownWhy: `keeping the peace after the vote`, fame: 1 },
         });
         t.offerLabel = 'You look like you want to hit someone.';
@@ -308,9 +308,9 @@ motif({
     if (persuade(S, npc, rng, base, nat(r, 'temper') * 0.3)) {
       if (t) S.complete(t, R.pl(pid));
       S.end(th, 'stayed', `${nameOf(S, R.pl(pid))} talked ${th.names.loser} round. They're staying in ${townName(S, th.sid)}${id === 'sor_next' ? ', and already planning the next vote' : ''}.`, { news: [th.sid] });
-      return { lines: [id === 'sor_next' ? '...The next one. Yes. They won\'t see me coming.' : '...Maybe. Maybe I\'m just tired. I\'ll unpack. For now.'], close: true };
+      return { lines: [id === 'sor_next' ? '...The next one. Yes. They won\'t see me coming.' : '...I\'m tired, that\'s half of it. I\'ll unpack the kettle, anyhow.'], close: true };
     }
-    return { lines: [pick(rng, ['Easy for you to say. You don\'t live here.', 'Don\'t tell me what\'s fair.', 'Go away.'])] };
+    return { lines: [pick(rng, ['You try sharing a wall with it.', 'Don\'t tell me what\'s fair.', 'Go away.'])] };
   },
 });
 

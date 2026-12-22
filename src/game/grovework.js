@@ -62,7 +62,7 @@ export function groveWoodTurns(run, src) {
   const game = run.game;
   if (run.woodTurned) return;
   run.woodTurned = true;
-  game.ui.msg('A sound goes through the roots like a breath drawn in. The wood has turned on you.', '#e08060', true);
+  game.ui.msg('All the roots creak at once. The wood has turned on you.', '#e08060', true);
   game.audio?.play('whisper', src);
   for (const c of run.creatures()) {
     if (c.dead || c.peaceful || c.isBoss) continue;
@@ -78,7 +78,7 @@ export function sayOf(b) {
     case 'gr_ragroot': return 'Rags, hundreds of them, tied on a dead root. The words on them have run.';
     case 'gr_greenman': return 'A face cut in the root: leaves for hair, leaves for a beard.';
     case 'gr_kept':
-    case 'gr_keptroot': return 'A face in the bark, eyes shut. Breathing, slowly, the way a tree breathes.';
+    case 'gr_keptroot': return 'A face in the bark, eyes shut. It breathes about once a minute.';
     case 'gr_stump': return 'Notches down its side, in rows of seven.';
     case 'gr_camp': return 'A bedroll, rotted through, and a fire that went out a long time ago.';
     default: return null;
@@ -289,7 +289,7 @@ export function tick(run, dt, party) {
     if (Math.random() < dt * 12) r.emit(o.x, FY + Math.random() * 2, o.z, { n: 1, color: ['#6a4b2c', '#93703f'], up: 10, speed: 20, life: 0.5 });
     if (o.t <= 0) {
       for (const y of [FY, FY + 1]) if (BLOCKS[w.getBlock(o.x, y, o.z)].name === 'gr_rootdoor') w.setBlock(o.x, y, o.z, B.air);
-      game.ui.msg('With a sound like a long breath let out, the roots in the wall draw back.', '#c8e890');
+      game.ui.msg('Creaking and dropping soil, the roots in the wall draw back.', '#c8e890');
       game.audio?.play('creak', o);
       game.lightDirty = true;
     }

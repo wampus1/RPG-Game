@@ -41,7 +41,7 @@ const REC = (L, r) => R.rec(L.settlement.id, r.idx);
 const towns = (S, rng, n = 3) => rng.shuffle(laidTowns(S)).slice(0, n);
 // (A neighbour fetches what's wanted, if nobody else does.)
 const fetched = { npcs: { folk: 0.18 }, npcPace: 0.4, npcTry: (th, t, who, S) => S.complete(t, who) };
-const over = { lines: ['That\'s all over now.'] };
+const over = { lines: ['They\'ve swept up and gone home.'] };
 
 // ------------------------------------------------------------ an invention
 addFelt('invention', {
@@ -98,7 +98,7 @@ motif({
           if (rng.chance(nat(d, 'temper') * 0.3)) {
             warm(m, `n:${d.idx}`, -0.5);
             mood(m, -0.35);
-            return S.end(th, 'stopped', `${th.names.doubter} went round with a few others and a sledgehammer. There isn't much left of ${th.vars.thing}. "Somebody had to," they say.`, { news: [th.sid] });
+            return S.end(th, 'stopped', `${th.names.doubter} went round with a few others and a sledgehammer. You can still find bits of ${th.vars.thing} in the hedge. "Somebody had to," they say.`, { news: [th.sid] });
           }
           S.note(th, `${th.names.doubter} has been to the hall about ${th.vars.thing}. The mayor went to look at it, and came back with a burnt sleeve and no opinion.`);
         }
@@ -130,7 +130,7 @@ motif({
       fade: 16,
     },
   },
-  tasks: { parts: { ...fetched, done: (th) => { th.vars.got = true; }, thanks: () => ['These are perfect. Stand back. No, further.'] } },
+  tasks: { parts: { ...fetched, done: (th) => { th.vars.got = true; }, thanks: () => ['These are perfect. Stand back. Behind the wall, I mean.'] } },
   townTalk(th, npc, pid) {
     if (isRec(npc, th.cast.maker) && once(th, pid, 'm')) return [{ id: 'sg7_care', arg: tid(th), label: 'Try it somewhere empty first. Twice.' }, { id: 'sg7_show', arg: tid(th), label: 'Get the whole town out to see it.' }];
     if (isRec(npc, th.cast.doubter) && !th.vars.quiet && once(th, pid, 'd')) return [{ id: 'sg7_hush', arg: tid(th), label: `Leave ${last(th, 'maker')} be. It might even work.` }];
@@ -143,7 +143,7 @@ motif({
     if (id === 'sg7_care') {
       said(th, pid, 'm');
       th.vars.care = true;
-      return { lines: ['Empty. Yes. That\'s... yes, I should have thought of that. It\'ll take a little longer.'] };
+      return { lines: ['Empty. Yes. I should have thought of that. It\'ll take a little longer.'] };
     }
     if (id === 'sg7_show') {
       said(th, pid, 'm');
@@ -184,7 +184,7 @@ motif({
       enter(th, S) {
         const p = about(S, th, 'smith');
         if (!p) return S.end(th, 'faded');
-        S.note(th, `${th.names.smith} has shut the forge to customers, and is making one sword. "Just the one," they say. "I'll know when it's done."`, { news: [th.sid] });
+        S.note(th, `${th.names.smith} has shut the forge to customers, and is making one sword. "Just the one," they say. "Come back when the noise stops."`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'iron', kind: 'fetch', title: `Bring ${first(p[0])} ${th.vars.n} iron ingots, the good kind`, sid: th.sid, giver: th.cast.smith, item: 'iron_ingot', n: th.vars.n,
           pitch: `Everyone brings me pots to mend. Once, before my hands go, I want to make something right. I need ${th.vars.n} ingots and to be let alone.`,
@@ -244,7 +244,7 @@ motif({
     const L = layoutOf(S, th.sid);
     S.touch(th, pid);
     if (!w) {
-      return { lines: [`That's it. ${ITEMS[th.vars.key].name}. I'll never make another like it. I want ¤${th.vars.cost}, and I want it used.`], choices: [
+      return { lines: [`There. ${ITEMS[th.vars.key].name}. I'll never make another like it. I want ¤${th.vars.cost}, and I want it used.`], choices: [
         { id: 'sg7_blade', arg: `${tid(th)}:buy`, label: `I'll use it. (¤${th.vars.cost})` },
         { id: 'sg7_blade', arg: `${tid(th)}:hang`, label: 'It should hang in the hall, with your name under it.' },
         { id: 'sg7_blade', arg: `${tid(th)}:watch`, label: 'Give it to the watch. They keep the gate.' },
@@ -262,7 +262,7 @@ motif({
     }
     repWith(S, L, npc.rec, 12);
     blade(th, S, L, npc.rec, w === 'hang' ? 'hung' : 'watch', pid);
-    return { lines: [w === 'hang' ? 'With my name... My mother should have seen that.' : 'The watch. Yes. It\'ll be cold up there, and it\'ll be in somebody\'s hand. That\'s right.'], close: true };
+    return { lines: [w === 'hang' ? 'With my name... My mother should have seen that.' : 'The watch. Yes. It\'ll be cold up there, and it\'ll be in somebody\'s hand. I\'d like that.'], close: true };
   },
 });
 function blade(th, S, L, m, how, pid) {
@@ -320,7 +320,7 @@ motif({
         S.note(th, `The leaves have gone black in ${th.names.farmer}'s field, and it's spreading. If it takes the rest there'll be little to eat in ${L.settlement.name}.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'cure', kind: 'fetch', title: `Bring ${first(p[0])} ${th.vars.n} herbs to wash the fields`, sid: th.sid, giver: th.cast.farmer, item: 'herb', n: th.vars.n,
-          pitch: `My grandmother used to boil herbs and wash every stalk. ${th.vars.n} bundles would do the field. Otherwise it's the torch, and I can't. I can't do that.`,
+          pitch: `My grandmother used to boil herbs and wash every stalk. ${th.vars.n} bundles would do the field. Otherwise it's the torch, and I planted every row of that.`,
           reward: { coins: 15 + th.vars.n * 3, from: R.town(th.sid), rep: 15, renown: th.sid, renownPts: 5, renownWhy: 'saving the harvest', fame: 1 },
         });
         t.offerLabel = 'What\'s wrong with the wheat?';
@@ -355,7 +355,7 @@ motif({
     S.touch(th, pid);
     if (!persuade(S, npc, S.rng(th, 0xb11), 0.35 + nat(npc.rec, 'kindness') * 0.2, has(npc.rec, 'stubborn') ? 0.2 : 0)) return { lines: ['It\'s my father\'s field. Find me another way.'] };
     fields(th, S, layoutOf(S, th.sid), npc.rec, 'burnt', playerName(S.game, pid, S));
-    return { lines: ['...You\'re right. God help me, you\'re right. Stand upwind.'], close: true };
+    return { lines: ['...You\'re right. Stand upwind.'], close: true };
   },
 });
 function fields(th, S, L, f, how, by = null) {
@@ -478,7 +478,7 @@ motif({
       th.vars.helpedBy = pid;
       done();
       S.note(th, `${playerName(S.game, pid, S)} signed, and a few who'd been hanging back signed after.`, { by: pid });
-      return { lines: [`That's ${th.vars.names}. They'll listen at ${th.vars.need}. They'll have to.`] };
+      return { lines: [`That's ${th.vars.names}. They'll listen at ${th.vars.need}. I've borrowed a bell.`] };
     }
     if (id === 'sg7_word') {
       said(th, pid, 'mayor');
@@ -608,7 +608,7 @@ motif({
       th.vars.friend = me;
       repWith(S, L, npc.rec, 15);
       repWith(S, L, p[me === 'a' ? 1 : 0], -12);
-      return { lines: ['You won\'t be sorry. THEY\'LL be sorry.'] };
+      return { lines: ['I\'ve got new signs painted already.'] };
     }
     said(th, pid, me);
     if (!persuade(S, npc, rng, 0.3 + (th.vars.purse[me] < 30 ? 0.3 : 0), has(npc.rec, 'stubborn') || has(npc.rec, 'proud') ? 0.2 : 0)) return { lines: ['They started it. They can finish it.'] };
@@ -623,13 +623,13 @@ motif({
     th.vars.helpedBy = pid;
     done();
     shake(th, S, L, p, pid);
-    return { lines: ['I sold a coat for less than the buttons this morning. ...All right. All right! I\'ll go over there.'], close: true };
+    return { lines: ['I sold a coat for less than the buttons this morning. ...All right! I\'ll go over there.'], close: true };
   },
 });
 function shake(th, S, L, p, pid) {
   warm(p[0], `n:${p[1].idx}`, 0.4);
   warm(p[1], `n:${p[0].idx}`, 0.4);
-  S.end(th, 'truce', `${th.names.a} and ${th.names.b} took their signs down together${pid ? `, with ${playerName(S.game, pid, S)} holding the ladder` : ''}. The bargains are over. So is the shouting.`, { news: [th.sid] });
+  S.end(th, 'truce', `${th.names.a} and ${th.names.b} took their signs down together${pid ? `, with ${playerName(S.game, pid, S)} holding the ladder` : ''}. The bargains are over. The street's had its first quiet morning in a month.`, { news: [th.sid] });
 }
 
 // ------------------------------------------------------------ bones under the site
@@ -706,7 +706,7 @@ function bones(th, S, L, [b, k], how, pid, rng) {
   const by = pid ? playerName(S.game, pid, S) : null;
   if (how === 'bury') {
     mood(k, 0.15);
-    return S.end(th, 'buried', `They buried the bones in the churchyard${by ? `, as ${by} asked` : ''}, with a stone that says only "Found". A surprising number of people came.`, { news: [th.sid] });
+    return S.end(th, 'buried', `They buried the bones in the churchyard${by ? `, as ${by} asked` : ''}, with a stone that says only "Found". Forty people came, and somebody brought a cake.`, { news: [th.sid] });
   }
   if (how === 'cover') {
     S.end(th, 'built over', `Nobody's mentioned the bones since. ${th.vars.what[0].toUpperCase()}${th.vars.what.slice(1)} is going up nicely.`);
@@ -783,7 +783,7 @@ motif({
         S.note(th, `${th.vars.name} went through the stable door in the night. Not round it: through it. There are tracks going out of ${townName(S, th.sid)}.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'catch', kind: 'visit', title: `Find ${th.vars.name}, a ${th.vars.colour} colt`, sid: th.sid, giver: th.cast.handler, at: th.vars.at, r: 7,
-          pitch: `${th.vars.name}'s out there with the wolves. Follow the tracks, go slowly, and hold your hand flat. Your hand, mind. Flat.`,
+          pitch: `${th.vars.name}'s out there with the wolves. Follow the tracks, go slowly, and hold your hand flat. Fingers in, mind, or you'll lose one.`,
           reward: { coins: 30, from: R.town(th.sid), rep: 15, renown: th.sid, renownPts: 3, renownWhy: 'bringing back a runaway horse' },
         });
         t.offerLabel = 'Is that door meant to be in two pieces?';
@@ -840,7 +840,7 @@ function colt(th, S, L, h, how, by) {
   // (A horse worth breeding from: one more by it, if there's room.)
   else if (st.horses < S.sim.stables.cap(L)) st.horses++;
   mood(h, 0.25);
-  S.end(th, how, how === 'home' ? `${by} brought ${th.vars.name} home. ${th.names.handler} says it's the last time, and has said so before.` : `${th.names.handler} rode ${th.vars.name} down the middle of ${L.settlement.name} this morning, without a saddle, and didn't look at anybody. Everybody looked at them.`, { news: [th.sid] });
+  S.end(th, how, how === 'home' ? `${by} brought ${th.vars.name} home. ${th.names.handler} says it's the last time, and has said so before.` : `${th.names.handler} rode ${th.vars.name} down the middle of ${L.settlement.name} this morning, without a saddle, and waved at the farrier. The farrier went indoors.`, { news: [th.sid] });
 }
 
 // ------------------------------------------------------------ somebody who never came back
@@ -875,7 +875,7 @@ motif({
         const f = fallenOf(S, th);
         if (!p || !f) return S.end(th, 'faded');
         const a = th.vars.who.split(' ')[0];
-        const item = S.writeNote(th, 'unsent', `A Letter from ${th.vars.who}`, [`To ${th.names.kin}, if somebody finds this.`, '', 'It\'s dark, and I\'ve hurt my leg, and I\'m not as frightened as I thought I\'d be.', pick(S.rng(th, 0xbe1), ['I never paid you back for the boots. They were good boots.', 'You were right about the rope. Don\'t tell anyone I said so.', 'I kept meaning to come and see you. Say I did.']), '', a]);
+        const item = S.writeNote(th, 'unsent', `A Letter from ${th.vars.who}`, [`To ${th.names.kin}, if somebody finds this.`, '', 'It\'s dark, and I\'ve hurt my leg, and I\'m not as frightened as I thought I\'d be.', pick(S.rng(th, 0xbe1), ['I never paid you back for the boots. I\'ve still got one of them.', 'You were right about the rope. Don\'t tell anyone I said so.', 'I kept meaning to come and see you. Say I did.']), '', a]);
         // (With their things, wherever they lie: see dungeon.js.)
         f.kept = item;
         th.vars.item = item;
@@ -912,7 +912,7 @@ motif({
         if (f) f.kept = f.kept || true;
         S.end(th, 'brought home', `${t.doneName} brought ${th.names.kin} a letter from ${th.vars.who}, out of ${th.vars.place}. ${th.names.kin.split(' ')[0]} hasn't opened it yet. It's on the shelf, where they can see it.`, { news: [th.sid] });
       },
-      thanks: (th) => [`That's ${th.vars.who.split(' ')[0]}'s writing. That's... I'd know it anywhere. Thank you. Would you mind if I read it later?`],
+      thanks: (th) => [`That's ${th.vars.who.split(' ')[0]}'s writing. Look at that, all the tails go the wrong way. Thank you. Would you mind if I read it later?`],
     },
   },
   townTalk(th, npc, pid) {
@@ -923,12 +923,12 @@ motif({
     said(th, pid, 'k');
     S.touch(th, pid);
     // (They want to believe it. Not everyone can.)
-    if (!persuade(S, npc, S.rng(th, 0xbe2), 0.45)) return { lines: ['You\'re kind. You\'re not a good liar, but you\'re kind. Somebody will have to go down there.'] };
+    if (!persuade(S, npc, S.rng(th, 0xbe2), 0.45)) return { lines: ['That\'s kind, but your ears go red when you\'re lying. Somebody will have to go down there.'] };
     th.vars.helpedBy = pid;
     mood(npc.rec, 0.1);
     repWith(S, layoutOf(S, th.sid), npc.rec, 10);
-    S.end(th, 'told gently', `${playerName(S.game, pid, S)} told ${th.names.kin} that ${th.vars.who} felt nothing. It might even be true.`);
-    return { lines: ['Quick. ...Good. That\'s good. I\'d been thinking of the dark. Thank you for coming to tell me.'], close: true };
+    S.end(th, 'told gently', `${playerName(S.game, pid, S)} told ${th.names.kin} that ${th.vars.who} felt nothing. They've slept better since.`);
+    return { lines: ['Quick. ...Good. I\'d been thinking of the dark. Thank you for coming to tell me.'], close: true };
   },
 });
 function fallenOf(S, th) {

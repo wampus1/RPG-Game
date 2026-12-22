@@ -118,7 +118,7 @@ export const POOLS = {
   ],
   'tableopen.poor': [
     '(Rich|The rich) and (poor|the poor) (eat|share) the same dishes, (though|but) the (rich|well-off) (eat|have) more of them, and the poor make theirs go further.',
-    'The best of it was invented by the poor, as the best cookery always is, and later claimed by the rich.',
+    'The best of it came out of farm kitchens, and is served in great halls now at four times the price.',
   ],
   'tableopen.guest': [
     'A guest is fed before anyone (asks|thinks to ask) their (name|business), for sending a (stranger|guest) away hungry (is|would be) (a shame|shameful) among the {people}.',

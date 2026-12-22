@@ -82,7 +82,7 @@ export function gulletLore(rec, n) {
         lines: [
           `We are ${house}. We have bricked ourselves in with the bread and the water jars and the lamp, the way the priests said, until it passes.`,
           `It does not pass. It is all around us. The walls are warm. ${kin} says it is breathing.`,
-          `Whoever finds this: we were ${kingdom}. Remember the name.`,
+          `Whoever finds this: we were ${kingdom}. We made good pots.`,
         ],
       };
     },
@@ -98,7 +98,7 @@ export function gulletLore(rec, n) {
     swallowed() {
       return rng.pick([
         `"${kingdom}," it whispers, touching its chest. "${kingdom}." Then it beckons.`,
-        `"The god is hungry," it says, slow, as if the words were heavy. "Feed the god and the water is kind."`,
+        `"The god is hungry," it says, slow, and it has to stop for breath. "Feed the god and the water is kind."`,
         `"Hush. Hush. She is sleeping." It points down, and down, and puts a finger to its lips.`,
         `"Our fathers' fathers lived up there." It points at the roof. "In the light. We keep the lamps for them."`,
       ]);

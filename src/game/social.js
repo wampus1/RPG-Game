@@ -236,7 +236,7 @@ export function snubLine(npc, game, why) {
   if (npc.rec.age === 'child') return pickR(['Mum says I\'m not to talk to you.', 'Go away!', '*runs off*', 'I\'m not allowed.']);
   if (why === 'fear') return pickR(['Stay back! Please...', 'D-don\'t come any closer.', 'Leave me alone!', '*backs away from you*']);
   if (why === 'anger') return pickR(['After what you did? Go away.', 'Don\'t you dare talk to me.', 'I\'ve nothing to say to you. Not now.', '*turns their back on you*']);
-  if (why === 'hate') return pickR(['Not you. Not today, not ever.', 'Get away from me.', '*spits at your feet*', 'We\'ve nothing to talk about.']);
+  if (why === 'hate') return pickR(['No. I\'d sooner talk to the pump.', 'Get away from me.', '*spits at your feet*', 'We\'ve nothing to talk about.']);
   return pickR(['I\'d rather not.', 'Some other time.', '*looks straight through you*', 'I\'m busy.']);
 }
 
@@ -293,7 +293,7 @@ const ANSWERS = {
     const ms = recall(rec, day, (m) => TELLABLE.has(m.k) && !told.has(`${m.k}:${m.w || ''}:${m.n || ''}:${m.d}`), 0.1);
     // (Something about someone else before something about themselves.)
     const m = ms.find((q) => q.h || (q.w && q.w !== pk)) || ms[0];
-    if (!m) return { lines: [line(npc, game, 'word_none', {}, {}, 'Quiet, lately. Nothing worth repeating.')] };
+    if (!m) return { lines: [line(npc, game, 'word_none', {}, {}, 'I haven\'t heard a thing. I\'ve been indoors with a cold.')] };
     (e.told ||= []).push(`${m.k}:${m.w || ''}:${m.n || ''}:${m.d}`);
     if (e.told.length > 10) e.told.shift();
     e.word = day;
@@ -675,7 +675,7 @@ const ANSWERS = {
         cowed = true;
       }
       if (rec.seek && rec.seek.pk === pk) rec.seek = null;
-      return { lines: [line(npc, game, 'threat', { threatOk: true, cowed }, {}, 'A-all right! All right. I don\'t want any trouble.')] };
+      return { lines: [line(npc, game, 'threat', { threatOk: true, cowed }, {}, 'A-all right! I\'ll do it. Put that down.')] };
     }
     stir(rec, 'anger', 0.4, now);
     game.sim.changeRep(npc, -12, 'rude');
@@ -715,7 +715,7 @@ const ANSWERS = {
       }
       g.heat = Math.max(0, g.heat - 0.45);
       for (const r of mem) stir(r, 'anger', -0.15, game.sim.abs);
-      return { lines: [line(npc, game, 'group_calm', { calmOk: true }, {}, 'Maybe. Maybe we\'ve been hot-headed.')] };
+      return { lines: [line(npc, game, 'group_calm', { calmOk: true }, {}, 'Well. We might have been a bit hot-headed.')] };
     }
     if (act === 'give') {
       const p = game.player;
@@ -792,10 +792,10 @@ const ANSWERS = {
         const ok = check(game, npc, 0.3 + P(rec).kindness * 0.35, (grp ? grp.heat * 0.3 : 0) + feel(rec, 'anger', game.sim.abs) * 0.3);
         if (ok) {
           settleWith(npc, game, s, 0.45);
-          return { lines: [line(npc, game, 'confront_end', { confrontHow: 'forgiven' }, {}, 'Well. I\'ll take that. Don\'t make me regret it.')] };
+          return { lines: [line(npc, game, 'confront_end', { confrontHow: 'forgiven' }, {}, 'Well. I\'ll take that. We\'ll say no more about it.')] };
         }
         s.cool = game.sim.abs + DAY;
-        return { lines: [line(npc, game, 'confront_end', { confrontHow: 'refused' }, {}, 'Words. Just words.')] };
+        return { lines: [line(npc, game, 'confront_end', { confrontHow: 'refused' }, {}, 'You said that last time, and all.')] };
       }
       case 'thanks': {
         rec.seek = null;
@@ -925,7 +925,7 @@ function encourage(npc, game, a, advised = false) {
   stir(rec, 'joy', 0.1, game.sim.abs);
   warm(rec, pkey(game), 0.04);
   if (a.k !== 'revenge') game.sim.changeRep(npc, 2, 'kind');
-  return { lines: [line(npc, game, 'dream_enc', { advised }, {}, 'You think so? Thank you. I needed to hear that.')] };
+  return { lines: [line(npc, game, 'dream_enc', { advised }, {}, 'You think so? Thank you. I\'d been wondering.')] };
 }
 
 function helpWith(npc, game, a) {
@@ -1010,7 +1010,7 @@ function dissuade(npc, game, a, bonus = 0) {
     warm(rec, pkey(game), 0.08);
     game.sim.changeRep(npc, 3, 'kind');
   }
-  return { lines: [line(npc, game, 'dream_stop', { stopOk: true }, {}, 'Maybe you\'re right. Maybe.')] };
+  return { lines: [line(npc, game, 'dream_stop', { stopOk: true }, {}, 'You could be right. I\'ll have to think about it.')] };
 }
 
 // ------------------------------------------------------------ they come to you
@@ -1074,7 +1074,7 @@ function thinkFallback(band, n) {
 }
 
 function meFallback(band) {
-  return { hate: 'You really want to know? I can\'t stand you.', dislike: 'I don\'t trust you. There. You asked.', adore: 'You\'re one of the best people I know.', like: 'I like you. You\'re all right.', polite: 'Oh, you\'re fine. Why do you ask?' }[band] || 'I don\'t know you well enough to say.';
+  return { hate: 'You really want to know? I can\'t stand you.', dislike: 'I don\'t trust you. You did ask.', adore: 'You\'re one of the best people I know.', like: 'I like you. You\'re all right.', polite: 'Oh, you\'re fine. Why do you ask?' }[band] || 'I don\'t know you well enough to say.';
 }
 
 export { dominant };

@@ -63,7 +63,7 @@ motif({
           th.spots = [at];
           const t = S.post(th, {
             role: 'cache', kind: 'visit', title: `Dig up what ${who.name.first}'s grandfather buried`, sid: th.sid, at, r: 3, only: [pid], days: 6,
-            pitch: `${who.name.first} pulls you aside ${why}: "My grandfather buried something out ${directions(L.settlement, at.x, at.z)}. I've no use for it. You have."`,
+            pitch: `${who.name.first} pulls you aside ${why}: "My grandfather buried something out ${directions(L.settlement, at.x, at.z)}. I've no use for it. I've a bad back, and you haven't."`,
             reward: { coins: rng.int(40, 90), items: [[pick(rng, ['gem', 'gold_ingot', 'potion_vigor', 'potion_fortitude']), 1]].filter(([k]) => ITEMS[k]), fame: 1 },
           });
           t.pinLabel = 'A buried kindness';

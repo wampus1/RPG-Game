@@ -23,7 +23,7 @@ export const FAULTS = {
   },
   greed: {
     say: 'the captain would go deeper for more',
-    why: 'They had enough to make every one of them rich. The captain said there was more further in. There was.',
+    why: 'They had enough to make every one of them rich. The captain said there was more further in. They went back in with the sacks.',
   },
   swallowed: {
     say: 'the whale swallowed the ship whole',
@@ -31,11 +31,11 @@ export const FAULTS = {
   },
   worms: {
     say: 'the worms came out of the walls',
-    why: 'There was something already living in the whale. It did not mind the whale. It minded them.',
+    why: 'There was something already living in the whale. It had been there long enough to have a nest, and they walked into it.',
   },
   heart: {
     say: 'they put a harpoon in its heart',
-    why: 'They found the heart, as big as a cart, beating, and the harpooner put an iron in it to kill the beast for good. It did not die. It started beating faster.',
+    why: 'They found the heart, as big as a cart, beating, and the harpooner put an iron in it to kill the beast for good. It started beating faster.',
   },
 };
 const SHIPS = ['the Patience', 'the Ambergris Queen', 'the Fortunate Widow', 'the Grey Gull', 'the Northern Hope', 'the Good Intent', 'the Salt Mary', 'the Long Chance'];
@@ -95,7 +95,7 @@ export function gutLore(rec, n, boss = null) {
       return {
         title: 'A Letter Home',
         lines: [
-          `"To ${rng.pick(['my wife', 'my mother', 'my brother', 'Ma'])}, at ${town}. We are inside the whale. I know how that sounds.`,
+          `"To ${rng.pick(['my wife', 'my mother', 'my brother', 'Ma'])}, at ${town}. We are inside the whale. I have not been drinking.`,
           rng.pick(['There is ambergris enough to buy the bay. Tell the Harbourmaster he can keep his boats.', 'It is warm in here, and dark, and it never stops beating. You can feel it in your teeth.', 'If the captain says we go further in, I am not going.']),
           `Your ${c.name.split(' ')[0]}, ${c.job}."`,
         ],
@@ -119,7 +119,7 @@ export function gutLore(rec, n, boss = null) {
         lines: [rng.pick([
           'Blubber cut in horse-pieces, minced thin, into the pot. Skim the scrap and burn it under for fuel: the whale cooks itself.',
           'The oil from in here burns green. I have never seen oil burn green.',
-          'Do not let the oil boil over into the gut. It does not like it.',
+          'Do not let the oil boil over into the gut. The whole floor jumped, and we lost the kettle.',
         ])],
       };
     },
@@ -150,7 +150,7 @@ export function gutLore(rec, n, boss = null) {
       const c = one();
       return {
         title: 'Scratched in the Bone',
-        lines: [rng.pick([`${c.name} was here. ${c.name} is still here.`, 'Follow the beat down. Do not follow the beat down.', 'The soft places in the floor move you. Do not stand on them by the bile.', `${captain} took the boat and the ambergris. Curse him.`])],
+        lines: [rng.pick([`${c.name} was here. ${c.name} is still here.`, 'Follow the beat down. Do not follow the beat down.', 'The soft places in the floor will carry you along. Do not stand on them by the bile.', `${captain} took the boat and the ambergris. Curse him.`])],
       };
     },
     // The dead it's digesting.
@@ -174,7 +174,7 @@ export function gutLore(rec, n, boss = null) {
         'Under your feet, slow and enormous, a heartbeat.',
         'It is warm down here, and wet, and the walls are moving.',
         'Somewhere ahead, a smell like rendering oil, and something sweet under it.',
-        'The floor shifts under you, as if it were swallowing.',
+        'The floor shifts under you, and settles again.',
       ]);
     },
   };

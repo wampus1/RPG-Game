@@ -412,8 +412,8 @@ export const HERO_BOSSES = {
     name: 'The Hero', hp: 250, dmg: 8, step: 0.34, mode: 'hostile', aggro: 22, under: true, boss: true, big: true, evolved: true, anim: true, humanoid: false,
     light: 6, brain: 'theHero', phases: 4, foot: 1, riseHp: 0.6, beamY: 84,
     tint: ['#ffd070', '#8ac040'], sayColor: '#ffe0a0',
-    phaseLines: ['', '', 'It\'s... in my blood... get OUT!', 'I can\'t... I can\'t hold it... forgive me...', 'THERE IS NO HERO HERE. ONLY THE WOUND.'],
-    riseLine: 'The man is gone. Only the curse rises.',
+    phaseLines: ['', '', 'It\'s... in my blood... get OUT!', 'I can\'t... I can\'t hold it... forgive me...', 'HE STOPPED ANSWERING ME YEARS AGO.'],
+    riseLine: 'He gets up again, but it isn\'t him moving the sword.',
     tick: (c, dt) => {
       evoTick(c, dt);
       formOf(c);

@@ -444,7 +444,7 @@ export const RIFT_BOSSES = {
     name: 'The Rift Crawler', hp: 230, dmg: 7, step: 0.4, mode: 'hostile', aggro: 22, under: true, boss: true, big: true, evolved: true, anim: true,
     light: 8, brain: 'riftCrawler', phases: 4, foot: 2, riseHp: 0.6, beamY: 92,
     tint: ['#a060ff', '#5ad8f0'], sayColor: '#c8a0ff',
-    phaseLines: ['', '', 'You are not where you think you are.', 'I have been here before. I will be here again.', 'THE SEAMS OF YOUR WORLD ARE MINE.'],
+    phaseLines: ['', '', 'You are not where you think you are.', 'I watched you come in an hour from now.', 'THE SEAMS OF YOUR WORLD ARE MINE.'],
     riseLine: 'I was dead. I went back to before.',
     tick: (c, dt) => {
       evoTick(c, dt);

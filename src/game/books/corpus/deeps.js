@@ -76,7 +76,7 @@ export const POOLS = {
     'Ask anyone in {town} about the old places, and they will tell you three stories, two warnings and the name of someone who never came back.',
   ],
   'delveopen.how': [
-    'I went down with two lamps, good rope, a blade and more bread than I needed, and came back each time, which is more than some can say.',
+    'I went down with two lamps, good rope, a blade and more bread than I needed, and came back each time, once without the lamps.',
     'I am no hero, and I went into these places the way a sensible person goes into cold water: slowly, and ready to get out.',
   ],
   'delveopen.warn': [
@@ -135,10 +135,10 @@ export const POOLS = {
     'What lives below now are {dwellers}, or so those who came back say.',
     'The delvers who have gone down tell of {dwellers}, and of worse things deeper.',
     'I met {dwellers} below, and did not stay to meet anything else.',
-    'Below there are {dwellers}, and they know the dark better than any visitor will.',
+    'Below there are {dwellers}, and they do not need lamps.',
   ],
   'oldplace.dwell.kav': [
-    'The few who claim to have been inside speak of {dwellers}, which keep its halls as if their makers were coming back.',
+    'The few who claim to have been inside speak of {dwellers}, which keep its halls swept.',
   ],
   'oldplace.deep': [
     'It goes {depth} down, and each one is darker than the one above.',
@@ -239,7 +239,7 @@ export const POOLS = {
     '{master} is (older|far older) than the Kavorent, the oldest stories (say|hold), and has (outlived|outlasted) them as it may (outlive|outlast) us.',
   ],
   'elder.what.hero': [
-    'He was the kindest (man|soul) (of|in) his (age|day), the (stories|old songs) (say|agree), and that is the (worst|saddest) of it.',
+    'He was the kindest (man|soul) (of|in) his (age|day), the (stories|old songs) (say|agree), and (good|kind) to his (horse|dogs).',
     '(Inside|Within) his hall, (they|the few who came back) (say|tell), (keep|wait) {dwellers}, and at its heart he (waits|keeps his watch) (still|yet).',
   ],
   'elder.warn': [

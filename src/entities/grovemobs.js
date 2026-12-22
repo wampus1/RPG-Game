@@ -61,7 +61,7 @@ function hobStruck(game, c, src, amount) {
     c.wronged = true;
     c.fleeT = 9;
     c.fleeFrom = src;
-    c.say?.(runOf(c)?.rec?.type === 'mound' ? 'You\'ll be sorry. The hill remembers.' : 'You\'ll be sorry. The wood remembers.', 2.2, '#c8e890');
+    c.say?.(runOf(c)?.rec?.type === 'mound' ? 'You\'ll be sorry. I\'m telling the others.' : 'You\'ll be sorry. I know where you came in.', 2.2, '#c8e890');
     const run = runOf(c);
     // (Round 108: in the Hollow Hill, the hill remembers: see moundwork.js.)
     if (run && run.rec?.type === 'mound') moundRemembers(run, src);

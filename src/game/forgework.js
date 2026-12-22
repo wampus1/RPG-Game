@@ -144,7 +144,7 @@ export function interact(run, x, y, z, b) {
       if (!c) return false;
       const k = k2(c.lever.x, c.lever.z);
       if (S.poured[k]) {
-        game.ui.msg('The crucible hangs empty on its trunnions. It has given what it had.', '#c8c8b8');
+        game.ui.msg('The crucible hangs empty on its trunnions. There\'s nothing left in it.', '#c8c8b8');
         return true;
       }
       S.poured[k] = true;
@@ -189,7 +189,7 @@ export function interact(run, x, y, z, b) {
       return true;
     }
     case 'fg_guilddoor':
-      game.ui.msg('A door of the stone, no handle and no keyhole, the guild\'s mark inlaid across it in bronze. It answers to something.', '#c8c8b8');
+      game.ui.msg('A door of the stone, no handle and no keyhole, the guild\'s mark inlaid across it in bronze. There\'ll be something in here that opens it.', '#c8c8b8');
       return true;
   }
   return false;

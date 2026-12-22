@@ -154,7 +154,7 @@ export function sagaRespond(npc, game, id, arg) {
       const lines = [isGiver(t, npc) ? t.pitch || `${t.title}.` : `${pickOf(rng, ['From what I hear', 'Word is', 'So they say'])}: ${lcFirst(t.rumour || t.title)}.`];
       // (Round 155: you're not a stranger to everyone.)
       const me = isGiver(t, npc) ? tiePl(S, pid, npc.rec, townOf(npc)) : null;
-      if (me) lines.unshift({ spouse: 'I didn\'t want to worry you with it. But who else would I ask?', friend: 'I was hoping it\'d be you.', foe: 'You. Well. I\'ve nobody else to ask, so I\'ll ask you.' }[me.k]);
+      if (me) lines.unshift({ spouse: 'I didn\'t want to worry you with it. I\'ve asked my cousin, and he laughed.', friend: 'I was hoping it\'d be you.', foe: 'You. I\'ve been told you\'re about the only one free this week.' }[me.k]);
       if (h && h.offer) lines.push(...[].concat(h.offer(th, t, pid, S) || []));
       const others = t.claims.filter((c) => !(c.who.t === 'pl' && c.who.pid === pid)).map((c) => c.name);
       if (others.length) lines.push(`${others.slice(0, 2).join(' and ')} ${others.length > 1 ? 'are' : 'is'} already on it, but the more the better.`);
@@ -172,7 +172,7 @@ export function sagaRespond(npc, game, id, arg) {
         game.world.ow.pin(t.at.x, t.at.z, t.pinLabel || t.title, t.glyph || '!');
         void s;
       }
-      const reply = h && h.accepted_line ? [].concat(h.accepted_line(th, t, pid, S)) : [pickOf(rng, ['Thank you. Truly.', 'Bless you. I\'ll be waiting.', 'I knew I could count on someone.'])];
+      const reply = h && h.accepted_line ? [].concat(h.accepted_line(th, t, pid, S)) : [pickOf(rng, ['Thank you, I\'d nobody else to send.', 'Bless you. I\'ll be waiting.', 'I knew I could count on someone.'])];
       return { lines: [...reply, `(${t.at ? 'Marked on your map; n' : 'N'}oted in your quest log: O)`] };
     }
     case 'sg_decline': {
@@ -212,7 +212,7 @@ export function sagaRespond(npc, game, id, arg) {
     case 'sg_turnin': {
       if (!t || t.status !== 'won' || t.ready !== pid) return { lines: ['Hm?'] };
       const paid = S.turnIn(t, pid);
-      const lines = h && h.thanks ? [].concat(h.thanks(th, t, pid, S)) : [pickOf(rng, ['You did it! Thank you, from the bottom of my heart.', 'I can sleep tonight. Thank you.', 'I won\'t forget this.'])];
+      const lines = h && h.thanks ? [].concat(h.thanks(th, t, pid, S)) : [pickOf(rng, ['You did it! Thank you, from the bottom of my heart.', 'That\'s a weight off. Thank you.', 'I won\'t forget this.'])];
       if (paid && paid.coins) lines.push(`Here: ¤${paid.coins}, as I promised.`);
       else if ((t.reward.coins || 0) > 0) lines.push('I\'ve nothing left to give you, but you have my thanks.');
       for (const [k, n] of (paid && paid.items) || []) lines.push(`(You receive ${n > 1 ? `${n} ` : ''}${game.itemName ? game.itemName(k) : k}.)`);

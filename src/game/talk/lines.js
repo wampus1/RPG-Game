@@ -20,13 +20,13 @@ const some = { min: 0.3 };
 R('o_grief_partner', 'open', { mem_loss: (m) => m && m.x === 'partner', grief: strong }, [
   '{@slow}{c:Oh. {name}.} {.}Sorry. I keep thinking I hear {dead} at the door.',
   '{@slow}{c:I set two cups out this morning.} {.}Habit. {dead} always took the chipped one.',
-  '{@crawl}{c:Forgive me. Since {dead} went, the days don\'t hold together.}',
+  '{@crawl}{c:Forgive me. Since {dead} went I keep forgetting what day it is.}',
   '{@slow}{c:Everyone keeps telling me it gets easier.} {.}When?',
 ]);
 R('o_grief_child', 'open', { mem_loss: (m) => m && m.x === 'child', grief: strong }, [
   '{@crawl}{c:...}{.} {c:{dead} would have been running about in this weather.}',
   '{@slow}{c:You\'ll forgive me. I can\'t talk long. {.}I keep going to wake {dead}.}',
-  '{@crawl}{c:Nobody should bury their own child, {name}.} {.}Nobody.',
+  '{@crawl}{c:The priest asked what {dead} liked to sing, {name}.} {.}I couldn\'t think of a single one.',
 ]);
 R('o_grief_parent', 'open', { mem_loss: (m) => m && m.x === 'parent', grief: some }, [
   '{@slow}{c:I\'m sorry, I\'m not myself.} {dead} used to know just what to say on a day like this.',
@@ -35,7 +35,7 @@ R('o_grief_parent', 'open', { mem_loss: (m) => m && m.x === 'parent', grief: som
 ]);
 R('o_grief_friend', 'open', { mem_loss: (m) => m && ['friend', 'sibling', 'household'].includes(m.x), grief: some }, [
   '{@slow}{c:Hello. {.}Sorry, I was miles away. Thinking about {dead}.}',
-  '{@slow}It\'s quieter without {dead}. I didn\'t think one voice could make that much difference.',
+  '{@slow}{dead} used to shout across the street at me every morning. I hated it. I\'d give anything for it now.',
   '{@slow}{dead} owed me a game of dice. {.}{c:Now I\'ll never collect.}',
 ]);
 R('o_grief_any', 'open', { feel: 'grief', grief: strong }, [
@@ -46,13 +46,13 @@ R('o_grief_any', 'open', { feel: 'grief', grief: strong }, [
 // ---- fear
 R('o_fear_raid', 'open', { mem_raid: true, fear: some }, [
   '{t:W-who\'s that?} {.}Oh. You. Sorry. Since the raid, every footstep\'s a bandit.',
-  '{@fast}{t:Did you see anyone on the road? Anyone with blades?} No? {.}Good. Good.',
+  '{@fast}{t:Did you see anyone on the road? Anyone with blades?} No? {.}You\'d tell me if you had?',
   '{t:I sleep with the poker by the bed now.} Laugh if you like.',
   '{@fast}{t:They came right up to the doors last time.} I keep the shutters barred now.',
 ]);
 R('o_fear_war', 'open', { mem_war: true, fear: some }, [
   '{t:Is it true the armies are on the move?} Tell me straight, {name}.',
-  '{@fast}{t:War. Again.} {.}My grandparents talked about the last one. I never thought I\'d see it.',
+  '{@fast}{t:They\'re saying it\'s war.} {.}My grandparents talked about the last one. I never thought I\'d see it.',
   '{t:They say the levies will take every pair of hands that can hold a spear.} I\'m not a fighter.',
 ]);
 R('o_fear_killer', 'open', { heard_killed: true, fear: some }, [
@@ -72,12 +72,12 @@ R('o_fear_any', 'open', { feel: 'fear', fear: strong }, [
 R('o_anger_killer_kin', 'open', { memPk: 'killed', anger: some }, [
   '{sr:You.} {.}{r:You killed {killed}. And you come here, to me, and want to talk?}',
   '{@fast}{sr:Get away from me! Murderer!}',
-  '{r:I see {killed}\'s face every night. And then I see yours.}',
+  '{r:{killed}\'s coat\'s still on the hook by my door. You can look at it, if you\'ve the stomach.}',
 ]);
 R('o_anger_hurt', 'open', { memPk: 'hurt', anger: some }, [
   '{r:Back for another go, are you?} I\'ve still got the bruise.',
   '{@fast}{sr:Keep your hands where I can see them!}',
-  '{r:You struck me. In my own town.} I\'ve not forgotten.',
+  '{r:You struck me, outside the baker\'s.} With everyone queueing.',
 ]);
 R('o_anger_insult', 'open', { memPk: 'insult', anger: some }, [
   '{r:Oh, it\'s you. Come to insult me again?}',
@@ -101,7 +101,7 @@ R('o_anger_any', 'open', { feel: 'anger', anger: strong }, [
   '{@fast}{r:What.}',
   '{r:Not now. I\'m in no mood.}',
   '{@fast}{sr:Whatever it is, make it quick!}',
-  '{r:Don\'t take it personally. It\'s not you.} {.}This time.',
+  '{r:It\'s not you. It\'s the cart, and the mule, and my brother.} {.}And you\'re standing on my foot.',
 ]);
 // ---- shame
 R('o_shame_exiled', 'open', { mem_exiled: true, shame: some }, [
@@ -118,7 +118,7 @@ R('o_shame_any', 'open', { feel: 'shame', shame: strong }, [
 ]);
 // ---- joy and pride and love
 R('o_joy_wed', 'open', { mem_wed: true, joy: some }, [
-  '{wg:{name}! I\'m married!} {.}Still doesn\'t sound real. {spouse} and me!',
+  '{wg:{name}! I\'m married!} {.}{spouse} and me! There\'s still cake.',
   '{wg:Have you heard? {spouse} and I were wed!} Come and have a drink with us.',
   '{w:Married life suits me.} Ask {spouse}, ask anyone!',
 ]);
@@ -137,7 +137,7 @@ R('o_pride_master', 'open', { mem_mastery: (m) => m && m.s >= 0.8, pride: some }
   '{wg:Years at it, and finally it clicked.} You should see what I can do now.',
 ]);
 R('o_pride_step', 'open', { mem_mastery: true, pride: some, kid: false }, [
-  '{g:I\'m getting good at this, you know.} Really good.',
+  '{g:I\'m getting good at this, you know.} I\'ve stopped having to do everything twice.',
   '{g:Did a fine day\'s work yesterday.} Best I\'ve done.',
   'Ask anyone about my {trade} work these days. {g:Go on, ask.}',
 ]);
@@ -147,18 +147,18 @@ R('o_pride_grown', 'open', { mem_grown: true, pride: some }, [
 ]);
 R('o_pride_won_war', 'open', { mem_won_war: true, pride: some }, [
   '{g:We won! The war\'s over and we won!}',
-  '{g:They\'ll write songs about this year.} Mark me.',
+  '{g:They\'ll write songs about this year.} I\'ve started one. It wants a tune.',
 ]);
 R('o_pride_raid_beaten', 'open', { mem_raid_beaten: true, job: 'guard', pride: some }, [
   '{g:You should have seen it. We sent those bandits running!}',
-  '{g:Not one of them got past the gate.} Not one.',
+  '{g:Not one of them got past the gate.} They left a ladder behind, and we\'re keeping it.',
 ]);
 R('o_pride_chosen', 'open', { mem_chosen: true, pride: some }, [
   '{g:Mayor!} Me! I keep signing my name with the title just to see it.',
-  '{g:The town chose me.} I mean to deserve it.',
+  '{g:The town chose me.} I\'m reading the old council books. There are a lot of them.',
 ]);
 R('o_love_any', 'open', { feel: 'love', love: strong, partnered: true }, [
-  '{p:Isn\'t it a lovely day?} Everything\'s lovely today.',
+  '{p:Isn\'t it a lovely day?} Even the mud looks nice.',
   'Sorry, I\'m distracted. {p:Somebody kissed me goodbye this morning.}',
 ]);
 R('o_joy_feast', 'open', { mem_feast: true, joy: some }, [
@@ -176,13 +176,13 @@ R('o_strain_hungry', 'open', { starving: true }, [
   '{t:You wouldn\'t have a crust, would you?} No, never mind. Sorry.',
 ]);
 R('o_strain_any', 'open', { strain: strong }, [
-  '{@slow}I\'m so tired, {name}. Everything at once, all the time.',
+  '{@slow}I\'m so tired, {name}. I put the milk in the woodpile this morning.',
   '{@slow}Don\'t mind me. Long week. Long month, if I\'m honest.',
   '{d:If one more thing goes wrong today, I\'m going to sit down in the road and stay there.}',
 ]);
 // ---- memories of you
 R('o_saved', 'open', { memPk: 'saved', kid: false }, [
-  '{wg:{name}!} I tell everyone. You saved my life.',
+  '{wg:{name}!} You saved my life! I\'ve told the story so often my family leave the room.',
   '{w:There\'s my hero.} Anything you need, you only have to ask.',
   'I light a candle for you, you know. Every week. {p:For saving me.}',
 ]);
@@ -193,11 +193,11 @@ R('o_saved_kid', 'open', { memPk: 'saved', kid: true }, [
 R('o_gift_thanks', 'open', { memPk: 'gift', op: { min: 10 } }, [
   'I still have the {gift} you gave me. {p:I think of you every time.}',
   '{name}! I meant to thank you again for the {gift}.',
-  'You know, nobody had given me anything in years before that {gift}.',
+  'That {gift}\'s on the shelf where I can see it, the one you gave me.',
 ]);
 R('o_comforted', 'open', { memPk: 'comforted' }, [
-  'You were kind to me when I needed it. {p:I haven\'t forgotten.}',
-  '{name}. You listened, that day. Most people don\'t.',
+  'You were kind to me when I was in a bad way. {p:I\'m sleeping better now.}',
+  '{name}. You let me go on for an hour, that day, and you never once looked at the door.',
 ]);
 R('o_heard_good', 'open', { heardPk: ['saved', 'gift', 'comforted'], met: false }, [
   'You\'re {name}, aren\'t you? I\'ve heard good things.',
@@ -253,7 +253,7 @@ R('o_armed_guard', 'open', { armed: true, job: 'guard', onWatch: false, op: { ma
   '{r:Steel out in the street?} Sheathe it, or I\'ll do it for you.',
 ]);
 R('o_armoured', 'open', { armoured: true, kid: false, job: ['guard', 'blacksmith'] }, [
-  'Good iron, that. Someone knew what they were doing.',
+  'Good iron, that. They\'ve folded the edges properly.',
   'That plate\'s seen some knocks. Want it beaten out?',
 ]);
 R('o_fine', 'open', { fine: true, kid: false, poorTown: true }, [
@@ -339,7 +339,7 @@ R('o_star_first', 'open', { star: true, met: false, timid: true }, [
 ], { once: true });
 R('o_native_elder', 'open', { native: true, elder: true, met: true }, [
   'I remember you no taller than a fence post. {w:Look at you now.}',
-  'Your grandmother would be proud of you, {name}. Mostly.',
+  'Your grandmother would be proud of you, {name}. She\'d say you want feeding.',
 ]);
 R('o_native_kid', 'open', { native: true, kid: true }, [
   'Are you {name}? Mum says you used to climb the bell tower.',
@@ -358,7 +358,7 @@ R('o_renown_hero', 'open', { renown: 'Hero', kid: true }, [
   '{wg:It\'s the HERO! Can I have your autograph? What\'s an autograph?}',
 ]);
 R('o_guard_fellow_fear', 'open', { job: 'guard', onWatch: true, fear: some }, [
-  '{t:Between us, I don\'t like how quiet it is.} Keep your blade loose tonight.',
+  '{t:Between us, the dogs have been at the gate all evening, growling at nothing.} Keep your blade loose tonight.',
 ]);
 R('o_wanted_kid', 'open', { wanted: true, kid: true }, [
   '{t:Mum says I\'m not to talk to you.} {.}What did you do?',
@@ -411,7 +411,7 @@ R('o_peace', 'open', { mem_peace: true, kid: false }, [
 // ---- trade and talent
 R('o_green_worker', 'open', { green: true, diligent: true, kid: false }, [
   'Still learning the trade. Everyone says I\'ll get there. {d:Everyone\'s very polite.}',
-  'I ruined a whole batch this morning. {.}Tomorrow will be better. It has to be.',
+  'I ruined a whole batch this morning. {.}I\'m hoping nobody looks in the barrel.',
 ]);
 R('o_master_gruff', 'open', { master: true, gruff: true }, [
   'If you\'ve come to watch a master at work, stand back and keep quiet.',
@@ -472,18 +472,18 @@ R('o_scholar_night', 'open', { job: ['scholar', 'researcher'], night: true, kid:
   'Can\'t sleep either? {.}The best thinking\'s done after dark, I find.',
 ]);
 R('o_priest_mutated', 'open', { job: 'priest', mutated: true, kid: false, op: { min: -20 } }, [
-  'The gods made you stranger than most, {name}. {.}But they made you all the same.',
+  'The gods made you stranger than most, {name}. {.}You\'re welcome in here like anybody else.',
   'Some here whisper about your {mut}. {d:Pay them no mind. I don\'t.}',
 ]);
 R('o_guard_night', 'open', { job: 'guard', night: true, wanted: false, kid: false }, [
   'Late to be wandering, {name}. {d:Keep to the lit streets.}',
-  'Quiet night. {.}I prefer them quiet.',
+  'Nothing doing tonight. {.}I\'ve counted the roof tiles twice.',
 ]);
 R('o_trapper_snow', 'open', { job: ['trapper', 'handler'], snowy: true }, [
   'Fresh snow. {w:Every track in the hills is written out plain today.}',
 ]);
 R('o_builder_raid', 'open', { job: ['builder', 'carpenter', 'laborer'], mem_raid: true, kid: false }, [
-  'Rebuilding again. {.}{r:They burn it, we build it. Over and over.}',
+  'Rebuilding again. {.}{r:They burn it, we build it. I\'ve used up all my good nails.}',
   'Half my work this month is mending what the raiders broke.',
 ]);
 R('o_miner_quake', 'open', { job: 'miner', mem_eruption: true }, [
@@ -546,7 +546,7 @@ R('g_master', 'greet', { mem_mastery: (m) => m && m.s >= 0.8 }, ['{g:A master, t
 // ============================================================ feel
 // "How are you?"
 R('f_grief_partner', 'feel', { mem_loss: (m) => m && m.x === 'partner', grief: some }, [
-  '{@slow}{c:How am I.} {.}I wake up and for a moment {dead} is still here. Then I remember. Every morning.',
+  '{@slow}{c:How am I.} {.}I wake up and for a moment {dead} is still here. Then I see the other pillow.',
   '{@slow}{c:I talk to {dead} still. Out loud, when nobody\'s about.} Is that strange?',
   '{@slow}{c:The house is so big now.} Too big. I might sell up.',
 ]);
@@ -556,43 +556,43 @@ R('f_grief_child', 'feel', { mem_loss: (m) => m && m.x === 'child', grief: some 
 ]);
 R('f_grief_any', 'feel', { grief: some }, [
   '{@slow}{c:Honestly? Not good. {dead} was... I keep expecting to see them.}',
-  '{@slow}{c:Some days I\'m fine. Today isn\'t one of them.}',
-  '{@slow}{c:Grief\'s a strange weight. You don\'t notice it till you try to stand.}',
+  '{@slow}{c:Bad today. I found one of {dead}\'s socks behind the chest.}',
+  '{@slow}{c:I\'m eating, before you ask. My neighbour stands over me till I do.}',
 ]);
 R('f_fear_raid', 'feel', { mem_raid: true, fear: some }, [
   '{t:Jumpy. Since the raid, I hear them in every creak of the floor.}',
   '{t:I\'m all right in the day. It\'s the nights.} The nights are long.',
 ]);
 R('f_fear_war', 'feel', { mem_war: true, fear: some }, [
-  '{t:Afraid, if I\'m honest.} The war\'s far off, they say. Wars don\'t stay far off.',
+  '{t:Afraid, if I\'m honest.} They say the war\'s far off, but I saw smoke from the hill on Tuesday.',
 ]);
 R('f_fear_any', 'feel', { fear: some }, [
-  '{t:On edge.} Something\'s not right, I can feel it.',
-  '{t:Scared, {name}. I don\'t even know of what. That\'s the worst of it.}',
+  '{t:On edge.} I dropped a whole tray of eggs because somebody sneezed.',
+  '{t:Scared, {name}. I don\'t even know of what. I checked under the bed. Twice.}',
 ]);
 R('f_anger_you', 'feel', { memPk: ['insult', 'hurt', 'killed', 'tactless'], anger: some }, [
   '{r:You have the nerve to ask me that?}',
   '{r:I was fine until you walked up.}',
 ]);
 R('f_anger_robbed', 'feel', { mem_robbed: true, anger: some }, [
-  '{r:Robbed, that\'s how I am.} Robbed and fuming.',
+  '{r:Robbed, that\'s how I am.} They even took my belt.',
 ]);
 R('f_anger_tax', 'feel', { taxHigh: true, anger: some }, [
   '{r:Taxed to the bone, that\'s how.} Ask the council how they are, they\'re eating well.',
 ]);
 R('f_anger_any', 'feel', { anger: some }, [
-  '{r:Angry. Just angry. Don\'t ask me why, I\'ll only get angrier.}',
-  '{r:I\'d like to throw something. Hard.}',
+  '{r:Angry. Don\'t ask me why, I\'ll only go through the whole list.}',
+  '{r:I threw a boot at the wall this morning. I\'m thinking about the other one.}',
 ]);
 R('f_shame', 'feel', { shame: some }, [
   '{@slow}{d:I made a fool of myself. Let\'s leave it there.}',
   '{@slow}{d:I can\'t look people in the eye this week.}',
 ]);
 R('f_strain_hungry', 'feel', { hungry: true }, [
-  '{d:Hungry. You stop noticing after a day or two. Then you notice nothing else.}',
+  '{d:Hungry. I\'ve been sucking on a pebble. My father swore by it, and he was wrong.}',
 ]);
 R('f_strain', 'feel', { strain: some }, [
-  '{@slow}Worn thin. Work, family, money, more work.',
+  '{@slow}Worn out. I\'m up at four for the work and up at two with the little ones.',
   '{@slow}{d:Tired in my bones, {name}.} A week of sleep wouldn\'t mend it.',
 ]);
 R('f_joy_wed', 'feel', { mem_wed: true, joy: some }, [
@@ -601,11 +601,11 @@ R('f_joy_wed', 'feel', { mem_wed: true, joy: some }, [
 ]);
 R('f_joy_born', 'feel', { mem_born: true }, [
   '{w:Exhausted, and the happiest I\'ve ever been.} {child} kept us up all night.',
-  '{wg:A parent! Me!} I\'m terrified. It\'s wonderful.',
+  '{wg:A parent! Me!} I keep checking they\'re breathing.',
 ]);
 R('f_pride', 'feel', { pride: some }, [
   '{g:Proud, if you must know.} I\'ve worked hard and it shows.',
-  '{g:Good. Better than good.}',
+  '{g:Good! I finished early and nobody found anything wrong with it.}',
 ]);
 R('f_love', 'feel', { love: some, partnered: true }, [
   '{p:In love, still, after all this time.} Don\'t tell anyone. I\'ve a reputation.',
@@ -616,7 +616,7 @@ R('f_joy', 'feel', { joy: some }, [
 ]);
 R('f_calm_gruff', 'feel', { feel: 'calm', gruff: true }, ['Fine. Why?', 'Same as yesterday.', 'Busy.']);
 R('f_calm_kind', 'feel', { feel: 'calm', kind: true }, ['Oh, well enough, thank you for asking. And you?', 'Can\'t complain! Well, I can, but I won\'t.']);
-R('f_calm', 'feel', { feel: 'calm' }, ['Well enough.', 'Not bad. Not bad at all.', 'Getting by, same as everyone.', 'Fine, thanks. You?']);
+R('f_calm', 'feel', { feel: 'calm' }, ['Well enough.', 'Not bad. My back\'s behaving.', 'Getting by, same as everyone.', 'Fine, thanks. You?']);
 R('f_kid_any', 'feel', { kid: true, feel: 'calm' }, ['Good! I found a really good stick today.', 'Bored. There\'s nothing to do.', 'I\'m HUNGRY.']);
 R('f_kid_fear', 'feel', { kid: true, fear: some }, ['{t:Scared. Mum says the bandits won\'t come back. Will they?}']);
 R('f_kid_grief', 'feel', { kid: true, grief: some }, ['{@slow}{c:Sad. {dead} isn\'t coming back. Mum said.}']);
@@ -642,15 +642,15 @@ R('s_good', 'skill', { bestV: { min: 0.55, max: 0.88 }, kid: false }, [
 ]);
 R('s_middling', 'skill', { bestV: { max: 0.55 }, kid: false }, [
   'Good at? Hm. {Skill}, maybe. {d:I\'m no great hand at anything.}',
-  'I muddle through at {skill}. Nobody\'s complained. Much.',
+  'I muddle through at {skill}. I\'ve had one complaint, and it was fair.',
 ]);
 R('s_green', 'skill', { green: true, kid: false }, [
-  '{d:Honestly? Not my trade. Not yet.} I\'m still learning the {trade} work.',
-  'I keep at it. {.}One day I\'ll be good at something, {name}.',
+  '{d:Honestly? Not the {trade} work.} I\'ve only just been let near the good tools.',
+  'I keep at it. {.}Yesterday\'s came out straighter than the one before.',
 ]);
 R('s_kin', 'skill', { kinGifted: true, kid: false }, [
   'Me? Nothing special. But my {kin} has a gift for {kinGift}. {g:That one\'ll go far.}',
-  'Ask about my {kin}. {kinGift} comes to that child like breathing.',
+  'Ask about my {kin}. It\'s {kinGift}, with them. I never taught them, they just picked it up from watching.',
 ], { bonus: 1 });
 
 // (What they're best at, said their way.)
@@ -679,19 +679,19 @@ R('s_building', 'skill', { bestSkill: 'building', bestV: goodAt, kid: false }, [
   'Building. Half the walls on this street are mine. {g:Still standing, too.}',
 ]);
 R('s_crafting', 'skill', { bestSkill: 'crafting', bestV: goodAt, kid: false }, [
-  'Making things. Give me tools and a quiet afternoon. {.}That\'s all I ask.',
+  'Making things. {.}I made this stool. Sit on it, go on. It doesn\'t wobble.',
 ]);
 R('s_lore', 'skill', { bestSkill: 'lore', bestV: goodAt, kid: false }, [
   'Books. I\'ve read everything in {town} twice. {d:Some of it three times, by accident.}',
 ]);
 R('s_healing', 'skill', { bestSkill: 'healing', bestV: goodAt, kid: false }, [
-  'Mending folk. {.}Cuts, fevers, broken hearts. {d:The last are the hardest.}',
+  'Mending folk. {.}Cuts, fevers, boils. {d:You\'d be surprised how many boils.}',
 ]);
 R('s_leadership', 'skill', { bestSkill: 'leadership', bestV: goodAt, kid: false }, [
   'Getting folk to pull the same way. {.}Harder than it sounds, in {town}.',
 ]);
 R('s_charm', 'skill', { bestSkill: 'charm', bestV: goodAt, kid: false }, [
-  '{w:People!} I can talk to anyone. {.}Getting them to stop talking, that\'s the trick.',
+  '{w:People!} I can talk to anyone. {.}I went out for bread this morning and got home at three.',
 ]);
 R('s_untrained', 'skill', { kid: false, bestV: { max: 0.45 }, lazy: true }, [
   'Good at? {d:Sitting. I\'m very good at sitting.}',
@@ -734,12 +734,12 @@ R('b_tav_pride', 'bark', { feel: 'pride', pride: some }, ['{g:Did I tell you abo
 R('b_tav_strain', 'bark', { strain: some }, ['{d:One more, then home. Then work. Then one more.}', '{@slow}{d:*stares into a mug*}']);
 R('b_grief', 'bark', { feel: 'grief', grief: some }, ['{@slow}{c:*quietly* Rest easy, {dead}.}', '{@slow}{c:*sighs*}']);
 R('b_grief_pray', 'bark', { feel: 'grief', grief: some, devout: true }, ['{@slow}{c:Keep {dead} safe, wherever they are.}']);
-R('b_fear', 'bark', { feel: 'fear', fear: some }, ['{t:Did you hear something?}', '{t:Bar the door. Just in case.}', '{@fast}{t:Who\'s there?!}']);
+R('b_fear', 'bark', { feel: 'fear', fear: some }, ['{t:Did you hear something?}', '{t:Did somebody bar the door?}', '{@fast}{t:Who\'s there?!}']);
 R('b_shame', 'bark', { feel: 'shame', shame: some }, ['{d:*keeps to the corner*}', '{d:Stupid. Stupid.}']);
 R('b_hungry', 'bark', { hungry: true, kid: false }, ['{d:*stomach growls*}', '{d:When did I last eat? Yesterday?}']);
 R('b_hungry_kid', 'bark', { hungry: true, kid: true }, ['{d:I\'m hungry...}']);
 R('b_joy', 'bark', { feel: 'joy', joy: strong }, ['{w:*whistling*}', '{wg:What a day!}']);
-R('b_pride_master', 'bark', { feel: 'pride', master: true }, ['{g:Nobody does it like me. Nobody.}']);
+R('b_pride_master', 'bark', { feel: 'pride', master: true }, ['{g:Look at that. You could put that in a shop window.}']);
 R('b_anger_hot', 'bark', { feel: 'anger', anger: strong, hot: true }, ['{sr:I\'ll show them. I\'ll show all of them!}', '{r:*kicks a bucket*}']);
 R('b_fear_night', 'bark', { feel: 'fear', fear: some, night: true }, ['{t:Who\'s out there?}', '{t:I\'ll not sleep tonight.}']);
 R('b_festival', 'bark', { festivalSoon: true, joy: { min: 0.05 } }, ['{w:Not long now!}', '{w:*practising a dance step*}']);
@@ -754,11 +754,11 @@ R('p_raid', 'pair', { mem_raid: true, kid: false }, [
 ]);
 R('p_war', 'pair', { mem_war: true, kid: false }, [
   '{t:They say the armies are marching.} || {t:Don\'t. My eldest\'s of an age for the levy.}',
-  'War again. || {d:When was it ever anything else?}',
+  'So it\'s war. || {d:I\'d just had the fence mended, too.}',
 ]);
 R('p_loss', 'pair', { mem_loss: true, grief: some, kid: false }, [
   '{@slow}{c:I miss {dead}.} || {c:We all do. Come and eat with us tonight.}',
-  '{@slow}{c:Is it wrong that I\'m angry at {dead} for going?} || No. No, it isn\'t.',
+  '{@slow}{c:Is it wrong that I\'m angry at {dead} for going?} || I was furious with my mother for a year. I shouted at the headstone.',
 ]);
 R('p_born', 'pair', { mem_born: true }, [
   '{wg:Have you seen little {child} yet?} || {w:Twice! The spit of you.}',
@@ -771,7 +771,7 @@ R('p_master', 'pair', { mem_mastery: (m) => m && m.s >= 0.8 }, [
   '{g:They\'re calling me a master now.} || {w:About time. You never shut up about it.}',
 ]);
 R('p_heard_saved', 'pair', { heardPk: 'saved' }, [
-  'Did you hear what {name} did? || {w:Saved a life, I heard. Not many would.}',
+  'Did you hear what {name} did? || {w:Saved a life, I heard. And went off without so much as a drink.}',
 ]);
 R('p_heard_killer', 'pair', { heardPk: 'killed' }, [
   '{t:You know {name} killed {killed}?} || {t:Hush! They might hear you.}',
@@ -792,7 +792,7 @@ R('p_strain', 'pair', { strain: some, kid: false }, [
   '{d:I\'m worn through.} || {d:You and the whole of {town}.}',
 ]);
 R('p_joy', 'pair', { feel: 'joy', joy: strong }, [
-  '{wg:What a day, eh?} || {w:Aye! Something in the air.}',
+  '{wg:What a day, eh?} || {w:I\'ve had my boots off since noon!}',
 ]);
 R('p_fear', 'pair', { feel: 'fear', fear: strong }, [
   '{t:You\'ve heard the talk?} || {t:Don\'t. I don\'t want to hear it.}',

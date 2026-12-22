@@ -316,7 +316,7 @@ const USE = {
   prize_shelf: (c) => say(c, 'The prize shelf: a painted doll, a tin whistle, a cake under a cloth, and right at the top a little gold cup nobody\'s ever won.'),
   carousel: (c) => {
     if (!pay(c, 1, 'a ride')) return;
-    say(c, 'Round and round on a painted horse, the music wheezing, the fair spinning past. Childish, and wonderful.', '#ffd0f0');
+    say(c, 'Round and round on a painted horse, the music wheezing, the fair spinning past. You wave at somebody you don\'t know, and they wave back.', '#ffd0f0');
     c.game.audio?.play('chime');
     buff(c, 'cha', 1, 3, 'Merry');
   },
@@ -324,7 +324,7 @@ const USE = {
   dig_site: (c) => dig(c),
   glyph_stone: (c) => glyphs(c),
   finds_table: (c) => openQuarter(c.game, c.sid, c.i),
-  colossus_head: (c) => say(c, 'The head of a giant of bronze, fallen on its side, half in the earth. Its eyes are as tall as you are. Moss grows in its ear. Whoever it was, they were someone, once.', '#e8d8b0'),
+  colossus_head: (c) => say(c, 'The head of a giant of bronze, fallen on its side, half in the earth. Its eyes are as tall as you are. Moss grows in its ear. Somebody has scratched a heart on the nose.', '#e8d8b0'),
   // ---------------------------------------------------------- the winery
   vine_row: (c) => {
     const S = c.S;
@@ -373,7 +373,7 @@ const USE = {
   // ---------------------------------------------------------- the monastery
   meditation_mat: (c) => {
     if (!once(c, 'meditate')) {
-      say(c, 'You sit again a while. The stillness is easier now.', '#c8e8ff');
+      say(c, 'You sit again a while. Your foot goes to sleep.', '#c8e8ff');
       return;
     }
     gainMastery(c.game, 'study', 0.5);
@@ -424,7 +424,7 @@ const USE = {
   delve_board: (c) => openQuarter(c.game, c.sid, c.i, 'board'),
   delve_memorial: (c) => {
     const lost = c.S.lost || [];
-    say(c, lost.length ? `The stone of those who went down and didn't come back. The newest names: ${lost.slice(-3).map((q) => q.name).join(', ')}. ${lost.length} in all.` : 'The memorial stone of the delve. Room on it for names, and none cut yet. Long may it stay that way.', '#b0b8e0');
+    say(c, lost.length ? `The stone of those who went down and didn't come back. The newest names: ${lost.slice(-3).map((q) => q.name).join(', ')}. ${lost.length} in all.` : 'The memorial stone of the delve. Room on it for names, and none cut yet. Somebody\'s been using it to sharpen a chisel.', '#b0b8e0');
   },
 };
 
@@ -564,7 +564,7 @@ function offering(c) {
   if (v >= 20 && once(c, 'offering')) {
     buff(c, 'str', 2, 8, 'The old gods\' favour');
     say(c, `You leave the ${ITEMS[held].name.toLowerCase()} on the altar. The wind drops. Something old is pleased. (Strength +2 for 8 hours.)`, '#ffe070');
-  } else say(c, `You leave the ${ITEMS[held].name.toLowerCase()} on the altar. The stones say nothing.`, '#c8c8c8');
+  } else say(c, `You leave the ${ITEMS[held].name.toLowerCase()} on the altar. A crow has its eye on it already.`, '#c8c8c8');
 }
 
 // One of the festival's games (see ui/festwin.js), played for a prize.
@@ -1031,7 +1031,7 @@ export function quarterAct(game, sid, i, act) {
       if (!pay(c, 4, 'the kit')) break;
       give(c, 'torch', 3);
       give(c, 'string', 1);
-      say(c, 'Three torches and a rope. "Bring the rope back," says the guildmaster. Nobody ever does.', '#e8d8b0');
+      say(c, 'Three torches and a rope. "Bring the rope back," says the guildmaster. There\'s a tally of lost ropes on the wall behind.', '#e8d8b0');
       break;
     }
     case 'contract': {

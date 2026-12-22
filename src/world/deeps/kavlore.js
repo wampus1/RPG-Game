@@ -59,7 +59,7 @@ const MASTER = {
   condenser: ['the Condenser', 'The Condenser keeps the sleepers cold. It has kept them so cold for so long that it has forgotten there is anything else.'],
   prime: ['the Prime', 'The Prime, first and last of the guardians, was made to stand in the foundry till the count ends.'],
 };
-const MASTER_ANY = ['the Keeper', 'Something at the bottom keeps the count. Nothing has come back up to say what.'];
+const MASTER_ANY = ['the Keeper', 'Something at the bottom keeps the count. You can hear it ticking from the stair.'];
 // What the towns above call it.
 const CALLED = ['the humming hill', 'the singing stone', 'the cold mound', 'the Lantern Rock', 'the old spire', 'the bell under the ground'];
 const HEARD = [

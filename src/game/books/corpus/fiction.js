@@ -43,14 +43,14 @@ export const FICTION = {
     'In the spring of {year} the blossom came early to {home}, and lay on the roofs like snow, and {hero} {last}, who was {trade} and {flaw}, thought that nothing would ever happen to {him} at all.',
   ],
   'quest.home': [
-    '{home} was a {homekind} of {people} folk in {ground}, the kind of place where everyone knew the price of everyone else\'s cow. In the temple of {god}, {kept}, stood {thing}, {thingwhat}; and it had stood there so long that people had stopped seeing it.',
+    '{home} was a {homekind} of {people} folk in {ground}, where everyone knew the price of everyone else\'s cow. In the temple of {god}, {kept}, stood {thing}, {thingwhat}; and it had stood there so long that people had stopped seeing it.',
     'That year {feast} came in with a hard frost, and {home} was hung with lamps from the hall to the gate. Everyone went to the temple of {god} to look at {thing}, as they did every year, and every year it was there.',
     'There is a thing that every child of {home} is taken to see once, and told never to touch: {thing}, {thingwhat}, kept {kept}. {hero} had seen it a hundred times, and thought about it perhaps twice.',
   ],
   'quest.theft': [
     'On the last night of {feast} somebody broke the temple door, and in the morning {thingshort} was gone. The {clergy} found the door hanging from one hinge and the shelf empty, and a smell in the air like a snuffed candle.',
     'It was a dog that raised the alarm, barking at nothing in the small hours. By the time anyone had found a lamp, the door of the temple stood open, the shelf was bare, and whoever had done it was a mile up the {way} road and walking fast.',
-    'Nobody heard a thing. That was what frightened people afterwards: the temple doors were barred, the {clergy} slept beside the shrine, and in the morning {thingshort} was simply gone, as if it had got up in the night and walked away.',
+    'Nobody heard a thing. That was what frightened people afterwards: the temple doors were barred, the {clergy} slept beside the shrine, and in the morning {thingshort} was simply gone. Someone counted the {clergy}, in case.',
   ],
   'quest.blame': [
     'By noon half of {home} had decided that strangers had done it, and the other half had decided it was the {clergy}. The council met, argued till dark, and resolved to write to {ruler}, which was what the council always did when it did not know what else to do.',
@@ -68,7 +68,7 @@ export const FICTION = {
   ],
   'quest.leave': [
     'They left {home} before dawn by the {gate} road. They had gone less than a mile when {friend} came running after them with a pack on {fhis} back and bread for three. "If you think," {fhe} said, out of breath, "that you are going without me, you are both stupider than you look."',
-    '{friend} was waiting at the bridge with two horses that did not belong to {fhim}. "Borrowed," {fhe} said, before anyone could ask. "I will give them back. Probably." {mentor} looked at the horses, and then at {friend}, and said nothing at all, which was {mhis} way of saying yes.',
+    '{friend} was waiting at the bridge with two horses that did not belong to {fhim}. "Borrowed," {fhe} said, before anyone could ask. "I will give them back. Probably." {mentor} looked them over and picked the quieter one.',
     '{friend}, {fwas}, did not ask where they were going, or why. {FHe} simply fell into step beside {hero} at the gate, as {fhe} had done every day since they were children, and {hero} found that {he} was more glad of it than {he} could say.',
   ],
   'quest.road': [
@@ -80,12 +80,12 @@ export const FICTION = {
     'Beyond {home} the country opened out: {ground} as far as the eye could reach, and above it a sky so large that {hero} felt, for the first time in {his} life, how small {home} had been, and how much of the world had been going on without {him}.',
   ],
   'quest.road@plain': [
-    'They walked {way} for two days. It rained. Nobody spoke much.',
+    'They walked {way} for two days in the rain, and ate cold bacon.',
   ],
   'quest.camp': [
     'That night, by a fire that gave more smoke than heat, {mentor} told them about {war}. "We held the line at {battle} until noon," {mhe} said. "{villain} was beside me when the {enemy} came over the ditch. When I looked again, {vhe} was gone, and so was the paymaster\'s chest." {MHe} did not tell them the rest, and they did not ask.',
-    '"Was {vhe} always bad?" {friend} asked the fire. {mentor} took so long to answer that {hero} thought {mhe} had fallen asleep. "No," {mhe} said at last. "That is the worst of it. At {battle} {vhe} carried me two miles on {vhis} back. Something broke in {vhim} after that. War does that to some people. It does other things to the rest."',
-    'They camped in the lee of a ruined wall, and {mentor} sat up with the watch. "I was younger than you when I marched to {battle}," {mhe} told {hero}, low, so as not to wake {friend}. "I thought I knew what I was for. I found out. Mind you do not find out the same way."',
+    '"Was {vhe} always bad?" {friend} asked the fire. {mentor} took so long to answer that {hero} thought {mhe} had fallen asleep. "No," {mhe} said at last. "At {battle} {vhe} carried me two miles on {vhis} back. {VHe} came home and could not hold a job, or sit in a room with the door shut. I got a pension."',
+    'They camped in the lee of a ruined wall, and {mentor} sat up with the watch. "I was younger than you when I marched to {battle}," {mhe} told {hero}, low, so as not to wake {friend}. "I had new boots, and I was worried about getting them muddy. Go to sleep. You have the next watch."',
   ],
   'quest.sign': [
     'On the third morning they came to a farm with its door broken in and its hens scattered over the yard. The farmer had hidden in the loft. "{VHe} asked the way to {place}," the farmer said, still shaking. "Polite as you like. Then {vhe} took my horse."',
@@ -99,21 +99,21 @@ export const FICTION = {
   ],
   'quest.descent': [
     'They went down with two lamps and a coil of rope, {mentor} first and {friend} last. The passages went on further than seemed reasonable. Somewhere far below, something was moving, and it stopped when they stopped.',
-    'Below, the dark was the kind that presses on the eyes. They heard {dwellers} before they saw them, and saw them for a heartbeat only, before {mentor} had them flat against the wall and the lamps shuttered.',
+    'Below, they could see as far as the lamps reached and no further. They heard {dwellers} before they saw them, and saw them for a heartbeat only, before {mentor} had them flat against the wall and the lamps shuttered.',
     'The first hall was empty, and the second, and {hero} had begun to hope. In the third, the floor was covered with old bones, very neatly arranged, and the lamplight showed fresh footprints going through them.',
   ],
   'quest.trap': [
-    'It was {friend} who found the trap, by stepping on it. The floor tilted, a stone slid away, and {fhe} was gone into the dark below with a cry that seemed to go on falling for a long time. When {hero} lowered the lamp {fhe} was there, well out of reach, swearing magnificently. "Leg," {fhe} called up. "Not broken. Probably. Go on. I will find another way."',
+    'It was {friend} who found the trap, by stepping on it. The floor tilted, a stone slid away, and {fhe} was gone into the dark below with a cry that seemed to go on falling for a long time. When {hero} lowered the lamp {fhe} was there, well out of reach, swearing magnificently. "Leg," {fhe} called up. "Twisted, I think. Go on. I will find another way."',
     'The passage forked, and forked again, and at the third fork they lost {friend}. One moment {fhe} was behind them with the second lamp, and the next there was only the dark and, a long way off, a light going away.',
   ],
   'quest.villain': [
-    'In the deepest hall, by the light of a dozen stolen candles, {villain} was waiting for them, with {thingshort} on the floor at {vhis} feet. "{mentor}," {vhe} said, as if they had parted the week before. "I wondered whether they would send you. You always did like a lost cause."',
-    '{villain} was not what {hero} had expected. {VHe} was small, and grey, and tired-looking, and when {vhe} smiled it was almost kind. "So this is the one the old fool has brought to die for {mhim}," {vhe} said. "Sit down. There is no hurry. There never was."',
-    '"Do you know what it is?" {villain} asked, and held up {thingshort} so that the light ran over it. "Of course you do not. Nobody in {home} has known for a hundred years. They light candles to it. I mean to use it." {VHe} looked at {mentor}. "We could have been rich, you and I, after {battle}. You chose to be good instead. Look where it has got you."',
+    'In the deepest hall, by the light of a dozen stolen candles, {villain} was waiting for them, with {thingshort} on the floor at {vhis} feet. "{mentor}," {vhe} said, and moved a candle so as to see {mhim} better. "I wondered whether they would send you. You always did like a lost cause."',
+    '{villain} was not what {hero} had expected. {VHe} was small, and grey, and tired-looking, and when {vhe} smiled it was almost kind. "So this is the one the old fool has brought to die for {mhim}," {vhe} said. "Sit down. I have been here two days, and the bread is stale, but you are welcome to it."',
+    '"Do you know what it is?" {villain} asked, and held up {thingshort} so that the light ran over it. "Of course you do not. Nobody in {home} has known for a hundred years. They light candles to it. I mean to use it." {VHe} looked at {mentor}. "We could have been rich, you and I, after {battle}. You went home and kept bees."',
   ],
   'quest.dark.mdead': [
     'What happened next happened very fast, and {hero} was never afterwards able to tell it in order. There was a blade, and {mentor} stepping in front of it; and then {mentor} was on the floor, and {villain} was gone into the dark with {thingshort}, and the lamp was guttering. "Go after {vhim}," {mentor} said. "Not now. When you are ready." {MHe} died before the lamp went out.',
-    '{mentor} fought the way old soldiers fight, without grace and without stopping, and for a while it seemed {mhe} might win. Then {mhe} slipped on the wet stone. {villain} did not even look back. "Tell them in {home}," {mentor} whispered, with {hero} holding {mhis} head, "that I was not afraid. Tell them that, even if it is not true."',
+    '{mentor} fought the way old soldiers fight, without grace and without stopping, and for a while it seemed {mhe} might win. Then {mhe} slipped on the wet stone. {villain} did not even look back. "Tell them in {home}," {mentor} whispered, with {hero} holding {mhis} head, "that I was not afraid. And feed the hens."',
   ],
   'quest.dark.mlive': [
     'When the dust settled {villain} was gone, and {mentor} was lying against the wall with blood on {mhis} sleeve and {mhis} face the colour of ash. "It is nothing," {mhe} said. "Go. {VHe} will make for the deep stair. Go, before I change my mind and ask you to stay."',
@@ -124,10 +124,10 @@ export const FICTION = {
     'Afterwards, {hero} could never say how long {he} walked in the dark. {He} thought of {home}, of the lamps at {feast}, of {friend}\'s voice. {He} thought of turning back more often than {he} would ever admit.',
   ],
   'quest.alone@lyrical': [
-    'The dark below {place} was older than any dark {hero} had known, and it had a weight, and a patience, and it seemed to {him} that it had been waiting a long time for someone exactly as frightened as {he} was.',
+    'It was so dark below {place} that {hero} could not see the hand that held the wall, and {he} went along by touch, counting {his} steps aloud, and lost count twice, and began again each time from one.',
   ],
   'quest.resolve': [
-    'It was a small thing that saved {him} in the end: a draught on {his} cheek, cool and steady, coming from somewhere ahead. Air from outside, {mentor} had said once. Follow the air. {hero} followed it.',
+    'It was a small thing that saved {him} in the end: a draught on {his} cheek, cool and steady, coming from somewhere ahead. {mentor} had once told {him} that a draught underground has to come from somewhere. {hero} wet a finger and went towards it.',
     '{He} remembered something {mentor} had said by the fire, that first night on the road: that {villain} never in {vhis} life went anywhere without a way out behind {vhim}. {hero} stopped looking for {villain}, and began looking for the way out.',
   ],
   'quest.climax.vdead': [
@@ -135,7 +135,7 @@ export const FICTION = {
     'The stair was old, and {villain} was in a hurry. {hero} heard the crack of the step giving way, and the long silence, and then nothing. {He} found {thingshort} on the edge of the drop, where {villain} had let go of it to save {vhimself}, and not been quick enough.',
   ],
   'quest.climax.vfled': [
-    '{He} came out into the grey light on the hillside just in time to see {villain} on a stolen horse, a long way off and getting further. {thingshort} lay in the heather where {vhe} had dropped it. {villain} turned once in the saddle and lifted a hand, as if in greeting, and was gone.',
+    '{He} came out into the grey light on the hillside just in time to see {villain} on a stolen horse, a long way off and getting further. {thingshort} lay in the heather where {vhe} had dropped it. {villain} turned once in the saddle and lifted a hand, and nearly fell off, and was gone.',
     'It was a near thing. {villain} had {thingshort} in {vhis} hands at the very mouth of {place} when {hero} caught up, and for a long moment they stood face to face. Then {villain} laughed, threw it down at {hero}\'s feet, and ran. "Keep it," {vhe} called back. "I will come for it again when it is worth more."',
   ],
   'quest.climax.vcaught': [
@@ -385,12 +385,12 @@ export const FICTION = {
   ],
   'pre.irony': [
     'And {villain}? {VHe} went over the hills with the paymaster\'s chest, and changed {vhis} name, and was not heard of in {home} for {later} years; not until the night, long after, when {vhe} came back for {thingshort}, and found waiting for {vhim} an old soldier and {trade} called {hero} {last}.',
-    '{mentor} grew old in {home}, as soldiers do who are lucky. {MHe} never married. {MHe} told the children no stories. But {mhe} kept {mhis} sword oiled, all those years, as if {mhe} knew; and in the end, {later} years later, {mhe} was proved right.',
+    '{mentor} grew old in {home}, as soldiers do who are lucky. {MHe} never married. {MHe} told the children no stories. But {mhe} oiled {mhis} sword every winter, and told anyone who asked that it was for the damp; and {later} years later {mhe} took it down.',
   ],
 
   // ============================================================ a quest, again
   'sq.leave.together': [
-    'They left {home} at first light, {hero} and {friend}, by the same road they had taken {years} years before. Neither of them said so. Neither of them needed to.',
+    'They left {home} at first light, {hero} and {friend}, by the same road they had taken {years} years before. {friend} had brought the same pack. It had been mended so often that there was not much of it left.',
     '{friend} packed for both of them, as {fhe} always did, and put in twice the bread and half the patience. "We are too old for this," {fhe} said at the gate. "Much too old," {hero} agreed, and they went.',
   ],
   'sq.leave.apart': [
@@ -398,7 +398,7 @@ export const FICTION = {
   ],
   'sq.road': [
     'The road had changed in {years} years: there were new farms along it, and a bridge where there had been a ford, and an inn where they had once slept under a hedge. {hero} had changed too. {He} was slower than {he} had been, and wiser, {he} hoped, and a great deal more afraid.',
-    'It is a strange thing to walk a road a second time. Every turning was where {hero} remembered it, and every one of them was wrong somehow, smaller, or nearer, or further off, as if the road had been quietly rearranged while {he} was away.',
+    'It is a strange thing to walk a road a second time. Every turning was where {hero} remembered it, and every one of them was wrong somehow, smaller, or nearer, or further off, and the inn {he} had been looking forward to all morning had burned down.',
   ],
   'sq.memory.dead': [
     'At the place where they had camped the first night, {years} years ago, {hero} stopped and stood for a while. {mentor} had sat just there, on that stone, and told them about {battle}. {hero} found that {he} could still hear {mhis} voice, and that it still told {him} to stop dawdling.',
@@ -407,20 +407,20 @@ export const FICTION = {
     '"Bring me back a story," old {mentor} had said at the gate, gripping {his} hand with surprising strength. "A good one. I am tired of my own." {hero} had promised. {He} meant to keep it, if {he} could.',
   ],
   'sq.arrive.same': [
-    '{place} had not changed. That was the worst of it: {hero} had lived {years} years since {he} last stood here, and the dark at the mouth of it had not lived one day.',
+    '{place} had not changed. {hero} had put on {years} years since {he} last stood here, and a good deal round the middle, and {he} was not certain {he} would fit through the door.',
   ],
   'sq.arrive.new': [
     '{place} lay {where}, and {hero} had never been there; but {he} knew the look of such places now, the stillness of them, the way the birds would not sing near the door. {He} lit the lamp with steady hands, and was proud of them.',
   ],
   'sq.below': [
     'Below, it was as {he} remembered, and worse. They heard {dwellers} in the dark ahead, and waited, and went round. {hero} found that {his} feet knew things {his} head had forgotten: where to tread, when to stop, how to breathe without making a sound.',
-    'The passages went down further than any map of them, and the air grew warm, and then hot. Somewhere below them {dwellers} were moving, unhurried, as if they knew there was all the time in the world.',
+    'The passages went down further than any map of them, and the air grew warm, and then hot. Somewhere below them {dwellers} were moving, and {hero} took off {his} boots and went on in {his} stockings.',
   ],
   'sq.face.villain': [
-    '{villain} was waiting in the deepest hall, older, thinner, greyer, and still smiling. "I said I would come back," {vhe} said. "I always keep my promises. It is my only virtue, and I am very proud of it."',
+    '{villain} was waiting in the deepest hall, older, thinner, greyer, and still smiling. "I said I would come back," {vhe} said. "I always keep my promises. Did you bring anything to eat?"',
   ],
   'sq.face.caught': [
-    '{villain} was waiting in the deepest hall. The cells at {capital} had not been kind to {vhim}; {vhe} was all bones and eyes now. "Did you think they could hold me?" {vhe} said. "I let them, for a while. I wanted time to think. I have thought."',
+    '{villain} was waiting in the deepest hall. The cells at {capital} had not been kind to {vhim}; {vhe} was all bones and eyes now. "Did you think they could hold me?" {vhe} said. "It took me four years and a spoon."',
   ],
   'sq.face.kin': [
     '{villain2} was waiting in the deepest hall, with a lamp and a drawn sword and {vrel2} smile. "I was nine years old when they told me," {khe} said. "I have been coming here ever since. Every day of my life I have been walking towards this room."',
@@ -432,7 +432,7 @@ export const FICTION = {
     'Behind the second door was a room nobody had entered since before {home} was founded. In the middle of it, on a block of stone, lay a book bound in something that was not leather, and around the walls, sitting very still, were the ones who had been set to guard it.',
   ],
   'sq.climax.villain': [
-    'It ended where it had begun, in the dark under the ground, with the two of them face to face and nobody to see. {hero} did not remember drawing {his} blade. {He} remembered only {villain}\'s face at the very end, surprised, as if this were the one thing {vhe} had never planned for.',
+    'It ended where it had begun, in the dark under the ground, with the two of them face to face and nobody to see. {hero} did not remember drawing {his} blade. {He} remembered only {villain}\'s face at the very end, with the mouth open, like someone who has missed a step.',
     'In the end {hero} did not fight {vhim}. {He} sat down on the stone floor, and told {villain} everything that had happened in {home} in {years} years: the weddings, the harvests, the deaths. {villain} listened to all of it. When {hero} had finished, {vhe} put down {vhis} sword, and wept, and let {him} lead {vhim} out into the light.',
   ],
   'sq.climax.caught': [
@@ -581,7 +581,7 @@ export const FICTION = {
     'In the year that {war} began, {mentor} was seventeen, and knelt in the temple of {god} the night before the muster and asked to be made brave. {MHe} did not know then that {god} answers such prayers, but seldom in the way they are meant.',
   ],
   'mystery.close@storyteller': [
-    'They buried {mentor} in the temple yard, and more people came than ever spoke to {mhim} alive, which is the way of it. {hero} stood at the back with {friend}. "{MHe} would have hated this," {friend} whispered. "All these people." "{MHe} would have counted them," said {hero}, "and sent them each a bill."',
+    'They buried {mentor} in the temple yard, and more people came than ever spoke to {mhim} alive. {hero} stood at the back with {friend}. "{MHe} would have hated this," {friend} whispered. "All these people." "{MHe} would have counted them," said {hero}, "and sent them each a bill."',
   ],
 };
 

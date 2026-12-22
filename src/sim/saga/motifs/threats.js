@@ -38,7 +38,7 @@ const MET = {
     guard: ['Two of us went out on patrol {where}. One came back. {threat}. I can\'t ask the council for more men, there aren\'t any.', 'We tracked them {where}: {threat}, dug in. Too many for the watch alone.'],
     priest: ['Pilgrims on their way to us were set on {where}. {threat}. They took the offerings, and they took a woman\'s shoes. Her SHOES.', 'The old shrine {where} has been made a den of thieves. {threat}. I\'d have it back.'],
     innkeeper: ['Nobody comes to the inn now: travellers won\'t take the road {where}. {threat}. I\'ll be ruined by spring.', 'A carter staggered in last night, robbed and beaten {where}. {threat}. That\'s three this month.'],
-    elder: ['I\'ve seen this before, when I was young: {threat}, camped {where}, and then one night they came for the town. Don\'t wait for that night.', 'Mark me: {threat} out {where} will be at our doors by the harvest. They always are.'],
+    elder: ['I\'ve seen this before, when I was young: {threat}, camped {where}, and then one night they came for the town. I\'d go now, if I had the knees.', 'Mark me: {threat} out {where} will be at our doors by the harvest. They were last time, and they took the plough.'],
   },
   beasts: {
     lumberjack: ['{threat}. A whole pack of them, denned up {where}. They had my dog last night.', 'I heard them before I saw them: {threat}, out {where}. I\'m not going back in those trees.'],
@@ -52,9 +52,9 @@ const MET = {
     mayor: ['{threat} have been coming in at night. They\'re denned up {where}.'],
     kin: ['My {kid} was nearly taken by {threat}, playing {where}. They got up a tree, thank the gods.', 'There are {threat} {where}. {kid} saw their eyes in the dark, and won\'t sleep without a candle now.'],
     guard: ['{threat}, denned up {where}. They had one of the watch\'s dogs. Next it\'ll be one of the watch.'],
-    priest: ['The graves {where} have been dug at by {threat}. I can\'t have that. Nobody can have that.'],
+    priest: ['The graves {where} have been dug at by {threat}. I can\'t have that. The families have to walk past it.'],
     innkeeper: ['{threat} out {where} have the travellers scared off the road. I\'ve had two bookings in a week.'],
-    elder: ['When I was a girl, {threat} came out of {where} the winter of the long frost. I\'ve not forgotten. Neither should you.'],
+    elder: ['When I was a girl, {threat} came out of {where} the winter of the long frost. We lived on turnip tops till spring.'],
   },
 };
 // (Who might come asking: weighted, as a town is.)
@@ -411,7 +411,7 @@ motif({
             t.giverName = fullName(k);
             t.hand = 'giver';
             t.title = killed ? `Avenge ${fullName(g)}: ${lcFirst(t.title)}` : t.title;
-            t.pitch = killed ? `${fullName(g)} was my ${relWord(k, g)}. ${threatName(S, th)} did this. I want them gone from the world. Whatever I have is yours.` : `${fullName(g)} asked for help with ${threatName(S, th)} before... before. I'll see it through. Will you?`;
+            t.pitch = killed ? `${fullName(g)} was my ${relWord(k, g)}. ${threatName(S, th)} did this. I want them dead. I've a bit put by, and you can have it.` : `${fullName(g)} asked for help with ${threatName(S, th)}. I want to see it finished, for them. Will you help?`;
             t.reward.coins += 15;
             t.reward.from = th.cast.giver;
           }
@@ -468,7 +468,7 @@ motif({
         if (d) return [`The ${BEASTS[d.species].word} are still out there. ${d.pack} of them, maybe more.`];
         return ['Is it done?'];
       },
-      thanks: (th, t, pid, S) => [pick(S.rng(th, 0x7e), ['They\'re gone? Truly? I can go back to work. Thank you.', 'I\'ll sleep tonight for the first time in days. Thank you.', 'You did it! I owe you more than coin.'])],
+      thanks: (th, t, pid, S) => [pick(S.rng(th, 0x7e), ['They\'re gone? All of them? I can go back to work. Thank you.', 'I\'ll sleep tonight for the first time in days. Thank you.', 'You did it! I owe you more than coin.'])],
     },
   },
   // One of the posse fell.

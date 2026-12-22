@@ -62,7 +62,7 @@ function breach(game, L, id, warnLine, fine, msg) {
   L.econ.treasury += paid;
   n.face(p.x, p.z);
   n.say(paid ? `That's a fine of ¤${paid}. The law's the law.` : 'No coin? Then I\'ll remember your face.', 3, '#ff9060');
-  game.ui.msg(paid ? `Fined ¤${paid} in ${L.settlement.name} for breaking the ${msg.toLowerCase().replace(/[.!]$/, '')}.` : `You couldn't pay the fine in ${L.settlement.name}. They won't forget it.`, '#ff9060');
+  game.ui.msg(paid ? `Fined ¤${paid} in ${L.settlement.name} for breaking the ${msg.toLowerCase().replace(/[.!]$/, '')}.` : `You couldn't pay the fine in ${L.settlement.name}. They've chalked it up by the gate.`, '#ff9060');
   if (!paid && game.sim.changeRep) game.sim.changeRep(n, -3);
   return true;
 }

@@ -344,7 +344,7 @@ function mend(th, S) {
   ease(th, S, 0.3);
   for (const r of residents(L)) r.mood = clamp((r.mood ?? 0.5) + 0.06, 0, 1);
   if (ra && L.hasWorkplaceFor && L.hasWorkplaceFor('priest') && ra.job !== 'priest' && ra.age !== 'elder') retrain(L, ra, 'priest', S.rng(th, 0x9e2));
-  S.end(th, 'schism_mended', `${b.name} and ${a.name} went into the temple at noon and shut the door. They came out at dusk. ${cap({ rule: 'the rule\'s to be a matter for each of us', alms: 'half the silver\'s to go', voice: 'on every second holy day, anyone may speak', strict: 'whoever likes may keep the old rules, and nobody\'s to boast of it', old: 'there\'s to be a small altar in the corner, for those who want it' }[v.about.k])}. Both of them looked as if they'd lost.`, { news: [v.cap] });
+  S.end(th, 'schism_mended', `${b.name} and ${a.name} went into the temple at noon and shut the door. They came out at dusk. ${cap({ rule: 'the rule\'s to be a matter for each of us', alms: 'half the silver\'s to go', voice: 'on every second holy day, anyone may speak', strict: 'whoever likes may keep the old rules, and nobody\'s to boast of it', old: 'there\'s to be a small altar in the corner, for those who want it' }[v.about.k])}. They were both hoarse, and neither would say who'd won.`, { news: [v.cap] });
 }
 
 // Two lamps lit.
@@ -602,7 +602,7 @@ motif({
         if (p) reason(p, 'a', 'word', 0.34, 'we read it ourselves, and it isn\'t what we\'d been told');
         S.note(th, `${townName(S, p ? p.sid : t.sid)} has ${claimant(th, 'a').name}'s words now, in their own hand${t.doneName ? `, brought by ${t.doneName}` : ''}. They read it aloud, twice.`, { by: by && by.t === 'pl' ? by.pid : null });
       },
-      thanks: (th) => [`From ${claimant(th, 'a').name}? ...It's shorter than I expected. "${cap(th.vars.about.says.replace(/^that /, ''))}." Hm. Hm.`],
+      thanks: (th) => [`From ${claimant(th, 'a').name}? ...It's shorter than I expected. "${cap(th.vars.about.says.replace(/^that /, ''))}." Hm. I'd expected more shouting.`],
       how: (th, t, S) => `Take the letter to the one who speaks for ${townName(S, th.vars.p[t.data.p].sid)}, before noon on day ${Math.floor((th.vars.gather || 0) / DAY)}. (Or show it to ${claimant(th, 'b').name}, who'd like to see it.)`,
     },
     table: {
@@ -679,7 +679,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (th.node === 'standoff') lines.push(`${judgeOf(S, th)?.name || 'Somebody'} settles it at noon on day ${Math.floor(v.gather / DAY)}.`);
       const n = nature(r);
       const own = n.bravery * 0.5 + (L.econ.unrest || 0) * 0.1 - (devout(r) ? 0.25 : 0) - (r.age === 'elder' ? 0.12 : 0) + ((hash4(th.seed, r.idx, 0x0d) % 100) / 100 - 0.5) * 0.5;
-      lines.push(own > 0.35 ? 'I went to hear them. I only meant to stay a minute.' : own > 0.1 ? 'I don\'t know. I light the lamp, and I say the words. I\'d never thought about it.' : 'I was named in that temple. So was my father. That\'s all I\'ve got to say.');
+      lines.push(own > 0.35 ? 'I went to hear them. I only meant to stay a minute.' : own > 0.1 ? 'I don\'t know. I light the lamp, and I say the words. Then I go home for my breakfast.' : 'I was named in that temple. So was my father. That\'s all I\'ve got to say.');
       Kn.c.a ||= 1;
       Kn.c.b ||= 1;
       return { lines, choices: [a, b].filter((c) => !c.out).map((c) => ({ id: 'sgm_who', arg: `${T}:${c.k}`, label: `What's ${firstName(c)} like?` })), back: 'Thank you.' };
@@ -715,7 +715,7 @@ function respond(th, npc, pid, id, arg, S) {
       repWith(S, L, r, 12);
       const hs = hinges(th);
       for (const i of hs) learn(S, th, pid, i);
-      return { lines: [c.k === 'a' ? 'Do you? Say that again. ...No, don\'t, I\'ll only cry.' : 'Thank you. It\'s been a long week.', hs.length ? `It turns on ${hs.map((i) => powerName(S, v.p[i])).join(' and ')}, I think. They might listen to someone who isn't me.` : 'I think most of them know their own minds by now.'] };
+      return { lines: [c.k === 'a' ? 'Do you? Say that again. ...I want my mother to hear it.' : 'Thank you. It\'s been a long week.', hs.length ? `It turns on ${hs.map((i) => powerName(S, v.p[i])).join(' and ')}, I think. They might listen to someone who isn't me.` : 'I think most of them know their own minds by now.'] };
     }
     // The one way nobody has to leave: both of them, talked round.
     case 'sgm_bend': {
@@ -738,7 +738,7 @@ function respond(th, npc, pid, id, arg, S) {
       const ra = recOfClaimant(S, a);
       if (ra) repWith(S, L, ra, -30);
       S.note(th, `The letter ${a.name} sent to the next town never came there. ${b.name} had it in their sleeve.`, { news: [v.cap], by: pid });
-      return { lines: ['May I? ...', 'It\'s well put. That\'s the trouble. I\'ll write to them myself, tonight. Thank you. I don\'t feel as pleased as I thought I would.'] };
+      return { lines: ['May I? ...', 'It\'s well put. I\'d hoped it wouldn\'t be. I\'ll write to them myself, tonight. Thank you. I don\'t feel as pleased as I thought I would.'] };
     }
     case 'sgm_sign': {
       const c = claimant(th, x);
@@ -752,17 +752,17 @@ function respond(th, npc, pid, id, arg, S) {
       const c = claimant(th, x);
       if (!f || !f.secret) return { lines: ['I have told them. It was worse than I thought, and then it was better.'] };
       S.touch(th, pid);
-      if (nature(r).kindness + nature(r).bravery * 0.4 < 0.62) return { lines: ['And lose all of it? No. No, it\'s done now. You\'ll do what you like.'] };
+      if (nature(r).kindness + nature(r).bravery * 0.4 < 0.62) return { lines: ['And lose all of it? No, it\'s done now. You\'ll do what you like.'] };
       out(S, th, f, `${c.name} told them so`, pid);
       for (const p of v.p) reason(p, c.k, 'owned', 0.3, 'they told us so themselves, and it can\'t have been easy');
-      return { lines: ['...Yes. Yes. Before the lamps. Will you stand somewhere I can see you?'] };
+      return { lines: ['...Yes. Before the lamps. Will you stand somewhere I can see you?'] };
     }
     case 'sgm_judge': {
       const j = judgeOf(S, th);
       const q = leaning(S, th);
       Kn.j = { k: q.k, at: S.now };
       return {
-        lines: [q.k === 'forbid' ? `${a.name}. Yes. I've been told. I'll have it stopped.` : q.k === 'embrace' ? 'I went to hear it. I wore a hood. Don\'t tell anyone.' : 'They could both be right. They could both be quiet.', th.node === 'standoff' ? `I settle it at noon on day ${Math.floor(v.gather / DAY)}.` : j.zeal >= 0.5 ? 'There\'s one faith in my lands. I\'d thought that was plain.' : 'It hasn\'t come to me yet. It will. Everything does.'],
+        lines: [q.k === 'forbid' ? `${a.name}. Yes. I've been told. I'll have it stopped.` : q.k === 'embrace' ? 'I went to hear it. I wore a hood. Don\'t tell anyone.' : 'They could both be right. I\'d like one of them to be shorter.', th.node === 'standoff' ? `I settle it at noon on day ${Math.floor(v.gather / DAY)}.` : j.zeal >= 0.5 ? 'There\'s one faith in my lands. I\'d thought that was plain.' : 'It hasn\'t come to me yet. It\'s under the drains, in the pile.'],
         choices: [...(q.k !== 'tolerate' || (v.soft || 0) < 0.2 ? [{ id: 'sgm_mercy', arg: T, label: 'Whatever you decide, nobody ought to hang for it.' }] : []), ...(q.k !== 'forbid' ? [{ id: 'sgm_firm', arg: T, label: 'If you let it go on, it will spread.' }] : [])], back: 'As you say.',
       };
     }
@@ -771,10 +771,10 @@ function respond(th, npc, pid, id, arg, S) {
       if (!once('judge')) return { lines: ['I heard you. I hear a great many people.'] };
       S.touch(th, pid);
       const soft = id === 'sgm_mercy';
-      if (!persuade(S, npc, S.rng(th, S.day + 0x3d), 0.32 + (nature(r).kindness - 0.5) * (soft ? 0.5 : -0.5), 0.05)) return { lines: [soft ? 'It\'s a small rope that holds up a large roof. No.' : 'Rain spreads. I don\'t forbid it.'] };
+      if (!persuade(S, npc, S.rng(th, S.day + 0x3d), 0.32 + (nature(r).kindness - 0.5) * (soft ? 0.5 : -0.5), 0.05)) return { lines: [soft ? 'Let them have that, and it\'ll be the bells next. No.' : 'Rain spreads. I don\'t forbid it.'] };
       v.soft = (v.soft || 0) + (soft ? 0.28 : -0.28);
       Kn.j = { k: leaning(S, th).k, at: S.now };
-      return { lines: [soft ? '...No. No, you\'re right. I\'d have to look at it from my window.' : 'Spread to where? ...Hm. I\'d not thought of the garrison.'] };
+      return { lines: [soft ? '...No, you\'re right. I\'d have to look at it from my window.' : 'Spread to where? ...Hm. I\'d not thought of the garrison.'] };
     }
     case 'sgm_saw': {
       const f = v.facts.map((q) => S.facts.get(q)).find((q) => q && saw(S, q.id, r.idx, pid));

@@ -428,9 +428,9 @@ GENRES.annals = {
       else if (dy >= 30) {
         const QUIET = [
           `For ${NUMW(dy)} years after that, the rolls of ${T.name} record little but births, weddings and the price of grain.`,
-          `There followed ${NUMW(dy)} quiet years, the kind that leave no mark in the rolls and are the happiest a town can have.`,
+          `There followed ${NUMW(dy)} quiet years, in which the rolls record nothing but births, burials and a long quarrel about a drain.`,
           `A long peace followed: ${NUMW(dy)} years in which nothing happened in ${T.name} that anyone thought worth writing down.`,
-          `The next ${NUMW(dy)} years passed quietly, as most years do, and the rolls have little to say of them.`,
+          `The next ${NUMW(dy)} years passed quietly, and the rolls have little to say of them.`,
           `Then came a lull of ${NUMW(dy)} years: a generation grew up, married and grew old without anything much to tell its grandchildren.`,
         ];
         // (No quiet spell said the same way twice in a book.)
@@ -1243,8 +1243,8 @@ GENRES.faith = {
 const TALE_WORDS = {
   succession: ['the throne', 'Everyone will tell you now that they knew how it would go. I wrote down what people said at the time, and nobody knew.'],
   rising: ['the rising', 'I have put down what I saw from my window, and what I was told by those who were braver than I was.'],
-  conspiracy: ['the plot', 'I have written only what came out. There is more. There is always more.'],
-  war: ['the war', 'Those who fought in it have asked me to say less about the banners, and more about the rain.'],
+  conspiracy: ['the plot', 'I have written only what came out. The rest is in a box under my bed, and my publisher has seen it.'],
+  war: ['the war', 'Those who fought in it have asked me to say less about the banners, and more about the food.'],
   schism: ['the quarrel in the temple', 'I have friends who went one way and friends who went the other, and I have tried to be fair to both. Neither will thank me.'],
   outlaw: ['the outlaw', 'There are three songs about it, and they can\'t all be true. This is as near as I could get.'],
 };

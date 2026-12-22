@@ -13,7 +13,7 @@ export const TEMPERS = {
     open: ['Come in, come in. Find a spot where you can see.', 'Good to see you all. Let\'s make something of today.'],
     right: ['Yes! That\'s exactly it.', 'Just so. You\'ve been paying attention.', 'Right, and well put.'],
     wrong: ['Not quite. But I can see the road you took to get there.', 'Close. Let\'s walk it back a step.', 'No, though plenty of good people think so.'],
-    nudge: ['Take your time. Nobody\'s marking you down for thinking.', 'Have a go. A wrong answer here costs nothing.'],
+    nudge: ['Take your time. I\'ve brought a sandwich.', 'Have a go. A wrong answer here costs nothing.'],
     praise: ['Look at that. You should be pleased.', 'Lovely work.', 'That\'s the way.'],
     close: ['That\'s us for today. Well done, all of you.', 'Off you go. Come back hungry for more.'],
   },
@@ -21,8 +21,8 @@ export const TEMPERS = {
     open: ['Ah. You came back. Brave.', 'Settle down. Or don\'t. I\'m paid either way.'],
     right: ['Correct. Try not to let it go to your head.', 'Right. I\'ll pretend I\'m not surprised.', 'Yes. Mark the day.'],
     wrong: ['No. Though I admire the confidence.', 'Wrong, but in an interesting direction.', 'Not even slightly. Still, you answered.'],
-    nudge: ['The silence is lovely, but I did ask a question.', 'Anyone. Even a guess. Especially a guess.'],
-    praise: ['Hm. That\'s actually good.', 'I\'ll allow it. It\'s good.', 'Better than mine, the first time. Don\'t tell anyone.'],
+    nudge: ['I did ask a question. Anyone? You at the back, with the bun?', 'Anyone. Even a guess. Especially a guess.'],
+    praise: ['Hm. That\'s actually good.', 'I\'ll allow it. It\'s good.', 'Better than my first one. Mine caught fire.'],
     close: ['That\'ll do. Go and be clever somewhere else.', 'We\'re done. Mind the door; it bites.'],
   },
   storyteller: {
@@ -55,7 +55,7 @@ export const TEMPERS = {
     wrong: ['No, but now I\'m curious why you thought so.', 'That\'s not it. What made you lean that way?', 'No. But it\'s a better wrong answer than most.'],
     nudge: ['What would you guess? I\'m honestly asking.', 'I want to hear what you think, not what\'s in the book.'],
     praise: ['Oh, that\'s clever. May I steal that?', 'I learnt something just now, watching you.', 'Very good. Show me again later?'],
-    close: ['I\'ll be thinking about today for a while. Thank you.', 'That\'s all. Bring me your questions next time.'],
+    close: ['I\'ll write that one down when I get home. Thank you.', 'That\'s all. Bring me your questions next time.'],
   },
   plain: {
     open: ['Morning. Let\'s get to it.', 'Right then. Hands, eyes, ears.'],
@@ -100,7 +100,7 @@ export const LESSONS = {
     stations: ['oven', 'furnace', 'table'],
     show: [
       'A pot on the furnace is about keeping it at a simmer: up stokes it, down lets it settle. Too hot and it boils over.',
-      'An oven pie: crimp the crust the way the arrows tell you, then take it out when it\'s golden. Not before. Not after.',
+      'An oven pie: crimp the crust the way the arrows tell you, then take it out when it\'s golden. If you can smell it from the door, you\'ve left it too long.',
       'At a campfire you turn the skewer as the marker crosses the glow. Three good turns and it\'s done right.',
       'At a table it\'s knife work: chop as each mark comes under the blade.',
       'Anything you like can go in, one to three things. What comes out depends on what goes in, and how well you cook it.',

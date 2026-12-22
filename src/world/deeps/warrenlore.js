@@ -31,7 +31,7 @@ export const FAULTS = {
   },
   deeper: {
     say: 'the Moot voted to dig on for the glow-seeds',
-    why: 'The lantern trees up top were failing. The old diggers had glow-seeds, the stories said, down deep. The Moot voted to go and get them. It was a close vote.',
+    why: 'The lantern trees up top were failing. The old diggers had glow-seeds, the stories said, down deep. The Moot voted to go and get them. It went by one vote, and there was a row about the counting.',
   },
   digging: {
     say: 'they heard digging under them, and dug toward it',
@@ -44,7 +44,7 @@ const LAST_SUF = ['hill', 'bottom', 'foot', 'warren', 'dig', 'lamp', 'wick', 'de
 const JOBS = ['the delve-master', 'the lamplighter', 'the root-tender', 'the cook', 'the eldest', 'the youngest', 'the moth-keeper', 'the spade-hand'];
 const MASTER = {
   first_digger: ['the First Digger', 'The tunnelers\' first mother, older than the island\'s trees. It dug the round tunnels when there was nothing on Hollowmark to dig them for, and it has been digging them ever since.'],
-  thing_below: ['the Thing Below', 'What everything down here was digging away from. The lantern trees up top are its children: their pods are its lures, grown tame. It has been calling them home.'],
+  thing_below: ['the Thing Below', 'What everything down here was digging away from. The lantern trees up top are its children: their pods are its lures, grown tame. The pods nearest the shaft have started to lean toward it.'],
 };
 const MASTER_ANY = ['the Master of the Warren', 'Whatever dug the round tunnels is at the bottom of them.'];
 
@@ -141,7 +141,7 @@ export function warrenLore(rec, n, boss = null) {
           `"To ${rng.pick(['Gran', 'my brother', 'the Lantern Council'])}, at ${town}.`,
           rng.pick([
             'The new delve is lovely, dry as a nut, but we\'ve found a tunnel that isn\'t anybody\'s. It\'s round as a pipe and the walls are scraped in rings.',
-            'Walk soft on the boards. That\'s what we say down here now. Walk soft.',
+            'Walk soft on the boards. Shoes off past the pantry.',
             'Don\'t send the little ones down for the Lantern Night after all.',
           ]),
           `${c.name.split(' ')[0]}, ${c.job}."`,
@@ -189,7 +189,7 @@ export function warrenLore(rec, n, boss = null) {
     arrive() {
       return rng.pick([
         'Warm lamplight, and the smell of supper long gone cold.',
-        'Somewhere under your feet, very slowly, something is digging.',
+        'The floor is trembling a little. Something\'s digging down there.',
         'The tunnels here are round as pipes, and someone swept them.',
         'Walk soft. The boards creak.',
       ]);

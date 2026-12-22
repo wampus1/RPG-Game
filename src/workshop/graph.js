@@ -44,7 +44,7 @@ export function starter(root) {
     notes.push({ x: x + 380, y: y + 190, w: 560, h: 56, text: 'An ability: used when its foe is between 2 and 5 paces off, every 7 seconds at most.', color: '#6a2a2a' });
   } else if (t === 'tpl.npc') {
     const s1 = add('dlg.say', 380, 0, { v: { text: 'Well met, {player}. Not many come this way.', a: 'Who are you?', b: 'Goodbye.' } });
-    const s2 = add('dlg.say', 740, -80, { v: { text: 'Just {self}. I keep an eye on the road, and the road keeps an eye on me.', a: 'Fair enough.', b: '' } });
+    const s2 = add('dlg.say', 740, -80, { v: { text: 'Just {self}. I mend the wall along here, and it falls down again behind me.', a: 'Fair enough.', b: '' } });
     const e = add('dlg.end', 740, 300, { v: { text: 'Safe travels.' } });
     links.push(L(root, 'onTalk', s1, 'in'), L(s1, 'ra', s2, 'in'), L(s1, 'rb', e, 'in'));
   } else if (t === 'tpl.boss') {

@@ -136,7 +136,7 @@ motif({
         // One of them grows into something with a name.
         if (!d.alpha && d.pack >= 5 && rng.chance(0.35)) {
           d.alpha = { name: pick(rng, K.alpha), hp: K.hp, maxHp: K.hp, dmg: K.dmg, kills: 0, born: S.now };
-          S.note(th, `Folk round ${townName(S, d.near)} have started whispering of ${d.alpha.name}: ${K.alphaWord}.`, { news: [d.near] });
+          S.note(th, `Folk round ${townName(S, d.near)} have started telling stories about ${d.alpha.name}: ${K.alphaWord}.`, { news: [d.near] });
           S.spawn(th, 'alpha', { cast: { den: R.den(d.key), town: R.town(d.near) }, sid: d.near, vars: { denKey: d.key } });
         }
         // Out after the town's flocks, or its people.
@@ -254,7 +254,7 @@ motif({
         const bounty = 40 + d.alpha.kills * 20;
         S.post(th, {
           role: 'hunt', kind: 'hunt', title: `Hunt down ${d.alpha.name}`, sid: d.near, giver: m ? R.rec(d.near, m.idx) : null,
-          pitch: `There's ${K.alphaWord} out there we call ${d.alpha.name}. It runs with the ${K.word} at the ${d.name}, ${directions(town(S, d.near), d.x, d.z)}. ${d.alpha.kills ? `It's taken ${d.alpha.kills} of ours already.` : 'It\'s not taken anyone yet. Yet.'} The council will pay ¤${bounty} for proof it's dead.`,
+          pitch: `There's ${K.alphaWord} out there we call ${d.alpha.name}. It runs with the ${K.word} at the ${d.name}, ${directions(town(S, d.near), d.x, d.z)}. ${d.alpha.kills ? `It's taken ${d.alpha.kills} of ours already.` : 'It\'s not taken anyone yet, but it\'s had two dogs.'} The council will pay ¤${bounty} for proof it's dead.`,
           at: { x: d.x, z: d.z }, r: 30, target: R.den(d.key), reward: { coins: bounty, from: R.town(d.near), rep: 8, renown: d.near, renownPts: 6, renownWhy: `killing ${d.alpha.name}`, fame: 4, items: [['leather', 3]] },
           data: { bounty },
         });

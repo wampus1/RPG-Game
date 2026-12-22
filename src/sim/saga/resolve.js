@@ -166,7 +166,7 @@ export function peaceRespond(S, npc, game, id, arg) {
       const left = P.mediate.roles.filter((q) => th.cast[q] && !v.swayed[q]);
       if (!left.length) {
         const line = settle(S, th, pid, 'mediation', P.mediate);
-        return { lines: [pick(rng, ['...All right. All right. For the sake of peace.', 'Fine. I\'ll let it go, if they do.', 'You\'ve a way with words. Very well.']), `(${line})`] };
+        return { lines: [pick(rng, ['...All right. I\'m sick of shouting over the fence, anyway.', 'Fine. I\'ll let it go, if they do.', 'Very well. I\'d been wondering how to stop.']), `(${line})`] };
       }
       return { lines: [pick(rng, ['...Maybe you\'re right.', 'If the other side will, I will.', 'I\'m tired of it, honestly.']), `(Now ${left.map((q) => th.names[q]).join(' and ')}.)`] };
     }
@@ -212,8 +212,8 @@ export function peaceRespond(S, npc, game, id, arg) {
       const clues = ((v.clues ||= {})[pid] = ((v.clues || {})[pid] || 0) + 1);
       const who = P.expose.culprit ? th.names[P.expose.culprit] : th.names[P.expose.clear];
       const lines = P.expose.culprit
-        ? [pick(rng, [`I saw ${who} out late, the night it happened.`, `${who} has been flush with coin since. Where from, I wonder?`, `Ask ${who} where they were. I'd like to know too.`, `${who} and some stranger, whispering by the well. I thought nothing of it.`])]
-        : [pick(rng, [`${who}? They were with me all that day.`, 'It was the frost that did it, not anyone\'s curse.', `${who} has never hurt a soul. Everyone knows it, really.`])];
+        ? [pick(rng, [`I saw ${who} out late, the night it happened.`, `${who} has been flush with coin since. Where from, I wonder?`, `Ask ${who} where they were. I'd like to know too.`, `${who} and some stranger, whispering by the well. They stopped when I put my bucket down.`])]
+        : [pick(rng, [`${who}? They were with me all that day.`, 'It was the frost that did it. Mine went black the same night.', `${who} has never hurt a soul. They carry spiders outside in a cup.`])];
       lines.push(clues >= 2 ? '(You\'ve enough to take to the mayor or the watch.)' : '(Something to go on. One more like it, and you could take it to the mayor or the watch.)');
       return { lines };
     }

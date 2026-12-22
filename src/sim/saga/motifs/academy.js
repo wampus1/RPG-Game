@@ -664,9 +664,9 @@ motif({
           const t = S.post(th, {
             role: 'sponsor', kind: 'pay', title: `Pay for ${r.name.first}'s place at ${th.vars.name} (¤${th.vars.fee})`, sid: th.sid, giver: th.cast.hopeful,
             pitch: say(rng, [
-              'Every term I watch them walk in, and every term I can\'t pay. ¤{fee}. That\'s all it is. That\'s all it ever is.',
-              'The masters say I\'ve a head for it. The purse says otherwise. If someone paid my place, I\'d make it worth their while. I swear it.',
-              'I\'ve saved for two years and I\'m still short. I don\'t suppose... no. Forget I asked. (Though if you did, I\'d never forget it.)',
+              'Every term I watch them walk in, and every term I can\'t pay. ¤{fee}. I\'ve got as far as eleven, and then my boots went.',
+              'The masters say I\'ve a head for it. The purse says otherwise. If someone paid my place, I\'d pay it back out of my first year\'s wages.',
+              'I\'ve saved for two years and I\'m still short. I don\'t suppose... no. Sorry. You\'ve only come in to ask the way.',
             ], { fee: th.vars.fee }),
             reward: { coins: 0, rep: 25, renown: th.sid, renownPts: 3, renownWhy: `paying for ${r.name.first}'s studies`, fame: 1 },
           });
@@ -921,7 +921,7 @@ motif({
   hello(th, a, npc, pid, S) {
     if (a.role === 'registrar') {
       if (npc.saga && npc.saga.seated) return pick(npc.rng, ['*chewing* Mm. One moment. Go on.', 'I\'m on my lunch, but go on.']);
-      return enrolled(th, pid) ? 'Back again? The schedule\'s on the board. Well, it\'s in my head. Ask.' : pick(npc.rng, ['Enrolment? Name, and the fee.', 'Here to study, or here to look?', 'Welcome to the Academy. Mind the step.']);
+      return enrolled(th, pid) ? 'Back again? The schedule was on the board, but somebody\'s drawn a horse on it. Ask me.' : pick(npc.rng, ['Enrolment? Name, and the fee.', 'Here to study, or here to look?', 'Welcome to the Academy. Mind the step.']);
     }
     if (a.role === 'master') {
       // (Round 83) Each master in their own way.
@@ -990,7 +990,7 @@ motif({
         });
         S.accept(at, R.pl(pid));
         const nc = th.vars.sched[Math.max(0, nextClass(th.vars.sched, S.now))];
-        return { lines: [pick(rng, ['Name... there. You\'re enrolled. Don\'t make me regret it.', 'Welcome to the Academy. Your first lesson is to be on time.', 'There. You\'re one of us now, for a term at least.']), nc ? `Your first class: ${SUBJECTS[nc.subject].title}, day ${nc.day + 1} at ${clock(nc.from)}, in ${ROOM_WORD[SUBJECTS[nc.subject].room]}.` : 'Ask me for the schedule.'] };
+        return { lines: [pick(rng, ['Name... there. You\'re enrolled. Mind the ink, it\'s wet.', 'Welcome to the Academy. Your first lesson is to be on time.', 'There. You\'re one of us now, for a term at least.']), nc ? `Your first class: ${SUBJECTS[nc.subject].title}, day ${nc.day + 1} at ${clock(nc.from)}, in ${ROOM_WORD[SUBJECTS[nc.subject].room]}.` : 'Ask me for the schedule.'] };
       }
       case 'sga_sched': {
         const ni = nextClass(th.vars.sched, S.now);
@@ -1014,7 +1014,7 @@ motif({
           r.mood = Math.min(1, (r.mood ?? 0.5) + 0.4);
         }
         S.note(th, `${nameOf(S, R.pl(pid))} paid for ${th.names.hopeful}'s place.`, { news: [th.sid] });
-        return { lines: [`For ${th.names.hopeful}? ...How generous. I'll tell them myself.`, '(Word will reach them by nightfall. They\'ll be in class tomorrow.)'] };
+        return { lines: [`For ${th.names.hopeful}? ...That's very good of you. I'll tell them myself.`, '(Word will reach them by nightfall. They\'ll be in class tomorrow.)'] };
       }
       case 'sga_debt': {
         const d = th.vars.debt;
@@ -1174,7 +1174,7 @@ function termTurn(th, S, rng) {
       const [a, b] = pick2() || [];
       if (!a || a.partner !== null && a.partner !== undefined || b.partner !== null && b.partner !== undefined) return;
       S.note(th, say(rng, [
-        '{a} and {b} have started sitting together in every class. Nobody is fooled.',
+        '{a} and {b} have started sitting together in every class. They\'ve told everyone it\'s for the light.',
         '{a} keeps finding reasons to help {b} with their work. {b} keeps letting them.',
         'The masters have noticed {a} and {b} walking out together after lessons.',
       ], { a: fullName(a), b: fullName(b) }));
@@ -1202,8 +1202,8 @@ function termTurn(th, S, rng) {
     }
     case 'prank': {
       S.note(th, pick(rng, [
-        'Someone put a goat in the lecture room in the night. Nobody will say who. The goat isn\'t talking either.',
-        'The practice dummies were found dressed in the masters\' robes. The masters were not amused. The students were.',
+        'Someone put a goat in the lecture room in the night. Nobody will say who. The goat has eaten half of Tuesday\'s lecture.',
+        'The practice dummies were found dressed in the masters\' robes. The masters say it isn\'t funny. One of the dummies has been asked to give a talk.',
         'Every pot in the kitchen was found full of frogs this morning.',
       ]));
       break;
@@ -1264,7 +1264,7 @@ motif({
           th.names.kin = fullName(k);
         }
         S.note(th, say(rng, [
-          '{a} has set their heart on studying {s} at the Academy in {c}. They talk of nothing else.',
+          '{a} has set their heart on studying {s} at the Academy in {c}. They\'ve packed already. They\'ve packed the good spoons.',
           'Ever since a scholar passed through, {a} has wanted to go to the Academy in {c}. To study {s}, they say, properly.',
           '{a} has been saving for the Academy in {c}. They want to learn {s} from the masters.',
         ], { a: fullName(r), s: SUBJECTS[th.vars.love].title.toLowerCase(), c: townName(S, th.vars.city) }));
@@ -1274,8 +1274,8 @@ motif({
           const t = S.post(th, {
             role: 'fund', kind: 'pay', title: `Help ${r.name.first} pay for the Academy (¤${th.vars.need})`, sid: th.sid, giver: th.cast.student,
             pitch: say(rng, [
-              'I\'m ¤{n} short. ¤{n}! It might as well be a mountain. I don\'t suppose you could... no, I couldn\'t ask.',
-              'If I had ¤{n} more I could be on the road tomorrow. I\'d pay you back. Every coin, I swear.',
+              'I\'m ¤{n} short. ¤{n}! I sold the chair. I don\'t suppose you could... no, I couldn\'t ask.',
+              'If I had ¤{n} more I could be on the road tomorrow. I\'d pay you back a bit a month.',
             ], { n: th.vars.need }),
             reward: { coins: 0, rep: 20, renown: th.sid, renownPts: 2, renownWhy: `sending ${r.name.first} to the Academy`, fame: 1 },
           });
@@ -1383,7 +1383,7 @@ motif({
   tasks: {
     fund: {
       // (Given: see respond.)
-      thanks: () => ['You... you\'d do that? I\'ll make you proud. I\'ll make everyone proud.'],
+      thanks: () => ['You\'d do that? I\'ll write to you! I\'ll write to you in Old Kavorent, once I know any.'],
       how: (th, t, S) => `Give ${th.names.student || 'them'} ¤${th.vars.need}: talk to them in ${townName(S, th.sid)}.`,
     },
   },

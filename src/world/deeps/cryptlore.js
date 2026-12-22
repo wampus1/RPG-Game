@@ -32,7 +32,7 @@ const DIED = ['of the sweating sickness', 'in the hard winter', 'in childbed', '
 // of the same one: see deeps/crypt.js).
 const BELOW = {
   priest: ['The Prior has gone down to the reliquary with the books from the locked press. He says the saint can be made to wake, and that the saint will stop the water.', 'The Prior reads aloud in the undercroft at night, from a book none of us was let read. The water is to his knees and he does not stop.'],
-  horror: ['Something came up with the water. It is in the lowest chapel. It does not drown.', 'We heard it under the floor before the water came: something turning over, the way a sleeper does.'],
+  horror: ['Something came up with the water. It is in the lowest chapel, and it has moved the benches.', 'We heard it under the floor before the water came: something turning over, the way a sleeper does.'],
   hollow_saint: ['The saint\'s casket was open this morning, and nobody had opened it.', 'The saint walks. I have seen it, in the undercroft, with the water round it, and its face is not the face on the window.'],
   obsidian_abbess: ['Mother Abbess went down into the black glass and has not come up, and the glass rings when you walk on it.'],
   kiln_priest: ['The kiln under the lowest chapel is lit again. Nobody has carried wood down there in forty years.'],
@@ -46,7 +46,7 @@ const BELOW = {
   hungry_ghost: ['The offerings are not enough. Every night it wants more, and it is thinner, and taller.'],
   whale_priest: ['The old whale-priest has come back to the bone chapel. He calls the sea, and the sea comes up the stair.'],
   kraken_spawn: ['There are arms in the flooded vault. Long ones, pale, feeling along the walls.'],
-  salt_bride: ['The salt bride in the lowest niche has her veil off. She is looking for someone.'],
+  salt_bride: ['The salt bride in the lowest niche has her veil off. She is trying on the others\' rings.'],
   flamingo_seraph: ['Something pink and very tall stands in the brine of the lowest chapel, on one leg, and watches.'],
   moth_queen: ['The moths have taken the lowest chapel. They have put out every candle there, and something bigger than any moth is among them.'],
   lamplighter: ['The old lamplighter still goes round below, though he died the winter before last.'],
@@ -62,12 +62,12 @@ const LETTER = [
   'Three of us keep the vigil now, where there were thirty. We sleep in turns, and badly.',
   'The candles go out in the lower chapels, though there is no draught, and when they go out we hear the lids move.',
   'The Prior says we are not to leave while one candle burns. I have stopped asking how long that is.',
-  'I relit the candles in the long gallery tonight and the knocking stopped. It stops when the candles are lit. Remember that.',
+  'I relit the candles in the long gallery tonight and the knocking stopped. It stops when the candles are lit, and starts again about a minute after.',
 ];
 const LETTER_END = [
   'Keep a light in the window for me.',
-  'If I do not come up, light a candle for me in the town chapel. Only one. I have had enough of candles.',
-  'Pray for us. Not for the dead. For us.',
+  'If I do not come up, light a candle for me in the town chapel. Beeswax, if there is any.',
+  'Pray for the three of us, and send candles.',
   'Burn this. I would not have you afraid.',
 ];
 const PRAYER = [

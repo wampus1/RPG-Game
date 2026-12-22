@@ -69,7 +69,7 @@ export function interact(run, x, y, z, b) {
     // A lamp: lit again (with whatever you carry to strike a light).
     case 'cc_lamp': {
       if (w.getState(x, y, z)) {
-        game.ui.msg('The little flame burns steady. The dark keeps its distance from it.', '#ffd890');
+        game.ui.msg('The little flame burns steady. Nothing comes at you while you\'re near it.', '#ffd890');
         return true;
       }
       w.setState(x, y, z, true);
@@ -147,7 +147,7 @@ export function provoke(run, src, at, why = 'struck') {
   const T = ccT(run);
   if (n && !T.told[why]) {
     T.told[why] = true;
-    game.ui.msg(why === 'graves' ? 'The fossors put down their lamps and take up their picks. They have buried a great many people.' : 'The fossors turn from their work, all of them at once.', '#e0a070', true);
+    game.ui.msg(why === 'graves' ? 'The fossors put down their lamps and take up their picks. They don\'t look pleased.' : 'The fossors turn from their work, all of them at once.', '#e0a070', true);
   }
 }
 // A bust touched: honoured in its turn (its fillet shines), or out of turn

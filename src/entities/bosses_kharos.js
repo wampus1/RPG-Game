@@ -160,7 +160,7 @@ export const KHAROS_BOSSES = {
   }),
   kiln_king: boss({
     name: 'The Kiln-King', hp: 150, dmg: 7, step: 0.45, humanoid: true, look: 'kiln_king', arms: 'warhammer', fireproof: true, light: 6, brain: 'kilnKing', tint: ['#ff8030', '#ffe0a0'],
-    phaseLines: ['', '', 'The metal is ready. So are you.', 'Quench it! QUENCH IT ALL!'], drops: [['gold_ingot', 2, 4, 1], ['iron_ingot', 4, 8, 1], ['warhammer', 1, 1, 0.5]],
+    phaseLines: ['', '', 'The metal is ready. Hold still on the anvil.', 'Quench it! QUENCH IT ALL!'], drops: [['gold_ingot', 2, 4, 1], ['iron_ingot', 4, 8, 1], ['warhammer', 1, 1, 0.5]],
   }),
   slag_titan: boss({
     name: 'The Slag Titan', hp: 170, dmg: 8, step: 0.5, big: true, fireproof: true, light: 5, brain: 'slagTitan', tint: ['#ff7030', '#8a7a70'], style: 'bite',

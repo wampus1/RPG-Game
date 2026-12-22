@@ -34,7 +34,7 @@ const ART_NAMES = ['of the Green Lion', 'of the Black Crow', 'of the White Swan'
 // either.)
 const adept = (rng, title) => `${title} ${rng.pick(title === 'Soror' ? ADEPT_NAMES.f : title === 'Frater' ? ADEPT_NAMES.m : [...ADEPT_NAMES.m, ...ADEPT_NAMES.f])} ${rng.pick(ART_NAMES)}`;
 const MASTER = {
-  divine_alchemist: ['the Divine Alchemist', 'The eye of the Work, opened. Everything here serves it, and everything here is it, or will be.'],
+  divine_alchemist: ['the Divine Alchemist', 'The eye of the Work, opened. Everything here serves it, and most of what serves it used to be somebody.'],
 };
 const MASTER_ANY = ['the Master of the Work', 'Whatever the Work became waits at the bottom of it.'];
 
@@ -70,7 +70,7 @@ export function athanorLore(rec, n, boss = null) {
         title: 'To Make the Little Man',
         lines: [
           'Take of the seed, and seal it in a glass, and bury the glass in horse-dung forty days, and it will begin to move.',
-          rng.pick(['Feed it on the arcanum of blood, and it will grow, and keep it warm as a mother\'s belly.', 'It must never be let out of the glass. It does not know it is small.', 'Feed it quicksilver. It will come to love you.']),
+          rng.pick(['Feed it on the arcanum of blood, and it will grow, and keep it warm as a mother\'s belly.', 'It must never be let out of the glass. It bites.', 'Feed it quicksilver. It will learn your step.']),
           `(${sister}, keeper of the vats.)`,
         ],
       };
@@ -164,8 +164,8 @@ export function athanorLore(rec, n, boss = null) {
     arrive() {
       return rng.pick([
         `The ${stage.name}: ${stage.word}. The air tastes of metal.`,
-        'Everything hums, very faintly, the way glass hums before it breaks.',
-        'Somewhere below, something enormous is looking at you.',
+        'The glass on the shelves is rattling, very faintly.',
+        'There\'s a red light far below, and it moves when you move.',
         'The marble is warm underfoot.',
       ]);
     },

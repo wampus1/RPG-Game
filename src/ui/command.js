@@ -540,7 +540,7 @@ export class WarTableWindow extends Window {
     const style = styleOf(ruler);
     g.text(2, 6, `Their ruler is ${style === 'bold' ? 'bold: they like to attack' : style === 'cautious' ? 'cautious: they like good ground' : style === 'cunning' ? 'cunning: expect something clever' : 'steady'}.`, C.dim);
     const theirPlan = plan.scouted && plan[od === 'a' ? 'ta' : 'tb'] ? plan[od === 'a' ? 'ta' : 'tb'] : null;
-    g.text(2, 7, theirPlan ? `Your scouts say they mean to fight with ${TACTICS[theirPlan].name}.` : 'What they mean to do, nobody knows. Scouts might find out.', theirPlan ? C.hi : C.faint);
+    g.text(2, 7, theirPlan ? `Your scouts say they mean to fight with ${TACTICS[theirPlan].name}.` : 'You don\'t know what they mean to do. Send scouts to find out.', theirPlan ? C.hi : C.faint);
     // The plans, and how each would answer theirs.
     const mineK = sd === 'a' ? 'ta' : 'tb';
     let y = 9;

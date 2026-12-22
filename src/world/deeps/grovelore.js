@@ -42,10 +42,10 @@ const WISH = [
 // The master's hall: what it is, and why it's here.
 const MASTER = {
   thorn_queen: ['the Thorn Queen', 'She was a girl from the town once, they say, who stepped in the ring. The garden grew round her, and she grew into its queen. She still wears the ribbon she went in with.'],
-  elder_stag: ['the Elder Stag', 'The wood\'s own king, older than the town, older than the road. When the hunt runs above, on the long nights, it is he who leads it.'],
+  elder_stag: ['the Elder Stag', 'The wood\'s own king, from before there was a town or a road. When the hunt runs above, on the long nights, it is he who leads it.'],
   hollow_oak: ['the Hollow Oak', 'The oldest tree. The hollow is its root-cellar, and everything in it its own. The seasons turn round it, down here, whatever they do above.'],
 };
-const MASTER_ANY = ['the Owner', 'Whoever the hollow belongs to is at the bottom of it. Nobody has come back up to say more.'];
+const MASTER_ANY = ['the Owner', 'Whoever the hollow belongs to is at the bottom of it. The town only knows it by the noise.'];
 
 export function groveLore(rec, n, boss = null) {
   const rng = new RNG(hash4(rec.seed >>> 0, n, 0xa71));
@@ -74,7 +74,7 @@ export function groveLore(rec, n, boss = null) {
     rulestone() {
       return {
         title: 'The Rule-Stone',
-        lines: [`Cut deep, in the old hand, and moss in every letter: the rules of the Keepers of ${who}.`, ...rules.map((k, i) => `${i + 1}. ${RULES[k]}`), 'Under them, newer, scratched with a knife: "WE KEPT THEM. IT KEPT US ANYWAY."'],
+        lines: [`Cut deep, in the old hand, and moss in every letter: the rules of the Keepers of ${who}.`, ...rules.map((k, i) => `${i + 1}. ${RULES[k]}`), 'Under them, newer, scratched with a knife: "WE KEPT THEM. IT TOOK HAL ANYWAY."'],
       };
     },
     // One of the Kept: someone from the town, grown into the wall.
@@ -86,7 +86,7 @@ export function groveLore(rec, n, boss = null) {
         lines: [
           `A face in the bark, eyes shut. The roots have grown over a pack, a belt, a hand. Cut in the root over its head, by someone who knew them: ${p.toUpperCase()}.`,
           `${y ? `Went in ${y}, ` : 'Went in '}${rng.pick(WHY)}.`,
-          rng.chance(0.4) ? 'Its lips are moving. You can\'t hear what it says. You don\'t lean closer.' : 'It is breathing. Slowly. Like a tree breathes.',
+          rng.chance(0.4) ? 'Its lips are moving. It might be counting.' : 'It is breathing, about once a minute.',
         ],
       };
     },
@@ -97,7 +97,7 @@ export function groveLore(rec, n, boss = null) {
         lines: [
           `${firstKept} of ${town}, who ${F.kept}${year ? ` in ${year}` : ''}.`,
           `That was when ${F.say}, and when ${town} stopped going in.`,
-          'The roots have their arms round them, the way a mother holds a child.',
+          'The roots have their arms round them, and round their boots and lunch.',
         ],
       };
     },

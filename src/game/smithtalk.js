@@ -132,7 +132,7 @@ export function smithRespond(npc, game, id, arg) {
     const left = addItem(p.inv, o.key, 1);
     if (left) game.spawnDrop?.(o.key, left, p.x, p.y, p.z, true);
     game.audio?.play('clang');
-    return { lines: [`Here: ${it ? it.name : 'your piece'}${it && it.stars ? `, ${'★'.repeat(it.stars)}` : ''}. Some of my best work.`] };
+    return { lines: [`Here: ${it ? it.name : 'your piece'}${it && it.stars ? `, ${'★'.repeat(it.stars)}` : ''}. I burnt my thumb on it, so look after it.`] };
   }
   return null;
 }

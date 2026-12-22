@@ -231,7 +231,7 @@ export class Society {
       n.sleeping = false;
       n.activity = null;
       n.path = null;
-      n.say(n.rng.pick(['Free at last.', 'I\'ve learned my lesson. Probably.', 'Never again.']), 3);
+      n.say(n.rng.pick(['Free at last.', 'I\'ve learned my lesson. It was a lot of floor to scrub.', 'Never again.']), 3);
     }
   }
 
@@ -744,7 +744,7 @@ export class Society {
     n.state = 'arrested';
     n.ledBy = g0;
     n.threat = null;
-    n.say(n.rng.pick(['It wasn\'t me!', 'All right, all right...', 'Get your hands off me!']), 2.5);
+    n.say(n.rng.pick(['It wasn\'t me!', 'I was only holding it for somebody!', 'Get your hands off me!']), 2.5);
     const lf = lifeOf(n.rec);
     lf.held = { crime: lf.wanted ? lf.wanted.type : 'theft', day: this.game.day, victim: lf.wanted ? lf.wanted.victim : null };
     lf.wanted = null;
@@ -871,14 +871,14 @@ export function gossipLines(L) {
       const o = L.npcs[lf.affair.with];
       if (o && alive(o)) out.push(`${r.name.first}'s been seen with ${o.name.first} ${o.name.last} an awful lot lately. And ${r.name.first} a married ${r.age === 'elder' ? 'old soul' : 'one'}, too.`);
     }
-    if (lf && lf.owns !== undefined && alive(r) && L.buildings[lf.owns]) out.push(`${r.name.first} ${r.name.last} put every coin they had into the ${L.buildings[lf.owns].name.replace(/^The /, '').toLowerCase()}. Good for them.`);
+    if (lf && lf.owns !== undefined && alive(r) && L.buildings[lf.owns]) out.push(`${r.name.first} ${r.name.last} put every coin they had into the ${L.buildings[lf.owns].name.replace(/^The /, '').toLowerCase()}. They've had an apron made.`);
     if (lf && lf.scorned && alive(r)) out.push(`Poor ${r.name.first}. Left for someone else, and everyone knew before they did.`);
-    if (lf && lf.rank && alive(r)) out.push(`${r.name.first} ${r.name.last} is Captain of the Watch now. Walks a bit taller for it.`);
+    if (lf && lf.rank && alive(r)) out.push(`${r.name.first} ${r.name.last} is Captain of the Watch now. They've bought new boots, and they squeak.`);
   }
   for (const d of L.econ.departed || []) {
     const t = {
-      fortune: `${d.first} went off to seek their fortune${d.to ? ` in ${d.to}` : ''}. Wonder what became of them.`,
-      love: `${d.first} upped and moved to ${d.to}, for love. Romantic, or daft, I can't decide.`,
+      fortune: `${d.first} went off to seek their fortune${d.to ? ` in ${d.to}` : ''}. They still owe me a bucket.`,
+      love: `${d.first} upped and moved to ${d.to}, for love. They'd only met twice.`,
       work: `${d.first} went to ${d.to} for the work. Can't blame them.`,
       mayor: `The ${d.name.split(' ').slice(-1)[0]}s packed up for ${d.to}. Said they wanted a mayor who listens.`,
       exile: `${d.name} was sent away by the council. Good riddance, some say.`,

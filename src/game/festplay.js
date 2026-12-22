@@ -982,8 +982,8 @@ export const SPEECHES = {
   jest: { label: 'Tell them a joke first.', ok: 0.6, up: 5, flop: -2 },
 };
 const SPEECH_LINES = {
-  grand: (t) => [`People of ${t}! This year we have built, and traded, and stood together. Next year we do more!`, `${t} has never been stronger. Eat, drink, and be proud!`],
-  plain: (t) => [`Thank you, all of you. ${t} is what you make it. Now eat, before it goes cold!`, 'I won\'t keep you. Thank you for this year. Let the feast begin!'],
+  grand: (t) => [`People of ${t}! The roof's on the hall, and it's nearly paid for. Next year, the drains!`, `${t}'s mended its bridge, and nobody fell off it. Eat, drink, and mind the bonfire!`],
+  plain: (t) => [`Thank you, all of you. ${t}'s own baker's been up since three. Now eat, before it goes cold!`, 'I won\'t keep you. Thank you for this year. Let the feast begin!'],
   jest: (t) => [`They asked me to keep this short. So: the ale's free, the speech is over, and ${t}'s the best town there is!`, 'I had a speech, but the goat ate it. Let the feast begin!'],
 };
 

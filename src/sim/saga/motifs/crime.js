@@ -70,7 +70,7 @@ motif({
         S.note(th, `${fullName(v)} was found dead ${where}. Nobody saw who did it.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'solve', kind: 'investigate', title: `Find out who killed ${v.name.first} ${v.name.last}`, sid: th.sid, giver: th.cast.asker,
-          pitch: `${v.name.first} was found ${where}. Murdered. The watch shrugs. Someone in this town knows something: ask around, and when you know who it was, tell the watch.`,
+          pitch: `${v.name.first} was found ${where}. Murdered. The watch say they've enough to do. Somebody will have seen something: ask around, and when you know who it was, tell the watch.`,
           reward: { coins: 25, from: th.cast.asker || R.town(th.sid), rep: 12, renown: th.sid, renownPts: 4, renownWhy: 'finding a murderer', fame: 2 },
         });
         t.rumour = `Someone murdered ${fullName(v)}`;
@@ -150,7 +150,7 @@ motif({
         S.touch(th, pid);
         const t = S.tasksOf(th, 'solve')[0];
         if (t && !S.claimedBy(t, pid)) S.accept(t, R.pl(pid));
-        return { lines: [`I... I did see something. ${w.clue[0].toUpperCase()}${w.clue.slice(1)}. That's all.`, '(Ask others. When you\'re sure, tell the watch.)'] };
+        return { lines: [`I... I did see something. ${w.clue[0].toUpperCase()}${w.clue.slice(1)}. I'd my curlers in, so I didn't go out.`, '(Ask others. When you\'re sure, tell the watch.)'] };
       }
       case 'sgd_name': {
         const choices = th.vars.suspects.map((i) => L && L.npcs[i]).filter(Boolean).map((r) => ({ id: 'sgd_accuse', arg: `${tid(th)}:${r.idx}`, label: `It was ${fullName(r)}.` }));
@@ -238,7 +238,7 @@ motif({
     how: (th, t, S) => `Wait in ${townName(S, th.sid)}'s market square after dark, and catch the thief when they come.`,
   } },
   hello(th, a, npc, pid) {
-    return `!! ...Oh. It's you. Look, I can explain.`;
+    return `!! ...Oh, it's you. I was just... looking for my hat.`;
   },
   talk(th, a, npc, pid) {
     return [
@@ -256,7 +256,7 @@ motif({
       if (k && L && S.sim.society && S.sim.society.exile && (k.life?.crimes || 0) >= 1) S.sim.society.exile(L, k, S.day, S.rng(th, 0x7e), 'thieving');
       else if (k) (k.life ||= {}).crimes = (k.life.crimes || 0) + 1;
       S.end(th, 'caught', `${nameOf(S, R.pl(pid))} caught ${th.names.thief} stealing from the market at night.`, { news: [th.sid] });
-      return { lines: ['...Fine. It was only ever little things. Only ever little things.'], close: true };
+      return { lines: ['...Fine. It was only ever little things. Spoons, mostly.'], close: true };
     }
     if (id === 'sgt_cut') {
       const cut = 15 + S.rng(th, 9).int(0, 15);
@@ -334,7 +334,7 @@ motif({
     }
     if (t) S.complete(t, R.pl(pid));
     S.end(th, 'delivered', `${nameOf(S, R.pl(pid))} carried a bundle into ${townName(S, th.vars.to)} for ${th.names.contact}.`, { hidden: true, by: pid });
-    return { lines: ['Ah. Good. Very good. Here\'s your coin. You were never here.'] };
+    return { lines: ['Ah. Good, it\'s not even dented. Here\'s your coin. Go out the back.'] };
   },
 });
 

@@ -45,8 +45,8 @@ const FIRST = ['Aoife', 'Bran', 'Caoimhe', 'Dara', 'Eithne', 'Fionn', 'Grainne',
 const LAST = ['O\'Fiann', 'Mac Dubh', 'Ni Rua', 'O\'Ciar', 'Mac Bran', 'Ni Lir', 'O\'Morna', 'Mac Conn', 'O\'Neill', 'Ni Briain'];
 const name = (rng) => `${rng.pick(FIRST)} ${rng.pick(LAST)}`;
 const MASTER = {
-  fair_king: ['the Fair King', 'Lord of the Hollow Hills, and of every mortal who ever ate at his table. He is very beautiful, and very old, and he does not let anything go that he has once called his.'],
-  hill_sleeper: ['the Hill Sleeper', 'The hill itself, which got up. The court lives in it as mice live in a sleeping giant; when it wakes, the court is very quiet.'],
+  fair_king: ['the Fair King', 'Lord of the Hollow Hills, and of every mortal who ever ate at his table. He is very beautiful and very old, and he keeps a list of who owes him.'],
+  hill_sleeper: ['the Hill Sleeper', 'The hill itself, which got up. The court lives in it as mice live in a sleeping giant; when it wakes, the court moves to the other end.'],
 };
 const MASTER_ANY = ['the Master of the Hill', 'Whoever keeps the court is at the bottom of it.'];
 
@@ -93,7 +93,7 @@ export function moundLore(rec, n, boss = null) {
       return {
         title: 'An Offering',
         lines: [rng.pick([
-          'A bowl of milk gone to cheese, and a heel of bread gone to stone, for the good neighbours. Someone still remembers.',
+          'A bowl of milk gone to cheese, and a heel of bread gone to stone, for the good neighbours. The milk is this week\'s.',
           `Bread and milk, and a scrap of paper under the bowl: "For ${who}. Let the children be."`,
           'The bowl is licked clean.',
         ])],
@@ -113,7 +113,7 @@ export function moundLore(rec, n, boss = null) {
         lines: [rng.pick([
           'Bones in a dancer\'s shoes, the soles worn through, a garland of flowers still fresh on the skull.',
           'Someone who stepped into the ring and was never let out. The flowers on the skull are new.',
-          'A girl of the town, by the ribbon. She danced a hundred years.',
+          'A girl of the town, by the ribbon. Her dancing shoes are worn down to the uppers.',
         ])],
       };
     },
@@ -124,7 +124,7 @@ export function moundLore(rec, n, boss = null) {
         lines: [rng.pick([
           'Every door in the hill has a twin. Go in at one and you come out of the other.',
           'The queen\'s bower has no door of its own. Its door is its twin\'s.',
-          'The doors are not where they go. Walk them until you know them.',
+          'The doors are not where they go. Chalk each one as you use it.',
         ])],
       };
     },

@@ -100,7 +100,7 @@ export const POOLS = {
   'came.before': [
     'Before the {people} came, {land} was a wild place, walked by hunters and the beasts they hunted, and by nobody who stayed.',
     'Who held {land} before the {people}, no one now can say, though the old stones in the high places suggest that someone did.',
-    'The {people} were not the first to see {land}; but they were the first to stay, and that, in the end, is what counts.',
+    'The {people} were not the first to see {land}; but the ones before them went home for the winter.',
   ],
   'came.came': [
     'The {people} came to {land} in about the year {came}, {camehow}.',
@@ -150,7 +150,7 @@ export const POOLS = {
     'Their courage was the stuff of songs, and some of the songs are even true.',
   ],
   'reign.epithet.wise': [
-    'Their judgements are still quoted in the courts of the realm, which is the kind of fame most rulers would envy.',
+    'Their judgements are still quoted in the courts of the realm, mostly by people who are losing.',
     'Their council was full of learned folk, and they had the rare habit of listening to them before deciding anything.',
   ],
   'reign.epithet.pious': [
@@ -178,7 +178,7 @@ export const POOLS = {
     'They married into one of the great families of {capital}, and the marriage bought peace among the families for a lifetime.',
     'A hard famine came in their reign, and they opened the royal granaries to feed the towns, which the towns did not forget.',
     'They gave the first written laws to the markets of the realm, and some of them are kept to this day.',
-    'Their reign is remembered as a quiet one, which is to say a fortunate one.',
+    'Their reign is remembered as a quiet one, and there is very little in the rolls but weddings and drains.',
   ],
   'reign.war': [
     'Their reign is remembered above all for {war}, fought against {enemy} from {warstart} to {warend}.',
@@ -396,7 +396,7 @@ export const POOLS = {
     'Hunger did what the engines could not, and {place} opened its gates to {winner}.',
   ],
   'siege.returned': [
-    '{place} was given back at {peace}, but its people never forgot the hunger.',
+    '{place} was given back at {peace}, but its people keep a full cellar to this day.',
   ],
   'siege.cost': [
     'Some {fallen} died before it was over, more of hunger and sickness than of wounds.',
@@ -418,8 +418,8 @@ export const POOLS = {
     'Riders took the news home, and the bells were rung in every town on both sides of the border.',
   ],
   'peace.judge': [
-    'Whether or not the peace was a fair one, the treaty held, which is more than most treaties can say.',
-    'Nobody on either side was pleased with the terms, which, the wise say, is the mark of a good peace.',
+    'Whether or not the peace was a fair one, the treaty held, if only because neither side had a horse left to ride.',
+    'Nobody on either side was pleased with the terms, and both sets of envoys were pelted on the way home.',
   ],
 
   // ------------------------------------------------------------ after a war
@@ -431,8 +431,8 @@ export const POOLS = {
     'Songs of {war} are still sung, though they tell it very differently on either side of the border.',
   ],
   'aftermath.judge': [
-    'The war changed less than anyone had hoped, as wars generally do.',
-    'Whether it was worth the dead, I will not say; those who died in it were never asked.',
+    'The war changed less than anyone had hoped, and the border is within a day\'s walk of where it was.',
+    'Whether it was worth the dead, I will not say; I am a chronicler, and I was too young to go.',
   ],
   'aftermath.end': [
     'Here ends my account of {war}.',

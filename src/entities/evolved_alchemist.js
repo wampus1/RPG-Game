@@ -743,7 +743,7 @@ export const ALCHEMIST_BOSSES = {
     light: 12, brain: 'divineAlchemist', range: 5, phases: 4, foot: 2, riseHp: 0.6, beamY: 66,
     tint: ['#ffd060', '#c8a0ff'], sayColor: '#ffe070',
     phaseLines: ['', '', 'The second operation: DISSOLUTION.', 'The third operation: SEPARATION. Your parts from your whole.', 'The fourth operation: CONJUNCTION! All twelve as one!'],
-    riseLine: 'You cannot kill the Work. The Work only... CHANGES.',
+    riseLine: 'Kill me? I have been lead, and salt, and ash. I shall be something else by supper.',
     tick: (c, dt) => {
       evoTick(c, dt);
       tickArms(c, dt);

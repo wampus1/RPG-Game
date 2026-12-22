@@ -222,7 +222,7 @@ export function onKill(run, e) {
       c.wrong = true;
       game.renderer.floatText(c.x, c.y + 2.4, c.z, 'it comes back wrong', '#c8a0ff');
     }
-    tell(run, 'wrong', 'The echo comes apart under your blow like smoke, and then it pulls itself back together, and it is not the same. (The watchers are only remembering. Let them.)', '#c8a0ff');
+    tell(run, 'wrong', 'The echo comes apart under your blow like smoke, and then it pulls itself back together, and it is not the same. (It\'s only an echo: leave the Watchers be, and they\'ll leave you be.)', '#c8a0ff');
   }
 }
 

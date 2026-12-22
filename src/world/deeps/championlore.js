@@ -86,7 +86,7 @@ export function championLore(rec, n, boss = null) {
         title: `The Diary of ${cap(squire)}, His Squire`,
         lines: [
           rng.pick([`He let me hold the sword today. It is heavier than me.`, `He knows every one of our names. Even the cook's boy.`, `He laughed when I fell in the river, and then he jumped in after me.`]),
-          rng.pick([`He has not slept since ${bane.name}. He says it is nothing.`, `Something moved under his skin tonight. I saw it. He saw me see it.`, `He asked me to promise something. I said yes before I knew what.`]),
+          rng.pick([`He has not slept since ${bane.name}. He says it is his back.`, `Something moved under his skin tonight. He pulled his sleeve down when he saw me looking.`, `He asked me to promise something. I said yes, and then he told me what it was.`]),
         ],
       };
     },
@@ -105,7 +105,7 @@ export function championLore(rec, n, boss = null) {
     toast() {
       return {
         title: 'Cut in the Long Table',
-        lines: [rng.pick([`To ${hero}, who never once paid for his own ale!`, `${huntress} won this table off ${shield} at dice. Fairly. Mostly.`, `Here the Company sat after ${rng.pick(battles)}, and sang till dawn.`])],
+        lines: [rng.pick([`To ${hero}, who never once paid for his own ale!`, `${huntress} won this table off ${shield} at dice. They were his dice.`, `Here the Company sat after ${rng.pick(battles)}, and sang till dawn.`])],
       };
     },
     // The priest's account of the curse.
@@ -129,7 +129,7 @@ export function championLore(rec, n, boss = null) {
           `"He came to the barricade and asked us, so politely, to let him through. Then his face changed."`,
           `"${huntress} is up on the gallery with the last of the arrows. If she falls back, we all fall back."`,
           `"Three days. No sleep. I can hear him singing the old marching songs behind the door, the way he used to."`,
-          `"If anyone reads this: ${squire} got out. The boy got out. Good."`,
+          `"If anyone reads this: ${squire} got out. I gave the boy my good boots."`,
         ])],
       };
     },
@@ -155,7 +155,7 @@ export function championLore(rec, n, boss = null) {
     story() {
       return {
         title: 'The Last Page of the Company\'s Book',
-        lines: [`In ${year} ${hero} killed ${bane.name}, and as it died, ${bane.did}.`, `We sealed him in, ${huntress} and ${priest} and ${shield} and ${squire}. He asked us to. Gods forgive us, we said yes.`],
+        lines: [`In ${year} ${hero} killed ${bane.name}, and as it died, ${bane.did}.`, `We sealed him in, ${huntress} and ${priest} and ${shield} and ${squire}. He asked us to. We gave him bread and wine and his own sword, and then we did it.`],
       };
     },
     // The hall of the master.
@@ -172,8 +172,8 @@ export function championLore(rec, n, boss = null) {
     // (One line, as you come down.)
     arrive() {
       return rng.pick([
-        `${cap(stage.name)}. The air smells of old candles and something underneath.`,
-        'Somewhere below, something that was a man is weeping.',
+        `${cap(stage.name)}. The air smells of old candles and damp dog.`,
+        'Somewhere below, a man is weeping.',
         `Flowers at the door, fresh: someone from ${town} still comes.`,
         'The banners stir, though there is no wind.',
       ]);

@@ -83,7 +83,7 @@ export function deedTopics(npc, game) {
   if (rec.job === 'guard') {
     if (priceOf(game, sid)) add('de_purse', '(Quietly) About that charge. Perhaps there\'s been a mistake...');
     else if (!D.looksAway(rec, sid)) add('de_away', `(Quietly) It's a fine night for a long walk. (¤${PRICE.look})`);
-  } else if (sim.justice.pendingIn(sid).some((c) => c.witnesses.includes(rec.idx) || (c.seen || []).includes(rec.idx))) add('de_forget', `(Quietly) You didn't see me. Did you? (¤${PRICE.forget})`);
+  } else if (sim.justice.pendingIn(sid).some((c) => c.witnesses.includes(rec.idx) || (c.seen || []).includes(rec.idx))) add('de_forget', `(Quietly) You didn't see me, did you? (¤${PRICE.forget})`);
   if (rec.job === 'mayor' && (sim.justice.recordOf(sid).convictions || 0) > 0) add('de_book', `(Quietly) A page of the town's book has my name on it. (¤${PRICE.book})`);
   if (op >= -10 && !D.eyes.some((e) => e.pid === pid && !e.told) && !['mayor', 'priest'].includes(rec.job) && rec.ruler === undefined) add('de_eye', 'Would you keep an eye on someone for me? (¤8)');
   // Hearts.
@@ -213,7 +213,7 @@ const ANSWERS = {
     const sid = L.settlement.id;
     const c = charges(game, sid);
     const e = game.sim.repEntry(game.sim.repSidOf(npc), r.idx);
-    if (e.hid === game.day) return { lines: ['I said no. Please. I\'ve got to live here.'] };
+    if (e.hid === game.day) return { lines: ['I said no. Please. They live two doors down from me.'] };
     e.hid = game.day;
     const rng = rngOf(npc, game, 0x41d);
     if (!rng.chance(clamp(hides(r, tieOf(npc, game), c.n) + charm(game), 0, 0.95))) {
@@ -221,7 +221,7 @@ const ANSWERS = {
         game.alertGuards(sid, game.player, npc, true);
         return { lines: ['Hide you? GUARDS! Over here!'], close: true };
       }
-      return { lines: ['I can\'t. I\'m sorry. I can\'t. I\'ll say I never saw you: that\'s all I can do.'] };
+      return { lines: ['I can\'t. I\'m sorry. I\'ll say I never saw you: that\'s all I can do.'] };
     }
     const b = L.buildings[r.home];
     if (!b) return { lines: ['I\'ve nowhere to put you.'] };
@@ -242,7 +242,7 @@ const ANSWERS = {
     const pid = pidOf(game.player);
     const say = (k, label) => ({ id: 'de_ask', arg: `${aid}:${k}`, label });
     if (a.k === 'hideme') {
-      if (!act) return { lines: [`The watch wants me, for ${a.data.what}. I've been round everyone I know, and they've all looked at their feet.`, 'You\'ve a house. Three days. That\'s all. They\'ll have forgotten, by then.'], choices: [say('yes', 'Go to my house. Now, and quietly.'), say('no', 'I can\'t.'), say('give', 'GUARDS! Here!')] };
+      if (!act) return { lines: [`The watch wants me, for ${a.data.what}. I've been round everyone I know, and they've all looked at their feet.`, 'You\'ve a house. Three days. That\'s all. They\'ll have forgotten, by then.'], choices: [say('yes', 'Go to my house. Now. Go round by the back.'), say('no', 'I can\'t.'), say('give', 'GUARDS! Here!')] };
       D.done(a);
       if (act === 'yes') {
         D.hide(L, R.rec(a.sid, r.idx), R.pl(pid), game.sim.citizen.home, { why: a.data.what });
@@ -272,7 +272,7 @@ const ANSWERS = {
       const sharp = (P(r).diligence - 0.5) * 0.5;
       const ok = act === 'lie' ? rng.chance(clamp(0.6 + charm(game) + tieOf(npc, game) * 0.3 - sharp, 0.1, 0.95)) : act === 'door' ? rng.chance(clamp(0.35 + (leads(game, npc.settlement) ? 0.5 : 0) + (game.sim.renown.get(a.sid) || 0) / 80 - (P(r).bravery - 0.5) * 0.5, 0.05, 0.95)) : act === 'purse' ? rng.chance(takes(r, n, PRICE.look, tieOf(npc, game)) + charm(game)) : false;
       if (act === 'purse' && ok) pay(game, npc, n);
-      if (ok) return { lines: [act === 'lie' ? 'Mice. Right. Get a cat.' : act === 'door' ? 'All right. All right! I only asked.' : 'Big mice, are they? I\'ve heard of that.'] };
+      if (ok) return { lines: [act === 'lie' ? 'Mice. Right. Get a cat.' : act === 'door' ? 'All right! I only asked.' : 'Big mice, are they? I\'ve heard of that.'] };
       if (act === 'give') game.sim.changeRep({ rec: who, settlement: L.settlement }, -50, 'betrayed');
       D.found(L, h, game.day, act === 'give' ? 'where they\'d been told to look' : 'behind the flour');
       return { lines: [act === 'give' ? 'Thank you. I know that wasn\'t easy.' : 'I\'ll have a look, all the same. ...And who\'s this, then?'], close: true };
@@ -299,7 +299,7 @@ const ANSWERS = {
       return { lines: ['Have it your way. I\'ve a loud voice, and it\'s market day somewhere.'], close: true };
     }
     // Someone who's lost their heart to you.
-    if (!act) return { lines: ['I had it all worked out, what I was going to say. It was very good.', 'Would you... walk out with me? One evening? You can say no. People do.'], choices: [say('yes', 'I\'d like that.'), say('no', 'You\'re very kind. But no.')] };
+    if (!act) return { lines: ['I had it all worked out, what I was going to say. It was very good.', 'Would you... walk out with me? One evening? You can say no.'], choices: [say('yes', 'I\'d like that.'), say('no', 'You\'re very kind. But no.')] };
     D.done(a);
     if (act === 'yes' && !D.wed[pid] && !D.hearts[pid] && grownHero(game)) {
       D.hearts[pid] = { sid: a.sid, idx: r.idx, warm: 0.45, last: game.day };
@@ -308,7 +308,7 @@ const ANSWERS = {
       return { lines: ['You would? You *would*. Right. Good. ...I\'ve forgotten where I live.'] };
     }
     game.sim.changeRep(npc, -5);
-    return { lines: ['No. Of course. It was only a thought. Mind the step.'] };
+    return { lines: ['No. Of course. It was only a thought. Watch the step, it\'s icy.'] };
   },
 
   // ---------------------------------------------------------- an eye kept
@@ -358,7 +358,7 @@ const ANSWERS = {
       K.push({ sid: e.sid, idx: e.who, k: q.k, text: q.text, fact: q.fact, day: game.day });
       if (K.length > 12) K.shift();
     }
-    return { lines: [q.text, q.lever ? 'What you do with that is your business. I was never there.' : 'That\'ll be all you get for eight coins.'] };
+    return { lines: [q.text, q.lever ? 'Do what you like with it. Leave my name out.' : 'That\'ll be all you get for eight coins.'] };
   },
   lever(npc, game, arg) {
     const [i, act] = String(arg).split(':');
@@ -394,7 +394,7 @@ const ANSWERS = {
         if (K.k === 'affair') r.life.affair = null;
         if (K.k === 'thief') r.life.vice = null;
       }
-      return { lines: ['...I know. I know. I\'ve been telling myself the same thing.', 'It\'s finished. You\'ve my word.'] };
+      return { lines: ['...I know. I\'ve been telling myself the same thing.', 'It\'s finished. You\'ve my word.'] };
     }
     // Told.
     game.sim.changeRep(npc, -35, 'betrayed');
@@ -432,7 +432,7 @@ const ANSWERS = {
     c.last = game.day;
     c.warm = Math.min(1.2, c.warm + clamp(0.2 + tieOf(npc, game) * 0.2 + like + charm(game), 0.08, 0.45));
     game.sim.changeRep(npc, 3);
-    return { lines: [c.warm >= 1 ? 'We\'ve run out of road, you know. We keep walking it anyway.' : npc.rng.pick(['Tell me something nobody else here knows. ...Is that true? It isn\'t. Is it?', 'My mother used to say you can tell a person by how they shut a gate. You shut them very well.', 'I counted the days since the last time. That\'s not a thing I do.']), c.warm >= 1 ? '(You think you know what they\'d say, if you asked.)' : '(You walk, and talk, and it gets dark.)'] };
+    return { lines: [c.warm >= 1 ? 'We\'ve been past this gate three times, you know.' : npc.rng.pick(['Tell me something nobody else here knows. ...Is that true? It isn\'t. Is it?', 'My mother used to say you can tell a person by how they shut a gate. You shut them very well.', 'I counted the days since the last time. Nine. I had to use my toes for the last bit... no, I didn\'t. But nine.']), c.warm >= 1 ? '(You think you know what they\'d say, if you asked.)' : '(You walk, and talk, and it gets dark.)'] };
   },
   propose(npc, game) {
     const D = game.sim.deeds;
@@ -443,7 +443,7 @@ const ANSWERS = {
     removeItem(game.player.inv, t, 1);
     c.said = 1;
     game.sim.changeRep(npc, 15);
-    return { lines: [`${ITEMS[t].name}? For me? You\'ll have to help me with it, my hands are...`, 'Yes. Yes, of course yes. Ask the priest, before I wake up.', '(Any priest of the town can marry you.)'] };
+    return { lines: [`${ITEMS[t].name}? For me? You\'ll have to help me with it, my hands are...`, 'Yes! Go and ask the priest, quick, I\'ve got flour all over me.', '(Any priest of the town can marry you.)'] };
   },
   vows(npc, game) {
     const D = game.sim.deeds;
@@ -468,7 +468,7 @@ const ANSWERS = {
     if (arg === 'part') return { lines: ['...Say that again, so I know I heard it.'], choices: [{ id: 'de_spouse', arg: 'gone', label: 'It\'s over. I\'m sorry.' }], back: 'No. Forget it. I\'m tired.' };
     if (arg === 'gone') {
       D.part(pid, 'left');
-      return { lines: ['Then go. Just go. Leave the lamp.'], close: true };
+      return { lines: ['Then go. Leave the lamp, it\'s my mother\'s.'], close: true };
     }
     const lines = [npc.rng.pick(['Better, for seeing you. You\'ve something in your hair. No, leave it.', 'You were gone when I woke. I made too much porridge again.', 'My sister asked if I\'m happy. I said ask me when the roof\'s mended. ...I am, though.'])];
     if (e.supper !== game.day) {
@@ -522,12 +522,12 @@ const ANSWERS = {
       game.sim.changeRep({ rec: q, settlement: L.settlement }, -25, 'betrayed');
       q.mood = clamp((q.mood ?? 0.5) - 0.2, 0, 1);
       ledger(L, game.day, `${nameOf(q)} was asked up to the hall, and came back quieter. ${game.playerName} had been asking questions, the day before.`);
-      return done(`${first(q)}. Yes. I thought so. Thank you.`, 12);
+      return done(`${first(q)}. I thought so. I'll have a word with them.`, 12);
     }
     if (act === 'none') {
       if (rngOf(npc, game, 0x90).chance(clamp(0.45 + charm(game) + tieOf(npc, game) * 0.4 + (P(r).kindness - 0.5) * 0.5, 0.1, 0.95))) return done('Nobody? ...Well. Good. That\'s good, isn\'t it.', 2);
       D.refuse(o, true);
-      return { lines: ['Nobody. In this town. I see. I\'ll remember that you said so.'] };
+      return { lines: ['Nobody. In this town. I see. Let\'s hope that\'s true.'] };
     }
     const res = D.refuse(o);
     return { lines: [P(r).kindness > 0.55 ? 'No. ...No, I don\'t suppose I would, either.' : 'You\'d do well to think about where you live.', ...(res.with ? [`(${res.with.join(' and ')}, of the watch, heard that. They've said the same.)`] : res.fined ? [`(¤${res.fined} is added to what you owe the town.)`] : [])] };
@@ -540,7 +540,7 @@ const ANSWERS = {
     const r = npc.rec;
     const has = Math.floor(r.coins || 0);
     const say = (k, label) => ({ id: 'de_owed', arg: `${oid}:${k}`, label });
-    if (!act) return { lines: [has >= o.n ? `I have it. It was for the winter. ¤${o.n}, isn't it.` : `I haven't got it. I've ¤${has}, and that's supper till the end of the week.`], choices: [say('take', has >= o.n ? 'I\'m sorry. I\'ll have to take it.' : `Then I'll take the ¤${has}.`), say('own', `Keep it. I'll pay it. (¤${o.n})`), say('not', 'I never found you in. Remember that.')], back: 'I\'ll come back.' };
+    if (!act) return { lines: [has >= o.n ? `I have it. It was for the winter. ¤${o.n}, isn't it.` : `I haven't got it. I've ¤${has}, and that's supper till the end of the week.`], choices: [say('take', has >= o.n ? 'I\'m sorry. I\'ll have to take it.' : `Then I'll take the ¤${has}.`), say('own', `Keep it. I'll pay it. (¤${o.n})`), say('not', 'I never found you in. You weren\'t in.')], back: 'I\'ll come back.' };
     if (act === 'take') {
       const n = Math.min(has, o.n);
       r.coins = has - n;

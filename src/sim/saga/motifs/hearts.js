@@ -41,10 +41,10 @@ const MET = [
 ];
 // How they talk of the other, warm to cold.
 const FOND = [
-  [0.85, ['{o}? I think of nothing else. Is that foolish?', 'I\'m going to marry {o}. They don\'t know it yet.', 'Have you ever seen anyone laugh like {o}?']],
+  [0.85, ['{o}? I walked into a door this morning.', 'I\'m going to marry {o}. I\'ve told my mother, and the priest. I\'ve still to tell them.', 'Have you ever seen anyone laugh like {o}?']],
   [0.6, ['{o} is... well. {o} is lovely. Don\'t tell anyone I said so.', 'I walked {o} home yesterday. The long way.', 'I made {o} a little something. Do you think they\'ll like it?']],
   [0.35, ['{o}? We\'re friends. I think. I don\'t know what we are.', '{o} is kind. Maybe kind is enough?', 'I like {o}. I just don\'t know if I like them that way.']],
-  [0, ['{o}? I\'d rather not talk about {o}.', 'I thought there was something there. I was wrong.', '{o} and I are done. I think. I hope.']],
+  [0, ['{o}? I\'d rather not talk about {o}.', 'I baked them a cake and they gave it to the horse.', '{o} and I are done. I think. I hope.']],
 ];
 const fondLine = (rng, v, o) => say(rng, FOND.find(([t]) => v >= t)[1], { o });
 const WHY_NOT = [
@@ -136,7 +136,7 @@ motif({
           '{a} and {b} met {m}, and haven\'t stopped finding reasons to meet since.',
           'Ever since they met {m}, {a} has been going out of their way to pass {b}\'s door.',
           '{a} and {b} met {m}. {a} hasn\'t been the same since. {b} may not have noticed.',
-          'They met {m}: {a} and {b}. Half the town has noticed. The other half is about to.',
+          'They met {m}: {a} and {b}. The baker\'s running a book on it.',
         ], { a: th.names.a, b: th.names.b, m: th.vars.met }), { news: rng.chance(0.4) ? [th.sid] : [] });
       },
       day(th, S, rng) {
@@ -188,9 +188,9 @@ motif({
           });
           tk.offerLabel = pick(rng, ['You look like you\'ve swallowed a bee.', 'Is something on your mind?', 'You keep looking at the door.']);
           tk.item = S.writeNote(th, 'letter', `To ${th.names[o]}`, [pick(rng, [
-            `I don't know how to say this, so I'll just write it. Every time you're near I forget my own name. If you'd walk with me one evening, I'd remember it again. - ${th.names[tr.who]}`,
-            `You won't remember, but you laughed at something I said ${th.vars.met}. I've been trying to make you laugh again ever since. - ${th.names[tr.who]}`,
-            `I'm no good with words. But I'd like to be good to you, if you'd let me. - ${th.names[tr.who]}`,
+            `I don't know how to say this, so I'll just write it. Every time you're near I forget my own name. If you'd walk with me one evening, I'd try to say something sensible. - ${th.names[tr.who]}`,
+            `You won't remember, but you laughed at something I said ${th.vars.met}. It was about a duck. I know some others. - ${th.names[tr.who]}`,
+            `I'm no good with words. I can mend a roof, and I make a fair pie. Would you like to go for a walk? - ${th.names[tr.who]}`,
           ])]);
           tk.n = 1;
           th.vars.letter = tk.item;
@@ -226,7 +226,7 @@ motif({
           const tk = S.post(th, {
             role: 'blessing', kind: 'talk', title: `Win ${th.names.kin}'s blessing for ${first(a)} and ${first(b)}`, sid: th.sid, giver: th.cast[side],
             pitch: say(rng, [
-              '{k} won\'t give us their blessing. Says {w}. I can\'t marry without it. I can\'t live without them. Talk to {k}? Please?',
+              '{k} won\'t give us their blessing. Says {w}. I can\'t marry without it. I\'ve tried asking and I\'ve tried shouting. Talk to {k}? Please?',
               'It\'s {k}. You know what they\'re like. They\'ll listen to an outsider before they\'ll listen to me.',
             ], { k: th.names.kin, w: tr.why }),
             reward: { coins: 0, rep: 15, renown: th.sid, renownPts: 2, renownWhy: 'bringing a family round', fame: 1 },
@@ -243,7 +243,7 @@ motif({
             role: 'gift', kind: 'fetch', title: `Bring ${first(a)} ${n > 1 ? `${n} ` : ''}${ITEMS[gift].name.toLowerCase()} for ${th.names.b}`, sid: th.sid, giver: th.cast.a, item: gift, n,
             pitch: say(rng, [
               '{b} once said they loved {g}. I\'ve no way to get any. Could you? I\'d pay you back somehow.',
-              'I want to give {b} something. Something that says I listen. {g}: that\'s what they\'d want.',
+              'I want to give {b} something. I asked what they liked, and I wrote it down. {g}: that\'s what they\'d want.',
             ], { b: th.names.b, g: ITEMS[gift].name.toLowerCase() }),
             reward: { coins: 6, rep: 10, fame: 0.5 },
           });
@@ -294,7 +294,7 @@ motif({
         const heart = th.vars[`h${ans}`];
         const tr = th.vars.trouble;
         // A parent still against it, and two hearts set on it: they may run.
-        if (tr && tr.kind === 'feud' && rng.chance(0.35 + (has(a, 'romantic') || has(b, 'romantic') ? 0.25 : 0))) return S.go(th, 'eloped', `${th.names[ask]} asked ${th.names[ans]} ${where}. Their families would never allow it. So they didn't ask their families.`);
+        if (tr && tr.kind === 'feud' && rng.chance(0.35 + (has(a, 'romantic') || has(b, 'romantic') ? 0.25 : 0))) return S.go(th, 'eloped', `${th.names[ask]} asked ${th.names[ans]} ${where}. Their families would never allow it. They've told the ferryman, and nobody else.`);
         if (heart > 0.85 || rng.chance(heart)) {
           S.note(th, `${th.names[ask]} asked ${th.names[ans]} to marry them, ${where}. ${pick(rng, ['The answer was yes before the question was done.', 'They said yes, and then cried, and then said yes again.', 'They said yes. The whole street cheered.', `"Took you long enough," said ${first(ans === 'a' ? a : b)}. That's a yes.`])}`, { news: [th.sid] });
           return S.go(th, 'engaged');
@@ -488,14 +488,14 @@ motif({
         const flash = tr && (tr.gift === 'gem' || tr.gift === 'pearl_necklace');
         if (b && flash && (has(b, 'honest') || has(b, 'stingy')) && rng.chance(0.5)) {
           th.vars.hb = clamp01(th.vars.hb - 0.1);
-          S.note(th, `${th.names.a} gave ${th.names.b} the gift. ${th.names.b} thought it far too much, and said so. It didn't go as planned.`);
+          S.note(th, `${th.names.a} gave ${th.names.b} the gift. ${th.names.b} thought it far too much, and said so. It's been sent back in the same box.`);
         } else {
           th.vars.hb = clamp01(th.vars.hb + 0.35);
           S.note(th, `${th.names.a} gave ${th.names.b} the gift. ${pick(rng, [`${th.names.b} hasn't stopped smiling since.`, `${th.names.b} kissed them, right there in the street.`, `${th.names.b} said nobody had ever listened to them like that.`])}`);
         }
         th.vars.trouble = null;
       },
-      thanks: () => ['Perfect. It\'s perfect. Wish me luck.'],
+      thanks: () => ['That\'s just the thing. Have I got anything in my teeth?'],
     },
     guest: {
       how: (th, t, S) => `Be in ${townName(S, t.sid)} while the wedding is on (on the day in its title), and stand near the square.`,
@@ -549,9 +549,9 @@ motif({
           th.vars.trouble = null;
           for (const t of S.tasksOf(th, 'word')) S.closeTask(t, 'void');
           S.note(th, `${th.names[k]} found their courage, and told ${th.names[o]} how they felt. ${nameOf(S, R.pl(pid))} gave them the nudge.`);
-          return { lines: ['They... do they? Really? Then I\'m going. Now. Before I lose my nerve.'] };
+          return { lines: ['They do? Really? Then I\'m going now, before I lose my nerve.'] };
         }
-        return { lines: [pick(rng, ['Do they? Do they really?', 'You\'re not just saying that?', 'Oh. Oh! Well. Well, well.'])] };
+        return { lines: [pick(rng, ['Do they? Do they really?', 'You\'re not just being nice?', 'Oh. Oh! Well. Well, well.'])] };
       }
       case 'sgl_warn': {
         const o = k === 'a' ? 'b' : 'a';
@@ -586,7 +586,7 @@ motif({
         repWith(S, L, npc.rec, 20);
         S.person(pid).fame += 1;
         S.note(th, `${nameOf(S, R.pl(pid))} paid ${th.names.b}'s debt. There's nothing hidden between them now.`, { by: pid });
-        return { lines: ['You... why would you do that? I don\'t know how I\'ll ever...', 'Thank you. There\'s nothing hidden now. That\'s worth more than the money.'] };
+        return { lines: ['You... why would you do that? I\'ll have to sit down.', 'Thank you. I\'d been hiding the letters in the flour bin.'] };
       }
       case 'sgl_off': {
         S.touch(th, pid);
@@ -595,7 +595,7 @@ motif({
         if (persuade(S, npc, rng, 0.25, nat(c, 'temper') * 0.4 + (has(c, 'stubborn') ? 0.2 : 0))) {
           tr.gaveUp = true;
           S.note(th, `${th.names.rival} stepped aside. ${pick(rng, ['Gracefully, mostly.', 'With a sigh you could hear across town.', 'And bought ' + th.names.a + ' a drink, which nobody expected.'])}`, { by: pid });
-          return { lines: [pick(rng, ['...Fine. If it\'s them they want. Fine.', 'I know. I knew. I just hoped.'])] };
+          return { lines: [pick(rng, ['...Fine. I\'d bought a hat for it and everything.', 'I know. I knew. I just hoped.'])] };
         }
         repWith(S, L, c, -10);
         if (nat(c, 'temper') > 0.65) {
@@ -611,7 +611,7 @@ motif({
           th.vars.trouble = null;
           for (const t of S.tasksOf(th, 'blessing')) S.complete(t, R.pl(pid));
           S.note(th, `${nameOf(S, R.pl(pid))} talked ${th.names.kin} round. They've given ${th.names.a} and ${th.names.b} their blessing.`, { by: pid, news: [th.sid] });
-          return { lines: [pick(rng, ['...They do love each other. Anyone can see it. Fine. FINE. They have my blessing. Don\'t tell them I cried.', 'Maybe I\'ve been a fool. Maybe I was afraid of losing them. Go on, tell them yes.'])] };
+          return { lines: [pick(rng, ['...They do love each other. Anyone can see it. Oh, all right. They have my blessing. I\'ve got something in my eye.', 'I think I just didn\'t want to eat supper on my own. Go on, tell them yes.'])] };
         }
         tr.set = Math.min(1, tr.set + 0.05);
         return { lines: [pick(rng, ['No. And that\'s the end of it.', 'You don\'t know this family. Stay out of it.', 'I said no. I meant no.'])] };
@@ -680,7 +680,7 @@ function troubleDay(th, S, rng, a, b, L, tr) {
       }
       if (!k || !alive(k)) {
         th.vars.trouble = null;
-        S.note(th, `With ${th.names.kin} gone, there's nobody to stand in their way. It's a sad sort of freedom.`);
+        S.note(th, `With ${th.names.kin} gone, there's nobody to stand in their way. The chair at the head of the table is still empty.`);
         return;
       }
       // (Kind hearts soften; hard ones harden; and two lovers kept apart
@@ -743,14 +743,14 @@ function weddingTwist(th, S, rng, L, ev) {
     case 'feet': {
       // Cold feet: they come back, or they don't.
       if (th.vars.hb > 0.85 || rng.chance(0.55)) {
-        S.note(th, `On the morning of the wedding ${th.names.b} went missing. They were found at the edge of town, staring at the road. They came back. "I just needed to be sure," they said. They are.`);
+        S.note(th, `On the morning of the wedding ${th.names.b} went missing. They were found at the edge of town, staring at the road. They came back in time, with mud up to the knees.`);
         return;
       }
       th.vars.jilted = true;
       S.sim.events.cancel(L, ev, S.now);
       const a = recOf(S, th.cast.a);
       if (a) a.mood = Math.max(0, (a.mood ?? 0.5) - 0.5);
-      S.end(th, 'jilted', `${th.names.b} didn't come to their own wedding. They'd left town at dawn, with a note: "I'm sorry. I'm so sorry." ${th.names.a} waited by the square until dark.`, { news: [th.sid] });
+      S.end(th, 'jilted', `${th.names.b} didn't come to their own wedding. They'd left town at dawn, with a note: "I'm sorry. The cake is paid for." ${th.names.a} waited by the square until dark.`, { news: [th.sid] });
       return;
     }
     case 'objection': {
@@ -781,7 +781,7 @@ function wedded(th, S, rng, L) {
     S.join(th, f, `The wedding of ${th.names.a} and ${th.names.b} ended the feud: the two families drank together, warily, and then less warily.`);
   }
   S.end(th, 'wed', pick(rng, [
-    `${th.names.a} and ${th.names.b} were married. ${pick(rng, ['They danced until the lanterns burnt out.', 'The whole town came.', 'They looked at each other the whole time as if nobody else was there.'])}`,
+    `${th.names.a} and ${th.names.b} were married. ${pick(rng, ['They danced until the lanterns burnt out.', 'The whole town came.', 'They looked at each other the whole time and missed two lines of the vows.'])}`,
     `${th.names.a} and ${th.names.b} are married now. ${pick(rng, ['Somebody cried. Several people cried.', 'The pie was very good.', 'They\'ve set up home together.'])}`,
   ]), { news: [th.sid] });
   void L;
@@ -847,13 +847,13 @@ motif({
         const tk = S.post(th, {
           role: 'mend', kind: 'deliver', title: `Carry a letter to ${th.names[hard]}, to mend things with ${th.vars.asker === 'mid' ? `${th.names[softer]}` : `${first(recOf(S, th.cast[softer]))}`}`, sid: th.sid, giver, target: th.cast[hard],
           pitch: th.vars.asker === 'mid'
-            ? say(rng, ['{x} and {y} are both too proud to go first. I\'ve written as if it came from {s}. Don\'t tell them. Just take it to {h}.', 'I\'m tired of two family dinners. Take this to {h}, would you? It might help. It might not.'], { x: th.names.x, y: th.names.y, s: th.names[softer], h: th.names[hard] })
+            ? say(rng, ['{x} and {y} are both too proud to go first. I\'ve written as if it came from {s}. Don\'t tell them. Just take it to {h}.', 'I\'m tired of two family dinners. Take this to {h}, would you? I\'ve put the good sealing wax on it.'], { x: th.names.x, y: th.names.y, s: th.names[softer], h: th.names[hard] })
             : say(rng, ['I\'ve written to {h}. It took me {n} years. I can\'t take it to them myself: I\'d turn round at the door.', 'This letter is {n} years late. Would you carry it to {h}? If they tear it up, at least I tried.'], { h: th.names[hard], n: th.vars.years }),
           reward: { coins: 0, rep: 15, renown: th.sid, renownPts: 2, renownWhy: 'mending a family', fame: 1 },
         });
         tk.offerLabel = pick(rng, ['You look like you\'re carrying something heavy.', 'Is something wrong at home?']);
         tk.item = S.writeNote(th, 'letter', `To ${th.names[hard]}`, [pick(rng, [
-          `I was wrong about ${th.vars.short}. Or I was right, and it doesn't matter any more. Either way, I miss you. - ${th.names[softer]}`,
+          `I was wrong about ${th.vars.short}. Or I was right, and it doesn't matter any more. Either way, I've nobody to argue with. - ${th.names[softer]}`,
           `It's been ${th.vars.years} years. I don't want it to be ${th.vars.years + 1}. Come to supper. - ${th.names[softer]}`,
           `I still have the knife you gave me when we were small. I've been meaning to tell you that for ${th.vars.years} years. - ${th.names[softer]}`,
         ])]);
@@ -877,7 +877,7 @@ motif({
         }
         const y = recOf(S, th.cast.y);
         if (!y || !alive(y)) return S.end(th, 'too late', `${th.names.y} died before it was mended. ${th.names.x} ${pick(rng, ['didn\'t go to the funeral, and regrets it.', 'went to the funeral, and stood at the back.'])}`);
-        if ((S.now - th.nodeAt) / DAY > 18) S.end(th, 'unmended', `${th.names.x} and ${th.names.y} still aren't speaking. Some things don't mend.`);
+        if ((S.now - th.nodeAt) / DAY > 18) S.end(th, 'unmended', `${th.names.x} and ${th.names.y} still aren't speaking. Their children have started passing notes over the wall.`);
       },
       fade: 24,
     },
@@ -898,8 +898,8 @@ motif({
           }
           return S.end(th, 'mended', say(rng, [
             '{x} and {y} met at the tavern. Nobody heard what was said. They left together, an arm round each other\'s shoulders.',
-            '{h} read the letter twice, then walked straight to {s}\'s door. They talked till dawn.',
-            'They had supper together, {x} and {y}, for the first time in {n} years. It was awkward. Then it wasn\'t.',
+            '{h} read the letter twice, then walked straight to {s}\'s door. They talked till the candles ran out.',
+            'They had supper together, {x} and {y}, for the first time in {n} years. Nobody spoke till the pudding.',
           ], { x: th.names.x, y: th.names.y, h: th.names[th.vars.hard], s: th.names[th.vars.hard === 'x' ? 'y' : 'x'], n: th.vars.years }), { news: [th.sid] });
         }
         if (go === 'worse') {
@@ -912,7 +912,7 @@ motif({
         }
         S.note(th, `${th.names[th.vars.hard]} read the letter, and put it in a drawer. ${pick(rng, ['Not yet, they said.', 'They haven\'t said no.', 'Maybe one day.'])}`);
         th.vars.waits = (th.vars.waits || 0) + 1;
-        if (th.vars.waits > 2) return S.end(th, 'unmended', 'Some things don\'t mend.');
+        if (th.vars.waits > 2) return S.end(th, 'unmended', 'They\'ve each told the other to go first.');
         S.go(th, 'pause');
       },
     },
@@ -945,7 +945,7 @@ motif({
     S.touch(th, pid);
     if (persuade(S, npc, rng, 0.25, nat(npc.rec, 'temper') * 0.4)) {
       th.vars.nudged = (th.vars.nudged || 0) + 1;
-      return { lines: [pick(rng, ['...I know. I know it is.', 'Maybe. Maybe I will.', 'You sound like my mother.'])] };
+      return { lines: [pick(rng, ['...I know. I know it is.', 'I might. After supper.', 'You sound like my mother.'])] };
     }
     return { lines: [pick(rng, ['Not one more word about it.', 'You don\'t know what they did.'])] };
   },
@@ -1019,7 +1019,7 @@ motif({
         const o = { sid: th.sid, giver, reward: { coins: 5, rep: 20, renown: th.sid, renownPts: 3, renownWhy: `granting ${first(e)}'s last wish`, fame: 1.5 } };
         const asker = th.vars.byKin ? `${first(kid)}, for ${first(e)}` : first(e);
         let t;
-        if (w === 'dish') t = S.post(th, { ...o, role: 'wish', kind: 'fetch', item: th.vars.dish, n: 1, title: `Bring ${asker} ${ITEMS[th.vars.dish] ? ITEMS[th.vars.dish].name.toLowerCase() : 'a dish'}`, pitch: th.vars.byKin ? `Grandmother keeps talking about ${th.vars.dishName}, the way her mother made it. I can't cook. Can you? Or find some? It would mean the world.` : `${th.vars.dishName[0].toUpperCase() + th.vars.dishName.slice(1)}. My mother made it every winter. I'd like to taste it once more. Is that silly?` });
+        if (w === 'dish') t = S.post(th, { ...o, role: 'wish', kind: 'fetch', item: th.vars.dish, n: 1, title: `Bring ${asker} ${ITEMS[th.vars.dish] ? ITEMS[th.vars.dish].name.toLowerCase() : 'a dish'}`, pitch: th.vars.byKin ? `Grandmother keeps talking about ${th.vars.dishName}, the way her mother made it. I can't cook. Can you? Or find some? She'll know if it's wrong, mind.` : `${th.vars.dishName[0].toUpperCase() + th.vars.dishName.slice(1)}. My mother made it every winter. I'd like to taste it once more. Is that silly?` });
         else if (w === 'song') t = S.post(th, { ...o, role: 'wish', kind: 'talk', title: `Play music for ${first(e)}`, pitch: th.vars.byKin ? `${first(e)} used to dance every night. Now they can't. But they'd love to hear someone play. Do you have an instrument?` : 'Do you play? Anything. I used to dance, you know. Long ago. I\'d like to hear music played for me, once more.' });
         else if (w === 'sword') {
           th.vars.spot = null;
@@ -1111,7 +1111,7 @@ motif({
           default: return th.vars.walking ? `Walk ${e} to the sea: any shore with deep water. They follow you.` : `Talk to ${e} in ${at}, then walk with them to the sea (any shore with deep water).`;
         }
       },
-      thanks: (th) => (th.vars.wish === 'dish' ? ['...Oh. Oh, that\'s it. That\'s exactly it. I\'m six years old again.'] : th.vars.wish === 'letter' ? ['They read it? ...Then that\'s all I needed.'] : ['Thank you, child. Thank you.']),
+      thanks: (th) => (th.vars.wish === 'dish' ? ['...Oh. Oh, that\'s it. She always burnt the edge a bit, too.'] : th.vars.wish === 'letter' ? ['They read it? ...Did they laugh at the bit about the boat?'] : ['Thank you, child. Thank you.']),
     },
   },
   townTalk(th, npc, pid, S) {
@@ -1147,7 +1147,7 @@ motif({
       if (!t) return { lines: ['...'] };
       S.complete(t, R.pl(pid));
       if (t.status === 'won') S.turnIn(t, pid);
-      return { lines: [pick(rng, ['(They close their eyes, and their fingers tap the blanket in time.)', '(They hum along, cracked and out of tune and very happy.)']), 'That was my wedding song. Did you know? No, how could you. Thank you.'] };
+      return { lines: [pick(rng, ['(They close their eyes, and their fingers tap the blanket in time.)', '(They hum along, cracked and out of tune and very happy.)']), 'That was my wedding song. My other half trod on my foot all the way through it.'] };
     }
     if (id === 'sgw_walk') {
       // (They come with you: on your arm, till the water's edge.)
@@ -1198,7 +1198,7 @@ function seaCheck(th, S) {
   let wet = false;
   for (let dx = -2; dx <= 2 && !wet; dx++) for (let dz = -2; dz <= 2 && !wet; dz++) for (const dy of [-1, 0]) if (w.isWaterAt(x + dx, Math.round(n.y) + dy, z + dz)) wet = true;
   if (!wet) return;
-  n.say(pick(S.rng(th, 5), ['The sea... it hasn\'t changed at all.', 'Listen to it. Just listen.', 'I can go home now. Thank you.']), 4, '#a0e0ff');
+  n.say(pick(S.rng(th, 5), ['The sea... it hasn\'t changed at all.', 'Hush a minute. I want to hear it come in.', 'I can go home now. Thank you.']), 4, '#a0e0ff');
   const pid = th.vars.walker;
   const t = S.tasksOf(th, 'wish')[0];
   if (t && pid) {
@@ -1281,7 +1281,7 @@ motif({
           if (w === 'doubt') {
             const t = S.post(th, {
               role: 'truth', kind: 'talk', title: `Find out if ${th.vars.name} is who they say`, sid: th.sid, giver: th.cast.kin,
-              pitch: `They know things only my ${relWordOf(kin, th)} would know. And they don't know things my ${relWordOf(kin, th)} would never forget. Ask them. Ask them about the summer of the flood.`,
+              pitch: `They know things only my ${relWordOf(kin, th)} would know. And they get things wrong that my ${relWordOf(kin, th)} would never forget. Ask them. Ask them about the summer of the flood.`,
               reward: { coins: 15, rep: 15, fame: 1 },
             });
             t.offerLabel = 'Is everything all right at home?';
@@ -1384,7 +1384,7 @@ motif({
   respond(th, npc, pid, id, arg, S) {
     const rng = S.rng(th, 0x4a1);
     if (id === 'sgh_where') {
-      return { lines: [pick(rng, STORIES[th.vars.away] || STORIES.lost), th.vars.truth === 'impostor' && rng.chance(0.4) ? '(They pause a moment too long before each answer.)' : pick(rng, ['Anyway. I\'m back now.', 'I don\'t like to talk about it much.', 'It\'s good to be home. Mostly.'])] };
+      return { lines: [pick(rng, STORIES[th.vars.away] || STORIES.lost), th.vars.truth === 'impostor' && rng.chance(0.4) ? '(They pause a moment too long before each answer.)' : pick(rng, ['Anyway. I\'m back now.', 'I don\'t like to talk about it much.', 'It\'s good to be home. My bed\'s got shorter.'])] };
     }
     if (id === 'sgh_flood') {
       th.vars.tested = true;
@@ -1398,7 +1398,7 @@ motif({
           S.complete(t, R.pl(pid));
         }
         S.end(th, 'impostor', run ? `${th.vars.name} wasn't who they said. Caught out, they ran in the night, with the family's silver.` : `${th.vars.name} wasn't who they said. They confessed: a soldier who'd served with the real one, and watched them die, and needed a home. ${th.names.kin} ${pick(rng, ['let them stay anyway.', 'sent them on their way, with bread for the road.'])}`, { news: [th.sid] });
-        return { lines: run ? ['The... flood. Yes. It was very wet.', '(Their eyes go to the door.)'] : ['...I don\'t know. I wasn\'t there.', 'I knew them, out there. They told me everything. They didn\'t make it. I\'m sorry. I\'m so sorry.'], close: true };
+        return { lines: run ? ['The... flood. Yes. It was very wet, wasn\'t it? All that water.', '(Their eyes go to the door.)'] : ['...I don\'t know. I wasn\'t there.', 'I knew them, out there. They told me everything. They didn\'t make it. I\'d nowhere to go, and I knew the way here from all their stories.'], close: true };
       }
       if (t) {
         if (!S.claimedBy(t, pid)) S.accept(t, R.pl(pid));
@@ -1416,7 +1416,7 @@ motif({
         const t = S.tasksOf(th, 'welcome')[0];
         if (t) S.complete(t, R.pl(pid));
         S.note(th, `${nameOf(S, R.pl(pid))} talked ${th.names.kin} round. ${th.vars.name} sleeps under their own roof again.`, { by: pid, news: [th.sid] });
-        return { lines: ['...They are. Whatever they did. Go on, then. Tell them to come home.'] };
+        return { lines: ['...They are, I suppose, and they\'ve eaten nothing since yesterday. Go on, then. Tell them to come home.'] };
       }
       return { lines: ['You don\'t know what they did. You don\'t know what it did to us.'] };
     }
@@ -1428,14 +1428,14 @@ const LINES = {
   changed: ['It all looks smaller than I remember.', 'The old oak\'s gone. When did that go?', 'Home.'],
   rich: ['Drinks are on me!', 'Did you know there are cities with streets of glass?', 'Home, and with something to show for it.'],
   hunted: ['*keeps glancing at the road*', 'Have you seen riders? Hooded ones?', 'I just want to be left alone.'],
-  broken: ['...', 'Don\'t come up behind me. Please.', 'It\'s quiet here. Good. Quiet is good.'],
-  impostor: ['It\'s all just as I remember. Every bit.', 'Oh, yes, I remember YOU.', 'Home sweet home.'],
+  broken: ['...', 'Stand where I can see you, would you?', 'It\'s quiet here. I keep waking up and listening for the others.'],
+  impostor: ['They\'ve moved the pump! Who moved the pump?', 'Oh, yes, I remember YOU.', 'Home sweet home.'],
 };
 const STORIES = {
   war: ['At the front. Then in a prison camp. Then walking. A long time walking.', 'Everywhere the war went. I don\'t recommend it.'],
   sea: ['Across the water, and the water beyond that. I\'ve seen a fish as big as a church.', 'At sea. Then shipwrecked. Then at sea again. I\'m bad at learning.'],
   outlaw: ['With the wrong sort. I did things. I\'m done with all that.', 'In the hills. You don\'t want to know.'],
-  fortune: ['Making my fortune! Losing it. Making it again. You know how it is.', 'In the cities. They\'re loud. I missed the quiet.'],
+  fortune: ['Making my fortune! Losing it. Making it again. You know how it is.', 'In the cities. They\'re loud, and nobody tells you the price of anything.'],
   lost: ['I don\'t remember. I was in the snow, and then I was walking in, and it was years later.', 'Somewhere. I\'m not sure where.'],
 };
 
@@ -1486,7 +1486,7 @@ function hunters(th, S, rng) {
     { to: 'taken', w: 0.7 },
     { to: 'fled', w: 0.6 },
   ], rng).to;
-  if (how === 'guards') return S.note(th, `Outlaws came for ${th.vars.name} in the night. The town's guards drove them off. Mostly.`, { news: [th.sid] });
+  if (how === 'guards') return S.note(th, `Outlaws came for ${th.vars.name} in the night. The town's guards drove them off, and got one of their hats.`, { news: [th.sid] });
   if (how === 'taken') return S.end(th, 'taken', `Outlaws came for ${th.vars.name} in the night, and took them. Nobody stood in their way.`, { news: [th.sid] });
   S.end(th, 'gone again', `Outlaws came for ${th.vars.name} in the night. ${th.vars.name} was out of the window and away before they reached the door. Nobody's seen them since.`, { news: [th.sid] });
 }
@@ -1498,7 +1498,7 @@ function makePersonOutlaw(rng, style) {
 function settle(th, S, rng) {
   const w = th.vars.welcome;
   if (th.vars.truth === 'impostor' && !th.vars.tested) {
-    return S.end(th, 'impostor', `${th.vars.name} left one morning without a word. The family\'s savings went with them. It wasn\'t them at all, it seems, and nobody asked the right questions.`, { news: [th.sid] });
+    return S.end(th, 'impostor', `${th.vars.name} left one morning without a word. The family\'s savings went with them. It wasn\'t them at all. The real one couldn't whistle, and nobody had thought of that.`, { news: [th.sid] });
   }
   if (w === 'cold') return S.end(th, 'gone again', `${th.vars.name} left again. ${pick(rng, ['Nobody waved them off.', `${th.names.kin} watched from the window, and didn't come out.`, 'This time they said they wouldn\'t be back.'])}`);
   // (Theirs again: one of the town's own, under the family roof.)

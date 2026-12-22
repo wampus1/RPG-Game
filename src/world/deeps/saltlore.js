@@ -38,7 +38,7 @@ export const FAULTS = {
   },
   singing: {
     say: 'the salt began to sing',
-    why: 'One shift the walls began to ring like glass, softly, and the men put down their picks to listen. They followed the sound down. Not all of them came back up.',
+    why: 'One shift the walls began to ring like glass, softly, and the men put down their picks to listen. They followed the sound down. Eleven went down, and four came back up.',
   },
 };
 const SAINTS = ['Saint Kinga', 'the Mother of the Pans', 'Saint Theodora of the Brine', 'Our Lady of Salt', 'Saint Barbara of the Deep', 'the White Mother'];
@@ -48,7 +48,7 @@ const JOBS = ['the hewer', 'the raker', 'the carter', 'the lamp-keeper', 'the br
 const name = (rng) => `${rng.pick(GIVEN)} ${rng.pick(SURNAME)}`;
 const MASTER = {
   salt_mother: ['the Salt Mother', 'The statue they carved at the bottom of everything, to be their saint; and the salt round her listened to their prayers so long that it began to answer.'],
-  mirage_lion: ['the Mirage Lion', 'The Doge\'s winged lion, carved over the brine well to guard the Republic\'s salt. The salt sang to it until it moved; now it is everywhere down here, and nowhere.'],
+  mirage_lion: ['the Mirage Lion', 'The Doge\'s winged lion, carved over the brine well to guard the Republic\'s salt. The salt sang to it until it moved; now it walks the galleries, and leaves white paw marks.'],
 };
 const MASTER_ANY = ['the Master of the Salt', 'Whatever the miners dug toward is at the bottom of it.'];
 
@@ -141,9 +141,9 @@ export function saltLore(rec, n, boss = null) {
         lines: [
           `"To ${rng.pick(['my wife', 'my mother', 'my sister', 'Papa'])}, at ${town}.`,
           rng.pick([
-            'They have carved a whole church down here. You would not believe the chandeliers. Everything is salt, even the light.',
-            'The Office wants twice the loads. The rake-master says we will cut the pillars. I said nothing. I should have said something.',
-            'The walls sing at night. Soft, like a finger round a glass. Nobody sleeps.',
+            'They have carved a whole church down here. You would not believe the chandeliers. I licked a stair to be sure.',
+            'The Office wants twice the loads. The rake-master says we will cut the pillars. I said nothing, for I have only been here a month.',
+            'The walls sing at night. Soft, like a finger round a glass. Pieter puts bread in his ears.',
           ]),
           `Your ${c.name.split(' ')[0]}, ${c.job}."`,
         ],
@@ -162,7 +162,7 @@ export function saltLore(rec, n, boss = null) {
         title: 'A Prayer',
         lines: [rng.pick([
           'Mother, I am thirsty. Everything here is salt.',
-          `${cap(saint)}, let the brine go down. Let it go down.`,
+          `${cap(saint)}, let the brine go down before the Saturday shift.`,
           'If we have taken too much, take it back from me, not from the boy.',
         ])],
       };
@@ -189,9 +189,9 @@ export function saltLore(rec, n, boss = null) {
     // (One line, as you come down.)
     arrive() {
       return rng.pick([
-        'Everything is white, and it glitters, and it is utterly silent.',
+        'Everything is white and glittering, and your boots crunch.',
         'Somewhere below, very softly, the salt is ringing.',
-        'The air is dry enough to crack your lips, and it tastes of tears.',
+        'The air is dry enough to crack your lips, and you can taste it.',
         'Candlelight, far down: someone is still keeping the lamps.',
       ]);
     },

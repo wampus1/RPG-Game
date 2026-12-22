@@ -51,7 +51,7 @@ export const POOLS = {
     'I was (charged|sent) to (carry|take) (letters|a parcel of books) (to|as far as) {last}, and I (meant|resolved) to (see|take in) every town on the road.',
     'I had (lived|been) all my life in {town} and (never|not once) (gone|been) further than (the next village|a day\'s walk), and in {year} I (resolved|decided) to (mend|change) that.',
     'It was the year {year}, and I had grown (restless|tired of my own fireside), (when|so) I took the road out of {town}.',
-    'There is a kind of restlessness that comes on in the spring of a certain year of a person\'s life, and in {year} it came on me.',
+    'I turned forty in {year}, and bought a pair of boots, and it seemed a waste to wear them only to market.',
     'I had read of the road to {last} in other people\'s books for half my life, and in {year} I decided it was time to read it with my feet.',
   ],
   'setout.why@plain': [
@@ -71,7 +71,7 @@ export const POOLS = {
     'I packed and unpacked my bag four times the night before, and still left behind the one thing I needed, which was a second pair of stockings.',
   ],
   'setout.doubt': [
-    'My neighbours thought me a fool, and said so; the older ones said it kindly, which was worse.',
+    'My neighbours thought me a fool, and said so; one of them asked if they could have my hens.',
     'More than one person told me that the road would be the death of me, and for the first few miles I half believed them.',
   ],
   'setout.leave': [
@@ -81,7 +81,7 @@ export const POOLS = {
   ],
   'setout.mood': [
     'My heart was (light|lighter than it had been in years), and the road (ahead|before me) (seemed|looked) (short|easy), as it always does on the first morning.',
-    'There is no feeling quite like the first mile of a long road, when the boots are still dry and every turning is a promise.',
+    'I sang for the first mile, and by the third I had a stone in my boot.',
   ],
 
   // ------------------------------------------------------------ the road
@@ -92,7 +92,7 @@ export const POOLS = {
     'From {from} the road (ran|went) {way}, (through|across) {ground}[, and I (walked|kept to) it (for|through) {days}].',
     'It is {days} from {from} to {town}, (going|heading) {way} (through|across) {ground}.',
     'I (left|went out of) {from} (going|heading) {way}, and (the|my) road (lay|ran) (through|across) {ground} (for|all of) {days}.',
-    'Beyond {from} the road goes {way}, and the going is easy for the first hour and then, as roads do, it changes its mind.',
+    'Beyond {from} the road goes {way}, and the going is easy for the first hour and then there is a hill that nobody had mentioned.',
   ],
   'road.weather': [
     'It rained (the whole way|all the first day), and I came into {town} (wet to the skin|soaked through) and (glad|very glad) of (any|a) roof.',
@@ -103,7 +103,7 @@ export const POOLS = {
   ],
   'road.weather@lyrical': [
     'All that day the clouds went over in long grey fleets, and their shadows ran across the country ahead of me like dogs let off the leash.',
-    'Rain came in the afternoon, soft and endless, the kind that does not so much fall as hang in the air and wait for you to walk into it.',
+    'Rain came in the afternoon, soft and endless, and it got in at the neck and ran down as far as the belt.',
   ],
   'road.meet': [
     'On the road I (fell in with|met) a (pedlar|tinker) (going|bound) the same way, who (talked|told me stories) (the whole way|all the way) and (sold|tried to sell) me a (comb|ribbon) I did not want.',
@@ -123,7 +123,7 @@ export const POOLS = {
     'Here and there along the way stood an old marker stone, its letters worn past reading, still pointing the way to {town}.',
   ],
   'road.country@lyrical': [
-    'The land between {from} and {town} is {ground}, and in that season it was all one colour, and the colour had no name.',
+    'The land between {from} and {town} is {ground}, and in that season it was all one colour, something like a wet sack.',
   ],
   'road.think': [
     'Walking alone, I found, leaves a great deal of room for thinking, and most of what I thought about was supper.',
@@ -155,7 +155,7 @@ export const POOLS = {
     'The first thing anyone in {town} will tell you about is {famous}, and the second thing is usually the same.',
   ],
   'stay.first@lyrical': [
-    '{town} lies by {water} like something the land put down and forgot to pick up again, all grey roofs and gardens and the sound of water.',
+    '{town} lies by {water} under the hill, all grey roofs and gardens and the sound of water.',
   ],
   'stay.first@plain': [
     '{town} is a {towntype} by {water}. It is clean, and the people are civil.',

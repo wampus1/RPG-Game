@@ -53,7 +53,7 @@ export function exchangeFor(a, b, game) {
   const jobTalk = {
     farmer: [['The wheat\'s coming on nicely.', 'Could do with a drop more rain, mind.'], ['Crows at my cabbages again.', 'Put up another scarecrow.']],
     fisher: [['Fish are biting well at dawn.', 'Save some for the rest of us!'], ['Lost a big one this morning.', 'They always are, the ones that get away.']],
-    guard: [['Quiet watch last night.', 'Long may it stay that way.'], ['Keep an eye on the east road tonight.', 'Always do.']],
+    guard: [['All I saw on watch was a fox.', 'Long may it stay that way.'], ['Keep an eye on the east road tonight.', 'Always do.']],
     cook: [['I need more meat for the pot.', 'The trappers will be back by evening.'], ['Tried a new stew today.', 'Was that what that smell was?', 'Cheek!']],
     blacksmith: [['Ore\'s been scarce this week.', 'The miners say the seams are thin.'], ['My hammer arm is killing me.', 'All that clanging! We hear it across town.']],
     trapper: [['Plenty of tracks out in the woods.', 'Good. The tavern needs meat.'], ['Wolves took one of my snares.', 'Better a snare than a leg.']],

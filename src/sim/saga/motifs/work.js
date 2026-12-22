@@ -45,7 +45,7 @@ const RISKY = { watch: true, clear: true };
 const LOST = [
   ['their good hammer', 'I set it down to eat and the crows had me looking the other way.'],
   ['a ring their mother left them', 'It came off when I was washing at the stream. I looked for an hour.'],
-  ['the key to the storeroom', 'It was on a string round my neck. Then it wasn\'t.'],
+  ['the key to the storeroom', 'It was on a string round my neck. I\'ve looked in all my boots.'],
   ['a satchel of letters', 'The strap broke when I was crossing the fields. Everything I was carrying for the week.'],
   ['their pipe', 'My father\'s. Carved bone. I\'d be lost without it.'],
   ['a goat\'s bell', 'The bell came off the old nanny out in the scrub. She won\'t come home without it, the vain thing.'],

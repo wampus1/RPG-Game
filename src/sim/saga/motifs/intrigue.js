@@ -88,8 +88,8 @@ function facets(L, r, arrivedSince) {
 }
 
 const CLUE_TEXT = {
-  hair: (v, rng) => pick(rng, [`I couldn't sleep, and I looked out: someone with ${v} hair was at the mayor's back door. Late. Very late.`, `Someone went by under the lamp at the corner, quick, head down. ${v[0].toUpperCase()}${v.slice(1)} hair, I'm sure of that much.`]),
-  head: (v) => (v === 'hood' ? 'Whoever went past my window that night had a hood up. On a warm night. I remember thinking that was odd.' : v === 'hat' ? 'I saw someone going toward the mayor\'s that night, in a hat pulled low.' : 'Whoever it was had nothing on their head: I saw their hair in the lamplight, bare.'),
+  hair: (v, rng) => pick(rng, [`I couldn't sleep, and I looked out: someone with ${v} hair was at the mayor's back door. My candle was nearly out, so it was late.`, `Someone went by under the lamp at the corner, quick, head down. ${v[0].toUpperCase()}${v.slice(1)} hair, I'm sure of that much.`]),
+  head: (v) => (v === 'hood' ? 'Whoever went past my window that night had a hood up. On a warm night. I nearly called out to ask if they were poorly.' : v === 'hat' ? 'I saw someone going toward the mayor\'s that night, in a hat pulled low.' : 'Whoever it was had nothing on their head: I saw their hair in the lamplight, bare.'),
   smell: (v) => `When we found them in the morning, the room smelt of ${SMELL[v] || 'nothing I could name'}. The mayor never had any of that about the house.`,
   quarter: (v) => (v === 'middle' ? 'I heard someone running after midnight. Not far: they stopped somewhere round the middle of town, by the square.' : `I heard footsteps running past, after midnight, off toward the ${v} side of town.`),
   newcomer: (v) => (v ? 'The dogs on our street barked fit to wake the dead that night. They don\'t bark at folk they know. Whoever it was hasn\'t been here long.' : 'The dogs never made a sound that night. Whoever it was, the dogs knew them.'),
@@ -563,7 +563,7 @@ function accusedWrongly(th, S, rng, L, r, npc, pid) {
   }
   const left = 3 - th.vars.wrong[pid].length;
   return { lines: [
-    pick(rng, ['WHAT? How dare you! I loved that old fool like my own family!', 'Me? I was nowhere near! Ask anyone!', '...You think I could... get out. Get OUT.']),
+    pick(rng, ['WHAT? How dare you! I had supper there every holy day!', 'Me? I was nowhere near! Ask anyone!', '...You think I could... get out of my house!']),
     left > 0 ? `(Word gets round that you're accusing people. ${left === 1 ? 'One more wrong guess and nobody in town will listen to you.' : 'Be surer next time.'})` : '(Nobody in town will listen to your accusations now.)',
   ], close: true };
 }
@@ -586,7 +586,7 @@ function unmasked(th, S, rng, L, spy, npc, pid) {
       orders: { target: pid, brave: true, cry: `For ${civName(foe)}!` },
     });
     S.note(th, `${nameOf(S, R.pl(pid))} named ${th.names.spy} to their face. ${th.names.spy} stopped smiling, and drew a knife.`, { news: [th.sid] });
-    return { lines: ['...', `Clever. Too clever. ${civName(foe)} sends its regards.`], close: true };
+    return { lines: ['...', `Well, that's a nuisance. ${civName(foe)} sends its regards.`], close: true };
   }
   if (nature === 'coward') {
     // They run: gone before the watch comes.
@@ -595,13 +595,13 @@ function unmasked(th, S, rng, L, spy, npc, pid) {
     if (ent) S.game.despawnNpc(ent);
     rewardFor(th, S, pid, 'fled');
     S.end(th, 'fled', `${nameOf(S, R.pl(pid))} named ${th.names.spy} as ${th.names.mayor}'s killer. ${th.names.spy} ran that very hour, and was over the border by morning: an agent of ${civName(foe)} all along.`, { news: [th.sid] });
-    return { lines: ['I... I don\'t know what you mean. Excuse me. I have to... excuse me.', '(They push past you, and run.)'], close: true };
+    return { lines: ['I... I don\'t know what you mean. Excuse me, I\'ve left something on the fire.', '(They push past you, and run.)'], close: true };
   }
   // A true believer: they confess, proudly.
   if (S.sim.society && S.sim.society.exile) S.sim.society.exile(L, spy, S.day, rng, `murdering ${th.names.mayor} for ${civName(foe)}`);
   rewardFor(th, S, pid, 'confessed');
   S.end(th, 'unmasked', `${nameOf(S, R.pl(pid))} named ${th.names.spy} as ${th.names.mayor}'s killer, and ${th.names.spy} confessed it, proudly: an agent of ${civName(foe)}, sent to take the town. They were driven out in chains.`, { news: [th.sid] });
-  return { lines: ['Yes. And I\'d do it again.', `${civName(foe)} will have this town, with me or without me. You've only slowed it down.`], close: true };
+  return { lines: ['Yes. And I\'d do it again.', `${civName(foe)} will have this town, with me or without me. I'd just got the cottage how I like it, too.`], close: true };
 }
 
 function rewardFor(th, S, pid, how) {

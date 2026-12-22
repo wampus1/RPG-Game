@@ -49,8 +49,8 @@ const VIEWS = {
   },
   mist: {
     thessa: ['The bright island, westward. Too much sun, too many roads, and kings who shout.', 'They do make good iron, I\'ll give them that.'],
-    kharos: ['The burning island. On a still night you can see the red of the mountain through the fog, all the way from here.', 'The Ashborn are proud and hard, and their medicine is fire. Ours is the dark.'],
-    myrrow: ['This is Myrrow. The fog keeps us, the moss feeds us, and the glowcaps light the way home.', 'The Stiltfolk have the coast and the mangroves; we have the moors and the deep woods. We keep our own counsel.'],
+    kharos: ['The burning island. On a still night you can see the red of the mountain through the fog, all the way from here.', 'The Ashborn are proud and hard, and their medicine is fire. Ours is a warm bed and mushroom tea.'],
+    myrrow: ['This is Myrrow. The fog keeps us, the moss feeds us, and the glowcaps light the way home.', 'The Stiltfolk have the coast and the mangroves; we have the moors and the deep woods. We trade with them in autumn.'],
   },
   tide: {
     thessa: ['The big island to the west. Good timber, good markets, and fishermen who can\'t tell a crab from a stone.', 'A raft can make it in a day or two, if the weather holds inside the Wall.'],
@@ -61,7 +61,7 @@ const VIEWS = {
 
 // The storm round them all, as each people tells it.
 const WALL = {
-  thessa: ['The Wall? It\'s been there longer than anyone\'s grandmother can remember. Nothing comes through it, and nothing goes out.', 'Some say the Kavorent raised it when they went away, to keep the world out. Or to keep us in.'],
+  thessa: ['The Wall? It\'s been there longer than anyone\'s grandmother can remember. Nothing comes through it, and nothing goes out.', 'Some say the Kavorent raised it when they went away. I don\'t know if it was to keep others out or us in.'],
   ember: ['The kiln-priests say the Wall is the Sleeper\'s breath: the mountain\'s smoke, gone round the world and come back angry.', 'Only a true ship could live in it. We have none. Nobody does.'],
   mist: ['The Wall is our own fog, grown old and bitter. The spirits in it don\'t like being looked at too long.', 'Don\'t whistle at it, and never try to sail it on a raft. It tears them to splinters.'],
   tide: ['We take the nets out as far as the grey water, and no further. Past that, the Wall.', 'Every year somebody tries it on a raft. Every year the raft comes back without them.'],
@@ -116,7 +116,7 @@ function farTalk(npc, game, arg) {
   const more = { lines: [], choices: farMenu(npc, game), back: 'Thanks.' };
   if (!arg) return { lines: [kid ? 'I know where EVERYTHING is. Ask me!' : 'What would you like to know?'], choices: farMenu(npc, game), back: 'Never mind.' };
   if (arg === 'here') {
-    if (kid) return { ...more, lines: [`This is ${hereL.name}! It's the biggest place in the world. Probably.`] };
+    if (kid) return { ...more, lines: [`This is ${hereL.name}! It's the biggest place in the world. I've seen all of it.`] };
     const lines = [`This is ${hereL.name}, ${hereL.about}.`, ...P.views.home];
     const realms = ow.civs.filter((c) => c.island === here && game.sim.realms.members(c).length);
     if (realms.length) lines.push(`${realms.length === 1 ? 'One realm holds it' : `${realms.length} realms share it`}: ${realms.map((c) => `the ${c.name.replace(/^The /, '')}${c.empire ? ' (an empire)' : ''}`).join(', ')}.`);
@@ -266,7 +266,7 @@ export function geoTalk(npc, game, arg) {
     else lines.push('The Sleeper, the Ashborn call it: a mountain on Kharos that blows its top every couple of months. You hear it even here, and the sky goes black for days.');
     if (V.last !== null) lines.push(`It last went up ${game.day - V.last <= 1 ? 'just now' : `${game.day - V.last} days ago`}.`);
     if (togo !== null && togo <= 4 && here === 'kharos') lines.push('And the ground has been shaking. The vents are smoking. If I were you I\'d be somewhere else, soon.');
-    else if (togo !== null && togo <= 10) lines.push('It\'s been quiet. Too quiet, my mother would say.');
+    else if (togo !== null && togo <= 10) lines.push('It\'s not so much as smoked. My mother\'s packed a bag anyway.');
     return { ...more, lines };
   }
   if (arg === 'coast') {

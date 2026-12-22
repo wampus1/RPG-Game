@@ -82,7 +82,7 @@ motif({
         if (th.cast.holy) {
           const t = S.post(th, {
             role: 'spare', kind: 'talk', title: 'Keep the White Stag from the hunters', sid: th.sid, giver: th.cast.holy,
-            pitch: say(rng, ['It\'s a sign. A blessing on this town. And there are men sharpening their knives for it. Don\'t let them.', 'The old stories say a white stag comes once in a lifetime, and the town that harms it never prospers again. Talk the hunters out of it. Or stand in their way.'], {}),
+            pitch: say(rng, ['It\'s a sign. My grandmother saw one, the year of the good barley. And there are men sharpening their knives for it. Would you talk to them?', 'The old stories say a white stag comes once in a lifetime, and the town that harms it never prospers again. Talk the hunters out of it. Or stand in their way.'], {}),
             reward: { coins: 0, rep: 15, renown: th.sid, renownPts: 3, renownWhy: 'sparing the White Stag', fame: 1 },
           });
           t.offerLabel = 'You look troubled, Father.';
@@ -99,7 +99,7 @@ motif({
           S.touch(th, pid);
           S.person(pid).fame += 1;
           S.asPid(pid, (pl) => { pl.hp = pl.maxHp; });
-          S.tell(pid, 'The White Stag lifts its head and looks at you, a long moment. You feel lighter. (Healed.)', '#e0f0ff');
+          S.tell(pid, 'The White Stag lifts its head and looks at you, a long moment. Then it goes back to eating. (Healed.)', '#e0f0ff');
         }
       },
       day(th, S, rng) {
@@ -114,7 +114,7 @@ motif({
         }
         if (days > 10) {
           for (const t of S.tasksOf(th, 'spare')) S.complete(t, null);
-          S.end(th, 'gone', `The White Stag hasn't been seen since ${pick(rng, ['the full moon', 'the first frost', 'the storm'])}. ${pick(rng, ['The children still go looking.', 'Some say it was never there.', 'The town has had a good year since. People say that\'s why.'])}`, { news: [th.sid] });
+          S.end(th, 'gone', `The White Stag hasn't been seen since ${pick(rng, ['the full moon', 'the first frost', 'the storm'])}. ${pick(rng, ['The children still go looking.', 'Some say it was never there.', 'The town has had a good year since. The hunters say it was the rain.'])}`, { news: [th.sid] });
         }
       },
       fade: 14,
@@ -142,7 +142,7 @@ motif({
   },
   townTalk(th, npc, pid, S) {
     if (th.done || !isRec(npc, th.cast.hunter) || th.vars.talked) return [];
-    return [{ id: 'sgw2_leave', arg: tid(th), label: 'Leave the stag be. Some things shouldn\'t be hunted.' }];
+    return [{ id: 'sgw2_leave', arg: tid(th), label: 'Leave the stag be. You can\'t eat luck.' }];
   },
   respond(th, npc, pid, id, arg, S) {
     if (id !== 'sgw2_leave') return null;
@@ -154,10 +154,10 @@ motif({
       const t = S.tasksOf(th, 'spare')[0];
       if (t) S.complete(t, R.pl(pid));
       S.note(th, `${nameOf(S, R.pl(pid))} talked ${th.names.hunter} out of hunting the White Stag.`, { by: pid, news: [th.sid] });
-      return { lines: [pick(rng, ['...My grandmother used to say the same. Fine. Fine! It can keep its head.', 'You\'re right. I saw it at dawn yesterday, and I couldn\'t loose. I don\'t know why.'])] };
+      return { lines: [pick(rng, ['...My grandmother used to say the same. All right, it can keep its head. I\'d nowhere to hang it.', 'You\'re right. I saw it at dawn yesterday, thirty paces off, and I just stood there with the string back till it had gone.'])] };
     }
     th.vars.hunters += 0.15;
-    return { lines: ['It\'s an animal. A valuable one. Out of my way.'] };
+    return { lines: ['It\'s a deer. There\'s a man in the city who\'ll pay me a year\'s money for it.'] };
   },
 });
 
@@ -175,7 +175,7 @@ function slain(th, S, pid) {
   // (The devout don't forget; and some say the luck goes with it.)
   if (pid && th.cast.holy) S.townSay(pid, th.sid, -5, false);
   if (L) for (const r of living(L)) if (has(r, 'superstitious') || has(r, 'devout')) r.mood = Math.max(0, (r.mood ?? 0.5) - 0.2);
-  S.end(th, 'slain', `The White Stag was killed${pid ? ` by ${nameOf(S, R.pl(pid))}` : ` by ${th.names.hunter || 'the hunters'}`}. ${pick(rng, ['Its hide went to a lord in the city.', 'The antlers hang over the tavern door. Some won\'t walk under them.', 'The children cried.'])}`, { news: [th.sid] });
+  S.end(th, 'slain', `The White Stag was killed${pid ? ` by ${nameOf(S, R.pl(pid))}` : ` by ${th.names.hunter || 'the hunters'}`}. ${pick(rng, ['Its hide went to a lord in the city.', 'The antlers hang over the tavern door. A few people have started coming in by the kitchen.', 'The children cried.'])}`, { news: [th.sid] });
   if (rng.chance(0.5)) S.split(th, 'ill_luck', { cast: { town: R.town(th.sid) }, sid: th.sid, vars: { cause: 'the White Stag was killed', thing: null } });
 }
 
@@ -306,7 +306,7 @@ motif({
     if (persuade(S, npc, rng, 0.35, has(npc.rec, 'stingy') ? 0.2 : 0)) {
       th.vars.no = false;
       S.note(th, `${nameOf(S, R.pl(pid))} talked ${th.names.parent} round. The ${th.vars.k} can stay.`, { by: pid });
-      return { lines: [pick(rng, ['...Oh, all RIGHT. But they\'re feeding it. Every day.', 'Fine. FINE. Look at their face. How could I say no?'])] };
+      return { lines: [pick(rng, ['...Oh, all RIGHT. But they\'re feeding it. Every day.', 'Oh, look at their face. Go on, then. But it\'s not sleeping in the house.'])] };
     }
     return { lines: ['Another mouth to feed? No.'] };
   },
@@ -358,13 +358,13 @@ motif({
         const m = mayorOf(L);
         const t = S.post(th, {
           role: 'look', kind: 'meet', title: `Find out what's in ${th.vars.house} (by night)`, sid: th.sid, giver: m ? R.rec(th.sid, m.idx) : null, at: { x: b.inside.x, z: b.inside.z }, r: 3,
-          pitch: say(rng, ['Half the town won\'t sleep. Go into {h} after dark and see what\'s there. I\'ll not ask you what you saw: just whether it\'s gone.', 'Ghosts, they say. I say rats. Either way, someone has to look, and it won\'t be me.'], { h: th.vars.house }),
+          pitch: say(rng, ['Half the town won\'t sleep. Go into {h} after dark and see what\'s there. Take a stick.', 'Ghosts, they say. I say rats. Either way, someone has to look, and it won\'t be me.'], { h: th.vars.house }),
           reward: { coins: 15, from: R.town(th.sid), rep: 10, fame: 0.5 },
         });
         t.offerLabel = 'Have you seen the lights?';
       },
       day(th, S) {
-        if ((S.now - th.nodeAt) / DAY > 12) S.end(th, 'faded', `The lights in ${th.vars.house} stopped, as suddenly as they started. Nobody knows why.`);
+        if ((S.now - th.nodeAt) / DAY > 12) S.end(th, 'faded', `The lights in ${th.vars.house} stopped, as suddenly as they started. Somebody's found a stub of candle on the stairs.`);
       },
       fade: 14,
     },
@@ -433,8 +433,8 @@ motif({
     if (id === 'sgh2_stay') {
       if (t) S.complete(t, R.pl(pid));
       S.dismissActor(th, 'squatter');
-      S.end(th, 'kept secret', `${nameOf(S, R.pl(pid))} went into ${th.vars.house} and told the town it was rats. It wasn't rats.`, { hidden: true, by: pid });
-      return { lines: ['...Thank you. Thank you. I\'ll be gone by spring, I swear.'], close: true };
+      S.end(th, 'kept secret', `${nameOf(S, R.pl(pid))} went into ${th.vars.house} and told the town it was rats. They've bought four cats.`, { hidden: true, by: pid });
+      return { lines: ['...Thank you. I\'ll be gone by spring, and I\'ll sweep up first.'], close: true };
     }
     if (id === 'sgh2_help') {
       if (t) S.complete(t, R.pl(pid));
@@ -442,7 +442,7 @@ motif({
       S.dismissActor(th, 'squatter');
       const kind = L && mayorOf(L) && nat(mayorOf(L), 'kindness') > 0.45;
       S.end(th, kind ? 'taken in' : 'moved on', kind ? `The "ghost" in ${th.vars.house} was a homeless ${pick(rng, ['widow', 'lad', 'old soldier'])}. ${nameOf(S, R.pl(pid))} spoke for them, and the council let them stay.` : `The "ghost" in ${th.vars.house} was someone with nowhere to go. The council moved them on, ${nameOf(S, R.pl(pid))}'s word or no.`, { news: [th.sid] });
-      return { lines: [kind ? 'You\'d do that? For me?' : 'They won\'t listen. They never do. But thank you for trying.'], close: true };
+      return { lines: [kind ? 'You\'d do that? For me?' : 'They won\'t listen. One of them threw a carrot.'], close: true };
     }
     if (id === 'sgh2_out') {
       if (t) S.complete(t, R.pl(pid));
@@ -546,7 +546,7 @@ motif({
       th.vars.nobleBy = pid;
     }
     S.dismissActor(th, key);
-    return { lines: [key === 'sv0' && th.vars.noble ? 'You... you have the thanks of my house. You\'ll hear from us.' : pick(S.rng(th, 3), ['Thank you. Oh, thank you.', 'I thought I was going to die out there.', 'My things... never mind my things. I\'m alive.'])], close: true };
+    return { lines: [key === 'sv0' && th.vars.noble ? 'You... you have the thanks of my house. You\'ll hear from us.' : pick(S.rng(th, 3), ['Thank you. Oh, thank you.', 'I thought I was going to die out there.', 'Did anybody get my trunk? No? I\'d a new hat in there.'])], close: true };
   },
 });
 
@@ -628,20 +628,20 @@ motif({
       S.touch(th, pid);
       if (th.vars.why === 'diverted') {
         th.vars.clue = true;
-        return { lines: [`Never. It's fed from the stream on the hill. If it's dry, something's turned the stream. Or someone. ${th.names.culprit ? `${th.names.culprit} has been digging ditches up there, I hear.` : ''}`] };
+        return { lines: [`Never. It's fed from the stream on the hill. If it's dry, something's turned the stream. Water doesn't wander off by itself. ${th.names.culprit ? `${th.names.culprit} has been digging ditches up there, I hear.` : ''}`] };
       }
       if (th.vars.why === 'collapse') {
         if (t) S.complete(t, R.pl(pid));
         S.end(th, 'new well', `An old one of ${townName(S, th.sid)} told ${nameOf(S, R.pl(pid))} where the old well was, before this one: they dug it out, and there was water in it still.`, { news: [th.sid] });
         return { lines: ['Ah! There\'s an older well, you know. Under the flagstones by the chapel. My grandfather filled it in. Dig it out.'] };
       }
-      return { lines: [pick(rng, ['Once, in the drought year. It came back with the rain. Pray for rain.', 'Not in my lifetime. Something\'s wrong.'])] };
+      return { lines: [pick(rng, ['Once, in the drought year. It came back with the rain. Pray for rain.', 'Not in my lifetime. I\'d look upstream.'])] };
     }
     if (id === 'sgd2_accuse') {
       S.touch(th, pid);
       if (persuade(S, npc, rng, 0.35, nat(npc.rec, 'temper') * 0.3)) {
         culpritFound(th, S, pid, rng);
-        return { lines: [pick(rng, ['...Fine. FINE. My fields were dying. But fine.', 'Who told you? ...It doesn\'t matter. I\'ll open the channel.'])] };
+        return { lines: [pick(rng, ['...All right, I\'ll turn it back. I\'d nine rows of beans going brown, that\'s all it was.', 'Who told you? ...It was the miller, wasn\'t it? I\'ll open the channel.'])] };
       }
       repWith(S, layoutOf(S, th.sid), npc.rec, -10);
       return { lines: ['Prove it.'] };
@@ -760,10 +760,10 @@ motif({
           th.cast.old = R.rec(th.sid, old.idx);
           th.names.old = fullName(old);
         }
-        S.note(th, `${th.vars.fish} has been seen again off ${L.settlement.name}: a fish as long as a boat, older than anyone living. ${old ? `${fullName(old)} has lost forty years of lines to it.` : ''}`, { news: [th.sid] });
+        S.note(th, `${th.vars.fish} has been seen again off ${L.settlement.name}: a fish as long as a boat, with somebody's anchor chain round its tail. ${old ? `${fullName(old)} has lost forty years of lines to it.` : ''}`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'catch', kind: 'talk', title: `Land ${th.vars.fish}`, sid: th.sid, giver: th.cast.old || null,
-          pitch: say(rng, ['Forty years I\'ve tried. Forty years! If anyone lands {f}, I want to see it before I die. A big one, off the landing here. Take your best rod.', 'They say whoever lands {f} will never want for luck. I say they\'ll never want for drinks, either. Off the landing: a big one.'], { f: th.vars.fish }),
+          pitch: say(rng, ['I\'ve been after it for forty years, and I\'ve still got the hook it straightened. If anyone lands {f}, I want to see it before I die. A big one, off the landing here. Take your best rod.', 'They say whoever lands {f} will never want for luck. I say they\'ll never want for drinks, either. Off the landing: a big one.'], { f: th.vars.fish }),
           reward: { coins: 30, from: th.cast.old || R.town(th.sid), rep: 15, renown: th.sid, renownPts: 4, renownWhy: `landing ${th.vars.fish}`, fame: 2 },
         });
         t.offerLabel = 'Any luck on the water?';
@@ -793,7 +793,7 @@ motif({
         if ((S.now - th.nodeAt) / DAY > 16) {
           // (Or someone else does, in time.)
           if (rng.chance(0.3) && th.names.old) return S.end(th, 'landed', `${th.names.old} landed ${th.vars.fish} at last, after forty years, and then let it go. "We've both earned some rest," they said.`, { news: [th.sid] });
-          S.end(th, 'still out there', `${th.vars.fish} hasn't been seen this season. It's out there, though. It's always out there.`);
+          S.end(th, 'still out there', `${th.vars.fish} hasn't been seen this season. It's out there, though. I leave my nets off the point, in case.`);
         }
       },
       fade: 20,
@@ -836,7 +836,7 @@ motif({
         S.note(th, `${th.vars.name}, ${th.names.owner}'s prize ${th.vars.beast}, has got loose in ${L.settlement.name}'s market, and is eating everything.`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'catch', kind: 'talk', title: `Catch ${th.vars.name} the ${th.vars.beast}`, sid: th.sid, giver: th.cast.owner,
-          pitch: say(S.rng(th, 4), ['{n}! My {b}! In the market! Catch them, don\'t hurt them, and there\'s ¤10 in it. And my eternal gratitude.', 'Have you SEEN {n}? Everyone has. That\'s the problem. Grab them for me? Gently!'], { n: th.vars.name, b: th.vars.beast }),
+          pitch: say(S.rng(th, 4), ['{n}! My {b}! In the market! Catch them, don\'t hurt them, and there\'s ¤10 in it. And my eternal gratitude.', 'Have you SEEN {n}? They\'ve had the cheese stall over and all. Grab them for me? Gently!'], { n: th.vars.name, b: th.vars.beast }),
           reward: { coins: 10, from: th.cast.owner, rep: 10, fame: 0.5 },
         });
         t.offerLabel = 'What\'s all the shouting?';
@@ -915,7 +915,7 @@ motif({
         if ((S.now - th.nodeAt) / DAY > 3) {
           const L = layoutOf(S, th.sid);
           const flew = rng.chance(0.5);
-          S.end(th, flew ? 'flew off' : 'stayed', flew ? `The bees left ${th.vars.where} on their own, one warm morning, and went over the hill.` : `The bees are still in ${th.vars.where}. ${L ? 'Everyone has got used to it. The honey is excellent.' : ''}`);
+          S.end(th, flew ? 'flew off' : 'stayed', flew ? `The bees left ${th.vars.where} on their own, one warm morning, and went over the hill.` : `The bees are still in ${th.vars.where}. ${L ? 'People go in by the window now, and come out with honey.' : ''}`);
         }
       },
       fade: 5,

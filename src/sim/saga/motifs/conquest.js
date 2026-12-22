@@ -951,7 +951,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (back) lines.push(`It goes back further than that. ${back[0]}`);
       if (v.war === null) lines.push(`${x === 'a' ? 'Our' : 'Their'} council sits on day ${Math.floor(v.gather / DAY)}. It could go either way.`);
       else if (th.node === 'parley') lines.push(`They're to talk, in ${townName(S, v.table)}, on day ${Math.floor(v.gather / DAY)}. I'm not getting my hopes up.`);
-      else lines.push(ahead(S, th, x) > 20 ? 'We\'re winning. That\'s what they tell us.' : ahead(S, th, x) < -20 ? 'We\'re losing. Nobody says so, but look at the carts.' : 'Nobody\'s winning it, that I can see.');
+      else lines.push(ahead(S, th, x) > 20 ? 'We\'re winning. That\'s what they tell us.' : ahead(S, th, x) < -20 ? 'We\'re losing. Look at the carts: they go out full and there\'s half as many come back.' : 'Nobody\'s winning it, that I can see.');
       lines.push(nature(r).temper > 0.6 ? 'If they asked me, I\'d go tomorrow.' : nature(r).kindness > 0.55 ? 'I keep thinking there are people over there asking the same thing.' : 'I only want to know if I should be buying flour.');
       return { lines, back: 'Take care.' };
     }
@@ -1004,7 +1004,7 @@ function respond(th, npc, pid, id, arg, S) {
       if (!persuade(S, npc, S.rng(th, S.day * 3 + (calm ? 1 : 2)), 0.35, calm ? Math.max(0, n) * 0.3 : Math.max(0, -n) * 0.3)) return { lines: [calm ? 'Everyone who doesn\'t have to decide says that.' : 'It isn\'t your people doing the not giving way.'] };
       steel(th, x, calm ? -0.3 : 0.25);
       if (calm) v.trust = Math.min(1, v.trust + 0.3);
-      return { lines: [calm ? '...I\'ll think about what I\'d say to them. I\'ve not let myself, till now.' : 'No. No, you\'re right. We hold.'] };
+      return { lines: [calm ? '...I\'ll think about what I\'d say to them. I\'ve not let myself, till now.' : 'No, you\'re right. We hold.'] };
     }
     case 'sgwr_wed': {
       if (!once(`w${x}`) || v.wed) return { lines: ['One thing at a time.'] };
@@ -1014,7 +1014,7 @@ function respond(th, npc, pid, id, arg, S) {
       v.trust = Math.min(1, v.trust + 0.25);
       steel(th, x, -0.15);
       S.note(th, `${who} put it to ${claimant(th, x).name} that a wedding costs less than a war.`, { by: pid });
-      return { lines: ['A wedding. ...It\'s been done. It\'s been done for less than this.', 'I\'ll not raise it first. But if we ever sit down with them, I\'ll not laugh at it either.'] };
+      return { lines: ['A wedding. ...It\'s been done. My grandmother was married off to settle a fishing quarrel.', 'I\'ll not raise it first. But if we ever sit down with them, I\'ll not laugh at it either.'] };
     }
     case 'sgwr_realm': {
       const p = v.p[+x];

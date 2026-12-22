@@ -152,7 +152,7 @@ motif({
       if (persuade(S, npc, rng, 0.35, 0.1)) {
         if (L) repWith(S, L, npc.rec, 12);
         S.end(th, 'forgiven', `${nameOf(S, R.pl(pid))} made their peace over ${th.vars.story.toLowerCase()}.`);
-        return { lines: [pick(rng, ['...I know. You can\'t be everywhere. Let\'s leave it.', 'It\'s done. I don\'t hold it against you. Not any more.'])] };
+        return { lines: [pick(rng, ['...I know. I was angry, and you were the one who\'d said they\'d come. Let\'s leave it.', 'It\'s done. I don\'t hold it against you. Not any more.'])] };
       }
       return { lines: [pick(rng, ['Sorry doesn\'t change it.', 'Words are cheap.'])] };
     }
@@ -162,7 +162,7 @@ motif({
       S.game.audio?.play('coin');
       if (L) repWith(S, L, npc.rec, 8);
       S.end(th, 'mended', `${nameOf(S, R.pl(pid))} made it good with coin.`);
-      return { lines: ['...It doesn\'t bring anything back. But it helps. Thank you.'] };
+      return { lines: ['...I can get the roof done with that. Thank you.'] };
     }
     return null;
   },

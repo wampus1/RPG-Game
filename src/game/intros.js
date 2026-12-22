@@ -455,7 +455,7 @@ export function wreckScene(game, info) {
     'The Wall took the ship that night, halfway through the gap.',
     `The ${info.ship} went down with ${info.captain} at the wheel and most of her crew.`,
     'You remember the cold. The black water closing over you. A spar under your hands, and the current carrying you in...',
-    '...and then nothing at all. The gap closed behind you.',
+    '...and then sand in your mouth. The gap closed behind you.',
     info.reason,
     `Now you have only what the sea gave back, ${info.first}.`,
   ];

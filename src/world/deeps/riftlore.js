@@ -55,7 +55,7 @@ export function riftLore(rec, n) {
         title: `${elder}'s Sky-Journal`,
         lines: [
           `${rng.pick(['The last night of the dry moon', 'The night of the long cold', 'The third night after the rains'])}. Clear. ${cap(skyLine())}.`,
-          rng.pick(['There is a line across the sky I have not seen before. A thin one, like a hair on the lens.', 'The stars near the Split are wrong. They are too bright, and they are moving.', 'The children say the sky is humming. I hear it too.']),
+          rng.pick(['There is a line across the sky I have not seen before. A thin one, like a hair on the lens.', 'The stars near the Split are too bright, and they have moved since supper.', 'The children say the sky is humming. I hear it too.']),
           '(Set the sighting-stones as the sky stood, and the kiva will open to you.)',
         ],
       };
@@ -81,7 +81,7 @@ export function riftLore(rec, n) {
       return `${nm}, ${role}: "${rng.pick([
         'Bring the blankets in, the wind is wrong tonight.',
         'Look, look, the sky is opening like a seed-pod!',
-        'Someone light the hearth. It is so cold. Why is it so cold?',
+        'Someone light the hearth. It is so cold, and it was noon a moment ago.',
         'Keep grinding. If we stop, we will have to look up.',
         'The kiva. Everyone into the kiva. Pull the ladder up.',
         'I can hear it walking on the roof.',
@@ -104,7 +104,7 @@ export function riftLore(rec, n) {
         title: 'Scratched on the Kiva Wall',
         lines: [
           `We came down into the kiva as the sky came down onto ${mesa}. ${cap(elder)} pulled the ladder up after.`,
-          `We can hear ${who} on the roof. It is very patient. If anyone finds this: we were the Watchers, and we watched. (${year})`,
+          `We can hear ${who} on the roof. It has been up there two days. If anyone finds this: the water jars are full, take what you need. (${year})`,
         ],
       };
     },
@@ -122,8 +122,8 @@ export function riftLore(rec, n) {
     // (One line, as you come down.)
     arrive() {
       return rng.pick([
-        `${cap(stage.name)}. The air hums, very low, like a held breath.`,
-        'Somewhere, a woman is calling the children in. There are no children.',
+        `${cap(stage.name)}. There's a low hum here that you feel in your teeth.`,
+        'Somewhere, a woman is calling the children in to supper, by name.',
         'Your shadow points the wrong way.',
         `The red stone of ${mesa} is warm, and the black glass in it is cold.`,
       ]);

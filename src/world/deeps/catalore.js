@@ -42,7 +42,7 @@ export const FAULTS = {
   },
   usurper: {
     say: 'his heir poisoned him at his own table',
-    why: 'His heir poisoned him at his own table and buried him with honours. An emperor who is murdered does not rest. He is waiting for his heir.',
+    why: 'His heir poisoned him at his own table and buried him with honours. An emperor who is murdered does not rest. There are two chairs at his table, and one is laid.',
     decree: 'Let my heir come down to me, when his time comes. I will be waiting.',
   },
 };
@@ -80,7 +80,7 @@ export const BUST_LOOKS = [
 ];
 // The master's hall: what it is, and why it's here.
 const MASTER = {
-  last_emperor: ['the Last Emperor', 'He is still the emperor down here. He has never stopped being the emperor.'],
+  last_emperor: ['the Last Emperor', 'He is still the emperor down here. He still signs things.'],
   bronze_wolf: ['the Bronze Wolf', 'The she-wolf of the founding, cast in bronze for his tomb, to suckle him in death as she suckled the first of his line. She has been given something to guard, and she guards it.'],
 };
 const MASTER_ANY = ['the Master of the Catacomb', 'Whatever keeps the legion in its ranks is at the bottom of it.'];
@@ -178,9 +178,9 @@ export function cataLore(rec, n, boss = null) {
       return {
         title: 'Scratched on the Wall',
         lines: [rng.pick([
-          'Do not open the graves. Marcus opened the graves. Marcus is still here.',
+          'Do not open the graves. Marcus opened the graves, and I have his sandals.',
           'The little lamps. Keep the little lamps lit. In the dark they go through you.',
-          'The diggers do not mind you. Until you rob the graves. Then they mind.',
+          'The diggers do not mind you. They only turn round if you rob the graves.',
           'Three of us came down. I am writing this for the other two.',
           'Do not stand by the broken graves. Something reaches out.',
         ])],

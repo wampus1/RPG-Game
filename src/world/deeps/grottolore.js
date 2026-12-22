@@ -17,11 +17,11 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // What went wrong (seeded): the rule of the tide they broke, and what came
 // of it.
 const FAULTS = {
-  bell: { law: 'No one dives after the third bell.', say: 'they dived after the third bell', why: 'The bell rang three times and they went down again anyway, for one more basket. The tide does not wait for baskets.' },
+  bell: { law: 'No one dives after the third bell.', say: 'they dived after the third bell', why: 'The bell rang three times and they went down again anyway, for one more basket. The basket was found, half full.' },
   mother: { law: 'Never take from the Mother\'s bed.', say: 'they took the Mother\'s pearl', why: 'They took the great pearl from the Mother\'s own bed. The sea came in to take it back, and took them with it.' },
   storm: { law: 'When the swell comes in grey, go home.', say: 'a storm tide came in on them', why: 'A storm tide came in grey and high, higher than any mark on the pole, and the way out was under it.' },
-  greed: { law: 'Leave the first pearl of every dive for the sea.', say: 'they kept the sea\'s pearls', why: 'They stopped leaving the first pearl for the sea. The sea keeps its own count.' },
-  door: { law: 'Never shut the sea-door behind you.', say: 'the sea-door was shut on them', why: 'Someone shut the sea-door on them from the other side. Nobody has ever said who.' },
+  greed: { law: 'Leave the first pearl of every dive for the sea.', say: 'they kept the sea\'s pearls', why: 'They stopped leaving the first pearl for the sea, and sold it in town instead, nine years running.' },
+  door: { law: 'Never shut the sea-door behind you.', say: 'the sea-door was shut on them', why: 'Someone shut the sea-door on them from the other side, and wedged it with an oar.' },
 };
 // The tide-law, at the divers' camp: four of these to a grotto (the one
 // they broke always among them).
@@ -38,15 +38,15 @@ const KIN = ['my wife', 'my husband', 'my mother', 'my little ones', 'my brother
 // What a diver scratched in a shell, last.
 const LAST = [
   'The water is at my chest. It is very beautiful down here. Tell them I said so.',
-  'Third bell. We should have gone up. We should have gone up.',
+  'Third bell. We should have gone up at the first.',
   'I can hear them singing in the water. They are using our names.',
-  'Found the great bed. More pearls than stars. It does not matter now.',
-  'The tide went out and did not take us with it. Then it came back.',
+  'Found the great bed. Filled both baskets. Cannot lift them.',
+  'The tide went out and we could not shift the door. It is coming back in now.',
 ];
 // The master's hall: what it is, and why it's here.
 const MASTER = {
-  tide_mother: ['the Tide-Mother', 'The stilt folk prayed to her for the tide\'s mercy, and left her the first pearl of every dive. She brings the sea in, and she remembers who stopped leaving pearls.'],
-  abyssal_clam: ['the Abyssal Clam', 'The bed of the greatest pearl, the one every diver came for. It has had a great many divers since.'],
+  tide_mother: ['the Tide-Mother', 'The stilt folk prayed to her for the tide\'s mercy, and left her the first pearl of every dive. She brings the sea in, and she has had no pearls from them for years.'],
+  abyssal_clam: ['the Abyssal Clam', 'The bed of the greatest pearl, the one every diver came for. The shell has closed on a good many of them.'],
   coral_colossus: ['the Coral Colossus', 'The reef grew over the drowned and their boats, layer on layer, until one day it stood up.'],
 };
 const MASTER_ANY = ['the Master of the Grotto', 'Whatever brings the tide in lives at the bottom of it.'];
@@ -176,9 +176,9 @@ export function grottoLore(rec, n, boss = null) {
     arrive() {
       return rng.pick([
         'Somewhere below, the swell sucks and booms in the rock.',
-        'The air tastes of salt. The floor is wet, and the wet is moving.',
+        'The air tastes of salt. There\'s water running over the floor.',
         'Far off, a bell rings once, though there is no one to ring it.',
-        'The light down here is the light of living things.',
+        'Things in the water give off a little light.',
       ]);
     },
   };

@@ -48,7 +48,7 @@ export const BASE = {
   ],
   'weather:fine': [
     '(What|Such) a (fine|lovely|glorious) (day|morning|afternoon) (for it|it is).',
-    'Days like this (make me glad I live|remind me why I live|are why I live) in {town}.',
+    'I\'ve had my (dinner|bread and cheese) out on the (step|wall) (every day|twice) this week.',
     '(The|This) sun (is|feels) (good|kind) on (old bones|the back|the face).',
     'Fine weather (means|brings) (busy streets|a busy market|everyone out of doors).',
     'If the (weather|sun) holds, (the harvest|the crops|the hay) (will|should) (be good|come in fine).',
@@ -58,7 +58,7 @@ export const BASE = {
     'My (back aches|shoulders ache|hands are sore) from (all that|a day of) (lifting|work|bending).',
     '(Work|A day\'s work) never (ends|stops) (around here|in {town}), (does it|that\'s for sure).',
     'I (should|ought to) (mend|fix|see to) that (fence|roof|door|cart) before (the winter|the rain|it falls down).',
-    'An honest day\'s work, an honest (day\'s pay|meal|night\'s sleep). That\'s (the way of it|all I ask).',
+    'I\'ve (worn through|split) another pair of (gloves|boots). That\'s (the third|two) pair (this year|since spring).',
     'Some days I (think|wonder if) I (should|ought to) have (been|become) a (merchant|sailor|scholar|baker).',
     '(Up|Out) (before|at) dawn (again|every day), and (not a moment|no time) to (rest|sit down).',
     'I (finished|got through) (everything|my work) early (today|for once), and (nobody|not a soul) (noticed|said thank you).',
@@ -67,10 +67,10 @@ export const BASE = {
     'They say the {dish} at the tavern is (better than ever|the best in years|worth the walk).',
     'I could (murder|do with|kill for) a (cup|mug) of {drink} (right now|about now|after today).',
     'Nothing beats (a bowl of|a plate of|good) {dish} (on a cold night|after a long day|with friends).',
-    'You can tell a lot about a town by its (bread|ale|tavern|cooking).',
+    'Never eat at a (tavern|stall) where the cook (is thin|won\'t touch it).',
     'There\'s nothing like the smell of (fresh bread|{dish}|baking) in the (morning|evening).',
     '(My|Our) (mother|grandmother|neighbour) (made|makes) the (best|finest) {dish} in {town}.',
-    'A (good meal|full belly) and a warm bed, (that\'s|and that is) all (I want|anybody needs).',
+    'I (burnt|dropped) (the supper|a whole pie) (last night|yesterday). The dog (was pleased|had most of it).',
   ],
   hungry: [
     'I (haven\'t|have not) (eaten|had a proper meal) (since yesterday|in days|all day).',
@@ -81,8 +81,8 @@ export const BASE = {
   family: [
     'Have you seen how fast the (children|little ones) are growing?',
     'I keep meaning to (visit|write to) my (cousin|sister|brother|aunt) in {other}.',
-    'My (grandmother|grandfather|mother|old dad) always said (the river remembers|you reap what you sow|bread before boasting).',
-    'Family is (everything|all you have|what matters), (in the end|when all is said and done).',
+    'My (grandmother|grandfather|mother|old dad) always said (never trust a cheap ladder|shut the gate behind you|eat before you argue).',
+    'My (sister|brother|cousin) is (staying|here) (till the end of the month|for another week). I\'ve (hidden|locked up) the (cider|good cheese).',
   ],
   partner: [
     '{partner} (says|thinks) I work too hard. (Maybe|Perhaps) {partner} is right.',
@@ -97,7 +97,7 @@ export const BASE = {
     'I (worry|fret) about {child} (more than I should|every day|all the time).',
   ],
   single: [
-    'It gets (lonely|quiet) (of an evening|at night|in the house), (I won\'t lie|truth be told).',
+    'It gets (lonely|quiet) (of an evening|at night|in the house), (I\'ll admit|with nobody to grumble at).',
     'Perhaps (this year|one day) I\'ll find someone (to share the hearth with|worth the trouble).',
     'Everyone (keeps|keeps on) asking when I\'ll (settle down|marry). (Let them ask|Not yet).',
   ],
@@ -151,12 +151,12 @@ export const BASE = {
   friend: [
     '{friend} and I (go back|have known each other) (years|since we were small).',
     'I (owe|still owe) {friend} (a drink|a favour|three coins), (come to think of it|now I think on it).',
-    '{friend} (always|never) (knows|knew) (how to cheer me up|when to keep quiet).',
+    '{friend} (never|won\'t ever) (pays|stands) (for a drink|a round), (but|though) (they\'re good company|they\'d lend you a cart).',
   ],
   faith: [
     '(I light a candle for {god} every morning|I lit a candle for {god} this morning|I light a candle for my mother, and one for {god}).',
     'The temple roof (needs mending|leaks), and I pray someone (sees to it|does something).',
-    'Faith keeps a town together, (more than walls|more than coin|better than any guard).',
+    'The priest went on (so long|a good hour) (last week|on the holy day) that (somebody|half the bench) (fell asleep|started snoring).',
     'May {god} (keep|watch over) (us|{town}) (through the winter|through hard times|always).',
     'We give thanks to {god} (at every harvest|before every meal|each evening).',
   ],
@@ -170,7 +170,7 @@ export const BASE = {
     '(I dreamt of the sea last night, and I\'ve never even seen it|I keep dreaming of far-off cities, and I\'ve never been further than {other}|I dreamt of the mountains again, and I\'ve never set foot on one).',
     'They say the road to {other} (is|has become) (dangerous|thick with bandits|washed out) (lately|these days).',
     'A (caravan|merchant train) (came through|passed by) (yesterday|this week), (heading for|bound for) {other}.',
-    'One day I\'ll (see|travel to) {other}, (and further|and beyond), (you see if I don\'t|mark my words).',
+    'One day I\'ll (see|travel to) {other}, (and further|and beyond), (you see if I don\'t|once I\'ve saved the fare).',
   ],
   past: [
     'Old folk say the winters were colder when they were young.',
@@ -185,7 +185,7 @@ export const BASE = {
     'Whatever {realm} (decides|says), (it\'s|it is) us who (pay for it|feel it first).',
   ],
   war: [
-    'This war (will|is going to) (ruin|be the end of) us all, (mark my words|you see).',
+    'They\'ve (taken|asked for) (my cart|the mule|half the nails in town) for the war. (I\'d like it back|I shan\'t see that again).',
     'My (cousin|nephew|neighbour\'s eldest) (went off|was called up) to fight. (No word since|We pray for them every night).',
     'Every day I (hope|pray) to hear the war (is over|has ended).',
   ],
@@ -196,14 +196,14 @@ export const BASE = {
     'I (found|saw) a (coin|fox|strange stone) in the road this morning.',
   ],
   musing: [
-    'I could do with a quiet day for once.',
-    'Funny, isn\'t it, how (the years slip|time slips|life slips) by.',
-    'Work hard, eat well, sleep sound. That is the way of it.',
+    'I\'d like one day when nobody knocks.',
+    'I (walked|went) all the way to the market (this morning|yesterday) and forgot what for.',
+    'I\'ve had the same song stuck in my head since the day before yesterday.',
     'I (sometimes|often) wonder what (lies|is) beyond the (mountains|sea|hills).',
   ],
   'time:morning': [
     '(An early start|Up with the lark) (today|again). (The rooster|My neighbour\'s rooster) (saw to that|made sure of it).',
-    'Mornings (are|were) (made|meant) for (work|bread and quiet), (not talk|I always say).',
+    'Mornings (are|were) (made|meant) for (work|bread and bacon), (not talk|if you don\'t mind).',
   ],
   'time:evening': [
     'Nearly (supper|evening). (I can taste the {dish} already|Can\'t come soon enough).',
@@ -223,16 +223,16 @@ export const CULTURE = {
       '(The orchard is|The apple trees are) heavy with (fruit|apples) this year.',
       'The (sheep|goats) wandered off again, the (silly|daft) things.',
       'The mill wheel has been creaking (all week|since the rains).',
-      'A good hedge makes a good neighbour, my (father|mother) (said|used to say).',
+      'I\'ve a hedge to lay (this week|before the frost), and I\'ve lost my (good gloves|billhook).',
     ],
     food: [
       'Nothing beats a slice of (apple tart|honey cake) by the fire.',
-      'A bowl of {dish} and a mug of {drink}, and all is (well|right with the world).',
+      'A bowl of {dish} and a mug of {drink}, and I\'m (asleep by eight|no use to anyone).',
       'My hens laid (twice as many|so many) eggs this week.',
     ],
     town: [
-      'They say the old oak on the hill is older than {town}.',
-      'We are simple folk in the vale, and proud of it.',
+      'Somebody\'s tied a swing to the old oak on the hill. I had a go when nobody was about.',
+      'There\'s a cheese fair in the next valley, and we\'ve never won it.',
       'The meadow flowers are out (early|already) this (spring|year).',
     ],
     faith: ['We give thanks to {god} at (every|each) harvest (in the vale|with a sheaf of the first wheat).'],
@@ -243,7 +243,7 @@ export const CULTURE = {
     work: [
       'The fjord froze early this year, and the boats sat idle.',
       'The herring run will be good, if the ice breaks soon.',
-      'Strong arms and a sharp axe, that is all a body needs.',
+      'I\'ve stacked wood up to the eaves, and it won\'t see us through.',
       'My (father|grandmother) sailed further than anyone in {town}.',
     ],
     'weather:snow': ['Snow? This is nothing. (You should see|You should have seen) the winter (my father|we) had (as a child|in the old days).'],
@@ -252,8 +252,8 @@ export const CULTURE = {
       'We drink {drink} to the memory of those lost at sea.',
     ],
     town: [
-      'A northerner fears nothing but a cold hearth.',
-      'The nights are long, but the stories are longer.',
+      'You get used to the cold. You don\'t get used to wet socks.',
+      'The sun\'s down by mid-afternoon. We\'ve played every card game there is.',
       'The wolves came close to the (village|walls) again last night.',
     ],
     faith: ['May {god} watch the waves, (and remember the brave|and bring the boats home).'],
@@ -274,8 +274,8 @@ export const CULTURE = {
     ],
     food: ['Give me {dish} and warm flatbread, and I am content.'],
     town: [
-      'Hospitality is the first law of our people.',
-      'Under the stars, the desert is the most beautiful place in the world.',
+      'Sit in the shade, and somebody will bring you tea. You can\'t stop them.',
+      'Shake your boots out in the morning. The scorpions like them.',
     ],
     faith: ['A guest at the door is a gift from {god}.', 'Praise to {god}, the well has not run dry.'],
     feast: ['At {feast} the lanterns turn the whole town to gold.'],
@@ -285,29 +285,29 @@ export const CULTURE = {
     'weather:rain': ['The rains came early, and the maize drank deep.'],
     work: [
       'The jaguar has been seen near the river again.',
-      'The forest gives, and the forest takes back.',
+      'I cleared that path a month ago and I can\'t find it now.',
       'My grandmother wove this cloth when she was a girl.',
     ],
     food: ['A cup of hot {drink} and the day is good.', 'Nobody cooks {dish} like my mother.'],
     town: [
-      'The jungle hums all night, you get used to it.',
+      'The frogs keep on all night. You get used to it.',
       'The parrots woke me before the sun again.',
-      'The old stones in the forest are older than any kingdom.',
+      'There\'s a stone face in the forest with a fig tree growing out of its ear.',
     ],
-    faith: ['We leave an offering to {god} before the hunt.', 'Walk softly in the deep green, and it will let you pass.'],
+    faith: ['We leave an offering to {god} before the hunt.', 'Look where you put your feet out there. The snakes don\'t move for you.'],
     feast: ['At {feast} the drums do not stop till sunrise.'],
     lexicon: [[/\bfriend\b/g, 'kin'], [/\bFriend\b/g, 'Kin']],
   },
   high: {
     work: [
-      'The deep seams sing when the ore is good.',
+      'You can tell good ore by the noise the pick makes.',
       'A hammer in the hand is worth two in the forge.',
       'My clan has worked these tunnels for twelve generations.',
-      'The mountain does not forgive a careless step.',
-      'Some say there is gold deeper than anyone has dug.',
+      'Watch your head in the low gallery. Everybody hits it once.',
+      'There was gold in the old lower drift, till the water got in.',
     ],
     food: ['Nothing warms you like a pot of {dish} after a day in the mines.', 'A mug of {drink} and a good song, that is the way.'],
-    town: ['Stone is honest. People, less so.', 'The lanterns in the hall have never once gone out.', 'My beard is my pride, and my axe is my honour.'],
+    town: ['I went up top last week. It\'s far too bright.', 'It takes two of us all morning to fill the lanterns in the hall.', 'My axe was my grandfather\'s. I\'ve changed the handle, and the head.'],
     faith: ['We swear by {god} and the stone beneath our feet.'],
     feast: ['At {feast} the forges burn all night long.'],
     lexicon: [[/\bHello\b/g, 'Well met'], [/\bfriend\b/g, 'stonefriend'], [/\bvery\b/g, 'mighty']],
@@ -317,16 +317,16 @@ export const CULTURE = {
     'weather:fine': ['The ash is light today. You can almost see the sun.', 'A clear day on Kharos is a gift from {god}.'],
     'weather:rain': ['The rain hisses on the hot stones like it is angry.', 'Rain on the ash makes a grey paste of everything.'],
     work: [
-      'The forge never goes cold here. The mountain sees to that.',
+      'We don\'t bank the forge at night here. It\'d be hot in the morning anyway.',
       'Black glass makes the keenest edge there is, if you knap it right.',
       'We trade our sulphur to the other islands for their timber.',
       'The steam vents are rising more than they used to.',
-      'My grandfather saw the mountain wake. He never spoke of it after.',
+      'My grandfather saw the mountain wake. He\'d tell you all about it, for hours, if you let him.',
     ],
     food: ['A bowl of {dish} will sweat the ash out of you.', 'Bread baked in the hot ash, and a cup of {drink}. That is a meal.'],
     town: [
       'The ground is warm under your feet here, even at night.',
-      'Every house keeps a fire by the door, for the mountain.',
+      'I sweep the ash off the step twice a day, and it\'s back by supper.',
       'When the mountain rumbles, the whole town stops and listens.',
       'The other islands think we are mad, living under the Sleeper.',
     ],
@@ -338,20 +338,20 @@ export const CULTURE = {
   // The Mirefolk of Myrrow's moors and fungal woods.
   mist: {
     'weather:fine': ['Even on a clear day the mist hangs in the hollows.', 'The heather smells sweet when the sun gets at it.'],
-    'weather:rain': ['Rain is good for the caps. They will be up by morning.', 'The bog drinks it all and asks for more.'],
+    'weather:rain': ['Rain is good for the caps. They will be up by morning.', 'My boots have been wet since the spring.'],
     work: [
       'The glowcaps are fat this season. We will have light all winter.',
       'You cut peat in long strips, so the moor can heal.',
-      'Never pick a mushroom you cannot name. Never.',
-      'The owls have been calling in the day. That means something.',
+      'Never pick a mushroom you cannot name. My cousin did, and was purple for a month.',
+      'An owl got into the drying shed and has eaten all the string.',
       'The giant caps take a lifetime to grow. We do not cut them lightly.',
     ],
-    food: ['A bowl of {dish} on a cold night, and the fog can do as it likes.', 'Have some {drink}. It is made from the moor itself.'],
+    food: ['A bowl of {dish} on a cold night, and the fog can do as it likes.', 'Have some {drink}. Don\'t look at the bottom of the cup.'],
     town: [
       'Keep to the lantern-lit paths after dark.',
-      'The fog comes in from the moor every evening, soft as a cat.',
-      'Folk who get lost in the mist sometimes come back. Sometimes.',
-      'The fungal woods glow blue at night. It is the loveliest thing.',
+      'The fog comes in from the moor every evening. Bring your washing in before then.',
+      'My neighbour got lost in the mist and was found two days later, in their own shed.',
+      'The fungal woods glow blue at night. I take my knitting out there.',
     ],
     faith: ['{god} walks in the mist. Mind your manners in it.', 'We leave a lantern burning for {god} on the window sill.'],
     feast: ['At {feast} every window holds a lantern, and nobody speaks above a whisper.'],
@@ -361,20 +361,20 @@ export const CULTURE = {
   // The Stiltfolk of Myrrow's mangrove shores.
   tide: {
     'weather:fine': ['Flat sea, warm sun. A good day for the nets.', 'The shallows are so clear today you can count the crabs.'],
-    'weather:rain': ['Rain or not, the tide does not wait.', 'Wet from above, wet from below. That is the stilt life.'],
+    'weather:rain': ['Rain or not, the tide does not wait.', 'It\'s coming through the roof and up through the floor.'],
     work: [
       'The crabs are thick round the mangrove roots this month.',
       'We could raft to Thessa in a day, if the wind was kind.',
-      'Nobody gets through the storm wall. Nobody who came back, anyway.',
+      'A lad from here rowed at the storm wall for a bet. We found his oar.',
       'You patch a net every day, or you lose it in a week.',
       'The pearl beds are further out than they were.',
     ],
-    food: ['Nothing beats {dish} straight off the fire.', 'A cup of {drink} and the sound of the tide. What more?'],
+    food: ['Nothing beats {dish} straight off the fire.', 'I dropped a full cup of {drink} through the floorboards. The crabs had it.'],
     town: [
-      'We build on stilts because the sea comes visiting.',
+      'The spring tide came up through the floor again. I\'d a fish under the bed.',
       'The children swim before they walk here.',
       'You can hear the storm wall on still nights, roaring out past the reef.',
-      'A ship! A real ship, one day. That is the only way past the storm.',
+      'You\'d want a proper ship to get past the storm. We\'ve eleven rafts and a door.',
     ],
     faith: ['May {god} bring the boats home full.', 'We pour the first cup into the sea, for {god}.'],
     feast: ['At {feast} the whole town wades out with torches at low tide.'],
@@ -389,15 +389,15 @@ export const REGISTER = {
     town: [
       'I must confess, the affairs of the council weigh upon me.',
       'One must keep up appearances, whatever the season.',
-      'Good order is the foundation of a good town.',
+      'Somebody has put a hat on the statue again.',
       'One hears all manner of rumours in the square.',
     ],
-    realm: ['I have written to the council on the matter twice now.', 'A measured word is worth more than a hasty deed.'],
-    musing: ['Indeed, there is much to be said for patience.', 'The library holds answers for those who look.', 'It would be most improper to say more.'],
+    realm: ['I have written to the council on the matter twice now.', 'I am told my last letter is being used to prop a door.'],
+    musing: ['Indeed, there is much to be said for patience.', 'I find I have been president of the bridge committee for eleven years.', 'It would be most improper to say more.'],
     market: ['I trust the harvest will prove sufficient.'],
   },
   plain: {
-    musing: ['Well, you do what you can, don\'t you?', 'It\'s been one of those weeks.', 'Can\'t complain, though I do anyway.', 'It all works out in the end, mostly.'],
+    musing: ['Well, you do what you can, don\'t you?', 'It\'s been one of those weeks.', 'Can\'t complain, though I do anyway.', 'I had a plan for today, and then the pig got out.'],
     work: ['Just trying to get through the day.', 'Somebody\'s got to do it, I suppose.'],
     market: ['I\'ll believe it when I see it.', 'There\'s no use crying over spilt milk.'],
   },
@@ -445,7 +445,7 @@ export const FLAVOR = {
   },
   gloomy: {
     musing: ['It will rain, it always rains.', 'Nothing good lasts, does it?', 'I expect the worst and I am rarely disappointed.', 'We all end up in the graveyard sooner or later.'],
-    nature: ['The crows have been gathering. That is never good.'],
+    nature: ['The crows have been gathering. There were nine of them yesterday, on my roof, looking at me.'],
     'weather:fine': ['Enjoy the sun while it lasts. (It won\'t|It never does).'],
   },
   cheerful: {
@@ -454,7 +454,7 @@ export const FLAVOR = {
     'weather:rain': ['Rain\'s good for the gardens! (Cheer up|Don\'t look so glum).'],
   },
   superstitious: {
-    nature: ['A black cat crossed my path this morning. Bad omen.', 'The moon was red last night. Something is coming.'],
+    nature: ['A black cat crossed my path this morning. Bad omen.', 'The moon was red last night. I\'ve stayed off the ladder all day.'],
     musing: ['Never whistle near the graveyard after dark.', 'I put salt on the doorstep to keep the spirits out.', 'Do not count the stars, or you will lose your luck.'],
   },
   romantic: {
@@ -471,7 +471,7 @@ export const FLAVOR = {
   },
   thrifty: { market: ['I (mend|darn) everything twice before I buy (it new|new).'] },
   curious: {
-    musing: ['I wonder what lies beyond the mountains.', 'Do you know how they make glass? I have always wanted to know.', 'Every traveller has a story, if you ask the right questions.'],
+    musing: ['I wonder what lies beyond the mountains.', 'Do you know how they make glass? I have always wanted to know.', 'How far is it to the moon, do you think? Further than {other}?'],
     travel: ['I counted the stones in the square once. Did you know there are hundreds?'],
   },
   witty: { musing: ['(They say|Folk say) laughter is the best medicine. (Which is lucky|Just as well), (since|as) the herbalist (charges|costs) a fortune.'] },
@@ -485,19 +485,19 @@ export const JOBS = {
   farmer: ['(The wheat is|The barley is|The cabbages are) coming on (nicely|well) (this year|after the rain).', 'Crows (had|took) half my (seed|corn) (again|this morning).', 'A farmer\'s (day|work) (starts|begins) before the sun (and ends after it|is up).'],
   blacksmith: ['The forge (has been|was) (roaring|hot) since dawn.', 'Everyone wants (a blade|horseshoes|nails) and nobody (wants to pay|pays on time).', 'Good iron (sings|rings) when you strike it. Bad iron (just|only) (thuds|cracks).'],
   fisher: ['(The fish are biting|The catch is good) (today|this week), (for once|thank goodness).', '(Mended|Spent all morning mending) my nets (again|and they tore again).', 'The river (gives|gave) me (nothing|a boot and a branch) (today|this morning).'],
-  guard: ['Quiet (night|watch), (thank goodness|for once).', 'Keep your nose clean and we\'ll (get along|have no trouble).', 'My feet (ache|are sore) from walking the (walls|streets) all (night|day).'],
-  merchant: ['Buy low, sell high. (The rest is talk|That\'s the whole secret).', 'The roads (to|from) {other} (are|have been) (bad|slow) for trade (lately|this season).', 'A good merchant (knows|can smell) a bargain (a mile off|from the next town).'],
+  guard: ['I (chased|followed) a (prowler|noise) halfway round the walls (last night|yesterday). It was a (goat|badger).', 'Keep your nose clean and we\'ll (get along|have no trouble).', 'My feet (ache|are sore) from walking the (walls|streets) all (night|day).'],
+  merchant: ['I bought (forty|sixty) (hats|kettles) (last month|on a promise). Do you (need|know anyone who needs) a (hat|kettle)?', 'The roads (to|from) {other} (are|have been) (bad|slow) for trade (lately|this season).', 'A good merchant never says (what they paid|where they got it). (I got it cheap|I was robbed).'],
   cook: ['(The|My) {dish} (won\'t|will not) (cook itself|stir itself), (you know|more\'s the pity).', 'Everyone (complains|grumbles) about the food, and everyone (comes back|eats it).'],
   baker: ['(Up|Awake) at four to (knead|start) the (dough|bread), (every|each) day.', 'Flour (gets|is) everywhere. In my hair, in my (bed|ears).'],
-  builder: ['That (wall|roof) (won\'t|will not) build itself.', 'Measure twice, cut once. (Always|That\'s the rule).'],
+  builder: ['That (wall|roof) (won\'t|will not) build itself.', 'I cut that beam (a hand|two fingers) short. (Don\'t tell anyone|I\'ve put a post under it).'],
   carpenter: ['A good (joint|table) (needs|takes) no nails, (only|just) patience.', 'The wood (warps|splits) if you (rush|hurry) it.'],
   miner: ['Dark and damp (down there|in the mine), but the (pay|ore) (is good|is honest).', 'Heard the (rock|ceiling) (groan|creak) today. (Didn\'t like it|Gave me a fright).'],
-  trapper: ['(Snares|My snares) (were|came up) empty (again|this morning). (Foxes|Something) (got there|got to them) first.', 'You learn to (move|walk) quiet in the woods, or you (go hungry|catch nothing).'],
+  trapper: ['(Snares|My snares) (were|came up) empty (again|this morning). (Foxes|Something) (got there|got to them) first.', 'I (sat|lay) in a bush (all morning|since dawn), and then I (sneezed|got cramp).'],
   herbalist: ['(Feverfew|Willow bark|Mint) for (headaches|aches|the belly). I (keep|have) a (jar|pot) of everything.', 'Half of {town} (comes|came) to me with (coughs|sniffles) this week.'],
   priest: ['The (faithful|temple) (need|needs) (tending|looking after) like any (garden|flock).', 'I (pray|prayed) for {town} (every|this) morning.'],
   innkeeper: ['Full rooms (all week|again)! (Travellers|Merchants) everywhere.', 'If (one more|another) (drunk|guest) (breaks|smashes) a (mug|stool), I\'ll (scream|throw them out).'],
   tailor: ['(Silk|Fine cloth) from {other}, (and|but) the colours (run|fade) in the wash.', 'Everyone (wants|needs) new clothes for {feast}.'],
-  scholar: ['I (found|read) (something|a passage) (fascinating|curious) in an old (book|scroll) (last night|today).', 'Knowledge is (the only|a) treasure (no thief can take|that grows when shared).'],
+  scholar: ['I (found|read) (something|a passage) (fascinating|curious) in an old (book|scroll) (last night|today).', 'Somebody has (torn out|spilled soup on) the (last page|one page I need), and I (know|think I know) who.'],
   laborer: ['(Hauled|Carried) stone (all day|since dawn). My back (knows it|will tell me tomorrow).', 'Work\'s work. (It pays|Coin is coin).'],
   woodcutter: ['(Felled|Cut) (three|four) (oaks|pines) (today|this morning). (Good|Hard) work.', 'The forest (grows back|gives), if you (take|cut) (with care|wisely).'],
   mayor: ['The council (sat|argued) (late|till midnight) again, and (decided nothing|settled nothing).', 'Everyone wants (roads|walls|lower taxes), and nobody wants to pay for them.'],
@@ -506,7 +506,7 @@ export const JOBS = {
   // The islands' own trades.
   miller: ['The (wind|sails) (turned|went round) all (night|morning), and the stones with them.', 'Flour (gets|gets into) everything: (my hair|my bread|my bed|my beard).', 'Bring me wheat and I\'ll (make you flour|grind it fine), (same as my father did|no questions asked).', 'Wet wheat (clogs|gums up) the stones: (pray|I pray) for a dry (week|spell) and a good wind.'],
   glassblower: ['The kiln (has not|hasn\'t) gone out in (twenty years|three generations|living memory).', 'Black glass from the mountain, sand from the shore: (that\'s|there\'s) all the glass there is.', 'You (blow|breathe) gently, or the glass (bursts|goes to pieces) (in your face|on the floor).', 'Rain on a hot kiln (cracks|spits) like a (cat|kettle), and the glass (goes|comes out) cloudy.'],
-  sporewright: ['The glowcaps (like|want) it dark and wet (and quiet|and still), (same as me|like the bog).', 'Turn the peat, (mind the spores|don\'t breathe the spores), pick the caps (at dusk|before they open).', 'A good bed of peat (gives|will give) caps for (a year|three seasons) (if you\'re kind to it|if you\'re careful).', 'The caps (love|drink up) the rain: a wet (week|spell) and the beds (are|come up) white with them.'],
+  sporewright: ['The glowcaps (like|want) it dark and wet (and quiet|and still), (same as me|like the bog).', 'Turn the peat, (mind the spores|don\'t breathe the spores), pick the caps (at dusk|before they open).', 'A good bed of peat (gives|will give) caps for (a year|three seasons), (if the pigs don\'t get in|so long as it\'s damp).', 'The caps (love|drink up) the rain: a wet (week|spell) and the beds (are|come up) white with them.'],
   pearldiver: ['(Down|Under) in the green, (you hold your breath|you count your heartbeats) and (feel for the shells|pray for a pearl).', 'A hundred oysters (for|to find) one pearl, (on a good day|if the tide likes you).', 'My (ears|lungs) (ache|hurt) from the deep (water|shelf) (this morning|all week).', 'Rain or shine, the sea\'s (just as|no less) wet (down there|under the stilts).'],
 };
 
@@ -607,7 +607,7 @@ more(BASE, {
     '(Every|Each) (family|house) in {town} has (its|a) (squabbles|quarrels). (Ours|Mine) (just|only) (shout|are) louder.',
   ],
   partner: [
-    '{partner} (snores|hums) (like|worse than) a (bear|kettle|millstone). (I wouldn\'t change it|Still, I\'d miss it).',
+    '{partner} (snores|sings) (like|worse than) a (bear|kettle|millstone). (I sleep in the barn|I\'ve tried a peg).',
     '{partner} (made|cooked) (supper|{dish}) (last night|yesterday) and (it was|I tell you it was) (wonderful|very nearly edible).',
   ],
   child: [
@@ -633,8 +633,8 @@ more(BASE, {
     '(Too many|More) (mouths|folk) than (work|coin) in {town} (these days|this year).',
   ],
   famine: [
-    'We\'ve been (eating|boiling) (nettles|bark|grass) (soup|porridge). (Don\'t|You don\'t want to) ask.',
-    '(The children|My little ones) went to bed hungry (again|last night). It (breaks|would break) your heart.',
+    'We\'ve been (eating|boiling) (nettle|bark|grass) (soup|porridge). (It\'s green|It doesn\'t get better).',
+    '(The children|My little ones) went to bed hungry (again|last night). I (said|told them) there\'d be (bread|soup) tomorrow.',
   ],
   market: [
     '(Prices|Everything) (went|goes) up (again|this week), and (my|our) purse (didn\'t|doesn\'t).',
@@ -654,7 +654,7 @@ more(BASE, {
   ],
   friend: [
     '{friend} and I (go back|have known each other) (years|since we were small).',
-    '{friend} owes me (a drink|a favour|two coins). (I haven\'t forgotten|Not that I\'m counting).',
+    '{friend} owes me (a drink|a favour|two coins). (I\'ve got it written down|Not that I\'m counting).',
   ],
   faith: [
     '(The|Our) (priest|temple) (says|tells us) {god} (sees|hears) (all|everything). (I hope|Let\'s hope) not everything.',
@@ -678,14 +678,14 @@ more(BASE, {
   ],
   war: [
     '(My|Our) (cousin|neighbour\'s boy) (marched|went) (off|away) with the levy. (No word|Not a word) since.',
-    'War is a (rich man\'s|ruler\'s) game, and a poor (man\'s|family\'s) (grave|burden).',
+    'The (army|captain) has (paid|promised) for the (hay|horses) with a (bit of paper|note). (I can\'t eat that|It isn\'t even signed).',
   ],
   nature: [
     '(Saw|There was) a (fox|deer|hare|heron) (by the river|at the edge of town|in the fields) (at dawn|this morning).',
-    'The (swallows|geese) (are|have been) (leaving|coming back) (early|late) this year. (That means something|Means something), (they say|I\'m sure).',
+    'The (swallows|geese) (are|have been) (leaving|coming back) (early|late) this year. (My knee said so|I\'d get the wood in), (they say|if I were you).',
   ],
   musing: [
-    '(Funny|Strange) how (the days|the years|time) (go|fly) by when you\'re not looking.',
+    'I (found|lost) a (button|good knife) (today|this morning). It\'s been that sort of day.',
     '(I|Sometimes I) (wonder|think about) what\'s (beyond|past) (the hills|the sea|{other}). (Then|And then) I (get on|go back to work).',
   ],
   'time:morning': [
@@ -720,7 +720,7 @@ more(BASE, {
   portal: [
     'I (went|stepped) through the portal to {portalto} (yesterday|last week). My (stomach|head) (is still there|hasn\'t caught up).',
     '(One step|A single step) and you\'re in {portalto}. (It isn\'t natural|Not natural, that), (if you ask me|I say).',
-    'That portal on the square (hums|glows) (all night|at night). I can\'t sleep for (it|the light).',
+    'That portal on the square (buzzes|glows) (all night|at night). I can\'t sleep for (it|the light).',
     '(My|Our) (sister|cousin|brother) in {portalto} (visits|comes over) (every week|twice a week) now, through the portal.',
   ],
   // The prisoners at the quarry.
@@ -766,7 +766,7 @@ more(JOBS, {
   ],
   handler: [
     'The (grey|bay|chestnut) mare (kicked|bit) me (again|this morning). She (likes|loves) me really.',
-    'A horse (knows|can tell) (who|whether you) (fears|fear) it. (Don\'t|Never) let it (see|know).',
+    'Never stand behind the (bay|black) one. (I\'ve the bruise to show for it|It\'s got me twice).',
   ],
   caravanner: [
     '(Another|One more) road, (another|one more) (market|camp). The wagons (never|don\'t) (stop|rest) long.',
@@ -786,16 +786,16 @@ more(CULTURE, {
   vale: { stories: ['(Down|Here) in the valleys we (tell|have) a (story|tale) for (every|each) (field|stone|well).'] },
   north: { stories: ['(The|Our) (skalds|old ones) (sing|tell) of (the long winter|the sea serpent|the first longships).'] },
   sun: { stories: ['(The|Our) (elders|grandmothers) (tell|told) of (the drowned city|the star caravans|the endless dunes).'] },
-  wild: { stories: ['(The|Our) (forest|trees) (remember|keep) the old tales, if you (listen|know how to listen).'] },
-  high: { stories: ['(Deep|Down) in the (mountain|old mines) (there are|lie) (halls|songs) older than (any king|anything).'] },
+  wild: { stories: ['My (aunt|grandmother) tells one about a (parrot|jaguar) who (ran|married into) {town}.'] },
+  high: { stories: ['(Deep|Down) in the (mountain|old mines) (there are|lie) (halls|stairs) (nobody\'s swept|with no lamps) (since my grandfather\'s day|in a hundred years).'] },
   ember: { stories: ['(The|Our) (kiln-priests|old ones) (tell|sing) of (the first waking|the black glass war|the green Kharos that was).'] },
-  mist: { stories: ['(The|Our) (lantern-bearers|grandmothers) (tell|whisper) of (the Hollow King|the walking dead in the fog|the stones on the moor).'] },
+  mist: { stories: ['(The|Our) (lantern-bearers|grandmothers) (tell|have a story) of (the Hollow King|the walking dead in the fog|the stones on the moor).'] },
   tide: { stories: ['(The|Our) (elders|net-menders) (tell|sing) of (the ships that came through the storm|the Great Turtle|the drowned reef city).'] },
 });
 
 more(FLAVOR, {
-  superstitious: { portal: ['Nothing good (comes|will come) of (stepping|walking) through (that|a) (light|portal), (mark my words|you\'ll see).'] },
-  gloomy: { ships: ['One day the {ship} (won\'t|will not) come back. The (sea|river) (takes|keeps) what it wants in the end.'] },
+  superstitious: { portal: ['Nothing good (comes|will come) of (stepping|walking) through (that|a) (light|portal), (that\'s my view|and I\'ve told the council so).'] },
+  gloomy: { ships: ['One day the {ship} (won\'t|will not) come back. I (said|told them) so when they (named|launched) her.'] },
   cheerful: { learned: ['{learned}! (Isn\'t it (wonderful|grand)?|How (wonderful|grand)!) (What|Whatever) will they (think of|learn) next!'] },
   curious: { study: ['I (asked|went to ask) the scholars about {study}. (They|One of them) talked (for an hour|till supper), and I (understood|followed) (a word|none of it).'] },
 });

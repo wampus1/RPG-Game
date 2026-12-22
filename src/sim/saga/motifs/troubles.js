@@ -143,7 +143,7 @@ motif({
         const brave = th.cast.lender ? nat(recOf(S, th.cast.lender), 'bravery') : 0.5;
         if (persuade(S, npc, rng, 0.2, brave * 0.4)) {
           th.vars.sum = Math.round(th.vars.sum * 0.5);
-          return { lines: [pick(rng, ['...Fine. Half. HALF. And I never saw you.', 'You drive a hard bargain. Half, then. Out of the kindness of my heart.']), `(Now owed: ¤${th.vars.sum}.)`] };
+          return { lines: [pick(rng, ['...Half, then. And you can close the door behind you.', 'You drive a hard bargain. Half, then. Out of the kindness of my heart.']), `(Now owed: ¤${th.vars.sum}.)`] };
         }
         S.townSay(pid, th.sid, -2, false);
         return { lines: ['Are you threatening me? The watch will want to hear about this.'] };
@@ -155,14 +155,14 @@ motif({
           th.vars.ledgerFound = true;
           return { lines: [`I did. Twenty, I borrowed. They said I owed sixty a year later. I saw their book: they write the numbers in twice. Ask them about the second column.`, '(You could put that to the lender.)'] };
         }
-        return { lines: [pick(rng, ['Once. Never again. Their sums don\'t add up, and I\'m no scholar.', 'Everyone has. Everyone\'s sorry.'])] };
+        return { lines: [pick(rng, ['Once. I paid it off three times, by my reckoning, but I count on my fingers.', 'Everyone has. Everyone\'s sorry.'])] };
       }
       case 'sgl2_expose': {
         if (t) S.complete(t, R.pl(pid));
         S.dismissActor(th, 'lender');
         S.person(pid).fame += 1;
         S.end(th, 'exposed', `${nameOf(S, R.pl(pid))} showed the town ${th.vars.lenderName}'s crooked sums. ${th.names.debtor}'s debt was struck out, and half the town's with it.`, { news: [th.sid] });
-        return { lines: ['...Where did you hear about the second column? ...Fine. FINE. The debt\'s void. Now get out of my way.'], close: true };
+        return { lines: ['...Where did you hear about the second column? ...The debt\'s void. There, I\'ve crossed it out. Mind the wet ink.'], close: true };
       }
       default:
         return null;
@@ -226,7 +226,7 @@ motif({
           S.dismissActor(th, 'seller');
           payBack(th, S, th.vars.real ? 2 : 0);
           if (th.vars.real) return S.end(th, 'real', `${th.vars.scheme} was real after all: the shares paid out double. The sceptics are very quiet.`, { news: [th.sid] });
-          return S.end(th, 'swindled', `${th.vars.who} left ${L.settlement.name} in the night with ¤${th.vars.raised} of the town's money. There is no ${th.vars.scheme}. There never was.`, { news: [th.sid] });
+          return S.end(th, 'swindled', `${th.vars.who} left ${L.settlement.name} in the night with ¤${th.vars.raised} of the town's money. There is no ${th.vars.scheme}. The office was a rented shed.`, { news: [th.sid] });
         }
       },
       fade: 8,
@@ -278,7 +278,7 @@ motif({
       payBack(th, S, 1);
       S.person(pid).fame += 1.5;
       S.end(th, 'exposed', `${nameOf(S, R.pl(pid))} went to see ${th.vars.scheme} for themselves, and found a field and two sheep. ${th.vars.who} was made to hand back every coin before leaving town, at a run.`, { news: [th.sid] });
-      return { lines: ['...A field? There must be some mistake. ...Fine. FINE. Here. Take it. Take all of it.'], close: true };
+      return { lines: ['...A field? There must be some mistake. ...Here. That\'s all of it. I\'d like to keep the hat.'], close: true };
     }
     return null;
   },
@@ -406,7 +406,7 @@ motif({
       (th.vars.canvassed ||= []).push(`${pid}:${npc.rec.idx}`);
       th.vars.lean += side === 'a' ? -0.08 * Math.min(3, 1 + S.person(pid).fame / 10) : 0.08 * Math.min(3, 1 + S.person(pid).fame / 10);
       S.touch(th, pid, `${nameOf(S, R.pl(pid))} came out for ${th.names[side]}.`);
-      return { lines: [pick(rng, ['With you behind me, we can\'t lose!', 'Thank you. Tell everyone. Tell them twice.'])] };
+      return { lines: [pick(rng, ['With you behind me, we can\'t lose!', 'Thank you. Tell the baker first, and then everybody will know.'])] };
     }
     return null;
   },
@@ -484,7 +484,7 @@ motif({
     if (id === 'sgk_mayor') {
       if (persuade(S, npc, rng, 0.3, has(npc.rec, 'stingy') ? 0.25 : 0)) {
         th.vars.give.mayor = 1;
-        return { lines: ['...If they\'ll meet me halfway. HALFWAY. Tell them.'] };
+        return { lines: ['...If they\'ll meet me halfway. And they can come here, I\'m not going there.'] };
       }
       return { lines: ['I won\'t be held to ransom.'] };
     }
@@ -501,7 +501,7 @@ motif({
         npc.rec.striking = null;
         th.vars.give.lead = Math.max(th.vars.give.lead, 0.5);
         repWith(S, layoutOf(S, th.sid), recOf(S, th.cast.lead), -10);
-        return { lines: ['...You\'re right. I\'ve mouths to feed. I\'m going back.'] };
+        return { lines: ['...I\'ve three at home and the flour\'s gone. I\'m going back.'] };
       }
       return { lines: ['Whose side are you on?'] };
     }
@@ -513,7 +513,7 @@ function settleStrike(th, S, how, rng, pid = null) {
   const L = layoutOf(S, th.sid);
   if (L) for (const r of L.npcs) if (r.striking === th.id) r.striking = null;
   const lines = {
-    deal: `${th.names.lead} and ${th.names.mayor} met halfway, and ${th.vars.who} went back to work. Nobody's happy. That's a deal, then.`,
+    deal: `${th.names.lead} and ${th.names.mayor} met halfway, and ${th.vars.who} went back to work. They've both been telling people they won.`,
     paid: `${pid ? nameOf(S, R.pl(pid)) : 'Someone'} put in the money out of their own pocket, and ${th.vars.who} went back to work.`,
     mayor: `${th.names.mayor} gave way in the end. ${th.vars.who[0].toUpperCase()}${th.vars.who.slice(1)} went back to work cheering.`,
     broke: `The strike broke: one by one, ${th.vars.who} went back, hungry. ${th.names.lead} ${pick(rng, ['was the last.', 'never did.', 'has been turned off.'])}`,
@@ -550,7 +550,7 @@ motif({
         const p = makePerson(rng, 'vale', 'stranger');
         th.vars.piper = `${p.name.first} ${p.name.last}`;
         const at = townMid(L.settlement);
-        S.actor(th, { key: 'piper', kind: 'npc', role: 'piper', talk: true, at, stay: true, person: { ...p, title: 'Ratcatcher', look: { ...p.look, outfit: 'vest', hat: 'wide' } }, orders: { home: at, roam: 4, lines: ['*plays a few notes*', 'Rats are no trouble. People are trouble.', 'A fair price for fair work.'] } });
+        S.actor(th, { key: 'piper', kind: 'npc', role: 'piper', talk: true, at, stay: true, person: { ...p, title: 'Ratcatcher', look: { ...p.look, outfit: 'vest', hat: 'wide' } }, orders: { home: at, roam: 4, lines: ['*plays a few notes*', 'Rats are no trouble. They don\'t haggle.', 'A fair price for fair work.'] } });
         S.note(th, `Rats in the granary of ${L.settlement.name}, rats in the cellars, rats in the beds. A stranger in a patched coat, ${th.vars.piper}, says they'll clear every one for ¤${th.vars.fee}. The council has agreed.`, { news: [th.sid] });
       },
       day(th, S, rng) {
@@ -583,7 +583,7 @@ motif({
             }
           }
           if (how === 'cats') return S.end(th, 'cheated', `${L.settlement.name} cheated the ratcatcher. The next morning, every cat in town was gone. The rats are back within the week.`, { news: [th.sid] });
-          if (how === 'shrug') return S.end(th, 'cheated', `${L.settlement.name} cheated the ratcatcher, who only laughed, and said: "You'll get what you paid for." Nobody knows what that means. Yet.`);
+          if (how === 'shrug') return S.end(th, 'cheated', `${L.settlement.name} cheated the ratcatcher, who only laughed, and said: "You'll get what you paid for." Then they took a very long time packing up the pipe.`);
           return S.end(th, 'cheated', `${L.settlement.name} cheated the ratcatcher. Three days later, the rats came back, twice as many, and bolder.`, { news: [th.sid] });
         }
       },
@@ -640,7 +640,7 @@ motif({
         S.note(th, `Since ${th.vars.why}, people in ${L.settlement.name} have started saying it's ${th.names.accused}'s doing. ${pick(rng, ['They keep to themselves.', 'They talk to their cat.', 'They came from somewhere else.', 'They know too much about herbs.'])} ${lead ? `${th.names.lead} says it loudest.` : ''}`, { news: [th.sid] });
         const t = S.post(th, {
           role: 'defend', kind: 'talk', title: `Stand up for ${th.names.accused} before the town turns on them`, sid: th.sid, giver: th.cast.accused,
-          pitch: say(rng, ['They look at me in the street like I\'m something under their boot. I\'ve done nothing. NOTHING. If someone they trusted said so...', 'I\'ve lived here thirty years. Now they whisper when I pass. It will get worse. It always gets worse.'], {}),
+          pitch: say(rng, ['They look at me in the street like I\'m something under their boot. I was the one who mended their roof! If someone they trusted said so...', 'I\'ve lived here thirty years. Now they stop talking when I come in, and somebody\'s moved my stool. Next it\'ll be the windows.'], {}),
           reward: { coins: 0, rep: 25, renown: th.sid, renownPts: 3, renownWhy: `standing up for ${first(a)}`, fame: 1 },
         });
         t.offerLabel = 'You look frightened.';
@@ -650,12 +650,12 @@ motif({
         const a = recOf(S, th.cast.accused);
         if (!L || !a || !alive(a)) return S.end(th, 'faded');
         th.vars.anger = Math.max(0, Math.min(1, th.vars.anger + rng.float(-0.03, 0.12) - (th.vars.calmed || 0) * 0.08));
-        if (th.vars.anger < 0.1) return S.end(th, 'blew over', `The talk about ${th.names.accused} died down. People are sheepish about it now. Some brought them bread.`, { news: [th.sid] });
+        if (th.vars.anger < 0.1) return S.end(th, 'blew over', `The talk about ${th.names.accused} died down. People are sheepish about it now. They've had eleven loaves left on the step.`, { news: [th.sid] });
         if (th.vars.anger >= 0.85) {
           const how = S.choose(th, [{ to: 'exiled', w: 1 }, { to: 'fled', w: nat(a, 'bravery') < 0.4 ? 1 : 0.3 }, { to: 'stood', w: nat(a, 'bravery') }], rng).to;
           if (how === 'exiled' && S.sim.society && S.sim.society.exile) {
             S.sim.society.exile(L, a, S.day, rng, 'witchcraft, they said');
-            return S.end(th, 'driven out', `A crowd came to ${th.names.accused}'s door with torches. They were driven out of ${L.settlement.name}. ${pick(rng, ['The bad luck didn\'t stop.', 'Within a month, people were ashamed. It was too late.'])}`, { news: [th.sid] });
+            return S.end(th, 'driven out', `A crowd came to ${th.names.accused}'s door with torches. They were driven out of ${L.settlement.name}. ${pick(rng, ['The bad luck didn\'t stop.', 'Within a month, people were ashamed. The house was empty by then.'])}`, { news: [th.sid] });
           }
           if (how === 'fled') {
             a.away = true;
@@ -693,10 +693,10 @@ motif({
           if (t) S.complete(t, R.pl(pid));
           S.note(th, `${nameOf(S, R.pl(pid))} faced down ${th.names.lead}, who's gone very quiet about ${th.names.accused}.`, { by: pid, news: [th.sid] });
         }
-        return { lines: [pick(rng, ['...Maybe. Maybe it\'s just been a bad year.', 'You\'re right. I don\'t know what came over everyone.'])] };
+        return { lines: [pick(rng, ['...It has been a bad year for everybody, I suppose.', 'You\'re right. I don\'t know what came over everyone.'])] };
       }
       th.vars.anger += 0.05;
-      return { lines: [pick(rng, ['Easy for you. You don\'t live here.', 'Then who? Who\'s doing it?'])] };
+      return { lines: [pick(rng, ['You haven\'t had a dead cow, though, have you?', 'Then who? Who\'s doing it?'])] };
     }
     th.vars.anger += lead ? 0.2 : 0.1;
     S.note(th, `${nameOf(S, R.pl(pid))} has been stirring the talk against ${th.names.accused}.`, { hidden: true, by: pid });
@@ -780,7 +780,7 @@ motif({
     if (id === 'sgh3_off') {
       if (persuade(S, npc, rng, 0.3, has(npc.rec, 'proud') ? 0.2 : 0)) {
         th.vars.cool++;
-        return { lines: [pick(rng, ['...If they apologise. Half an apology. A quarter.', 'Maybe I was hasty.'])] };
+        return { lines: [pick(rng, ['...If they apologise. They needn\'t kneel. They could nod.', 'Maybe I was hasty.'])] };
       }
       return { lines: ['Not worth it? My HONOUR is worth it.'] };
     }
@@ -876,7 +876,7 @@ motif({
           if (t) S.complete(t, R.pl(pid));
           S.dismissActor(th, 'sharp');
           S.end(th, 'won back', `${nameOf(S, R.pl(pid))} sat down at ${th.vars.sharp}'s table and won ${th.names.gambler}'s money back, throw by throw. ${th.vars.sharp} left in a temper.`, { news: [th.sid] });
-          return { lines: [`(You throw ${x}. They throw ${y}.)`, 'That\'s... enough for me tonight. Enough for this TOWN.'], close: true };
+          return { lines: [`(You throw ${x}. They throw ${y}.)`, 'That\'s enough for me tonight. Is there a back way out?'], close: true };
         }
         return { lines: [`(You throw ${x}. They throw ${y}. You win.)`, 'Beginner\'s luck. Again?'] };
       }
@@ -890,16 +890,16 @@ motif({
         S.dismissActor(th, 'sharp');
         S.person(pid).fame += 1;
         S.end(th, 'caught cheating', `${nameOf(S, R.pl(pid))} caught ${th.vars.sharp} swapping loaded dice at the tavern. The whole room saw it. ${th.names.gambler} got every coin back, and ${th.vars.sharp} left through the window.`, { news: [th.sid] });
-        return { lines: ['(There: a flick of the wrist, a second pair of dice palmed in. You grab their hand. Loaded dice drop on the table.)', 'I... that\'s not... ALL RIGHT. All right! Take it! Take it all!'], close: true };
+        return { lines: ['(There: a flick of the wrist, a second pair of dice palmed in. You grab their hand. Loaded dice drop on the table.)', 'Those aren\'t mine! They were in there when I bought the coat! ...All right, take it.'], close: true };
       }
-      return { lines: [th.vars.cheat ? '(Their hands are quick. Too quick to see, this time.)' : '(Nothing. They\'re just lucky. Infuriatingly lucky.)'] };
+      return { lines: [th.vars.cheat ? '(Their hands are quick. Too quick to see, this time.)' : '(Nothing up the sleeve but an arm. They\'re just lucky.)'] };
     }
     if (id === 'sgg2_go') {
       if (persuade(S, npc, rng, 0.2, 0.1)) {
         S.dismissActor(th, 'sharp');
         if (t) S.complete(t, R.pl(pid));
         S.end(th, 'sent off', `${nameOf(S, R.pl(pid))} told ${th.vars.sharp} to leave ${townName(S, th.sid)}, and they did. ${th.names.gambler}'s money went with them, but no more of it.`, { news: [th.sid] });
-        return { lines: ['...There are other towns. Friendlier ones.'], close: true };
+        return { lines: ['...There are other towns. Some of them have better beer.'], close: true };
       }
       return { lines: ['It\'s a free table, friend. Sit or go.'] };
     }
@@ -909,9 +909,9 @@ motif({
         if (t) S.complete(t, R.pl(pid));
         S.dismissActor(th, 'sharp');
         S.end(th, 'quit', `${th.names.gambler} walked away from the dice, on ${nameOf(S, R.pl(pid))}'s word. The money's gone, but no more of it.`, { news: [th.sid] });
-        return { lines: ['...You\'re right. You\'re right. I can hear myself, and I sound like my father. I\'m done.'] };
+        return { lines: ['...You\'re right. I sound just like my father. He lost a mill.'] };
       }
-      return { lines: ['One more throw. Just one. My luck\'s due.'] };
+      return { lines: ['One more throw. I\'ve lost nine, so I\'m due.'] };
     }
     return null;
   },
@@ -1011,14 +1011,14 @@ motif({
         if (t.status === 'won') S.turnIn(t, pid);
       }
       const v = th.vars.truth;
-      return { lines: [v === 'water' ? '(They sniff it, taste it, spit.) River water, a bit of liquorice, and a lot of hope. Harmless. Useless.' : v === 'harm' ? '(They sniff it and go pale.) Nightshade. Not much. Enough, over a week. Stop them. STOP them.' : '(They taste it. Frown. Taste it again.) ...Willow bark. Honey. Something I don\'t know. It\'s... actually rather good. Don\'t tell anyone I said that.'] };
+      return { lines: [v === 'water' ? '(They sniff it, taste it, spit.) River water, a bit of liquorice, and a lot of hope. It won\'t hurt anybody, and it won\'t cure anybody.' : v === 'harm' ? '(They sniff it and go pale.) Nightshade. Not much. A bottle of this over a week would kill a big man. Go and stop them, now!' : '(They taste it. Frown. Taste it again.) ...Willow bark. Honey. Something I don\'t know. I\'d like the recipe, but I\'m not asking them for it.'] };
     }
     if (id === 'sgt2_expose') {
       S.dismissActor(th, 'doc');
       const v = th.vars.truth;
       if (v === 'real') {
         S.end(th, 'vindicated', `${th.vars.doctor}'s tonic was tested by the town herbalist, and found to be good. They left town with a queue still at their stall.`, { news: [th.sid] });
-        return { lines: ['And? ...And it\'s GOOD? I could have told you that. I did tell you that.'], close: true };
+        return { lines: ['And? ...And it\'s good? I\'ve been saying so to everybody since the bridge.'], close: true };
       }
       S.person(pid).fame += 1;
       S.end(th, 'exposed', `${nameOf(S, R.pl(pid))} had ${th.vars.doctor}'s tonic tested: ${v === 'harm' ? 'it was slow poison' : 'it was river water'}. ${th.vars.doctor} was run out of ${townName(S, th.sid)}${v === 'harm' ? ' just ahead of the watch' : ''}.`, { news: [th.sid] });

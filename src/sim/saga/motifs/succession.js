@@ -504,7 +504,7 @@ function settle(th, S, c, rng) {
     if (!o) continue;
     if (o.pl) {
       q.out = 'bargain';
-      S.tell(o.pl, `It's ${c.name} the ${plain(civ)} will have, and not you. They shook your hand, and held it a moment longer than they needed to.`, '#ffd890');
+      S.tell(o.pl, `It's ${c.name} the ${plain(civ)} will have, and not you. They shook your hand, and called you by somebody else's name.`, '#ffd890');
       continue;
     }
     const own = towns.filter((p) => p.sid !== v.cap && stance(th, p).k === q.k);
@@ -577,7 +577,7 @@ function promises(th, S, rng) {
     }
   }
   if (kept.length) S.note(th, `${c.name} kept their word to ${andList(kept)}.`);
-  if (broke.length) S.note(th, `${andList(broke).replace(/^the/, 'The')} ${broke.length > 1 ? 'are' : 'is'} still waiting for what ${c.name} promised. It won't be forgotten.`);
+  if (broke.length) S.note(th, `${andList(broke).replace(/^the/, 'The')} ${broke.length > 1 ? 'are' : 'is'} still waiting for what ${c.name} promised. They've asked twice in writing.`);
 }
 
 // The one passed over raises the towns that stood by them: a realm of their
@@ -1039,7 +1039,7 @@ export function respond(th, npc, pid, id, arg, S) {
     case 'sgs_stand': {
       const claim = claimOf(S, th, pid);
       if (!claim) return { lines: ['You? ...No. I don\'t think so.'] };
-      if (b !== 'yes') return { lines: [`You? ${cap(claim)}. ...I've heard worse. I've heard worse this week.`, 'You\'d have to say it out loud, mind. And then you\'d have to go round and ask people, like the rest of them.'], choices: [{ id: 'sgs_stand', arg: `${T}:${a}:yes`, label: `I claim ${W.seat}.` }], back: 'It was only a thought.' };
+      if (b !== 'yes') return { lines: [`You? ${cap(claim)}. ...I've heard worse. There was one yesterday with a trumpet.`, 'You\'d have to say it out loud, mind. And then you\'d have to go round and ask people, like the rest of them.'], choices: [{ id: 'sgs_stand', arg: `${T}:${a}:yes`, label: `I claim ${W.seat}.` }], back: 'It was only a thought.' };
       const c = standFor(S, th, pid);
       if (!c) return { lines: ['It\'s too late for that.'] };
       const s = stance(th, v.p[+a]);
@@ -1114,7 +1114,7 @@ export function respond(th, npc, pid, id, arg, S) {
         expose(S, th, f, `${playerName(S.game, pid, S)} told ${powerName(S, p)}`, pid);
         S.person(pid).fame += f.k === 'poison' ? 5 : 2;
         S.person(pid).deeds.push({ at: S.now, text: `Brought ${c.name}'s secret into the open` });
-        return { lines: [f.k === 'poison' ? 'Say that again. Slowly. ...Get the watch. Get everyone.' : 'So that\'s how it is. People will hear about this.'] };
+        return { lines: [f.k === 'poison' ? 'Sit down and say that again from the start. ...Somebody get the watch.' : 'So that\'s how it is. People will hear about this.'] };
       }
       const pr = { max: 0.8, own: true, fact: f.id };
       reason(p, c.k, 'told', -0.55, { bribe: 'they buy their friends', threat: 'they frighten people into line', rumour: 'they tell lies about people', abroad: 'they\'ve sold us over the border' }[f.k] || 'they\'re not to be trusted', pr);
@@ -1171,7 +1171,7 @@ export function respond(th, npc, pid, id, arg, S) {
           S.person(pid).fame += 3;
           return { lines: ['...Do you know, I haven\'t slept a night through since this began.', 'Very well. Let someone else have it. Thank you, I think.'] };
         }
-        return { lines: ['You\'re not the first to say so. You\'re the first I\'ve listened to.', 'I\'ll think about it. Come and see me again.'] };
+        return { lines: ['My brother says the same. I threw a plate at him.', 'I\'ll think about it. Come and see me again.'] };
       }
       return { lines: [share > 0.35 ? 'Now? When I\'m winning?' : 'If I stop now, what was it all for?'] };
     }
@@ -1203,7 +1203,7 @@ export function respond(th, npc, pid, id, arg, S) {
         return { lines: ['You\'d do it, too. I can see it in your face.', 'I\'ll say I\'m ill. Get out.'] };
       }
       repWith(S, L, r, -30);
-      return { lines: ['Tell them, then. Tell them all. I\'ll say you\'re lying, and we\'ll see who they believe.', '(Whoever speaks for a town will listen; the captain of the watch will act on it.)'] };
+      return { lines: ['Tell them, then. I\'ll say you\'re lying, and we\'ll see who they believe.', '(Whoever speaks for a town will listen; the captain of the watch will act on it.)'] };
     }
     case 'sgs_betray': {
       const t = S.task(+b);
@@ -1231,7 +1231,7 @@ export function respond(th, npc, pid, id, arg, S) {
       const c = k && claimant(th, k);
       if ((v.guards || {})[r.idx] === null) return { lines: ['I\'ve said. I won\'t lift a hand against my own. Whoever asks.'] };
       if (!c) return { lines: ['Stand at the door, and let nobody through. Whoever asks.', 'It\'s my town. I drink with these people.'] };
-      return { lines: [`If ${c.name} gives the word... I'd follow. I think. I don't like to think about it.`], choices: [{ id: 'sgs_spear', arg: T, label: 'These are your own people. Put down your spear.' }], back: 'Let\'s hope it doesn\'t.' };
+      return { lines: [`If ${c.name} gives the word... I'd follow. I think. I've asked to be on the back door that night.`], choices: [{ id: 'sgs_spear', arg: T, label: 'These are your own people. Put down your spear.' }], back: 'Let\'s hope it doesn\'t.' };
     }
     case 'sgs_spear': {
       const key = `${pid}:g${r.idx}`;
@@ -1247,7 +1247,7 @@ export function respond(th, npc, pid, id, arg, S) {
     }
     // --- the old ruler
     case 'sgs_ruler':
-      if (v.named) return { lines: [`I've said. ${claimant(th, v.named)?.name}. Let an old fool rest.`] };
+      if (v.named) return { lines: [`I've said. ${claimant(th, v.named)?.name}. Now let me sleep.`] };
       return { lines: ['Everyone wants to know. Nobody wants to know how I slept.', 'I\'ll have to name someone. You\'ve seen more of the realm than I have, lately. Who would you have?'], choices: live.map((c) => ({ id: 'sgs_name', arg: `${T}:${c.k}`, label: `${c.name}.` })), back: 'It isn\'t for me to say.' };
     case 'sgs_name': {
       const c = claimant(th, a);
@@ -1257,7 +1257,7 @@ export function respond(th, npc, pid, id, arg, S) {
       S.touch(th, pid);
       if (persuade(S, npc, S.rng(th, S.day + 0x4a), 0.35, c.by === 'heir' ? -0.25 : 0.05)) {
         name0(th, S, c, pid);
-        return { lines: [`${firstName(c)}. Yes. I think I knew that.`, 'Tell them to bring me something to write with.'] };
+        return { lines: [`${firstName(c)}. Yes. That's who I'd have said, if anybody had asked me.`, 'Tell them to bring me something to write with.'] };
       }
       return { lines: [`${firstName(c)}? Hm. I'd not have thought it of you.`, 'I\'ll think on it.'] };
     }
@@ -1267,7 +1267,7 @@ export function respond(th, npc, pid, id, arg, S) {
       if (!f) return { lines: ['Me? No. Nothing.'] };
       if ((v.asked || {})[`${pid}:w${r.idx}`] === S.day) return { lines: ['I said I saw nothing.'] };
       (v.asked ||= {})[`${pid}:w${r.idx}`] = S.day;
-      if (!persuade(S, npc, S.rng(th, r.idx + S.day), 0.5, 0.1)) return { lines: ['I saw nothing. I was looking the other way. I\'m still looking the other way.'] };
+      if (!persuade(S, npc, S.rng(th, r.idx + S.day), 0.5, 0.1)) return { lines: ['I saw nothing. I was looking the other way. There\'s a very interesting wall over there.'] };
       S.facts.tellPid(f, pid);
       S.touch(th, pid);
       return { lines: ['Not here. ...All right. Lean in.', f.text, 'You didn\'t hear it from me. What you do with it is your business.'] };

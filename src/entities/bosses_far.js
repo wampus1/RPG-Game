@@ -631,7 +631,7 @@ export const FAR_BOSS_SPECIES = {
   }),
   salt_mother: fb('saltmere', {
     name: 'The Salt Mother', hp: 160, dmg: 6, step: 0.36, humanoid: true, look: 'salt_mother', light: 6, brain: 'saltMother', range: 5, tint: ['#ffffff', '#f0a8c8'],
-    raise: { sp: 'salt_wight', n: 3, pal: SALT }, phaseLines: ['', '', 'My children, white and silent, rise!', 'Taste the sea, little one. Taste ALL of it.'],
+    raise: { sp: 'salt_wight', n: 3, pal: SALT }, phaseLines: ['', '', 'My children, white and silent, rise!', 'Open your mouth, little one. The tide is coming in.'],
     drops: [COINS(10, 20), ['salt', 8, 16, 1], ['gem', 2, 3, 1]],
   }),
   mirage_lion: fb('saltmere', {
@@ -717,7 +717,7 @@ export const FAR_BOSS_SPECIES = {
   }),
   fair_king: fb('wyrd', {
     name: 'The Fair King', hp: 150, dmg: 6, step: 0.34, humanoid: true, look: 'fair_king', arms: 'iron_sword', light: 5, brain: 'fairKing', range: 4, tint: ['#c8a0ff', '#ffe080'],
-    raise: { sp: ['fey_knight', 'wisp'], n: 2, pal: FEY }, phaseLines: ['', '', 'Dance for your king!', 'A hundred years, mortal. A HUNDRED YEARS.'],
+    raise: { sp: ['fey_knight', 'wisp'], n: 2, pal: FEY }, phaseLines: ['', '', 'Dance for your king!', 'You have mud on your boots. On MY floor.'],
     drops: [['gem', 3, 5, 1], ['gold_ingot', 1, 2, 1], ['seer_stew', 2, 3, 1]],
   }),
   hill_sleeper: fb('wyrd', {
@@ -826,7 +826,7 @@ export const FAR_BOSS_TITLES = {
   antlered_one: { name: 'The Antlered One', title: 'Lord of the Wild Hunt', taunt: 'Run. It is better sport.' },
   rune_golem: { name: 'The Rune Golem', title: 'Written Into Being' },
   ninth_wyrm: { name: 'The Ninth Wyrm', title: 'The Last of the Nine' },
-  rune_witch: { name: 'The Rune Witch', title: 'Reader of Bones and Stones', taunt: 'I have read this already. You lose.' },
+  rune_witch: { name: 'The Rune Witch', title: 'Reader of Bones and Stones', taunt: 'I read this page last week. You lose.' },
   banshee: { name: 'The Banshee', title: 'Whose Cry Foretells Death' },
   fey_reaver: { name: 'The Fey Reaver', title: 'Knight-Captain of the Hollow Hill', taunt: 'Mortal steel. How quaint.' },
   white_hart: { name: 'The White Hart', title: 'Never Caught by Any Hunt' },

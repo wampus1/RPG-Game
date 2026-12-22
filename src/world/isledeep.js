@@ -211,7 +211,7 @@ export const ISLE_TYPE_LORE = {
     name: (who) => `the Kiln-Deep of ${who}`,
     text: (y, who, where, tn) => `In ${y}, ${who} sealed the great forge under the mountain ${where} with their smiths still inside, so no lesser hand should ever work its fires. ${tn ? `${tn} still hears the hammers on still nights.` : 'The hammers are still heard.'}`,
     short: (who, where) => `${cap(who)} sealed their great forge ${where} with the smiths still in it.`,
-    rumour: (d, where) => [`${cap(d.name)}, ${where}. The fires down there never went out. Neither did the smiths.`, `You can feel the heat of ${d.name} through the ground ${where}. ${d.origin.short}`],
+    rumour: (d, where) => [`${cap(d.name)}, ${where}. The fires down there never went out. The smiths are still at it, by the noise.`, `You can feel the heat of ${d.name} through the ground ${where}. ${d.origin.short}`],
   },
   grotto: {
     who: ['the Pearl-Queen Kailani', 'Makoa Sharktooth', 'the Tide-Chief Nalu', 'Old Reva Netmender', 'the Drowned Fleet'],

@@ -1622,7 +1622,7 @@ export class DungeonRun {
         else if ((c.S.undead || c.S.construct) && Math.max(Math.abs(c.x - e.x), Math.abs(c.z - e.z)) < 20) c.stunT = 3;
       }
       if (this.kav) {
-        this.eachHere(() => game.ui.msg('The ruin\'s hum dies away. Somewhere above, the runes on the spire go out.', '#5ad8f0'));
+        this.eachHere(() => game.ui.msg('The ruin goes quiet. Somewhere above, the runes on the spire go out.', '#5ad8f0'));
         // (Two cores in it, and its Eye: see its drops.)
         game.spawnDrop('kav_core', 2, e.x, e.y, e.z, true);
         this.rec.cores = Math.max(0, (this.rec.cores ?? 4) - 2);
@@ -1698,7 +1698,7 @@ export class DungeonRun {
     const w = game.world;
     const p = game.player;
     if (!w.getState(x, FY, z)) {
-      game.ui.msg('The idol\'s eyes are dark. Whatever it had to give, it\'s given.', '#a8a098');
+      game.ui.msg('The idol\'s eyes are dark. It won\'t work again.', '#a8a098');
       return;
     }
     w.setState(x, FY, z, false);

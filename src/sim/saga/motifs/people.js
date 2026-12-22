@@ -174,7 +174,7 @@ motif({
   tasks: {
     avenge: {
       npcs: { adv: 0.1, guard: 0 },
-      thanks: () => ['It\'s done? Then my rest will come. Thank you.'],
+      thanks: () => ['It\'s done? I might get some sleep, then. Thank you.'],
       // (Round 85) Where they are now: the den, or the camp.
       where: (th, t, S) => {
         const k = t.target;
@@ -201,7 +201,7 @@ motif({
     if (a.role !== 'avenger' || pid !== th.cast.killer.pid || th.node !== 'reckoning') return [];
     return [
       { id: 'sgv_pay', arg: tid(th), label: `I'll pay the blood price. (¤${th.vars.price})` },
-      { id: 'sgv_sorry', arg: tid(th), label: 'I\'m sorry. Truly.' },
+      { id: 'sgv_sorry', arg: tid(th), label: 'I\'m sorry. I mean it.' },
       { id: 'sgv_threat', arg: tid(th), label: 'Walk away, before you join them.' },
     ];
   },
@@ -223,7 +223,7 @@ motif({
         if (rng.chance(0.15 + cha * 0.08 - th.vars.temper * 0.2)) {
           S.sendOff(th, 'avenger');
           S.end(th, 'forgiven', `${th.names.avenger} heard ${nameOf(S, R.pl(pid))} out, and let it go.`);
-          return { lines: ['...', 'I don\'t forgive you. But I won\'t carry this any more. Go.'], close: true };
+          return { lines: ['...', 'I don\'t forgive you. I\'ve got a farm to run, and I\'m done following you about. Go.'], close: true };
         }
         th.vars.temper += 0.1;
         return { lines: [pick(rng, ['Sorry? SORRY?', 'Your sorry is worth nothing to me.', 'Save it for the gods.'])] };
@@ -363,7 +363,7 @@ motif({
         ? `Lead ${th.names.child} home to ${townName(S, th.sid)}: they follow you.`
         : `Search the woods ${directions(town(S, th.sid), th.vars.at.x, th.vars.at.z)} (marked on your map) for ${th.names.child}. Talk to them, then lead them home.`),
       offer: (th, t, pid, S) => [`They were seen going ${directions(town(S, th.sid), th.vars.at.x, th.vars.at.z).replace(/ of .*$/, '')}, into the trees.`],
-      thanks: () => ['You found them! Oh, you found them. Thank you, thank you!'],
+      thanks: () => ['You found them! Oh, you found them. Look at the state of your knees!'],
     },
   },
   hello(th, a, npc, pid) {
@@ -436,7 +436,7 @@ motif({
         S.note(th, `${fullName(r)} set out from ${s.name} and never arrived.`, { news: [th.sid] });
         S.post(th, {
           role: 'find', kind: 'find', title: `Find ${r.name.first} on the road out of ${s.name}`, sid: th.sid, giver: th.cast.kin,
-          pitch: `${r.name.first} should have been back two days ago. They took the road ${directions(s, th.vars.at.x, th.vars.at.z).replace(/^[^ ]+ [^ ]+ (way )?/, '').replace(/ of .*$/, '')}. Something's happened. I know it.`,
+          pitch: `${r.name.first} should have been back two days ago. They took the road ${directions(s, th.vars.at.x, th.vars.at.z).replace(/^[^ ]+ [^ ]+ (way )?/, '').replace(/ of .*$/, '')}. They're never late. They get it from my side.`,
           r: 4, reward: { coins: 20, from: th.cast.kin, rep: 15, fame: 1 },
         });
         S.actor(th, {
@@ -495,7 +495,7 @@ motif({
     const t = S.tasksOf(th, 'find')[0];
     if (t && !S.claimedBy(t, pid)) S.accept(t, R.pl(pid));
     const a = S.actorSpec(th, 'lost');
-    if (a) a.orders = { ...(a.orders || {}), follow: pid, mark: null, lines: ['Slowly...', 'Thank you. Truly.'] };
+    if (a) a.orders = { ...(a.orders || {}), follow: pid, mark: null, lines: ['Slowly...', 'Thank you. Mind that step.'] };
     if (npc.saga) {
       npc.saga.follow = pid;
       npc.saga.mark = null;
@@ -603,9 +603,9 @@ motif({
           if (t) S.complete(t, R.pl(pid));
           S.end(th, 'peace', `${nameOf(S, R.pl(pid))} made peace between the ${th.vars.fa}s and the ${th.vars.fb}s.`, { news: [th.sid] });
         }
-        return { lines: [pick(rng, ['...Maybe you\'re right. It\'s gone too far.', 'Fine. FINE. I\'ll leave it. If they do.', 'I\'m tired of it, if I\'m honest.'])] };
+        return { lines: [pick(rng, ['...Maybe you\'re right. It\'s gone too far.', 'Fine. I\'ll leave it, if they do.', 'I\'m tired of it, if I\'m honest.'])] };
       }
-      return { lines: [pick(rng, ['Easy for you to say. It wasn\'t YOUR family.', 'Stay out of it, stranger.', 'Not till they make it right.'])] };
+      return { lines: [pick(rng, ['Would you, if it had been your barn?', 'Stay out of it, stranger.', 'Not till they make it right.'])] };
     }
     if (id === 'sgf_side') {
       S.sim.changeRep(npc, 10);
@@ -614,7 +614,7 @@ motif({
       if (o && L) S.sim.changeRep(o.ent && !o.ent.dead ? o.ent : { rec: o, settlement: L.settlement, layout: L }, -20);
       th.vars.step++;
       S.note(th, `${nameOf(S, R.pl(pid))} took the ${side === 'a' ? th.vars.fa : th.vars.fb}s' side.`, { by: pid });
-      return { lines: ['Finally, someone sees it! Thank you, friend.'] };
+      return { lines: ['Thank you! I\'ve been saying so for weeks.'] };
     }
     return null;
   },
@@ -835,7 +835,7 @@ motif({
     if (id === 'sgr_home') {
       if (rng.chance(0.4)) {
         go();
-        return { lines: ['...They\'re worried? ...Fine. Fine! Take me home before the chief sees.'], close: true };
+        return { lines: ['...They\'re worried? ...Quick, then, take me home before the chief sees.'], close: true };
       }
       return { lines: ['I\'m not a child any more!'] };
     }

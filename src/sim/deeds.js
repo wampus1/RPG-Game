@@ -191,14 +191,14 @@ export class Deeds {
       this.hide(L, me, R.rec(sid, host.q.idx), host.q.home, { why: what });
       warm(r, `n:${host.q.idx}`, 0.25);
       this.fact('sheltered', sid, `${nameOf(host.q)} hid ${nameOf(r)} from the watch, who wanted them for ${what}.`, { who: [R.rec(sid, host.q.idx), me], wit: this.seenBy(L, rng, [r.idx, host.q.idx], 0.35) });
-      ledger(L, day, `The watch went to ${first(r)}'s door about ${what}, and there was nobody in. Nobody's seen them. Everybody's quite sure of it.`);
+      ledger(L, day, `The watch went to ${first(r)}'s door about ${what}, and there was nobody in. The neighbours all say so, in the same words.`);
       return true;
     }
     // Nobody here will: is there someone playing, with a door of their own?
     for (const { pid } of this.S.players()) {
       const c = this.S.asPid(pid, () => this.sim.citizen);
       if (!c || c.sid !== sid || c.home === null || c.home === undefined || this.tie(L, r, R.pl(pid)) < 0.05) continue;
-      if (this.ask(pid, L, r, 'hideme', { what }, 1, `${nameOf(r)} is looking for you in ${L.settlement.name}. They look as if they've been running.`)) {
+      if (this.ask(pid, L, r, 'hideme', { what }, 1, `${nameOf(r)} is looking for you in ${L.settlement.name}. They're out of breath and they've lost a shoe.`)) {
         r.life.lowUntil = day + 3;
         return true;
       }
@@ -257,11 +257,11 @@ export class Deeds {
     }
     const h = this.hid.find((q) => q.host.t === 'rec' && q.host.sid === sid && q.host.idx === idx && q.who.t === 'rec');
     if (h) out.push({ k: 'hides', v: 4, lever: true, text: `There's an extra plate at ${first(r)}'s table. Somebody's in that house who doesn't come out: ${nameOf(L.npcs[h.who.idx])}.` });
-    if (r.life?.affair) out.push({ k: 'affair', v: 3.5, lever: true, text: `${first(r)} has been meeting ${nameOf(L.npcs[r.life.affair.with])} behind the granary. Not to talk about grain.` });
+    if (r.life?.affair) out.push({ k: 'affair', v: 3.5, lever: true, text: `${first(r)} has been meeting ${nameOf(L.npcs[r.life.affair.with])} behind the granary. They always take a lamp, and it's never lit.` });
     if (r.life?.vice === 'thief') out.push({ k: 'thief', v: 3, lever: true, text: `${first(r)}'s hands go into other people's pockets. I counted twice.` });
-    if (r.courting) out.push({ k: 'sweet', v: 1.5, text: `${first(r)} is in love. It's painful to watch. No more than that.` });
+    if (r.courting) out.push({ k: 'sweet', v: 1.5, text: `${first(r)} is in love. They've had their hair cut twice this week.` });
     const worst = Object.entries(r.op || {}).filter(([k, v]) => k.startsWith('n:') && v < -0.35).sort((a, b) => a[1] - b[1])[0];
-    if (worst && L.npcs[+worst[0].slice(2)]) out.push({ k: 'hates', v: 1.2, text: `They cross the street when they see ${nameOf(L.npcs[+worst[0].slice(2)])} coming. There's something there.` });
+    if (worst && L.npcs[+worst[0].slice(2)]) out.push({ k: 'hates', v: 1.2, text: `They cross the street when they see ${nameOf(L.npcs[+worst[0].slice(2)])} coming. Yesterday they hid behind a cow.` });
     if ((r.coins || 0) > 120) out.push({ k: 'rich', v: 1, text: `They've more put by than they let on: they counted it by the window. ¤${Math.round(r.coins / 10) * 10}, or near it.` });
     if (!out.length) return { k: 'none', v: 0, text: rng.pick([`Work, home, supper, bed. If ${first(r)} has a secret, it's how anyone can be that dull.`, `Nothing. They talked to their hens for a while.`, `I followed ${first(r)} all day, and now I know the price of turnips.`]) };
     return out.sort((a, b) => b.v - a.v)[0];
@@ -384,7 +384,7 @@ export class Deeds {
             if (n) this.S.give(h.host.pid, 'coin', n);
             void p;
           });
-          this.S.tell(h.host.pid, `The watch has stopped asking after ${nameOf(r)}, who has gone home, and left you what they had on the table. They won't forget it.`, '#a0ffb0');
+          this.S.tell(h.host.pid, `The watch has stopped asking after ${nameOf(r)}, who has gone home, and left you what they had on the table. There's half a cheese, and a good hat.`, '#a0ffb0');
         }
         continue;
       }
@@ -417,7 +417,7 @@ export class Deeds {
     } else if (b.q.fact && this.S.facts.get(b.q.fact)?.data?.deed) this.out(L, this.S.facts.get(b.q.fact), day, nameOf(a));
     else {
       remember(a, { k: 'rumour_bad', w: `n:${b.r.idx}`, n: first(b.r), v: -0.5, s: 0.5 }, day);
-      ledger(L, day, `${nameOf(a)} has been saying things about ${nameOf(b.r)}. Nobody will repeat them, except to everyone.`);
+      ledger(L, day, `${nameOf(a)} has been saying things about ${nameOf(b.r)}, and the whole tavern can do the voice by now.`);
     }
   }
 

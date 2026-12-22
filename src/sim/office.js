@@ -1632,7 +1632,7 @@ export class Office {
         if (fac) T.favour[fac] = clamp((T.favour[fac] || 0) - 12, -FAVOUR_MAX, FAVOUR_MAX);
         for (const f of FACTION_IDS) T.favour[f] = clamp((T.favour[f] || 0) - 2, -FAVOUR_MAX, FAVOUR_MAX);
         ledger(L, day, `${whoOf(L, T)} broke a promise to the ${fac ? FACTIONS[fac].name.toLowerCase() : 'town'}: ${p.text.toLowerCase()}.`);
-        this.tell(T.holder.pid, `You broke your promise to the ${fac ? FACTIONS[fac].name.toLowerCase() : 'town'} (${p.text.toLowerCase()}). They won't forget it soon.`, '#ff9070');
+        this.tell(T.holder.pid, `You broke your promise to the ${fac ? FACTIONS[fac].name.toLowerCase() : 'town'} (${p.text.toLowerCase()}). They've been telling everybody.`, '#ff9070');
       }
     }
   }
@@ -2330,7 +2330,7 @@ export class Office {
     const lean = op / 100 + unrest * 0.25 + (50 - sitting) / 100 + noise(r.idx, this.game.day, 0xc0f) * 0.3;
     if (lean > 0.35) {
       if (!T.plot.guards.includes(r.idx)) T.plot.guards.push(r.idx);
-      return { yes: true, text: ['The town needs a firmer hand. When you move, I\'ll be with you.', 'Say the word, and the watch is yours. Some of us, anyway.', 'I\'ve had enough of how things are run. I\'m with you.'][r.idx % 3] };
+      return { yes: true, text: ['I\'ve been saying so for a year. Tell me which night, and I\'ll be there.', 'I can bring you six of the watch. Seven, if Hob\'s back\'s better.', 'They docked my pay over a lost helmet. I\'m with you.'][r.idx % 3] };
     }
     // (Someone loyal may report it.)
     if (lean < -0.2 && (r.personality.kindness ?? 0.5) > 0.5) {

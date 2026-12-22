@@ -102,7 +102,7 @@ function people(th, S) {
 const LINES = {
   chief: ['The sea provides.', 'Keep your blade sharp and your mouth shut.', 'Every flag runs from ours.'],
   quartermaster: ['Hands for hire, if you\'ve the coin.', 'Who\'s been at the rum?'],
-  gunner: ['Powder\'s dry. Mostly.', 'Mind the fuse.'],
+  gunner: ['Powder\'s dry. I sleep next to it.', 'Mind the fuse.'],
   salt: ['Yo ho.', 'Seen a merchantman go by at dawn. Fat as a goose.', 'The realms hang our kind at the harbour mouth, you know.'],
 };
 
@@ -140,7 +140,7 @@ motif({
     const rng = npc.rng || new RNG(hash4(npc.id | 0, 0x7e1));
     if (!ours) return pick(rng, ['You\'re not one of ours. Mind yourself here.', `This is ${G.name}'s beach. Who let you ashore?`]);
     if (a.role === 'chief') return pick(rng, ['Back from the sea, are you? Good. The brethren need prizes.', 'There\'s a merchantman out there with your name on her cargo.', 'Sit, sit. Drink. Then go and make us rich.']);
-    if (a.role === 'quartermaster') return pick(rng, ['Short of hands? I\'ve a few who\'d sail with you.', 'Your share\'s in the barrel. What\'s left of it.']);
+    if (a.role === 'quartermaster') return pick(rng, ['Short of hands? I\'ve a few who\'d sail with you.', 'Your share\'s in the barrel. Most of it, anyhow.']);
     if (a.role === 'gunner') return pick(rng, ['Guns need feeding, captain.', 'I\'ve powder and shot, for the right price.']);
     return pick(rng, LINES.salt);
   },
@@ -195,7 +195,7 @@ motif({
       case 'hv_yarn':
         return { lines: [pick(rng, [
           `${th.vars.name}. ${G.name} have kept this beach since before the realms had warships. Nobody comes here who isn't one of us, or isn't lost.`,
-          'The chief takes a share of every prize. The quartermaster finds you hands, the gunner sells you shot. And nobody asks where you got it.',
+          'The chief takes a share of every prize. The quartermaster finds you hands, the gunner sells you shot. We don\'t ask for a receipt.',
           'Half of us were honest sailors once. Then the realms stopped paying, or started hanging. Here, at least, the rum is free.',
         ])] };
       default:

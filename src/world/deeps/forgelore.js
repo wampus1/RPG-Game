@@ -18,10 +18,10 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const NOTES = ['one stroke', 'two strokes', 'three strokes'];
 // What went wrong (seeded): how the sealing went, and what came after.
 const FAULTS = {
-  sealing: { say: 'the doors were sealed on the smiths', why: 'They were sealed in so no lesser hand would work these fires. They kept working.' },
+  sealing: { say: 'the doors were sealed on the smiths', why: 'They were sealed in so no lesser hand would work these fires. They had bread for a month.' },
   revolt: { say: 'the smiths rose against the sealing', why: 'They rose against the sealing, and broke their hammers on the doors. Then they went back to the anvils, because there was nothing else.' },
   melt: { say: 'the great melt ran wild', why: 'The last great melt ran out of the channels and through the halls, and the forge has burned ever since.' },
-  heart: { say: 'the mountain\'s heart was chained to the fires', why: 'They chained the mountain\'s own heart under the forge to fire it, and it has never stopped beating.' },
+  heart: { say: 'the mountain\'s heart was chained to the fires', why: 'They chained the mountain\'s own heart under the forge to fire it, and it still beats, about as fast as a man walks.' },
   work: { say: 'the Great Work was cursed', why: 'The Great Work would not finish. Every night it was undone, and every day they began again.' },
 };
 // The Great Work: what they were set to make, and never finished.
@@ -36,10 +36,10 @@ const RANKS = ['apprentice', 'journeyman', 'master', 'forgemaster'];
 // The quench-law, on the quench hall's wall: four of these to a deep.
 const LAWS = [
   'Quench in oil for the blade, in brine for the axe, in water for nothing that matters.',
-  'Never quench a hot piece near cold iron. It remembers.',
-  'Speak to the steel while it cools. It listens then and only then.',
-  'The steam is the metal\'s breath. Do not stand in it.',
-  'Iron is soft hot and brittle cold-shocked. So are men.',
+  'Never quench a hot piece near cold iron. It will crack at the shoulder a week later.',
+  'Keep the steel turning while it cools, and do not stop to talk.',
+  'Do not stand in the steam. Ask Brannoc about his eyebrows.',
+  'Iron is soft hot and brittle cold-shocked. Warm it before you hit it.',
   'No hand but the master\'s on the master\'s tongs.',
 ];
 // Who the sealed smiths wrote to, above.
@@ -50,7 +50,7 @@ const MASTER = {
   slag_titan: ['the Slag Titan', 'Poured out of the slag of the last great melt: everything the forge ever threw away, risen up and walking.'],
   molten_heart: ['the Molten Heart', 'The mountain\'s own heart, chained in the deepest hall to fire the forge. It beats, and the whole Kiln-Deep shakes with it.'],
 };
-const MASTER_ANY = ['the Master of the Forge', 'Whatever keeps the fires lit is at the bottom of it. Nobody has come back up to say what.'];
+const MASTER_ANY = ['the Master of the Forge', 'Whatever keeps the fires lit is at the bottom of it. You can feel the hammering through your boots.'];
 
 export function forgeLore(rec, n, boss = null) {
   const rng = new RNG(hash4(rec.seed >>> 0, n, 0xf01));
@@ -138,11 +138,11 @@ export function forgeLore(rec, n, boss = null) {
           `To ${rng.pick(KIN)}, in ${town}. From ${g.name}, ${g.rank} of the forge.`,
           rng.pick([
             'They have shut the doors. They say it is an honour. The fires are hotter than they have ever been and nobody will say why.',
-            'We are still working. I do not know what else to do. The work is all there is down here.',
+            'We are still working. I do not know what else to do. We finish one, and they send down the ore for another.',
             'If you hear the hammers, that is me. I am still here. Leave the lamp in the window.',
-            'The Great Work will not finish. Every morning it is undone. Some of the others have stopped eating. I have not stopped working.',
+            'The Great Work will not finish. Every morning it is undone. Some of the others have stopped eating. I do the hinges, because hinges come out right.',
           ]),
-          rng.pick(['It is signed, and under the name, a little drawing of an anvil.', 'The last line is smudged with ash, as if a thumb pressed it.', 'It was never folded. It has been read many times.']),
+          rng.pick(['It is signed, and under the name, a little drawing of an anvil.', 'The last line is smudged with ash by somebody\'s thumb.', 'It was never folded. It has been read many times.']),
         ],
       };
     },

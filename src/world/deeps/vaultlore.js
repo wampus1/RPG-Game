@@ -23,12 +23,12 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const FAULTS = {
   sealed: {
     say: 'the artisans were sealed in alive with the work',
-    why: 'When the work was done, the doors were shut on the artisans who had made it, so that none would ever tell how the tomb was built. They did not stop working.',
+    why: 'When the work was done, the doors were shut on the artisans who had made it, so that none would ever tell how the tomb was built. They were owed three months\' pay.',
     decree: 'Let no hand that built this place go out of it. What they know is the emperor\'s, and goes with him.',
   },
   elixir: {
     say: 'the emperor drank quicksilver to live forever',
-    why: 'His alchemists gave him an elixir of quicksilver and cinnabar to make him live forever. It killed him. He did not accept it.',
+    why: 'His alchemists gave him an elixir of quicksilver and cinnabar to make him live forever. It killed him. He has gone on giving audiences.',
     decree: 'Let the rivers of the empire flow here in quicksilver forever, as I shall live forever.',
   },
   pearl: {
@@ -38,7 +38,7 @@ export const FAULTS = {
   },
   rising: {
     say: 'the quicksilver rose in the rivers and did not go down',
-    why: 'The quicksilver in the rivers of the empire rose one night, by itself, and has not gone down. It moves. It is looking for something.',
+    why: 'The quicksilver in the rivers of the empire rose one night, by itself, and has not gone down. It has filled the lower road, and it goes uphill.',
     decree: 'Let the rivers flow, and let no living thing cross them but on the bronze.',
   },
   rebel: {
@@ -62,7 +62,7 @@ export const DIRECTIONS = [
 ];
 // The master's hall: what it is, and why it's here.
 const MASTER = {
-  terracotta_general: ['the Terracotta General', 'The emperor\'s own general, made in clay a head taller than any man, with the eight thousand at his back. He was given his orders once, and nobody has ever given him others.'],
+  terracotta_general: ['the Terracotta General', 'The emperor\'s own general, made in clay a head taller than any man, with the eight thousand at his back. He was given his orders once, and he is still carrying them out.'],
   jade_dragon: ['the Jade Dragon', 'Carved from one stone of jade, coiled in the quicksilver at the heart of the empire, to keep the emperor\'s pearl. Its eyes follow the pearl wherever it goes.'],
 };
 const MASTER_ANY = ['the Master of the Vault', 'Whatever commands the army of clay is at the bottom of it.'];
@@ -145,7 +145,7 @@ export function vaultLore(rec, n, boss = null) {
         title: 'The Empire in Little',
         lines: [
           `The whole empire of ${who}, its mountains cast in bronze, its hundred rivers running in quicksilver to a sea of it.`,
-          rng.pick(['The rivers still run. Something keeps them running.', `There is a little bronze town by one of the rivers, and its name is ${town}.`, 'The air over the rivers tastes of metal. Do not breathe it long, and do not wade.']),
+          rng.pick(['The rivers still run. You can hear a wheel turning somewhere behind the wall.', `There is a little bronze town by one of the rivers, and its name is ${town}.`, 'The air over the rivers tastes of metal. Do not breathe it long, and do not wade.']),
         ],
       };
     },
@@ -183,7 +183,7 @@ export function vaultLore(rec, n, boss = null) {
       return {
         title: 'Scratched on the Wall',
         lines: [rng.pick([
-          'Do not walk where the bricks lie square. The walls are watching.',
+          'Do not walk where the bricks lie square. There are bows in the walls.',
           'Kneel, draw, loose. Stand, draw, loose. Kneel. They taught us that, and the clay ones learned it.',
           'The drum, and they come on. The bell, and they stand like stone, and you cannot hurt them. Strike when they march.',
           'The potter mends them. Every one I break, he mends.',
@@ -198,7 +198,7 @@ export function vaultLore(rec, n, boss = null) {
         lines: [
           `We are the potters of ${shops[0]} and the rest, under ${potter}. We made the army, ${count} men, every face a man we knew.`,
           `On the ${days}th day they shut the doors on us. We have been digging this with our hands.`,
-          rng.pick(['If you are reading this, it goes nowhere. We tried.', `If you get out, tell ${town} our names.`, 'The others say we should go back and finish the last soldiers. I think they are already back there.']),
+          rng.pick(['If you are reading this, it goes nowhere. We tried.', `If you get out, tell ${town} our names.`, 'The others say we should go back and finish the last soldiers. I can hear the moulds being knocked out.']),
         ],
       };
     },
@@ -244,7 +244,7 @@ export function vaultLore(rec, n, boss = null) {
         'Far off, a drum: one beat, and then silence.',
         'The air smells of old earth, and faintly of metal.',
         'Rank on rank of clay faces, and every one of them turned toward you.',
-        'Somewhere, something silver rolls across the brick.',
+        'Something small and silver rolls across the brick, and stops.',
       ]);
     },
   };

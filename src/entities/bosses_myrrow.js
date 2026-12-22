@@ -124,7 +124,7 @@ const boss = (o) => ({ mode: 'hostile', aggro: 16, under: true, boss: true, isle
 export const MYRROW_BOSSES = {
   bog_king: boss({
     name: 'The Bog King', hp: 125, dmg: 6, step: 0.44, humanoid: true, look: 'bog_king', arms: 'mace', undead: true, brain: 'bogKing', tint: ['#8a7a50', '#c8b890'],
-    phaseLines: ['', '', 'Up, my drowned! Up!', 'Down. Down into the dark with me.'], drops: [['old_coin', 6, 12, 1], ['peat_turf', 3, 6, 1], ['gem', 1, 1, 0.6]],
+    phaseLines: ['', '', 'Up, my drowned! Up!', 'Come down in the peat with me.'], drops: [['old_coin', 6, 12, 1], ['peat_turf', 3, 6, 1], ['gem', 1, 1, 0.6]],
   }),
   moth_mother: boss({
     name: 'The Moth-Mother', hp: 120, dmg: 5, step: 0.34, big: true, floats: true, light: 4, brain: 'mothMother', range: 4, tint: ['#c8a0e0', '#f0e0ff'], style: 'snap',

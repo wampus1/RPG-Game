@@ -12128,6 +12128,23 @@ and what a grown town looks like.
   left going when the game's paused or something else goes wrong mid-turn.
 - Fixed: a business's story was sometimes called "Ada's A pie stall".
 
+## Round 157: Plainer words
+
+- **The writing has been gone over for stock phrases.** Everything people say, the
+  stories, the quest text, the inscriptions and journals in the old places, the books,
+  town history and the messages on screen were read through, and about a thousand lines
+  were rewritten.
+- **What went.** Words said twice for effect ("Fine. FINE."), one-word afterthoughts
+  ("Mostly."), wise sayings to end on ("Some things don't mend"), hills and stones that
+  remember things, dark hints with nothing behind them ("Something is coming"), and
+  "not this, but that".
+- **What came in instead.** Ordinary particulars: a borrowed bucket, a goat on the
+  roof, a row about a drain. People have their own small troubles to talk about.
+- **Nothing else has changed.** The world, its names, its stories and how they play out
+  are the same, and riddles still have the same answers. A book you already own is put
+  together from its parts when it's opened, so some of its sentences may read differently.
+- `tests/round157.test.mjs` counts the worst habits, so they don't come back.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

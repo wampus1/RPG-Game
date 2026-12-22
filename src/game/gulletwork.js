@@ -184,7 +184,7 @@ function openBricks(run, q, quiet) {
   if (quiet) return;
   game.renderer.emit(q.door.x, FY + 1, q.door.z, { n: 30, color: ['#8a6442', '#6a4a30', '#c6a678'], up: 20, speed: 30, life: 0.9, shape: 'puff' });
   game.audio?.play('crumble', q.door);
-  game.ui.msg('The last blow goes through: the bricks fall in, and a breath of old, shut-in air comes out at you, and the smell of lamp-oil. Somebody lived in there, for a while.', '#e0c890', true);
+  game.ui.msg('The last blow goes through: the bricks fall in, and a breath of old, shut-in air comes out at you, and the smell of lamp-oil. There\'s a bed in there, and a shelf of empty jars.', '#e0c890', true);
 }
 function strike(run, q) {
   const game = run.game;

@@ -42,14 +42,14 @@ const BROKE = {
   lamprey_queen: ['Water came up through the sump with things in it, long, round-mouthed. They bite and they hold on.'],
   gas_bloat: ['Firedamp in the deep drift, more than any I\'ve seen, and it moves against the draught.'],
 };
-const BROKE_ANY = ['We broke through into something that was there before the mountain was.', 'Something knocks back when we knock on the rock. Not the knockers. Lower.', 'The deep drift went through into a cave nobody dug. We heard it before we saw it.'];
+const BROKE_ANY = ['We broke through into something that was there before the mountain was.', 'Something knocks back when we knock on the rock. We gave it three knocks and it gave us four.', 'The deep drift went through into a cave nobody dug. My lamp blew out from the draught of it.'];
 const LETTER_TO = ['Dear Mother', 'My love', 'Little sister', 'Dear Father', 'My dear wife', 'My dear husband', 'Dear Gran', 'Old friend'];
 const LETTER = [
   'The pay is good and the work is filthy and I am well, mostly.',
   'They have us on double shifts now the company wants the deep seam.',
   'Do not worry about the knocking. The old men say it is only the knockers, and that they are friends.',
   'I have put by enough for the roof. Two more months.',
-  'The foreman says the deep drift is safe. The foreman says a lot of things.',
+  'The foreman says the deep drift is safe. The foreman has moved his bunk to the top level.',
 ];
 const LETTER_END = [
   'I will be up at the end of the month, God willing.',
@@ -107,7 +107,7 @@ export function mineLore(rec, n, boss = null) {
           `${foreman}, foreman. ${tons} tons of ${ore} up this month; the company wants twice that.`,
           `Orders from ${owner}: open the deep drift. I told them the props would not hold. Open it anyway.`,
           broke(),
-          rng.pick(['Last entry, in another hand: "He went back down for them."', 'The last page is torn out.', 'The ink of the last line runs, as if it got wet.']),
+          rng.pick(['Last entry, in another hand: "He went back down for them."', 'The last page is torn out.', 'The ink of the last line runs, where the page got wet.']),
         ],
       };
     },
@@ -138,7 +138,7 @@ export function mineLore(rec, n, boss = null) {
         `Survey of the ${ore} workings for ${owner}.`,
         chalk ? 'The richest pocket on this level was never booked. The men sealed it behind a thin face and chalked a cross on it, against the day.' : `The ${ore} thins below this level. Not worth the props.`,
         points ? `The old drift's choked with fall. A loaded cart sent down the rails will clear it, if the points are thrown ${points}.` : 'Rails sound throughout.',
-        rng.pick(['Lamps to be kept LOW where there is firedamp.', 'Mind the props marked with a cross. They are talking.', 'Leave the knockers a crust. Everybody does.']),
+        rng.pick(['Lamps to be kept LOW where there is firedamp.', 'Mind the props marked with a cross. They creak before they go.', 'Leave the knockers a crust. Everybody does.']),
       ],
     }),
     // The last note of one of the lost shift, under a fall.

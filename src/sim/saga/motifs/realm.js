@@ -151,7 +151,7 @@ motif({
         if (!night) {
           if (!th.vars[`told${pid}`]) {
             th.vars[`told${pid}`] = true;
-            S.tell(pid, 'Too many eyes by day. Come back after dark.', '#c8c8c8');
+            S.tell(pid, 'There\'s a queue behind you. Come back after dark.', '#c8c8c8');
           }
           return;
         }

@@ -192,7 +192,7 @@ export function interact(run, x, y, z, b) {
     // The transmutation table: lead or iron laid in its circle.
     case 'an_transmute': {
       if (w.getState(x, y, z)) {
-        game.ui.msg('The circle\'s lines are dark again. Whatever it had to give, it has given.', '#c8b890');
+        game.ui.msg('The circle\'s lines are dark again. It won\'t work twice.', '#c8b890');
         return true;
       }
       const base = countItem(p.inv, 'lead') > 0 ? 'lead' : countItem(p.inv, 'iron_ingot') > 0 ? 'iron_ingot' : null;
@@ -238,7 +238,7 @@ export function interact(run, x, y, z, b) {
     // A vat: smashed, and what's in it climbs out.
     case 'an_vat': {
       if (!w.getState(x, y, z)) {
-        game.ui.msg('A vat, its glass smashed, the green gone out of it. Whatever was in it is gone too.', '#a0b8a0');
+        game.ui.msg('A vat, its glass smashed, the green gone out of it. There are wet footprints leading off.', '#a0b8a0');
         return true;
       }
       const kk = `v${k2(x, z)}`;
@@ -307,7 +307,7 @@ export function tenderDies(run, c) {
   if (!g || g.d > 12) return;
   let n = 0;
   for (const q of g.v.vats) if (breakVat(run, q, false)) n++;
-  if (n) run.game.ui.msg('As the tender falls, every vat in the hall cracks at once, as if they knew: the green pours out across the floor, and what was in them comes with it.', '#a0e0a0', true);
+  if (n) run.game.ui.msg('As the tender falls, every vat in the hall cracks at once: the green pours out across the floor, and what was in them comes with it.', '#a0e0a0', true);
 }
 
 // What of the Work the tender mends.

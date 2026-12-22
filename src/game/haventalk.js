@@ -62,8 +62,8 @@ export function havenHello(npc, game) {
   }
   const rank = st.m.rank;
   if (role === 'chief') return pick(rng, [rank === 'captain' ? 'Captain. The brethren need prizes; go and get them.' : 'Back from the sea? Good. The chest wants filling.', 'Sit, drink. Then go and make us rich.']);
-  if (role === 'mayor') return pick(rng, [`${st.m.owed ? `There's ¤${st.m.owed} of shares here for you.` : 'Your share\'s in the barrel. What\'s left of it.'}`, 'Short of hands? I\'ve a few who\'d sail with you.']);
-  if (role === 'captain') return pick(rng, ['Fair winds, brother.', 'The sea\'s been kind this week. Mostly.', 'Seen any fat merchantmen out there?']);
+  if (role === 'mayor') return pick(rng, [`${st.m.owed ? `There's ¤${st.m.owed} of shares here for you.` : 'Your share\'s in the barrel. Most of it, anyhow.'}`, 'Short of hands? I\'ve a few who\'d sail with you.']);
+  if (role === 'captain') return pick(rng, ['Fair winds, brother.', 'The sea\'s been kind this week. We only lost the one barrel.', 'Seen any fat merchantmen out there?']);
   if (rec.job === 'blacksmith') return pick(rng, ['Guns need feeding, captain.', 'Powder and shot, for the right price.']);
   return pick(rng, ['Yo ho.', 'Seen a merchantman go by at dawn. Fat as a goose.', 'The realms hang our kind at the harbour mouth, you know.', `Welcome home, ${RANK_NAMES[rank].toLowerCase()}.`]);
 }
@@ -275,7 +275,7 @@ export function havenRespond(npc, game, id, arg) {
     case 'hv_yarn':
       return { lines: [pick(rng, [
         `${H ? H.h.name : 'This place'}. The brethren have kept this shore since before the realms had warships. Nobody comes here who isn't one of us, or isn't lost.`,
-        'The chief takes a share of every prize. The quartermaster keeps the book and the chest, and makes sure the chief doesn\'t take more. And nobody asks where you got it.',
+        'The chief takes a share of every prize. The quartermaster keeps the book and the chest, and makes sure the chief doesn\'t take more. If you turn up with a church bell, we\'ll want to hear about it.',
         'Half of us were honest sailors once. Then the realms stopped paying, or started hanging. Here, at least, the rum is free.',
         'The captains choose the chief, and any captain can challenge one, under the Articles. Steel on the beach, the whole haven watching. I\'ve seen three chiefs fall that way.',
       ])] };
@@ -290,7 +290,7 @@ export function havenRespond(npc, game, id, arg) {
     case 'hv_raise': {
       if (!st) return null;
       const h = sim.havens.turn(s, st.i, game.day, undefined, pid);
-      if (!h) return { lines: ['Not here. Not now.'] };
+      if (!h) return { lines: ['Not in front of the crew.'] };
       return { lines: [`The black flag of ${B.name(st.i)} goes up over ${s.name}. There's no taking it down now.`] };
     }
     case 'hv_tell': {

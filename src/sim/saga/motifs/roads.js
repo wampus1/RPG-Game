@@ -62,7 +62,7 @@ motif({
         S.actor(th, { key: 'lost', kind: 'npc', role: 'lost', talk: true, at: th.vars.at, person: { ...p, title: 'Lost Traveller' }, orders: { home: th.vars.at, roam: 2, mark: 'talk', lines: ['Hello? HELLO?', 'Which way is the road?', '*shivers*'] } });
         const t = S.post(th, {
           role: 'find', kind: 'find', title: `Find ${th.vars.name}, lost in the ${th.vars.terrain}, and lead them in`, sid: th.sid, giver: th.cast.kin, at: th.vars.at, r: 5, days: 3,
-          pitch: say(rng, ['We were walking together and the {t} came down and I lost them. I made it here. They didn\'t. Please. They\'re out there.', '{n} went out to check the traps before the {t} came in. That was yesterday.'], { t: th.vars.terrain, n: th.vars.name }),
+          pitch: say(rng, ['We were walking together and the {t} came down and I lost them. I made it here. They didn\'t. I shouted till I\'d no voice.', '{n} went out to check the traps before the {t} came in. That was yesterday.'], { t: th.vars.terrain, n: th.vars.name }),
           reward: { coins: 20, from: th.cast.kin, rep: 15, renown: th.sid, renownPts: 3, renownWhy: `bringing ${th.vars.name} in`, fame: 1 },
         });
         t.offerLabel = 'Have you lost someone?';
@@ -252,7 +252,7 @@ motif({
     S.touch(th, pid);
     if (id === 'sgc2_tell') {
       th.vars.trust++;
-      return { lines: [th.vars.truth === 'true' ? pick(rng, ['There was smoke, and men with torches, and Mam said run. So I ran.', 'It was by a river. There were ducks. There aren\'t any ducks now.']) : pick(rng, ['It was... big. With a church. And, um. Fire. Lots of fire.', 'I don\'t want to talk about it. (They look at your purse.)', 'It had a castle. I mean, it didn\'t. It had a barn.'])] };
+      return { lines: [th.vars.truth === 'true' ? pick(rng, ['There was smoke, and men with torches, and Mam said run. So I ran.', 'It was by a river. There were ducks. There aren\'t any ducks now.']) : pick(rng, ['It was... big. With a church. And, um. Fire. Lots of fire.', 'I don\'t like to talk about it. (They look at your purse.)', 'It had a castle. I mean, it didn\'t. It had a barn.'])] };
     }
     if (id === 'sgc2_bread') {
       const p = S.game.player;
@@ -321,16 +321,16 @@ motif({
           S.dismissActor(th, 'stranger');
           if (L && rng.chance(0.5)) {
             newcomer(S.sim, L, { name: { first: pick(rng, ['Wren', 'Hal', 'Bryn', 'Moss']), last: 'Roadfound' }, look: th.vars.person.look, personality: th.vars.person.personality, why: 'found by the road' });
-            return S.end(th, 'new life', `The stranger never remembered. They took a new name, Roadfound, and a job, and a room in ${L.settlement.name}. They seem happy. Sometimes they look at the road a long time.`, { news: [th.sid] });
+            return S.end(th, 'new life', `The stranger never remembered. They took a new name, Roadfound, and a job, and a room in ${L.settlement.name}. They're a very good cook, and can't say where they learnt it.`, { news: [th.sid] });
           }
-          return S.end(th, 'walked off', 'The stranger with no memory walked off one morning, as if they\'d suddenly remembered somewhere to be.');
+          return S.end(th, 'walked off', 'The stranger with no memory walked off one morning, without a hat, in rather a hurry.');
         }
       },
       fade: 9,
     },
   },
   hello() {
-    return 'Do you know me? Please say you know me.';
+    return 'Do you know me? I\'ve asked everybody else in the street.';
   },
   talk(th, a) {
     if (a.role !== 'stranger') return [];
@@ -350,7 +350,7 @@ motif({
       done.push(id);
       th.vars.clues++;
     }
-    if (id === 'sgn2_ring') return { lines: [v === 'noble' ? 'A signet. A boar, rampant. Why do I know the word "rampant"?' : v === 'outlaw' ? 'A tattoo: a broken chain. It makes my hands go cold. I don\'t know why.' : v === 'deserter' ? 'A scar where a badge was cut off. I think I cut it off myself.' : v === 'scholar' ? 'Ink stains. Old ones, deep in. I must have written a great deal.' : 'Nothing. Calluses. I must have worked.'] };
+    if (id === 'sgn2_ring') return { lines: [v === 'noble' ? 'A signet. A boar, rampant. Why do I know the word "rampant"?' : v === 'outlaw' ? 'A tattoo: a broken chain. I don\'t like looking at it.' : v === 'deserter' ? 'A scar where a badge was cut off. I think I cut it off myself.' : v === 'scholar' ? 'Ink stains. Old ones, deep in. I must have written a great deal.' : 'Nothing. Calluses. I must have worked.'] };
     if (id === 'sgn2_blade') return { lines: [v === 'deserter' || v === 'outlaw' ? '(They catch it without looking, and are in a fighting stance before they know it.) ...Oh.' : v === 'noble' ? '(They catch it, and hold it like a fencing foil, elegantly.) Huh.' : '(It bounces off their head.) Ow. Was that a test?'] };
     if (id === 'sgn2_read') return { lines: [v === 'scholar' ? 'Of course. And the old script under it, and the older one under THAT. ...How do I know that?' : v === 'noble' ? '"Tavern." Yes. I read. Everyone reads. Don\'t they?' : '(They frown at it a long time.) ...No. No, I don\'t think I can.'] };
     if (id === 'sgn2_remember') {
@@ -364,7 +364,7 @@ motif({
       }
       if (v === 'deserter') {
         S.end(th, 'remembered', `The stranger remembered: ${nm}, a soldier who walked away from the war. ${pick(S.rng(th, 9), ['They\'re going back to face it.', 'They\'re not going back. Nobody here will tell.'])}`, { news: [th.sid] });
-        return { lines: [`${nm}. Third company. I walked away. I couldn't... I walked away. And now I remember why.`], close: true };
+        return { lines: [`${nm}. Third company. I walked away. I couldn't... I walked away. I'd forgotten that.`], close: true };
       }
       if (v === 'outlaw') {
         const reform = S.rng(th, 7).chance(0.6);
@@ -378,7 +378,7 @@ motif({
         S.end(th, 'remembered', `The stranger remembered: ${nm}, a scholar, robbed on the road. They stayed a week, teaching the town's children before going on.`, { news: [th.sid] });
         return { lines: [`${nm}. I was bound for the Academy. My notes! ...Gone. Well. I'll write them again. Better.`], close: true };
       }
-      S.end(th, 'remembered', `The stranger remembered: ${nm}, nobody in particular, from a farm two valleys over. They cried with relief.`, { news: [th.sid] });
+      S.end(th, 'remembered', `The stranger remembered: ${nm}, nobody in particular, from a farm two valleys over. They were very relieved, and hungry.`, { news: [th.sid] });
       return { lines: [`${nm}! I'm ${nm}! I have a farm! I have a GOAT! I have to feed the goat!`], close: true };
     }
     return null;
@@ -571,7 +571,7 @@ motif({
             if (r.ent && !r.ent.dead) S.game.despawnNpc(r.ent);
             return S.end(th, 'taken home', `Someone in ${L.settlement.name} told the riders of House ${th.vars.house}. ${th.names.noble} was taken home in a closed carriage. ${pick(rng, ['They waved, once.', 'The reward bought the tavern a new roof.'])}`, { news: [th.sid] });
           }
-          return S.end(th, 'stayed', `${th.names.noble} stayed in ${L.settlement.name}. Everyone knows who they are. Nobody has said a word to the riders. They've stopped saying "pardon me" to the cows.`, { news: [th.sid] });
+          return S.end(th, 'stayed', `${th.names.noble} stayed in ${L.settlement.name}. Everyone knows who they are, and the riders have been told three different roads. They've stopped saying "pardon me" to the cows.`, { news: [th.sid] });
         }
       },
       fade: 12,
@@ -605,7 +605,7 @@ motif({
         if (r.ent && !r.ent.dead) S.game.despawnNpc(r.ent);
         S.give(pid, 'coin', Math.round(th.vars.reward / 2));
         S.end(th, 'went home', `${th.names.noble} went home to House ${th.vars.house} to face ${th.vars.why}, on ${nameOf(S, R.pl(pid))}'s advice. A purse came for ${nameOf(S, R.pl(pid))} a week later, and a letter: "You were right. Thank you."`, { news: [th.sid] });
-        return { lines: ['...You\'re right. Running isn\'t living. I\'ll go back. On my own terms.'], close: true };
+        return { lines: ['...You\'re right. I can\'t milk cows for ever, and they don\'t like me either. I\'ll go back.'], close: true };
       }
       return { lines: ['Back to THAT? Never.'] };
     }
@@ -707,7 +707,7 @@ motif({
       done(th, t, by, S) {
         S.end(th, 'delivered', `${nameOf(S, by)} carried ${th.names.vet}'s dead comrade's medal to ${th.names.far} in ${th.vars.farTown}, forty years late. They hung it over the hearth.`, { news: [th.sid] });
       },
-      thanks: () => ['My grandfather\'s? ...We never knew how he died. Now we do. Thank you.'],
+      thanks: () => ['My grandfather\'s? ...We never knew how he died. My mother used to set a place for him.'],
     },
     comrade: {
       accepted(th, t, who, S) {
@@ -758,7 +758,7 @@ motif({
         S.end(th, 'lied', `${nameOf(S, R.pl(pid))} told ${th.names.vet} the pay chest was empty. ${th.names.vet} had seen the old coins in the market.`, { news: [th.sid] });
         return { lines: ['Empty. I see. Then whose old coin is that, being spent in the market? Get out of my house.'], close: true };
       }
-      S.end(th, 'empty', `${th.names.vet} was told the old pay chest was empty. They believed it.`, { hidden: true, by: pid });
+      S.end(th, 'empty', `${th.names.vet} was told the old pay chest was empty. They said it was a pity, and poured you a drink.`, { hidden: true, by: pid });
       return { lines: ['Empty. Ah, well. Somebody had it long ago. It was a fine story, though.'] };
     }
     return null;

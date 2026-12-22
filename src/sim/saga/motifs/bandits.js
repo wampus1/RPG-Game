@@ -105,7 +105,7 @@ function sendHunters(th, S, rng) {
   th.vars.huntAt = S.now;
   th.vars.capture = capture;
   S.person(pid).lastHunt = S.now;
-  S.tell(pid, pick(rng, ['You hear a twig snap somewhere behind you.', 'Someone\'s following you. You\'re sure of it.', 'Shapes moving through the trees, keeping pace with you.']), '#ffb080');
+  S.tell(pid, pick(rng, ['You hear a twig snap somewhere behind you.', 'Someone\'s following you. They stop when you stop.', 'Shapes moving through the trees, keeping pace with you.']), '#ffb080');
   return true;
 }
 
@@ -243,7 +243,7 @@ motif({
             S.person(pid).under += 3;
             heat(th, 4);
             S.note(th, `${nameOf(S, target(th))} broke the truce with ${nameOf(S, th.cast.band)}.`, { news: [th.sid] });
-            S.tell(pid, `You've broken the truce with ${nameOf(S, th.cast.band)}. They'll come for you now.`, '#ff9080');
+            S.tell(pid, `You've broken the truce with ${nameOf(S, th.cast.band)}. They've already sent somebody after you.`, '#ff9080');
           }
         },
         band_gone(th, ev, S) {
@@ -379,13 +379,13 @@ motif({
         const where = directions(s, spot.x, spot.z);
         const sign = `${chief.name.first} ${chief.name.last}, of ${b.name}`;
         const body = {
-          parley: [`To ${k.name}.`, '', `You've killed ${th.vars.heads || 'too many'} of mine. Enough blood.`, `Come to the ${place}, ${where}, at dusk tomorrow.`, 'Come alone, and we\'ll talk like people.', '', `- ${sign}`],
-          recruit: [`To ${k.name}.`, '', 'You fight better than any of mine. That interests me.', `Come to the ${place}, ${where}, at dusk tomorrow,`, 'and hear what I have to offer. It\'ll make you rich.', '', `- ${sign}`],
+          parley: [`To ${k.name}.`, '', `You've killed ${th.vars.heads || 'too many'} of mine. I'm running out of people who can cook.`, `Come to the ${place}, ${where}, at dusk tomorrow.`, 'Come alone, and we\'ll talk like people.', '', `- ${sign}`],
+          recruit: [`To ${k.name}.`, '', 'You fight better than any of mine. I could use that.', `Come to the ${place}, ${where}, at dusk tomorrow,`, 'and hear what I have to offer. It\'ll make you rich.', '', `- ${sign}`],
           trap: [`To ${k.name}.`, '', 'There\'s been enough killing on both sides.', `Come to the ${place}, ${where}, at dusk tomorrow.`, 'Come alone, and we\'ll settle this like people.', '', `- ${sign}`],
           duel: [`To ${k.name}.`, '', 'You and me. Nobody else.', `The ${place}, ${where}, at dusk tomorrow.`, 'If I fall, my people leave these hills for good.', 'If you fall, you\'re mine.', '', `- ${sign}`],
-          tribute: [`To ${k.name}.`, '', 'I think we can come to an arrangement, you and I.', `The ${place}, ${where}, at dusk tomorrow.`, '', `- ${sign}`],
-          leave: [`To ${k.name}.`, '', `You've had ${th.vars.heads || 'enough'} of mine. I've had enough of burying them.`, 'We\'re leaving these hills. Don\'t follow us.', '', `- ${sign}`],
-          gift: [`To ${k.name}.`, '', 'Here is a purse. Call it the price of peace.', 'Keep away from my people, and we\'ll keep away from yours.', 'Take the coin and we have a bargain. Strike us again and it\'s war.', '', `- ${sign}`],
+          tribute: [`To ${k.name}.`, '', 'Sit down. I\'ve a proposal, and there\'s stew.', `The ${place}, ${where}, at dusk tomorrow.`, '', `- ${sign}`],
+          leave: [`To ${k.name}.`, '', `You've had ${th.vars.heads || 'enough'} of mine. The ground's like rock up here, and I'm the one digging.`, 'We\'re leaving these hills. If you follow us, bring a shovel.', '', `- ${sign}`],
+          gift: [`To ${k.name}.`, '', 'Here is a purse. It\'s all there, count it.', 'Keep away from my people, and we\'ll keep away from yours.', 'Take the coin and we have a bargain. Strike us again and it\'s war.', '', `- ${sign}`],
         }[scheme];
         th.vars.noteKey = S.writeNote(th, 'letter', `A LETTER FROM ${b.name.toUpperCase()}`, body);
         th.vars.meetM = chief.id;
@@ -542,15 +542,15 @@ motif({
   },
   hello(th, a, npc, pid, S) {
     const b = bandOf(S, th);
-    if (a.role === 'messenger') return pid === targetPid(th) ? `You're ${nameOf(S, R.pl(pid))}? I've a letter for you, from ${chiefOf(b) ? chiefOf(b).name.first : 'the chief'} of ${b ? b.name : 'the band'}. Don't shoot the messenger.` : 'Not you. Move along.';
+    if (a.role === 'messenger') return pid === targetPid(th) ? `You're ${nameOf(S, R.pl(pid))}? I've a letter for you, from ${chiefOf(b) ? chiefOf(b).name.first : 'the chief'} of ${b ? b.name : 'the band'}. I only carry them.` : 'Not you. Move along.';
     if (a.role === 'leader') {
       if (pid !== targetPid(th)) return 'This isn\'t your business.';
       return {
-        parley: `So you came. Good. I'm tired of burying my people, ${nameOf(S, R.pl(pid))}. Here's what I'm offering: you leave mine alone, and we leave you alone. Swear it, and it's done.`,
+        parley: `So you came. Good. I've dug six graves this month, ${nameOf(S, R.pl(pid))}. Here's what I'm offering: you leave mine alone, and we leave you alone. Swear it, and it's done.`,
         recruit: `You've cost me ${th.vars.heads || 'a lot of'} good people. But I'll say this: you fight like three of them. Join us. A full share of everything we take, and nobody in these hills will ever raise a hand to you again.`,
         trap: 'You came alone? Good. Come closer. Let\'s talk.',
-        duel: 'You came. Then let\'s not waste words. You and me, here, now. Win, and my people leave these hills. Lose, and you\'re mine.',
-        tribute: `Here's how it is. ¤${tributeOf(th, S)}, and we forget your face. That's cheaper than the alternative.`,
+        duel: 'You came. You and me, then, here, now. Win, and my people leave these hills. Lose, and you\'re mine.',
+        tribute: `Here's how it is. ¤${tributeOf(th, S)}, and we forget your face. I asked for double, but my second says you've a kind face.`,
       }[th.vars.scheme] || '...';
     }
     if (a.role === 'guard') return 'Talk to the chief.';
@@ -617,7 +617,7 @@ motif({
           recall(th, S);
           S.sim.bandits.move(b, rng, S.day);
           S.end(th, 'cowed', `${b.name} heard ${nameOf(S, R.pl(pid))} out, and chose to leave the hills rather than fight on.`, { news: [b.near] });
-          return { lines: ['...', 'Fine. We\'ll go. But don\'t think we\'ll forget your face.'], close: true };
+          return { lines: ['...', 'Fine. We\'ll go. I\'ve a good memory for faces, though.'], close: true };
         }
         spring(th, S, true);
         return { lines: ['Then we\'re done talking.'], close: true };
@@ -842,7 +842,7 @@ motif({
         S.note(th, `${n.name} of ${b.name}, called ${n.title}, has sent word to ${townName(S, b.near)}: they want out. They'll talk to someone they can trust, alone, ${directions(town(S, b.near), at.x, at.z)}.`, { news: [b.near] });
         const t = S.post(th, {
           role: 'parley', kind: 'meet', title: `Meet ${n.name}, who wants out of ${b.name}`, sid: b.near, giver: null, at, r: 5,
-          pitch: `Word came from the hills: ${n.name} wants to leave ${b.name}, and will talk to someone they can trust. It could be a trick. It could be a chance.`,
+          pitch: `Word came from the hills: ${n.name} wants to leave ${b.name}, and will talk to someone they can trust. Half the watch say it's a trick.`,
           reward: { coins: 0, fame: 1 },
         });
         t.rumour = `${n.name} of ${b.name} wants out`;
@@ -1023,7 +1023,7 @@ motif({
       S.end(th, pardoned ? 'pardoned' : 'surrendered', pardoned
         ? `${n.name}, ${n.title}, walked into ${s ? s.name : 'town'} beside ${nameOf(S, R.pl(pid))} and gave themself up. The council, to everyone's surprise, let them work off their crimes on the walls.`
         : `${n.name}, ${n.title}, gave themself up to ${nameOf(S, R.pl(pid))}, and was taken to the realm's justice. ${b.name} have sworn to find whoever turned them.`, { news: [b.near] });
-      return { lines: ['...All right. All right. I\'m tired. Walk with me, so nobody puts an arrow in me on the way.'], close: true };
+      return { lines: ['...All right. I\'ve not slept in a bed since spring. Walk with me, so nobody puts an arrow in me on the way.'], close: true };
     }
     if (id === 'sgx2_tell') {
       const loot = Math.max(0, Math.round((b.loot || 0) * 0.6));
@@ -1198,7 +1198,7 @@ motif({
         S.end(th, 'recovered');
       },
       offer: (th, t, pid, S) => [`${nameOf(S, th.cast.band)} are ${S.whereTask(t, t.sid)}.`],
-      thanks: () => ['Thank you. You don\'t know what you\'ve spared us.'],
+      thanks: () => ['Thank you. We\'d started sleeping in the church.'],
     },
   },
 });
@@ -1480,7 +1480,7 @@ motif({
         const sore = rng.chance(0.4);
         if (sore && b) S.spawn(th, 'grudge', { cast: { band: th.cast.band, target: R.pl(pid) }, sid: th.sid, vars: { heat: 4, why: 'desertion' } });
         S.end(th, 'left', `${nameOf(S, R.pl(pid))} left ${b ? b.name : 'the band'}.`);
-        return { lines: [sore ? 'Nobody walks away from us. You\'ll see.' : 'Suit yourself. Keep your mouth shut about us, and we\'ll keep ours.'], close: true };
+        return { lines: [sore ? 'You still owe us for the boots, and all.' : 'Suit yourself. Keep your mouth shut about us, and we\'ll keep ours.'], close: true };
       }
       case 'sgw_collect': {
         const t = S.task(tidOf());
@@ -1494,7 +1494,7 @@ motif({
         S.game.sim.changeRep(npc, -15);
         S.townSay(pid, t.data.sid, -3, false);
         S.complete(t, R.pl(pid));
-        return { lines: [paid ? `All right! All right. Here. ¤${paid}. Tell them I paid.` : 'I haven\'t got it! I swear!', `(You keep ¤${share}.)`] };
+        return { lines: [paid ? `All right! Here. ¤${paid}. Tell them I paid.` : 'I haven\'t got it! I swear!', `(You keep ¤${share}.)`] };
       }
       case 'sgw_fence': {
         const t = S.task(tidOf());
@@ -1506,7 +1506,7 @@ motif({
         S.give(pid, 'coin', Math.round(pay / 2));
         if (b) b.loot += Math.round(pay / 2);
         S.complete(t, R.pl(pid));
-        return { lines: ['Lovely. Lovely. You never saw me.', `(¤${Math.round(pay / 2)} is yours.)`] };
+        return { lines: ['Lovely. You\'ve not seen me, and I\'ve not seen you.', `(¤${Math.round(pay / 2)} is yours.)`] };
       }
       default:
         return null;

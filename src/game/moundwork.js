@@ -181,7 +181,7 @@ export function offer(run, x, y, z, b, p) {
   game.renderer.emit(x, FY + 1, z, { n: 14, color: ['#fff4a0', '#c8f080', '#ffffff'], up: 30, speed: 20, life: 1, glow: true });
   const hob = run.creatures().find((c) => c.species === 'hob' && !c.dead && !c.wronged);
   if (!hob) {
-    game.ui.msg(`You leave ${ITEMS[held].name.toLowerCase()} in the bowl. Somewhere in the hill, someone sighs.`, '#c8e890');
+    game.ui.msg(`You leave ${ITEMS[held].name.toLowerCase()} in the bowl. When you look back, it's empty and licked clean.`, '#c8e890');
     return true;
   }
   const gift = ['heather_bread', 'gem', 'frost_crystal', 'old_coin'][Object.keys(S.given).length % 4];
@@ -206,7 +206,7 @@ function wake(run, q, ci, s, p) {
   const w = game.world;
   const S = mine(run);
   if (S.opened[ci]) {
-    game.ui.msg(`The ${TREES[s.kind]}-stone hums under your hand.`, '#d8d0c0');
+    game.ui.msg(`The ${TREES[s.kind]}-stone rings under your hand.`, '#d8d0c0');
     return;
   }
   const n = S.woke[ci] || 0;
@@ -238,7 +238,7 @@ function wake(run, q, ci, s, p) {
   game.renderer.emit(s.x, FY + 2, s.z, { n: 16, color: FEY, up: 10, speed: 30, life: 0.6 });
   game.damage(p, 2, null);
   game.renderer.floatText(s.x, FY + 3.2, s.z, 'wrong!', '#e08060');
-  game.ui.msg('The stones go dark, all of them, and a shock runs up your arm. Somewhere, something laughs. (They wake in an order. Somebody here knew it.)', '#e08060', true);
+  game.ui.msg('The stones go dark, all of them, and a shock runs up your arm. Somewhere, something laughs. (They wake in an order. It\'ll be written down somewhere here.)', '#e08060', true);
   for (const c of run.creatures()) {
     if (c.dead || c.species !== 'witch_hare' || dist(c, s) > 10) continue;
     if (c.dormant) run.wake(c);
@@ -253,7 +253,7 @@ function breakRing(run, g, quiet) {
   if (quiet) return;
   game.audio?.play('whisper', g.tiles[0]);
   for (const t of g.tiles) game.renderer.emit(t.x, FY + 0.3, t.z, { n: 3, color: FEY, up: 10, speed: 10, life: 0.8, glow: true });
-  game.ui.msg('The last toadstool goes over, and the ring is only grass. A wail, very far off, and then nothing.', '#e0c8d8', true);
+  game.ui.msg('The last toadstool goes over, and the ring is only grass. You hear someone wailing, a long way off.', '#e0c8d8', true);
 }
 // The harp played: the fair folk stop, and listen, and forget.
 function harp(run, x, z, p) {
@@ -312,7 +312,7 @@ export function moundRemembers(run, src) {
   const S = mine(run);
   if (S.cursed) return;
   S.cursed = true;
-  game.ui.msg('A sound goes through the hill like a breath drawn in. The hill remembers what you did: the fair folk are coming, all of them, and you are marked.', '#e08060', true);
+  game.ui.msg('All the music in the hill stops at once. They know what you did: the fair folk are coming, all of them, and you are marked.', '#e08060', true);
   game.audio?.play('whisper', src);
   if (src) src.markT = Math.max(src.markT || 0, 20);
   for (const c of run.creatures()) {

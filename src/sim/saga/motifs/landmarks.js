@@ -89,7 +89,7 @@ motif({
     knowLandmark(S.game, lm, 'told', pid);
     const lines = [
       ({ tree: `Out ${where} there's a tree that fell before my grandmother was born: ${lm.name}, they call it. You could build a ship from it.`,
-        bones: `${lm.name}, ${where}. Bones of something bigger than a house. Nobody knows what it was.`,
+        bones: `${lm.name}, ${where}. Bones of something bigger than a house. You could stable a horse in the skull.`,
         crater: `A star fell ${where}, long ago. ${lm.name}, they call the hole it made. The stone's still in it, black as night.`,
         arch: `There's an arch of stone ${where}: ${lm.name}. Lovers meet under it, and the wind sings through it.`,
         spring: `${lm.name}, ${where}: a pool that steams in winter. Bathe in it and your aches are gone, they say.` })[lm.kind],
@@ -213,7 +213,7 @@ motif({
       where: (th) => ({ x: th.vars.lm.x, z: th.vars.lm.z }),
       how: (th, t, S) => `Go to ${th.vars.lm.name} (marked on your map), gather ${t.n > 1 ? `${t.n} ` : 'a '}${ITEMS[t.item] ? ITEMS[t.item].name : t.item} there, and give ${t.n > 1 ? 'them' : 'it'} to ${th.vars.who} in ${townName(S, th.sid)}.`,
       thanks(th) {
-        return [({ tree: 'Look at the grain on it! A hundred years, at least.', bones: 'Extraordinary. This will keep me busy for a year.', crater: 'It\'s warm still, can you feel it? Star-stone. Truly.' })[th.vars.lm.kind] || 'Thank you.'];
+        return [({ tree: 'Look at the grain on it! A hundred years, at least.', bones: 'Extraordinary. This will keep me busy for a year.', crater: 'It\'s warm still, can you feel it? Star-stone! I\'ll have to buy a box for it.' })[th.vars.lm.kind] || 'Thank you.'];
       },
       done(th, t, by, S) {
         const lm = lmOf(S, th.vars.lm);

@@ -34,14 +34,14 @@ const LINES = {
   // It happened to them; you helped, and it came out well.
   owe: [
     'I still think about {story}. If you hadn\'t come when you did...',
-    '{name}! I\'ve not forgotten what you did for me {when}. {Story}: I owe you.',
+    '{name}! Stop there, I want to shake your hand. You helped me {when}. {Story}: I owe you.',
     'Every time I see you I think of {story}. Thank you, still.',
     'You\'re the one who saw me through {story}. Sit down, sit down!',
   ],
   // It happened to them; you helped, and it went badly anyway.
   tried: [
-    '{Story}... you tried. I know you did. That counts for something.',
-    'I don\'t blame you for how {story} ended, {name}. Nobody could have done more.',
+    '{Story}... you tried. I know you did. You came, at least.',
+    'I don\'t blame you for how {story} ended, {name}. I was there too, and I\'d not have done it any better.',
   ],
   // It happened to them; you knew, didn't help, and it went badly.
   cold: [
@@ -51,7 +51,7 @@ const LINES = {
   // It happened to them, it came out well, and you were part of it.
   glad: [
     '{Story} came out all right in the end, didn\'t it? Thank you for caring.',
-    'Do you remember {story}? Strange days. Better ones now.',
+    'Do you remember {story}? I still find bits of it in the garden.',
   ],
   // The town: you helped, and it came out well.
   famed: [
@@ -63,7 +63,7 @@ const LINES = {
   grim: [
     'Since {story}, things haven\'t been the same here.',
     'We still speak of {story} in hushed voices.',
-    '{Story}... {when}. Some of us still don\'t sleep easy.',
+    '{Story}... {when}. I still get up in the night to check the door.',
   ],
   // The town: otherwise.
   told: [

@@ -148,11 +148,11 @@ const GREET = {
   ],
   knownWary: [
     'Keep that wing away from me.',
-    'You\'re the one that came down out of the sky. I want no part of whatever you are.',
-    'Half my roof came off the night you fell. I haven\'t forgotten.',
+    'You\'re the one that came down out of the sky. You can stop there, that\'s near enough.',
+    'Half my roof came off the night you fell. The thatcher wanted ¤40.',
     'Stay where I can see you, star-thing.',
-    'The crops in the low field still won\'t take. Where you landed. Just saying.',
-    'My dog won\'t stop barking when you\'re about. Dogs know things.',
+    'The crops in the low field still won\'t take. Where you landed. I\'ve had to buy in turnips.',
+    'My dog won\'t stop barking when you\'re about. He barks at the pump too, to be fair.',
     'Whatever you are, I hope you\'re not staying long.',
   ],
   knownWarm: [
@@ -212,7 +212,7 @@ const WING = {
     ['The priest says to leave it be. I\'m leaving it be.'],
   ],
   knownWarm: [
-    ['It shines a little, even in daylight. Like it remembers where it came from.', 'They say the old priests wrote of stars that walked. I never thought I\'d meet one.'],
+    ['It shines a little, even in daylight. My cat keeps trying to catch it.', 'They say the old priests wrote of stars that walked. I never thought I\'d meet one.'],
     ['When you came down, there was a long tail of light behind you. I think the wing is all that\'s left of it.'],
     ['It suits you, honestly. Whatever you were up there, you\'re one of us down here.'],
     ['Folk from the next valley came to look at the crater. Nobody\'s been able to grow a thing in it.', 'I think it\'s the most beautiful thing that ever happened here.'],
@@ -224,7 +224,7 @@ const WING = {
   ],
   wary: [
     ['I\'ll not pretend I like the look of it.', 'Folk round here don\'t trust what they can\'t explain.'],
-    ['Whatever it is, it isn\'t natural. That\'s all I\'ll say.'],
+    ['Whatever it is, it isn\'t natural. Don\'t bring it near the hens.'],
     ['Did a witch do that to you? I\'ve heard of such things, out east.'],
   ],
   curious: [
@@ -292,11 +292,11 @@ export function starfallScene(game, info = {}) {
   const village = info.village || 'the village';
   const first = info.first || String(game.playerName || '').split(' ')[0] || 'Wanderer';
   const words = [
-    'You remember the cold up there, and the long quiet between the stars.',
+    'You remember how cold it was up there, and that you were asleep for a very long time.',
     'Then the falling: the air catching fire around you, the ground rushing up.',
     'When the light faded you were lying in a crater of scorched earth, with one wing at your back: blue, and thin as a dragon\'s, and faintly shining.',
     `You don't know why you fell, or what you were before. The people of ${village} saw you come down.`,
-    `${first}. That is the name you remember. It will have to do.`,
+    `${first}. That's the only name you can remember, so you use it.`,
   ];
   const dur = STAR_BLACK + words.length * LINE_T + 3;
   // (Painted the first time it's drawn: never, on a host that only runs it.)
@@ -551,7 +551,7 @@ const KIN_GREET = [
 ];
 const KIN_AGAIN = [
   'Ah, my fellow star. How does the wing sit with you today?',
-  'You came back. Good. Few enough of us to lose touch.',
+  'You came back! I\'ve got buns in.',
   'Look at the two of us, glowing like lanterns. The children will talk again.',
   'Sky-sibling. Sit, if you\'ve a moment.',
   'Has it been aching? Mine always does before rain.',
@@ -561,18 +561,18 @@ const KIN_AGAIN = [
 // their town; {crater}: where you came down; {other}: another with a wing,
 // and where).
 const KIN_TALK = [
-  ['Where did you come down? I was small when I fell: they found me in a burnt field outside {here}, wrapped in my own light.', 'You came down by {crater}? Then we\'re neighbours of a kind. Same sky, same hard landing.'],
-  ['Do you remember anything from before? I only remember the cold. And a sound, like a bell rung under water.', 'Sometimes I dream I\'m still falling. I wake with the wing spread wide, lighting up the room.'],
+  ['Where did you come down? I was small when I fell: they found me in a burnt field outside {here}, wrapped in my own light.', 'You came down by {crater}? Then we\'re neighbours of a kind. I broke a barn. What did you hit?'],
+  ['Do you remember anything from before? I only remember the cold. That, and landing on a cow.', 'Sometimes I dream I\'m still falling. I wake with the wing spread wide, lighting up the room.'],
   ['A word, from one who\'s had longer with it: spend the wing at the last moment.', 'Roll, and when your breath gives out, roll again: the wing will carry you through the second. Then let it rest. It grows back in its own time, and fretting doesn\'t hurry it.'],
   ['Folk here are kind, mostly, but some still cross the road from me. The old ones say we\'re ill luck.', 'Don\'t let it sour you. Be useful, be steady, and they\'ll forget to be afraid. It took me years. It might take you less.'],
   ['{other}', 'If you pass that way, give them my greeting. We ought to know each other, the few of us.'],
-  ['Do you ever want to go back up? I used to stand on the roof on clear nights and try to remember which star was mine.', 'I don\'t, anymore. This is home. But I still look up.'],
+  ['Do you ever want to go back up? I used to stand on the roof on clear nights and try to remember which star was mine.', 'I don\'t, anymore. This is home. I do still go out and look on clear nights.'],
   ['Here. I\'ve kept this since I was found. It was in my hand when they picked me up.', 'A shard of the sky, I always thought. It should go to someone who knows what it is.'],
 ];
 const KIN_AFTER = [
-  ['The wing\'s been brighter since you came. Mine, I mean. Maybe it knows.'],
+  ['The wing\'s been brighter since you came. Mine, I mean. I can read by it.'],
   ['When the children ask about my wing now, I tell them there\'s two of us. They like that.'],
-  ['Mind yourself out there, star. The sky dropped us once. The ground\'s not always kinder.'],
+  ['Mind yourself out there, star. Not every town\'s as easy about the wing as this one.'],
   ['On clear nights I go up on the hill and count them. I always miss two.'],
   ['You know what I like best? Nobody stares when we\'re standing together. They don\'t know which of us to look at.'],
 ];
