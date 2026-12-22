@@ -12054,7 +12054,8 @@ and what a grown town looks like.
 - **Rulers last.** A reign is 150 to 280 days, unless somebody cuts it short. When
   one ends, the next in line often just sits down. It's only a fight if someone has
   a reason to make it one (a grudge, a wrong, a dream of it) and the nerve, or if
-  it's your own realm. About four thrones in ten are fought over; all of them were.
+  it's your own realm. In 60 days, two to four thrones are fought over (it was
+  seven to twelve).
 - **People have reasons.** Everyone in a story has a motive, taken from their own
   life: who hurt them, whom they buried, who's ill at home, what they've set their
   heart on, and only then what they're like. The same grief sends one person after
