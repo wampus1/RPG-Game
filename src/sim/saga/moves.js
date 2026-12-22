@@ -11,10 +11,11 @@
 // `MOVES[k]`: { look(cx) => the ways it could be done now ([{ v: how much
 // it's worth, ... }]), act(cx, it) => did it work? }. `cx`: { S, th, c (the
 // claimant), r (their record), L (their town), rng }.
-import { stance, count, reason, running, claimant, speaker, powerName, drop, capOf, civOfArc, plain, recOfClaimant } from './arc.js';
+import { guardFor, watchOf, stance, count, reason, running, claimant, speaker, powerName, drop, capOf, civOfArc, plain, recOfClaimant } from './arc.js';
 import { P as nature, residents, bond } from '../mind/common.js';
 import { remember, warm } from '../mind/memory.js';
 import { marry } from '../events.js';
+import { feedHungry } from '../agenda.js';
 import { R } from './refs.js';
 
 const pick = (rng, a) => a[Math.floor(rng.next() * a.length)];
@@ -22,10 +23,10 @@ const charm = (r) => 0.35 + nature(r).sociability * 0.4 + (r.skills?.charm ?? 0.
 
 // The ways of going about it, and what each inclines to.
 export const WAYS = {
-  law: { text: 'means to let the law speak for them', love: ['court', 'promise'] },
-  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry'] },
-  coin: { text: 'is opening their purse', love: ['gift', 'promise'] },
-  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize'] },
+  law: { text: 'means to let the law speak for them', love: ['court', 'promise', 'relief'] },
+  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry', 'rally'] },
+  coin: { text: 'is opening their purse', love: ['gift', 'promise', 'buyout'] },
+  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize', 'arrest', 'rally'] },
   shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift'] },
   abroad: { text: 'has had visitors from over the border', love: ['abroad', 'promise'] },
 };
@@ -35,7 +36,7 @@ export function chooseWay(cx, not = null) {
   const { r, c, th, rng } = cx;
   const n = nature(r);
   const w = {
-    law: c.by === 'heir' ? 0.9 : 0.1, friends: n.sociability * 0.9 + n.kindness * 0.3, coin: Math.min(0.9, (r.coins || 0) / 160),
+    law: c.by === 'heir' || c.by === 'crown' ? 0.9 : 0.1, friends: n.sociability * 0.9 + n.kindness * 0.3, coin: Math.min(0.9, (r.coins || 0) / 160),
     steel: c.by === 'captain' ? 1 : n.bravery * 0.5 + n.temper * 0.4 - 0.2, shadow: c.wont.includes('rumour') ? 0 : (1 - n.kindness) * 0.9 - 0.1, abroad: th.vars.c.some((q) => q.abroad) ? 0 : (1 - n.kindness) * 0.35 + n.bravery * 0.2,
   };
   const ks = Object.keys(w).filter((k) => k !== not).sort((a, b) => w[b] + rng.next() * 0.35 - w[a] - rng.next() * 0.35);
@@ -54,7 +55,7 @@ export const WANTS = {
   tolls: { ask: 'an end to the tariffs', gave: 'they\'ve promised to lift the tolls', say: 'Every toll is a hand in my pocket. Take the hand out, and we\'re friends.' },
 };
 export function wantOf(L, k) {
-  if (k !== 'town') return { watch: 'pay', temple: 'alms', court: 'seat', guild: 'tolls' }[k];
+  if (k !== 'town') return { watch: 'pay', temple: 'alms', court: 'seat', guild: 'tolls', craft: 'works', hearth: 'alms', farm: residents(L).filter((r) => (r.hungry || 0) >= 1).length > 2 ? 'grain' : 'tribute' }[k];
   const e = L.econ;
   if ((e.recent?.raids || 0) > 0 || !L.npcs.some((r) => r.job === 'guard' && r.alive !== false && !r.migrated)) return 'guard';
   if (residents(L).filter((r) => (r.hungry || 0) >= 2).length > 2) return 'grain';
@@ -281,6 +282,97 @@ export const MOVES = {
       return true;
     },
   },
+  // (Round 151) In a rising. Everyone out on the square, to be counted.
+  rally: {
+    rising: true,
+    look: (cx) => (cx.c.by === 'crown' ? [] : [{ v: (0.7 + nature(cx.r).sociability * 0.6) / (1 + (cx.th.vars.rallies || 0) * 0.35) }]),
+    act(cx) {
+      const { S, th, c, r, rng } = cx;
+      const ok = rng.chance(0.4 + nature(r).sociability * 0.3 + (r.skills?.leadership || 0) * 0.2);
+      for (const p of th.vars.p) if (p.k !== 'watch' && stance(th, p).k !== 'b') reason(p, c.k, 'rally', ok ? 0.18 : -0.06, ok ? 'there were so many of us' : 'hardly anyone came', { max: 0.4 });
+      const n = (th.vars.rallies = (th.vars.rallies || 0) + 1);
+      const yes = ['spoke on the square, and half the town stood in the rain to listen.', 'spoke on the square again. There were people on the roofs, to hear.', 'didn\'t have to call anyone to the square. They were there already, singing.'];
+      const no = ['called people to the square. Not many came.', 'spoke on the square again, to the same faces as before.', 'stood on the square till dark. A few people brought soup.'];
+      S.note(th, `${c.name} ${(ok ? yes : no)[Math.min(n, 3) - 1]}`, { news: [th.vars.cap] });
+      return ok;
+    },
+  },
+  // Something real done about it, out of the capital's coffers.
+  relief: {
+    rising: true,
+    look: (cx) => {
+      const civ = civOfArc(cx.S, cx.th);
+      const L = civ && cx.S.sim.layoutOf(cx.S.sim.realms.realm(civ).capital);
+      return cx.c.by === 'crown' && !cx.th.vars.relief && L && L.econ.treasury > 160 ? [{ L, v: 0.6 + nature(cx.r).kindness }] : [];
+    },
+    act(cx, { L: from }) {
+      const { S, th, c } = cx;
+      const L = capOf(S, th);
+      const n = Math.min(90, Math.floor(from.econ.treasury * 0.3));
+      th.vars.relief = n;
+      if (from !== L) {
+        from.econ.treasury -= n;
+        L.econ.treasury += n;
+      }
+      feedHungry(L, S.day, c.name, true);
+      L.econ.unrest = Math.max(0, (L.econ.unrest || 0) - 0.3);
+      const f = deed(cx, 'relief', `${c.name} got ¤${n} out of the capital for ${L.settlement.name}.`, { w: 3 });
+      for (const p of th.vars.p) reason(p, c.k, 'relief', 0.3, 'they got us something, at last', { fact: f.id });
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // The one at the head of it, taken in the night. It may end it, or be
+  // what starts it.
+  arrest: {
+    rising: true,
+    look: (cx) => (cx.c.by !== 'crown' || cx.th.vars.held ? [] : [{ v: (nature(cx.r).temper + 1 - nature(cx.r).kindness) * 0.55 }]),
+    act(cx) {
+      const { S, th, c, rng } = cx;
+      const q = rivals(cx)[0];
+      if (!q) return false;
+      const w = watchOf(S, th);
+      const ok = w.length > 0 && w.filter((g) => !guardFor(S, th, g, q.k)).length > w.length / 2;
+      const f = deed(cx, 'arrest', ok ? `${c.name} had ${q.name} taken from their bed by the watch.` : `${c.name} sent the watch for ${q.name}. The watch came back without them, and wouldn't say why.`, { w: 3 });
+      for (const p of th.vars.p) if (p.k !== 'watch') reason(p, c.k, 'arrest', -0.3, 'they sent the watch to people\'s doors at night', { fact: f.id });
+      if (ok) {
+        th.vars.held = S.day + 1 + (rng.chance(0.5) ? 1 : 0);
+        q.next = Math.max(q.next, th.vars.held);
+      }
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return ok;
+    },
+  },
+  // Coin, or a post, for the one at the head of it.
+  buyout: {
+    rising: true,
+    look: (cx) => (cx.c.by === 'crown' && !cx.th.vars.offered && capOf(cx.S, cx.th).econ.treasury > 100 ? [{ v: 0.75 }] : []),
+    act(cx) {
+      const { S, th, c } = cx;
+      const q = rivals(cx)[0];
+      const r = q && recOfClaimant(S, q);
+      const L = capOf(S, th);
+      if (!r) return false;
+      th.vars.offered = true;
+      const n = nature(r);
+      if (n.kindness + q.will + n.diligence * 0.4 < 1.35 + ((r.coins || 0) < 20 ? 0.15 : 0)) {
+        L.econ.treasury -= 80;
+        r.coins = (r.coins || 0) + 80;
+        const f = deed(cx, 'bought', `${c.name} paid ${q.name} ¤80 to let it drop.`, { w: 3, secret: true, wit: witness(cx, L, [r, cx.r]) });
+        th.vars.bought = f.id;
+        drop(S, th, q, 'bought', `${q.name} says it's gone far enough, and that everyone should go home. Nobody knows what to make of it.`);
+        S.note(th, f.text, { hidden: true });
+        return true;
+      }
+      const f = deed(cx, 'refused', `${c.name} offered ${q.name} ¤80 to let it drop. ${q.name.split(' ')[0]} read the offer out on the square.`, { w: 2 });
+      for (const p of th.vars.p) {
+        reason(p, q.k, 'refused', 0.2, 'they can\'t be bought', { fact: f.id });
+        reason(p, c.k, 'buying', -0.15, 'they tried to buy us off', { fact: f.id });
+      }
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return false;
+    },
+  },
   // Enough.
   withdraw: {
     look: (cx) => {
@@ -314,7 +406,8 @@ export function turn(cx) {
   const love = WAYS[c.way].love;
   const all = [];
   for (const [k, M] of Object.entries(MOVES)) {
-    if (c.wont.includes(k)) continue;
+    // (Round 151: some of them belong to one kind of story, or one side.)
+    if (c.wont.includes(k) || (th.vars.only ? !th.vars.only.includes(k) : M.rising)) continue;
     let opts = [];
     try {
       opts = M.look(cx);

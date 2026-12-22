@@ -77,6 +77,10 @@ function contenders(S, civ, L, old) {
   add(L, top((r) => (r.coins || 0) > 120, (r) => r.coins || 0), 'merchant', `the richest soul in ${L.settlement.name}`);
   if ((civ.values || []).includes('pious')) add(L, top((r) => r.job === 'priest', (r) => r.skills?.lore || 0), 'priest', 'keeper of the temple', 0.05);
   for (const T of S.sim.realms.memberLayouts(civ)) if (T !== L && !(S.sim.office && S.sim.office.governs(T))) add(T, mayorOf(T), 'mayor', `mayor of ${T.settlement.name}`, 0.05);
+  // (Round 151: whoever saw to it that there's a throne to fill, if nobody
+  // knows it was them.)
+  const plot = S.threads.find((t) => t.m === 'conspiracy' && t.vars.civ === civ.id && t.vars.done && S.day - t.vars.done < 12 && t.vars.mem.length);
+  if (plot) add(L, L.npcs[plot.vars.mem[0].idx], 'friend', 'a friend of the realm, by their own account', 0.35);
   more.sort((a, b) => b.v - a.v);
   // (Two of a kind make a dull story.)
   for (const m of more) if (out.length < 3 && !out.some((o) => o.by === m.by)) out.push(m);
@@ -87,7 +91,9 @@ function contenders(S, civ, L, old) {
 // beginnings (for Saga.begin), or null.
 export function compose(S, civ, o = {}) {
   const realms = S.sim.realms;
-  if (!civ || civ.merged || liveArcs(S).some((t) => t.vars.civ === civ.id)) return null;
+  // (Round 151: a rising in one of its towns, or a plot in its capital,
+  // doesn't stop a throne being fought over: they feed it.)
+  if (!civ || civ.merged || liveArcs(S).some((t) => t.vars.arc === 'succession' && t.vars.civ === civ.id)) return null;
   const Rm = realms.realm(civ);
   // (A player on the throne, or named to come after: see crown.js.)
   if (Rm.head || (S.sim.crown && S.sim.crown.heirs[civ.id])) return null;
@@ -100,7 +106,7 @@ export function compose(S, civ, o = {}) {
     const h = town(S, homeOf(S, pid));
     return (s && s.civ === civ) || (h && h.civ === civ);
   });
-  if (!o.force && liveArcs(S).filter((t) => t.node === 'brewing' || t.node === 'vacant').length >= (near ? 3 : 2)) return null;
+  if (!o.force && liveArcs(S).filter((t) => t.vars.arc === 'succession' && (t.node === 'brewing' || t.node === 'vacant')).length >= (near ? 3 : 2)) return null;
   const old = realms.recOf(Rm.ruler);
   if (!old) return null;
   // (Once for each ruler: if it's come to nothing, the court chooses.)
@@ -270,7 +276,7 @@ export function expose(S, th, f, how, pid = null) {
 
 // Driven out (to the court that backed them, if one did: which won't be
 // forgiven).
-function castOut(S, th, c, why) {
+export function castOut(S, th, c, why) {
   const r = recOfClaimant(S, c);
   const L = layoutOf(S, c.ref.sid);
   if (!r || !L) return;
@@ -783,7 +789,7 @@ function name0(th, S, c, pid) {
 
 // The day of the gathering: those who'll speak, and some who've only come to
 // look, on the square at noon.
-function callIn(th, S) {
+export function callIn(th, S) {
   const L = capOf(S, th);
   if (!L || !L.plaza) return;
   const rng = S.rng(th, 0xca11);
@@ -843,7 +849,7 @@ export function speakAll(S, th, pid, k) {
 export function canSpeak(S, th, pid) {
   const v = th.vars;
   const s = inTown(S, pid);
-  return th.node === 'vacant' && !th.done && Math.floor(v.gather / DAY) === S.day && S.now < v.gather && !!s && s.id === v.cap && !(v.orated && v.orated[pid]);
+  return (th.node === 'vacant' || th.node === 'standoff') && !th.done && Math.floor(v.gather / DAY) === S.day && S.now < v.gather && !!s && s.id === v.cap && !(v.orated && v.orated[pid]);
 }
 
 // The town you govern, for one of them (or, with null, for nobody yet).
@@ -896,7 +902,7 @@ const asI = (t) => t.replace(/\bthey were\b/g, 'I was').replace(/\bthey\b/g, 'I'
 
 const secretsOf = (S, th, pid, k = null) => th.vars.facts.map((id) => S.facts.get(id)).filter((f) => f && f.secret && f.data && (k === null || f.data.c === k) && S.facts.knows(f, pid) && claimant(th, f.data.c) && !claimant(th, f.data.c).out);
 
-function respond(th, npc, pid, id, arg, S) {
+export function respond(th, npc, pid, id, arg, S) {
   const v = th.vars;
   const T = tid(th);
   const [, a, b, d] = String(arg).split(':');
@@ -905,7 +911,7 @@ function respond(th, npc, pid, id, arg, S) {
   const L = layoutOf(S, r.sid ?? npc.settlement?.id);
   const W = formWords(th);
   hearOf(S, th, pid);
-  if (th.done || !['brewing', 'vacant'].includes(th.node)) return { lines: ['That\'s all settled now.'] };
+  if (th.done || !['brewing', 'vacant', 'standoff'].includes(th.node)) return { lines: ['That\'s all settled now.'] };
   const Kn = known(th, pid);
   const live = running(th);
   const pushK = live.slice(0, 3);

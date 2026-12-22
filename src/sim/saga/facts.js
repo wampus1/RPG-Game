@@ -30,11 +30,13 @@ const LINKS = {
   town_taken: [['siege', 40, 'sid'], ['battle', 20, 'war'], ['war', 200, 'war']],
   war_over: [['town_taken', 40, 'war'], ['war', 300, 'war']],
   raid_war: [['war', 200, 'civ']],
+  rising: [['riot', 20, 'sid'], ['famine', 30, 'sid'], ['broken', 60, 'sid'], ['crushed', 60, 'sid'], ['raid_war', 30, 'sid'], ['war', 60, 'civ']],
+  plot: [['broken', 60, 'civ'], ['crushed', 60, 'civ'], ['coup', 60, 'civ'], ['hanged', 60, 'civ'], ['town_taken', 40, 'civ'], ['famine', 30, 'civ'], ['crowned', 60, 'civ']],
   riot: [['famine', 25, 'sid'], ['raid', 12, 'sid'], ['broken', 30, 'sid']],
   famine: [['raid', 12, 'sid'], ['raid_war', 15, 'sid'], ['eruption', 25, null]],
-  secession: [['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
-  ruler_dead: [['poison', 12, 'civ'], ['battle', 3, 'civ']],
-  crowned: [['ruler_dead', 20, 'civ']],
+  secession: [['won', 10, 'sid'], ['rising', 30, 'sid'], ['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
+  ruler_dead: [['poison', 12, 'civ'], ['murder', 2, 'civ'], ['won', 2, 'civ'], ['battle', 3, 'civ']],
+  crowned: [['won', 3, 'civ'], ['deposed', 3, 'civ'], ['ruler_dead', 20, 'civ']],
 };
 
 export class Facts {

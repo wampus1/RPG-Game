@@ -29,7 +29,7 @@ const HARD = new Set([
   'grudge', 'legend', 'stronghold', 'outlaw_work', 'den', 'alpha', 'captive', 'reclaim', 'murder', 'thief', 'smuggle', 'infiltrator', 'vendetta',
   'feud', 'fever', 'runaway', 'challenge', 'war_orders', 'spy', 'pow', 'pretender', 'plea', 'taken_at_sea', 'army_ashore', 'raider_bounty',
   'witch_hunt', 'honour_duel', 'strike', 'moneylender', 'swarm', 'haunting', 'ill_luck', 'refugees', 'shortage', 'missing', 'lost_child',
-  'shipwreck', 'fallout',
+  'shipwreck', 'fallout', 'conspiracy', 'rising',
 ]);
 const CALM = new Set([
   'festival', 'tournament', 'bard_song', 'harvest', 'courtship', 'reconcile', 'homecoming', 'golden_wedding', 'prodigy', 'white_stag', 'stray',

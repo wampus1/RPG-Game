@@ -1232,6 +1232,13 @@ export const STEPS = [
       log.push('When a ruler fails now, more than one person may mean to come after them, and the towns, the watch and the court must choose. See GREAT EVENTS in the quest log (O).');
     },
   },
+  {
+    to: '1.51.0',
+    game(game, log) {
+      void game;
+      log.push('Rulers have reason to watch their cups now, and a town that has had enough finds somebody to say so. If people look as if they\'ve something on their mind, ask them.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

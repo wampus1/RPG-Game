@@ -59,9 +59,10 @@ export function speaker(S, th, p) {
     return r ? change(p, r.idx, { rec: r, name: full(r), title: r.job === 'mayor' ? 'its mayor' : 'who speaks for it', L }) : null;
   }
   const cur = L.npcs[p.idx];
-  const fits = { watch: (r) => r.job === 'guard', temple: (r) => r.job === 'priest', court: (r) => r.job === 'noble' || r.councillor !== undefined, guild: () => true }[p.k];
+  // (Round 151: in a rising, the sorts of people a town's made of.)
+  const fits = FOLK[p.k] ? (r) => FOLK[p.k].jobs.includes(r.job) || (p.k === 'hearth' && r.age === 'elder') : { watch: (r) => r.job === 'guard', temple: (r) => r.job === 'priest', court: (r) => r.job === 'noble' || r.councillor !== undefined, guild: () => true }[p.k];
   if (p.idx !== undefined && grown(cur) && fits(cur)) return { rec: cur, name: full(cur), title: TITLE[p.k], L };
-  const rate = {
+  const rate = FOLK[p.k] ? (r) => (fits(r) ? 1 + nature(r).sociability + (r.skills?.leadership || 0) : -1) : {
     watch: (r) => (r.job === 'guard' ? 1 + (r.skills?.combat || 0) + nature(r).bravery * 0.5 : -1),
     temple: (r) => (r.job === 'priest' ? 1 + (r.skills?.lore || 0) : -1),
     court: (r) => (r.job === 'noble' || r.councillor !== undefined ? 1 + nature(r).sociability : -1),
@@ -70,7 +71,13 @@ export function speaker(S, th, p) {
   const r = best(L, rate, th);
   return r ? change(p, r.idx, { rec: r, name: full(r), title: TITLE[p.k], L }) : null;
 }
-const TITLE = { watch: 'captain of the watch', temple: 'who keeps the temple', court: 'first at court', guild: 'first among the merchants' };
+// The sorts of people in a town, for a rising.
+export const FOLK = {
+  farm: { name: 'the farms', jobs: ['farmer', 'fisher', 'laborer', 'miner', 'lumberjack', 'trapper', 'handler', 'miller'] },
+  craft: { name: 'the workshops', jobs: ['blacksmith', 'smith', 'carpenter', 'builder', 'tailor', 'glassblower', 'baker', 'herbalist', 'jeweller', 'cook', 'mason', 'potter'] },
+  hearth: { name: 'the old folk', jobs: ['retired', 'beggar'] },
+};
+const TITLE = { farm: 'who speaks for the farms', craft: 'who speaks for the workshops', hearth: 'whom the old folk listen to', watch: 'captain of the watch', temple: 'who keeps the temple', court: 'first at court', guild: 'first among the merchants' };
 
 function best(L, rate, th) {
   const taken = new Set((th.vars.c || []).filter((c) => !c.out && c.ref.sid === L.settlement.id).map((c) => c.ref.idx));
@@ -92,7 +99,7 @@ function change(p, idx, out) {
   return out;
 }
 
-export const powerName = (S, p) => ({ town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k]);
+export const powerName = (S, p) => ({ town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k] || FOLK[p.k]?.name);
 
 // The power `npc` speaks for in this story, if any (its place in the list).
 export function powerOfNpc(S, th, npc) {

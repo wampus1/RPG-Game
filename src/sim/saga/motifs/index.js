@@ -9,6 +9,8 @@ import './people.js';
 import './crime.js';
 import './realm.js';
 import './succession.js';
+import './rising.js';
+import './conspiracy.js';
 import './faith.js';
 import './world.js';
 import './academy.js';

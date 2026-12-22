@@ -8,7 +8,7 @@ import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { MOTIFS, pidOf, nameOf, lcFirst } from '../sim/saga/core.js';
 import { DAY } from '../sim/econ.js';
-import { ageEntries, arcAction, arcAt, drawArc, drawFact } from './ages.js';
+import { ageEntries, allTold, arcAction, arcAt, drawArc, drawFact } from './ages.js';
 
 const TABS = [['tasks', ' TASKS '], ['heard', ' HEARD OF '], ['stories', ' STORIES '], ['events', ' GREAT EVENTS '], ['name', ' YOUR NAME ']];
 const BG = 'rgba(24,20,16,0.96)';
@@ -19,7 +19,8 @@ const OUTCOME = {
   honoured: 'settled with honour', cowed: 'backed down', humbled: 'humbled', taken: 'taken', collected: 'collected', lapsed: 'lapsed', jailed: 'jailed',
   justice: 'justice done', won: 'won', drawn: 'drawn', lit: 'lit', home: 'home again', moved: 'moved on', void: 'void', scattered: 'scattered', betrayed: 'betrayed', left: 'left', recovered_: 'recovered',
   merged: 'became part of another story', wed: 'wed', parted: 'parted', eloped: 'eloped', graduated: 'graduated', expelled: 'sent down', unmasked: 'unmasked', undone: 'undone', celebrated: 'celebrated', spoiled: 'spoiled',
-  cut_short: 'cut short by a death', heir: 'the heir rules', chosen: 'the realm chose', bargain: 'a bargain struck', seized: 'taken by force', put_down: 'a coup put down', shamed: 'a claimant disgraced', council: 'ruled by a council now', two_realms: 'two realms now', overthrown: 'won by war', usurped: 'usurped', blood: 'ended in blood', reunited: 'reunited', found: 'found', kept: 'kept', born: 'born', adopted: 'adopted', opened: 'opened', closed: 'closed', crowned: 'crowned', raised: 'raised', sung: 'sung', freed_: 'set free',
+  cut_short: 'cut short by a death', reform: 'they were heard', dispersed: 'everyone went home', crushed: 'put down', martyr: 'put down, and a hanging', bought: 'its leader bought', free_town: 'a free town', tyrant: 'a new master, like the old', square_rules: 'the square chose the ruler', joined_other: 'a new banner',
+  hidden: 'nobody ever knew', exposed: 'found out, too late', foiled: 'found out in time', innocent: 'the wrong one hanged', called_off: 'called off', hall_taken: 'the hall taken by night', heir: 'the heir rules', chosen: 'the realm chose', bargain: 'a bargain struck', seized: 'taken by force', put_down: 'a coup put down', shamed: 'a claimant disgraced', council: 'ruled by a council now', two_realms: 'two realms now', overthrown: 'won by war', usurped: 'usurped', blood: 'ended in blood', reunited: 'reunited', found: 'found', kept: 'kept', born: 'born', adopted: 'adopted', opened: 'opened', closed: 'closed', crowned: 'crowned', raised: 'raised', sung: 'sung', freed_: 'set free',
 };
 
 export class QuestWindow extends Window {
@@ -174,6 +175,8 @@ export class QuestWindow extends Window {
 
   // How a great story ended, in a few words.
   cameTo(th) {
+    // (Round 151: what nobody ever found out isn't said.)
+    if (!allTold(th, this.pid(this.ui.game))) return 'nobody ever said';
     return th.outcome === 'cut_short' ? 'came to nothing' : OUTCOME[th.outcome] || th.outcome;
   }
 
@@ -293,11 +296,11 @@ export class QuestWindow extends Window {
       }
       gap();
       put(`Part of: ${e.th.title}`, C.dim);
-      for (const h of e.th.hist.filter((q) => !q.hidden || e.th.done).slice(-4)) put(`· ${h.text}`, '#b8a888');
+      for (const h of e.th.hist.filter((q) => !q.hidden || allTold(e.th, pid)).slice(-4)) put(`· ${h.text}`, '#b8a888');
     } else {
       const th = e.th;
       put(th.title, C.hi);
-      put(th.done ? `Over: ${OUTCOME[th.outcome] || th.outcome}.` : 'Still going on.', th.done ? C.dim : C.cyan);
+      put(th.done ? `Over: ${this.cameTo(th)}.` : 'Still going on.', th.done ? C.dim : C.cyan);
       // (Round 54: what it once was, what it's become part of, what's run
       // into it, and what went its own way from it.)
       if (th.was && th.was.length) put(`Once: ${th.was.join('; ')}.`, C.dim);
@@ -334,7 +337,7 @@ export class QuestWindow extends Window {
         walk(root, 0);
       }
       gap();
-      for (const h of th.hist.filter((q) => !q.hidden || th.done)) put(`Day ${Math.max(1, Math.floor(h.at / DAY))}: ${h.text}`, h.hidden ? C.purple : '#d0c0a0');
+      for (const h of th.hist.filter((q) => !q.hidden || allTold(th, pid))) put(`Day ${Math.max(1, Math.floor(h.at / DAY))}: ${h.text}`, h.hidden ? C.purple : '#d0c0a0');
     }
     const maxScroll = Math.max(0, out.length - rows);
     this.dscroll = Math.max(0, Math.min(this.dscroll, maxScroll));

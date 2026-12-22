@@ -11919,6 +11919,39 @@ and what a grown town looks like.
 - **Wars remember how they began.** Ask about a war, and people can tell you
   what led to it. A claimant sheltered over the border can start one.
 
+## Round 151: Plots and risings
+
+- **Rulers have enemies.** Someone passed over for the throne, or whose kin
+  was hanged, or who only thinks they'd do it better, may begin to plot.
+  They ask people one by one, those they're close to and those with a grudge.
+  Everyone they ask and don't win knows something, and tells a partner, or
+  the captain of the watch, or nobody.
+- **Everyone who knows, knows one name, and it isn't always the right one.**
+  Look for someone with something on their mind. Get the same name twice
+  before you take it to the captain: if it's wrong, the wrong person may hang.
+- **What you do about it is up to you.** Warn the ruler or the watch, send a
+  witness, hide one, or hush one; join the plot, sell your silence, or talk
+  the plotters out of it one at a time. Some captains are in it themselves.
+- **It can end many ways.** A sickness nobody questions; found out in time, or
+  too late; one of them loses their nerve; the hall taken by night; an
+  innocent hanged; or called off, and nobody ever knows (nor does your quest
+  log, unless you were in it). An empty throne is then fought over, and
+  whoever emptied it may be among those who want it.
+- **Towns rise.** Hunger, tribute, a broken promise or a war can bring
+  someone to their feet: a farmer, a week ago. The farms, the workshops, the
+  merchants, the temple, the old folk and the watch take sides. Demands go to
+  the ruler, and three days later the town comes to the square.
+- **And that can go many ways too.** The ruler gives way; people go home; the
+  leader's bought (and it may come out); the watch clears the square, or
+  won't; a free town, or one sworn to whoever paid for the torches; and
+  whoever led it may turn out no better. In a capital, the throne itself can
+  fall. Bring bread, carry the demands, speak on the square, or talk to the
+  guards.
+- **Towns no longer leave a realm quietly.** One that's big enough has to rise
+  for it first, so it happens far less often, and you'll hear it coming: there
+  are always at least two days' warning.
+- Realms a player rules and towns a player governs aren't touched by either.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

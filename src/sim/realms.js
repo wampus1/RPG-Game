@@ -18,6 +18,7 @@ import { RNG, hash4, clamp } from '../util/rng.js';
 import { REALM_FORMS, formFromLegacy } from './realmforms.js';
 import { pidOf } from './saga/refs.js';
 import { holdsThrone } from './saga/motifs/succession.js';
+import { risingHolds } from './saga/motifs/rising.js';
 
 // Titles of a realm's ruler, by what the realm calls itself.
 const MONARCH_TITLES = { Jarldom: 'Jarl', Thanedom: 'Thane', Sultanate: 'Sultan', Emirate: 'Emir', Caliphate: 'Caliph', Satrapy: 'Satrap', Protectorate: 'Protector', Hegemony: 'Hegemon' };
@@ -666,6 +667,9 @@ export class Realms {
       return null;
     }
     if (e.secedeVotes === 1 && R.head && this.sim.crown) this.sim.crown.rebelTown(civ, L, day);
+    // (Round 151: a town big enough for it doesn't just leave: someone has
+    // to stand up, and someone's in their way. See saga/motifs/rising.js.)
+    if (e.secedeVotes >= 1 && risingHolds(this.sim.saga, L)) return null;
     if (e.secedeVotes >= 2 && pop >= 12) return this.secede(L, day, rng);
     return null;
   }

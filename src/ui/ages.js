@@ -6,16 +6,21 @@
 // Only what you've been told or have found out is here (see `known` in
 // sim/saga/arc.js): how a town leans is what its mayor told you, on the day
 // they told you. Ask again, and it may have changed.
+//
+// (Round 151) Each shape of story has its own words here (SHAPES). A plot is
+// told only as far as you've got with it: whose names you've been given, and
+// by whom, which isn't the same as who's in it.
 import { C } from './ascii.js';
 import { DAY } from '../sim/econ.js';
 import { arcs, civOfArc, claimant, firstName, hinges, plain, powerName, running, whyStands } from '../sim/saga/arc.js';
 import { WANTS, WAYS } from '../sim/saga/moves.js';
 import { canSpeak, declareFor, formWords, speakAll } from '../sim/saga/motifs/succession.js';
+import { namesKnown, planOf } from '../sim/saga/motifs/conspiracy.js';
 
 const COLS = ['#80c8ff', '#ffb070', '#a0e090', '#e0a0ff'];
 const colOf = (th, k) => COLS[Math.max(0, th.vars.c.findIndex((c) => c.k === k))] || C.fg;
 const dayOf = (at) => Math.max(1, Math.floor(at / DAY));
-const OUT = { withdrew: 'gave it up', dead: 'dead', gone: 'gone', shamed: 'disgraced', beaten: 'driven out', wed: 'wed a rival', bargain: 'made their peace', cast_out: 'driven out' };
+const OUT = { withdrew: 'gave it up', dead: 'dead', gone: 'gone', shamed: 'disgraced', beaten: 'driven out', wed: 'wed a rival', bargain: 'made their peace', cast_out: 'driven out', bought: 'paid to stop' };
 
 // What's on the page's list: the great stories you know of (those going on
 // first), then the great events everyone's heard of, newest first.
@@ -52,39 +57,65 @@ export function standing(S, th, pid) {
   return { by, unknown, open, total };
 }
 
-const PHASES = [['brewing', 'FAILING'], ['vacant', 'NO RULER'], ['aftermath', 'A NEW REIGN'], ['war', 'WAR']];
+// Each shape's own words: its phases, how it stands, and the headings over
+// who's in it.
+const SHAPES = {
+  succession: {
+    phases: [['brewing', 'FAILING'], ['vacant', 'NO RULER'], ['aftermath', 'A NEW REIGN'], ['war', 'WAR']],
+    who: 'WHO WANTS IT', was: 'WHO WANTED IT', rules: 'rules',
+    now(S, th, put) {
+      const v = th.vars;
+      const civ = civOfArc(S, th);
+      if (th.node === 'brewing') put(`${v.rulerName} is failing. When they die, it'll be settled who has ${formWords(th).seat} of the ${plain(civ)}.`);
+      else if (th.node === 'vacant') put(`${v.rulerName} is dead. ${formWords(th).gather} in ${powerName(S, { k: 'town', sid: v.cap })} at noon ${when(S, v.gather)}.`, C.gold || '#ffd890');
+      else if (th.node === 'war') put(`${claimant(th, v.won)?.name} has ${formWords(th).seat}; ${claimant(th, v.riser)?.name} has risen against them. Whoever wins the war has the realm.`, C.orange);
+      else put(`${claimant(th, v.won)?.name} has ${formWords(th).seat}. There are promises to keep, and those who lost to think of.`);
+    },
+    advice,
+  },
+  rising: {
+    phases: [['brewing', 'ANGER'], ['standoff', 'THE SQUARE'], ['aftermath', 'AFTERWARDS']],
+    who: 'WHO SPEAKS', was: 'WHO SPOKE', rules: 'leads it now',
+    now(S, th, put) {
+      const v = th.vars;
+      const place = powerName(S, { k: 'town', sid: v.cap });
+      if (th.node === 'brewing') put(`${place} is close to rising, over ${v.about.text}. They want ${v.about.ask}.`);
+      else if (th.node === 'standoff') {
+        put(`They've sent to ${v.rulerName} for ${v.about.ask}. Everyone will be on the square in ${place} at noon ${when(S, v.gather)}.`, C.gold || '#ffd890');
+        if (v.answer) put({ grant: 'The answer has come: yes. Some say it\'s a trick.', soldiers: 'The answer has come: soldiers.', silence: 'No answer has come.' }[v.answer], v.answer === 'grant' ? C.green : C.orange);
+      } else put(`${place} did it. ${claimant(th, 'a')?.name} has it now, and everyone's waiting to see what they do with it.`);
+    },
+    advice: risingAdvice,
+  },
+};
+const when = (S, at) => {
+  const n = Math.floor(at / DAY) - S.day;
+  return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `on day ${Math.floor(at / DAY)}`;
+};
 
 // The page for a great story. `put(text, col, inset)`, `row(segs)` (segs: [[x,
 // text, col, fn]]: `fn` when it's clicked), `gap()`. `pick`: the claimant
 // chosen on it.
-export function drawArc(S, th, pid, { put, row, gap, pick, onPick, outcome }) {
+export function drawArc(S, th, pid, kit) {
+  if (th.vars.arc === 'conspiracy') return void drawPlot(S, th, pid, kit);
+  const { put, row, gap, pick, onPick, outcome } = kit;
   const v = th.vars;
   const K = v.known[pid];
-  const civ = civOfArc(S, th);
+  const shape = SHAPES[v.arc] || SHAPES.succession;
   put(th.title, C.hi);
   if (th.done) put(`Over: ${outcome}.`, C.dim);
   else {
-    let x = 0;
-    row(PHASES.filter(([k]) => k !== 'war' || th.node === 'war').map(([k, label], i) => {
-      const seg = [x, `${i ? '─ ' : ''}${label}`, th.node === k ? C.white : C.faint];
-      x += seg[1].length + 1;
-      return seg;
-    }));
-    if (th.node === 'brewing') put(`${v.rulerName} is failing. When they die, it'll be settled who has ${formWords(th).seat} of the ${plain(civ)}.`);
-    else if (th.node === 'vacant') {
-      const n = Math.floor(v.gather / DAY) - S.day;
-      put(`${v.rulerName} is dead. ${formWords(th).gather} in ${powerName(S, { k: 'town', sid: v.cap })} at noon ${n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `on day ${Math.floor(v.gather / DAY)}`}.`, C.gold || '#ffd890');
-    } else if (th.node === 'war') put(`${claimant(th, v.won)?.name} has ${formWords(th).seat}; ${claimant(th, v.riser)?.name} has risen against them. Whoever wins the war has the realm.`, C.orange);
-    else put(`${claimant(th, v.won)?.name} has ${formWords(th).seat}. There are promises to keep, and those who lost to think of.`);
+    phases(shape.phases.filter(([k]) => k !== 'war' || th.node === 'war'), th.node, row);
+    shape.now(S, th, put);
   }
   // Those who want it, and who's for them.
   gap();
   const n = standing(S, th, pid);
-  put(th.done || v.won ? 'WHO WANTED IT' : 'WHO WANTS IT', C.dim);
+  put(th.done || v.won ? shape.was : shape.who, C.dim);
   for (const c of v.c) {
     const col = colOf(th, c.k);
     const on = pick === c.k && !c.out && !v.won && !th.done;
-    const tag = v.won === c.k ? ' (rules)' : c.out ? ` (${OUT[c.out] || 'out of it'})` : '';
+    const tag = v.won === c.k ? ` (${shape.rules})` : c.out ? ` (${OUT[c.out] || 'out of it'})` : '';
     row([[0, `${on ? '►' : ' '} ${c.name}${tag}`, c.out ? C.faint : on ? C.white : col, c.out || v.won || th.done ? null : () => onPick(c.k)]]);
     put(`${c.claim}${K.c[c.k] === 2 && c.way ? `; ${WAYS[c.way].text}` : ''}.`, C.dim, 2);
     if (!c.out && !v.won && !th.done && n.total) {
@@ -116,7 +147,7 @@ export function drawArc(S, th, pid, { put, row, gap, pick, onPick, outcome }) {
     });
     gap();
     put('WHAT YOU COULD DO', C.dim);
-    for (const t of advice(S, th, pid, n)) put(`· ${t}`, C.white);
+    for (const t of shape.advice(S, th, pid, n)) put(`· ${t}`, C.white);
   } else if (v.promises.length && v.won) {
     const own = v.promises.filter((q) => q.c === v.won);
     if (own.length) {
@@ -125,16 +156,89 @@ export function drawArc(S, th, pid, { put, row, gap, pick, onPick, outcome }) {
       for (const q of own) put(`· ${WANTS[q.w].ask}, to ${powerName(S, v.p[q.p])}`);
     }
   }
-  // How it came to this.
+  history(S, th, pid, kit);
+}
+
+function phases(list, node, row) {
+  let x = 0;
+  row(list.map(([k, label], i) => {
+    const seg = [x, `${i ? '─ ' : ''}${label}`, node === k ? C.white : C.faint];
+    x += seg[1].length + 1;
+    return seg;
+  }));
+}
+
+// What was done in the dark is told once a story's over: unless it was never
+// found out, and you'd no way to know it.
+export const allTold = (th, pid) => th.done && !(th.vars && th.vars.arc === 'conspiracy' && ['hidden', 'innocent', 'called_off'].includes(th.outcome) && !(th.vars.in || {})[pid]);
+
+// How it came to this, and then day by day.
+function history(S, th, pid, { put, gap }) {
+  const v = th.vars;
   const tale = S.facts.tale(v.facts.slice(-14), pid, 30).filter((f) => f.w >= 3 || f.by || f.secret).slice(-10);
   if (tale.length) {
     gap();
     put('HOW IT CAME TO THIS', C.dim);
     for (const f of tale) put(`Day ${dayOf(f.at)}: ${f.text}${f.secret ? ' (Few know this.)' : ''}`, f.secret ? C.purple : f.by === pid ? C.green : '#d0c0a0');
   }
+  const days = th.hist.filter((q) => !q.hidden || allTold(th, pid)).slice(-16);
+  if (!days.length) return;
   gap();
   put('DAY BY DAY', C.dim);
-  for (const h of th.hist.filter((q) => !q.hidden || th.done).slice(-16)) put(`Day ${dayOf(h.at)}: ${h.text}`, h.hidden ? C.purple : h.by === pid ? C.green : '#b8a888');
+  for (const h of days) put(`Day ${dayOf(h.at)}: ${h.text}`, h.hidden ? C.purple : h.by === pid ? C.green : '#b8a888');
+}
+
+// (Round 151) The page for a plot: what you've been told, and by whom.
+function drawPlot(S, th, pid, kit) {
+  const { put, gap, outcome } = kit;
+  const v = th.vars;
+  const place = powerName(S, { k: 'town', sid: v.cap });
+  const names = namesKnown(S, th, pid);
+  const inIt = !!v.in[pid];
+  put(names.length && !th.done && !v.done ? `A Plot in ${place}` : th.title, C.hi);
+  const secret = th.done && !allTold(th, pid);
+  if (th.done) put(secret ? 'It went quiet, and nobody ever said what it was.' : `Over: ${outcome}.`, C.dim);
+  else if (v.done) put(`${v.rulerName} is dead. ${v.plan === 'poison' ? 'A sudden sickness, they say.' : 'The watch is looking for whoever did it.'}${names.length || inIt ? ' You\'ve heard otherwise.' : ''}`);
+  else if (inIt) {
+    put(`You're in it. The way of it: ${planOf(th).text}.`, C.purple);
+    put(v.night ? `The night of day ${v.night - 1}.` : 'There aren\'t enough of you yet.', C.gold || '#ffd890');
+  } else if (names.length) put(`Somebody in ${place} means ${v.rulerName} harm. When, and how, you don't know.`, C.gold || '#ffd890');
+  else put(`Something's wrong in ${place}, and nobody will say what.`);
+  if (names.length) {
+    gap();
+    put(inIt ? 'WHO\'S IN IT' : 'NAMES YOU\'VE HEARD', C.dim);
+    for (const q of names) {
+      put(q.name, q.sure ? C.orange : C.fg);
+      put(q.sure ? (inIt ? 'one of you.' : 'you\'re sure of this one.') : `${q.from.join(' and ')} said so${q.from.length > 1 ? '.' : '. One person can be wrong.'}`, q.sure ? C.dim : C.faint, 2);
+    }
+  }
+  if (!th.done) {
+    gap();
+    put('WHAT YOU COULD DO', C.dim);
+    const out = [];
+    if (inIt) {
+      if (!v.done) out.push('Find whoever\'s been talking, and ask them to say nothing.', ...(v.plan === 'hall' ? ['Talk to the guards. Some of them might take a long walk that night.'] : []), 'Think better of it. You could still talk the others out of it, or go to the captain.');
+      else out.push('Say nothing.');
+    } else {
+      out.push(names.length ? 'Find someone else who knows, and see if they give the same name.' : `Talk to people in ${place}. Somebody who knows will look as if they do.`);
+      if (names.length) out.push(`Give a name to the captain of the watch${v.done ? '' : ', or the ruler'}. If it's the wrong name, somebody innocent may pay for it.`, 'Go and see them yourself: to warn them off, to join them, or to name a price.');
+    }
+    for (const t of out) put(`· ${t}`, C.white);
+  }
+  history(S, th, pid, kit);
+}
+
+function risingAdvice(S, th, pid, n) {
+  const v = th.vars;
+  const place = powerName(S, { k: 'town', sid: v.cap });
+  const out = [];
+  if (canSpeak(S, th, pid)) out.push('Speak before noon: choose a name above, then press K.');
+  else if (th.node === 'standoff') out.push(`Be on the square in ${place} before noon on day ${Math.floor(v.gather / DAY)}, and say your piece.`);
+  if (S.tasksOf(th, 'demands').some((t) => t.status === 'open') && !v.answer) out.push(`Carry their demands to ${v.rulerName}. An answer's likelier if they're put in the ruler's own hand.`);
+  if (S.tasksOf(th, 'bread').some((t) => t.status === 'open')) out.push('Bring bread. Hungry people are angrier.');
+  if (n.unknown) out.push('Ask those who speak for the farms, the workshops and the watch who they\'ll stand with.');
+  out.push('Talk to the guards. If they\'re told to clear the square, each will have to choose.', 'Go to either side: to stand with them, or to ask them to give a little.');
+  return out.slice(0, 5);
 }
 
 // A few things worth doing just now, the most pressing first.
