@@ -287,7 +287,7 @@ export default [
     mats: { b: '#e0d4b8', d: '#a89878!', c: '#cc7a56+1', l: '#b0644a-1', e: EYE, w: '#f4ecd6!', s: '#cc7a56!' },
     order: ['legs', 'body', 'clawL', 'clawR'],
     parts: {
-      body: [4, 7, `
+      body: [4, 9, `
         ...e.....e..
         ...s.....s..
         ..bbbbbbbbb.
@@ -297,22 +297,22 @@ export default [
         bbdbbbbbdbbb
         .bbbbbbbbbb.
         ..ssssssss..`],
-      legs: [2, 13, `
+      legs: [2, 15, `
         ..l.l....l.l..
         .l.l......l.l.
         l..l......l..l
         l.l........l.l`],
-      legs2: [2, 13, `
+      legs2: [2, 15, `
         ..l.l....l.l..
         ..ll......ll..
         .l..l....l..l.
         .l.l......l.l.`],
-      clawL: [1, 5, `
+      clawL: [1, 7, `
         c.c.
         ccc.
         ccc.
         .ccc`],
-      clawR: [15, 5, `
+      clawR: [15, 7, `
         .c.c
         .ccc
         .ccc

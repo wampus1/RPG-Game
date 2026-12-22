@@ -37,7 +37,9 @@ function stuff(spec) {
   return { col, fixed: rest.includes('!'), alpha: at ? +at[1] : 0, rest: rest.replace(/!|@\d+/g, '') };
 }
 
-function script(size, mats, body, verb, outline, extra = '') {
+// `sculpt`: a figure built in space (see `sculpted` below), its stuffs said
+// one by one.
+function script(size, mats, body, verb, outline, extra = '', after = []) {
   const lines = [`canvas pixel ${size}x${size}`, 'spec subject="creature" light=top_left', `palette color out ${OUT}`];
   const names = new Map();
   const legend = [];
@@ -52,7 +54,7 @@ function script(size, mats, body, verb, outline, extra = '') {
       legend.push(`${ch}=${names.get(s.col)}${s.rest}`);
     }
   }
-  lines.push(`${verb} fig ${extra} outline=${outline} legend=[${legend.join(', ')}]`, ...body, 'end');
+  lines.push(`${verb} fig ${extra} outline=${outline} ${verb === 'sculpt' ? legend.join(' ') : `legend=[${legend.join(', ')}]`}`, ...body, 'end', ...after);
   return lines.join('\n');
 }
 
@@ -64,8 +66,19 @@ function paint(size, text, what) {
   return { w: img.width ?? img.w, h: img.height ?? img.h, d: img.data ?? img.rgba ?? img.pixels };
 }
 
+// A great thing, built in space out of limbs, balls and boxes on joints
+// (ArtSystem's `sculpt`), and seen dead level: from its left side, or
+// (`view: 'front'`, `'back'`) straight on. Never from above or at a slant.
+const VIEW = { side: 0, front: 90, back: -90 };
+function sculpted(c, mats, pose) {
+  const body = c.sculpt.trim().split('\n').map((l) => l.trim()).filter(Boolean);
+  const turn = Object.entries(pose.turn || {}).map(([k, v]) => `${k}=${v}`).join(' ');
+  return paint(c.size, script(c.size, mats, body, 'sculpt', c.outline || 'out', `size=${c.size}x${c.size} yaw=${VIEW[c.view || 'side']} pitch=0 shadow=none`, turn ? [`pose fig p ${turn}`] : []), c.name);
+}
+
 // One frame, lit, with what's see-through in it put in as it is.
 function frameOf(c, mats, pose) {
+  if (c.sculpt) return sculpted(c, mats, pose);
   const map = lay(c, pose);
   const clear = {};
   for (const [ch, spec] of Object.entries(mats)) {
@@ -134,8 +147,12 @@ export async function drawSheet(name) {
       poses.push(...list);
     }
     const looks = [c.mats, ...(c.alts || []).map((a) => ({ ...c.mats, ...a }))];
+    let drop = null;
     const defs = looks.map((m) => {
       const imgs = poses.map((p) => frameOf(c, m, p));
+      // (Set down on the ground, as it first stands, unless it's `air`.)
+      drop ??= c.air ? 0 : c.size - 1 - Math.floor(imgs[0].d.findLastIndex((v, i) => i % 4 === 3 && v) / 4 / c.size);
+      if (drop) for (const p of imgs) p.d = Uint8Array.from({ length: p.d.length }, (_, i) => p.d[i - drop * c.size * 4] || 0);
       preview.push(imgs);
       return pack(imgs);
     });

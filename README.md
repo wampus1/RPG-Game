@@ -12153,7 +12153,8 @@ and what a grown town looks like.
 - **They move more.** Each breathes as it stands, walks in four steps, lunges as it
   strikes and flinches when it's hit, where most had two frames in all.
 - **Drawn so far:** the beasts of the fields and woods, the slime, the ghoul and the
-  will-o'-the-wisp; the beasts and birds of the far lands.
+  will-o'-the-wisp; the beasts and birds of the far lands;
+  the dungeons' vermin, hounds, spiders and mimics, and the Kavorent's drones and golems.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
