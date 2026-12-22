@@ -183,6 +183,9 @@ test('the curfew: an outsider is told twice, then walked out of town on a rope (
   G.sim.witnesses = wit;
   L.econ.laws.curfew = false;
   // (Wanted, a guard can be told "I surrender"; not from a cell.)
+  // (It's the next day by now: the guard may have grown old overnight, and
+  // given up the watch.)
+  guard.rec.job = 'guard';
   G.wanted.set(s.id, 60);
   assert.ok(topicsFor(guard, G).some((t) => t.id === 'surrender'));
   J.jail = { sid: s.id, phase: 'serve' };
