@@ -452,59 +452,6 @@ const STONE = ['#7a7a84', '#55555e', '#9a9aa4'];
 const IRON = ['#4a4a54', '#2e2e36', '#6a6a76'];
 
 export const DSPRITES = {
-  coffin(rot, st) {
-    const p = spr();
-    const w = P.planks_dark;
-    const side = rot === 1 || rot === 3;
-    if (side) {
-      p.rect(3, 13, 10, 13, w[1]);
-      p.rect(4, 14, 8, 11, st ? '#120c0a' : w[0]);
-      if (!st) p.vline(8, 14, 24, w[2]);
-    } else {
-      p.rect(1, 16, 14, 9, w[1]);
-      p.rect(2, 17, 12, 7, st ? '#120c0a' : w[0]);
-      if (!st) {
-        p.hline(2, 13, 20, w[2]);
-        p.rect(6, 18, 1, 5, '#a8a088');
-        p.rect(4, 19, 5, 1, '#a8a088');
-      }
-    }
-    // An open one: the lid shoved half off, askew.
-    if (st) {
-      p.rect(side ? 9 : 8, side ? 12 : 13, side ? 5 : 8, side ? 9 : 4, w[0]);
-      p.hline(side ? 9 : 8, side ? 13 : 15, side ? 12 : 13, w[2]);
-    }
-    return p.outline(OUT);
-  },
-  sarcophagus(rot, st) {
-    const p = spr();
-    const side = rot === 1 || rot === 3;
-    const w = side ? 10 : 14;
-    const x = side ? 3 : 1;
-    p.rect(x, 15, w, 11, STONE[1]);
-    p.rect(x, 13, w, 4, st ? '#120c0a' : STONE[0]);
-    p.hline(x, x + w - 1, 13, STONE[2]);
-    if (!st) {
-      // A carved figure on the lid.
-      p.rect(x + (side ? 3 : 5), 14, 4, 2, STONE[2]);
-      p.set(x + (side ? 4 : 6), 13, '#e8e0c0');
-    } else {
-      p.rect(x + w - 6, 11, 7, 4, STONE[0]);
-      p.hline(x + w - 6, x + w, 11, STONE[2]);
-    }
-    for (let i = 0; i < w; i += 3) p.set(x + i, 20, STONE[2]);
-    return p.outline(OUT);
-  },
-  lever(rot, st) {
-    const p = spr();
-    p.rect(5, 22, 6, 4, IRON[0]);
-    p.hline(5, 10, 22, IRON[2]);
-    const tip = st ? [12, 12] : [4, 12];
-    p.line(8, 22, tip[0], tip[1], '#6a4a2a');
-    p.line(8, 21, tip[0], tip[1] - 1, '#8a6a40');
-    p.rect(tip[0] - 1, tip[1] - 2, 3, 3, st ? '#3ab048' : '#c83a32');
-    return p.outline(OUT);
-  },
   portcullis(rot) {
     const p = spr(TALL);
     const front = rot === 0 || rot === 2;
@@ -559,26 +506,6 @@ export const DSPRITES = {
     }
     p.rect(0, 9, 1, 17, '#3a3632');
     p.rect(15, 9, 1, 17, '#3a3632');
-    return p.outline(OUT);
-  },
-  brazier(rot, st, f) {
-    const p = spr();
-    p.line(4, 26, 7, 18, IRON[0]);
-    p.line(12, 26, 9, 18, IRON[0]);
-    p.vline(8, 18, 26, IRON[1]);
-    p.rect(3, 14, 10, 4, IRON[0]);
-    p.hline(3, 12, 14, IRON[2]);
-    p.rect(4, 13, 8, 1, '#2a2622');
-    if (st) {
-      const fl = [[0, 0], [1, -1], [-1, 0]][f % 3];
-      p.rect(4 + fl[0], 8 + fl[1], 8, 5, '#e85a18');
-      p.rect(5 + fl[0], 5 + fl[1], 6, 6, '#f8a830');
-      p.rect(7, 3 + fl[1], 2, 5, '#fff0a0');
-      p.set(6 + fl[0], 2, '#f8a830');
-    } else {
-      p.rect(5, 12, 6, 1, '#3a3632');
-      p.set(7, 11, '#5a5650');
-    }
     return p.outline(OUT);
   },
   barrow_door() {
@@ -659,43 +586,6 @@ export const DSPRITES = {
     p.rect(7, 19, 3, 3, KAV.rune);
     return p.outline(OUT);
   },
-  // (Round 139) A relic set down: a carved pedestal of pale old stone, a
-  // stepped foot, a fluted shaft with a band of runes kindling up it, and
-  // a gilt cradle at its head. The relic itself floats over the cradle,
-  // drawn there as itself (see render/oldplaces.js relicCircles).
-  relic(rot, st, f) {
-    const p = spr();
-    const S0 = '#8a8478';
-    const S1 = '#b8b2a2';
-    const S2 = '#d8d2c0';
-    const G0 = '#8a6010';
-    const G1 = '#e0b040';
-    const G2 = '#fff0a0';
-    // The foot, in two steps.
-    p.rect(2, 24, 12, 2, S0);
-    p.hline(2, 13, 24, S1);
-    p.rect(3, 22, 10, 2, S1);
-    p.hline(3, 12, 22, S2);
-    // The shaft, fluted.
-    p.rect(5, 12, 6, 10, S1);
-    p.vline(5, 12, 21, S0);
-    p.vline(7, 12, 21, S2);
-    p.vline(10, 12, 21, S0);
-    // A band of runes round it, kindling one after another.
-    for (let i = 0; i < 4; i++) p.set(6 + i, 16, (f + i) % 4 === 0 ? '#ffffff' : (f + i) % 4 === 1 ? '#e0b8ff' : '#7a5aa8');
-    p.hline(5, 10, 15, S0);
-    p.hline(5, 10, 17, S0);
-    // The capital, gilt-rimmed, and the cradle on it.
-    p.rect(3, 10, 10, 2, S1);
-    p.hline(3, 12, 10, S2);
-    p.hline(3, 12, 11, G0);
-    p.rect(5, 8, 6, 2, G1);
-    p.hline(5, 10, 8, G2);
-    p.set(5, 9, G0);
-    p.set(10, 9, G0);
-    p.rect(6, 7, 4, 1, G0);
-    return p.outline(OUT);
-  },
 };
 Object.assign(DSPRITES, {
   // Cobwebs strung across a corner.
@@ -708,83 +598,6 @@ Object.assign(DSPRITES, {
     for (let k = 1; k < 4; k++) p.line(ox + sx * k * 3, 4, ox, 4 + k * 4, c);
     for (let i = 3; i < p.d.length; i += 4) if (p.d[i]) p.d[i] = 140;
     for (let y = 4; y < 20; y += 3) p.set(ox + sx, y, '#ffffff', 170);
-    return p;
-  },
-  // A clay urn of ashes, lidded.
-  urn(rot) {
-    const p = spr();
-    const c = rot % 2 ? ['#8a5a3a', '#6a4028', '#a87048'] : ['#7a6a58', '#5a4a3c', '#9a8a74'];
-    p.ellipse(8, 20, 5, 5, c[0]);
-    p.rect(5, 12, 6, 4, c[0]);
-    p.rect(4, 11, 8, 2, c[2]);
-    p.rect(6, 9, 4, 2, c[1]);
-    p.hline(4, 12, 19, c[1]);
-    p.vline(5, 15, 23, c[2]);
-    p.hline(5, 11, 25, c[1]);
-    return p.outline(OUT);
-  },
-  // Stubs of candles, guttering.
-  candles(rot, st, f) {
-    const p = spr();
-    const spots = [[4, 22, 5], [8, 24, 7], [11, 21, 4], [6, 25, 3]];
-    for (const [x, y, h] of spots) {
-      p.rect(x, y - h, 2, h, '#e8e0c8');
-      p.set(x, y - h, '#c8c0a8');
-      const fl = (f + x) % 3 === 0 ? -1 : 0;
-      p.set(x, y - h - 1 + fl, '#ffe070');
-      p.set(x, y - h - 2 + fl, '#ff9030');
-    }
-    p.rect(3, 25, 11, 1, '#c8c0a8');
-    return p;
-  },
-  skull_pile() {
-    const p = spr();
-    const b = ['#d8d0b8', '#a8a088', '#f0ead8'];
-    for (const [x, y] of [[2, 21], [6, 22], [10, 21], [4, 17], [8, 17], [6, 13]]) {
-      p.rect(x, y, 4, 4, b[0]);
-      p.hline(x + 1, x + 2, y + 4, b[1]);
-      p.set(x + 1, y + 1, '#2a2622');
-      p.set(x + 3, y + 1, '#2a2622');
-      p.set(x, y, b[2]);
-    }
-    return p.outline(OUT);
-  },
-  // An ore cart, left on its rails with a last load in it.
-  mine_cart() {
-    const p = spr();
-    p.rect(1, 15, 14, 8, '#5a4a3a');
-    p.rect(2, 16, 12, 6, '#4a3a2c');
-    p.hline(1, 14, 15, '#7a6a58');
-    for (const x of [1, 14]) p.vline(x, 15, 22, IRON[0]);
-    p.rect(3, 12, 10, 4, '#3a3a40');
-    for (const [x, y, c] of [[4, 12, '#c8a040'], [8, 11, '#8a8a90'], [11, 12, '#2a2a2e'], [6, 13, '#c87a3a']]) p.rect(x, y, 2, 2, c);
-    p.ellipse(4, 24, 2, 2, IRON[1]);
-    p.ellipse(12, 24, 2, 2, IRON[1]);
-    p.hline(0, 15, 26, '#6a5a4a');
-    return p.outline(OUT);
-  },
-  stalagmite(rot) {
-    const p = spr();
-    const c = rot % 2 ? ['#6a5e52', '#4a4038', '#8a7e70'] : ['#5e5a56', '#403c38', '#7e7a74'];
-    for (let y = 6; y <= 25; y++) {
-      const w = Math.round(1 + (y - 6) * 0.3);
-      p.hline(8 - w, 8 + w, y, c[0]);
-      p.set(8 - w, y, c[2]);
-      p.set(8 + w, y, c[1]);
-    }
-    p.rect(11, 18, 3, 8, c[1]);
-    p.set(12, 17, c[1]);
-    return p.outline(OUT);
-  },
-  // Glowcaps: a clump of pale toadstools that light the dark blue-green.
-  glowshroom(rot, st, f) {
-    const p = spr();
-    const g = f % 2 ? '#a0f8e0' : '#7ae8d0';
-    for (const [x, y, r] of [[4, 21, 2], [9, 19, 3], [12, 23, 2]]) {
-      p.vline(x, y, 25, '#d8e8e0');
-      p.ellipse(x, y - 1, r, r - 1 || 1, g);
-      p.set(x - 1, y - 2, '#ffffff');
-    }
     return p;
   },
   weapon_rack() {
@@ -880,20 +693,6 @@ Object.assign(DSPRITES, {
     }
     return p;
   },
-  powder_keg() {
-    const p = spr();
-    p.rect(3, 12, 10, 14, '#6a4a2c');
-    p.rect(2, 15, 12, 8, '#7a5a34');
-    for (const y of [13, 18, 24]) p.hline(2, 13, y, IRON[1]);
-    p.rect(5, 16, 6, 4, '#2a2620');
-    p.set(6, 17, '#e8e0c8');
-    p.set(8, 17, '#e8e0c8');
-    p.set(7, 18, '#e8e0c8');
-    // A fuse.
-    p.line(8, 12, 10, 8, '#c8b080');
-    p.set(10, 7, '#ff9030');
-    return p.outline(OUT);
-  },
   roots(rot, st, f) {
     const p = spr(TALL);
     const c = ['#4a3420', '#6a4a2c', '#3a2614'];
@@ -906,35 +705,6 @@ Object.assign(DSPRITES, {
       }
     }
     return p;
-  },
-  rubble(rot) {
-    const p = spr();
-    const c = ['#6a665e', '#4a4640', '#8a867c'];
-    const spots = rot % 2 ? [[3, 22, 3], [8, 23, 4], [11, 20, 2], [6, 19, 2]] : [[2, 23, 3], [7, 21, 3], [12, 23, 2], [9, 24, 2]];
-    for (const [x, y, r] of spots) {
-      p.ellipse(x, y, r, r - 1 || 1, c[0]);
-      p.set(x - 1, y - 1, c[2]);
-      p.set(x + 1, y + 1, c[1]);
-    }
-    return p.outline(OUT);
-  },
-  bone_throne() {
-    const p = spr(TALL);
-    const b = ['#d8d0b8', '#a8a088', '#f0ead8'];
-    p.rect(2, 26, 12, 14, b[1]);
-    p.rect(3, 6, 10, 22, b[0]);
-    p.rect(1, 22, 14, 5, b[1]);
-    // Skulls along its back, and horns at the top.
-    for (const x of [4, 8, 12]) {
-      p.rect(x - 1, 8, 3, 3, b[2]);
-      p.set(x - 1, 9, '#2a2622');
-      p.set(x + 1, 9, '#2a2622');
-    }
-    p.line(3, 6, 1, 1, b[2]);
-    p.line(12, 6, 14, 1, b[2]);
-    for (let y = 13; y < 22; y += 3) p.hline(4, 11, y, b[1]);
-    p.rect(4, 22, 8, 2, '#5a1a1a');
-    return p.outline(OUT);
   },
   // The master's gate: heavy iron, a skull boss in the middle of it.
   boss_gate(rot) {
@@ -988,51 +758,9 @@ Object.assign(DSPRITES, {
     p.ellipse(8, 20, 3, 3, f % 2 ? '#ff6050' : '#c83a30');
     return p.outline(OUT);
   },
-  gong(rot, st, f) {
-    const p = spr();
-    const w = P.planks_dark;
-    p.vline(2, 6, 25, w[1]);
-    p.vline(13, 6, 25, w[1]);
-    p.hline(1, 14, 6, w[0]);
-    p.hline(1, 14, 7, w[1]);
-    p.vline(8, 7, 9, '#5a5a5a');
-    p.ellipse(8, 16, 5, 6, st ? '#f0c860' : '#c8a040');
-    p.ellipse(8, 16, 3, 4, '#a88030');
-    p.set(6, 13, '#fff0a0');
-    p.set(8, 16, '#e8c060');
-    return p.outline(OUT);
-  },
 });
 // The blight's growths (see sites.js, blight).
 Object.assign(DSPRITES, {
-  // A voidbloom: a pale stem, a bulb of violet light that opens and shuts.
-  void_bloom(rot, st, f) {
-    const p = spr();
-    const sway = [0, 1, 0, -1][f % 4];
-    p.line(8, 26, 8 + sway, 14, '#4a3a5a');
-    p.line(8, 22, 5, 19, '#3a2e48');
-    p.set(4, 18, '#7a4ea0');
-    const open = f % 4 === 1 || f % 4 === 2;
-    p.ellipse(8 + sway, 11, open ? 4 : 3, 3, '#7a3aa0');
-    p.ellipse(8 + sway, 11, open ? 2 : 1, 2, '#e090ff');
-    p.set(8 + sway, 10, '#ffffff');
-    if (open) for (const dx of [-4, 4]) p.set(8 + sway + dx, 8, '#c070ff');
-    return p.outline(OUT);
-  },
-  // A cluster of crystals, violet and cold, lit from inside.
-  glow_crystal(rot, st, f) {
-    const p = spr();
-    const c = ['#8a4ee0', '#5a2e9a', '#d0a0ff'];
-    for (const [x, h, w] of rot % 2 ? [[4, 12, 2], [8, 16, 3], [12, 9, 2]] : [[3, 9, 2], [7, 14, 3], [11, 11, 2]]) {
-      for (let y = 0; y < h; y++) {
-        const ww = Math.max(0, Math.round(w * (1 - y / (h + 2))));
-        p.hline(x - ww, x + ww, 25 - y, y % 3 ? c[0] : c[1]);
-      }
-      p.vline(x, 26 - h, 25, c[2]);
-      if ((f + x) % 3 === 0) p.set(x, 25 - h, '#ffffff');
-    }
-    return p.outline(OUT);
-  },
   // A tendril: a twisting stalk taller than you, a light at its tip.
   tendril(rot, st, f) {
     const p = spr(TALL);
@@ -1046,60 +774,10 @@ Object.assign(DSPRITES, {
     p.set(x, 4, '#ffffff');
     return p.outline(OUT);
   },
-  // A watcher stalk: an eye on a stem, that turns to look about.
-  eye_stalk(rot, st, f) {
-    const p = spr();
-    p.line(8, 26, 8, 15, '#4a3a5a');
-    p.line(8, 24, 11, 21, '#3a2e48');
-    p.ellipse(8, 11, 4, 4, '#e8dce8');
-    const look = [-1, 0, 1, 0][f % 4];
-    p.ellipse(8 + look, 11, 2, 2, '#8a2ad0');
-    p.set(8 + look, 11, '#0a0610');
-    p.set(6, 9, '#ffffff');
-    return p.outline(OUT);
-  },
 });
 // (Round 99: a Kavorent hall's dressing is painted by hand now: see
 // art/kav_tex.js.)
 Object.assign(DSPRITES, {
-  // Your pack, tipped over where you fell, things spilling from it, a
-  // glint to find it by in the dark.
-  satchel(rot, st, f) {
-    const p = spr();
-    const L = ['#8a5a34', '#6a4426', '#a8744a'];
-    p.ellipse(7, 22, 5, 4, L[0]);
-    p.ellipse(7, 21, 4, 2, L[2]);
-    p.rect(3, 19, 8, 2, L[1]);
-    p.line(4, 18, 9, 17, L[1]);
-    p.set(7, 22, '#c8a040');
-    p.rect(11, 23, 3, 2, '#e8c860');
-    p.set(13, 22, '#c8c8d8');
-    p.line(10, 25, 14, 24, '#7a7a84');
-    p.set(2, 25, '#e04040');
-    p.set(12 + (f % 2), 21, f % 2 ? '#ffffff' : '#ffe8a0');
-    return p.outline(OUT);
-  },
-  // Spikes in the floor: an iron plate full of holes, or (up) a bed of
-  // points.
-  spikes(rot, st) {
-    const p = spr();
-    p.rect(1, 15, 14, 11, '#3a3a44');
-    p.rect(2, 16, 12, 9, '#4a4a54');
-    p.hline(1, 14, 15, '#5a5a66');
-    for (const y of [18, 22]) {
-      for (const x of [4, 8, 12]) {
-        if (st) {
-          p.vline(x, y - 7, y, '#c8c8d0');
-          p.vline(x - 1, y - 5, y, '#8a8a94');
-          p.set(x, y - 8, '#ffffff');
-        } else {
-          p.set(x, y, '#121216');
-          p.set(x - 1, y, '#121216');
-        }
-      }
-    }
-    return p;
-  },
   // An old idol: a squat figure of stone, hands folded on a stone set in
   // its belly; its eyes burn till someone's had its blessing.
   idol(rot, st, f) {

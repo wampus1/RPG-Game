@@ -12158,7 +12158,8 @@ and what a grown town looks like.
   the islands' crabs, toads, slugs, moths and wraiths;
   horses, flat from the side, front and back, with their saddles and cloths;
   people, and all they wear: round heads, arms with some thickness to them, legs that stride;
-  a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues.
+  a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues;
+  beds and trades' benches, and dungeons' coffins, braziers, urns, bones and blight.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
