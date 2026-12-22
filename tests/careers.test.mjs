@@ -211,7 +211,10 @@ test('favors: fetch, deliver a letter, slay beasts; lapsed requests disappoint',
     game.addCreature(s);
     game.kill(s, p);
   }
-  assert.ok(respond(slayer, game, 'favor_check').lines[0].includes('quieter'));
+  // (Round 157: by what it does, not how they put it.)
+  assert.equal(fav.given(slayer)?.id, 99);
+  assert.doesNotMatch(respond(slayer, game, 'favor_check').lines[0], /Still waiting/);
+  assert.equal(fav.given(slayer), null, 'seen to, and thanked for');
   // Lapsed requests go away and cost a little goodwill.
   const [ln] = offers.find(([n, o]) => n !== fn && n !== dn && o.kind === 'fetch') || [];
   if (ln) {
