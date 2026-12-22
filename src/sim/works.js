@@ -396,6 +396,24 @@ export class Works {
     return this.add({ sid, kind: 'expand', bid: b.id, bounds: b.planRef.bounds, rev: (b.rev || 0) + 1, up: true, owner: null, label: `putting right the upper floor of ${b.family ? `the ${b.family} home` : 'a house'}` });
   }
 
+  // (Round 149) A tavern put up while its town was only a village has no
+  // rooms to let upstairs. Once it's a town, with coin and timber to spare
+  // (see growth.js), its builders put a floor over it. The project, or null.
+  raiseRooms(L) {
+    const s = L.settlement;
+    if (s.type === 'village' || s.haven || (this.game.world.ow.wg || 1) < 6) return null;
+    if (L.buildings.some((b) => b.type === 'tavern' && b.lodging && b.lodging.length)) return null;
+    const b = L.buildings.find((q) => q.type === 'tavern' && !q.underConstruction && !q.planRef?.up && q.storeys !== 2);
+    if (!b || !hasMaterials(L, 'house_l') || this.active(s.id).some((p) => p.bid === b.id)) return null;
+    const bounds = { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, type: 'tavern' };
+    const rev = (b.rev || 0) + 1;
+    // (A tavern too cramped for a stair stays as it is.)
+    const plan = L.rebuildPlan(b, bounds, rev, true);
+    if (!plan.bld.lodging || !plan.bld.lodging.length) return null;
+    useMaterials(L, 'house_l');
+    return this.add({ sid: s.id, kind: 'expand', bid: b.id, bounds, rev, up: true, owner: null, label: `rooms to let over ${b.name.replace(/^The /, 'the ')}` });
+  }
+
   // ------------------------------------------------------------ builders
   sites(p, L) {
     if (p.kind === 'wall' || p.kind === 'breach') {
@@ -648,7 +666,18 @@ export class Works {
     } else {
       const from = { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, type: b.type, storeys: b.storeys, tall: b.tall, roofBase: b.roofBase };
       // Old seats and spots of the smaller house go; the new ones come in.
-      L.spots = L.spots.filter((s) => !(s.building === b.id || (s.x >= nb.x0 && s.x <= nb.x1 && s.z >= nb.z0 && s.z <= nb.z1)));
+      // (Round 149: left empty in the town's list, not taken out of it:
+      // people's places of work are known by their number in it, and every
+      // one after was somebody else's.)
+      L.spots.forEach((s, i) => {
+        if (s.building === b.id || (s.x >= nb.x0 && s.x <= nb.x1 && s.z >= nb.z0 && s.z <= nb.z1)) L.spots[i] = { x: -1, z: -1, y: 0, face: 0, tags: [], gone: true };
+      });
+      const here = (q) => q.x >= b.x0 && q.x <= b.x1 && q.z >= b.z0 && q.z <= b.z1;
+      if (b.type === 'tavern') {
+        L.signs = L.signs.filter((q) => !(q.kind === 'building' && q.building === b.id));
+        L.chimneys = L.chimneys.filter((q) => !here(q));
+        Object.assign(b, { inn: nb.inn, lodging: nb.lodging });
+      }
       Object.assign(b, {
         type: nb.type, x0: nb.x0, z0: nb.z0, x1: nb.x1, z1: nb.z1, beds: nb.beds, seats: nb.seats, work: nb.work, free: nb.free,
         homeSpots: nb.homeSpots, roofLine: nb.roofLine, roofBase: nb.roofBase, chestPos: nb.chestPos, name: nb.name,

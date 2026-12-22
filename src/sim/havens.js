@@ -24,7 +24,7 @@ import { covesOf, GUILDS } from '../game/pirates.js';
 import { piracyOf, pirateTo, PIRATE_AT } from '../game/piracy.js';
 import { relocate } from './civic.js';
 import { retrain, makeAdventurer } from '../entities/npcgen.js';
-import { B } from '../world/blocks.js';
+import { B, BLOCKS } from '../world/blocks.js';
 import { GUILD_FLAGS } from '../world/havenkit.js';
 import { ignite } from '../game/fire.js';
 
@@ -44,6 +44,39 @@ export class Havens {
 
   get(id) {
     return this.list.find((h) => h.id === id) || null;
+  }
+
+  // (Round 149) Three to a shack with two beds in it: a hammock slung for
+  // whoever's been sleeping on the boards, somewhere out of the way of the
+  // door. Slung once (and kept: `econ.hammocks`, by house), when the place
+  // is first come to; put back on the town's list of beds each time after.
+  bunks(L) {
+    if (!L.settlement.haven || L.settlement.haven.razed || !L.econ) return 0;
+    const w = this.game.world;
+    const slung = (L.econ.hammocks ||= {});
+    let n = 0;
+    for (const b of L.buildings) {
+      if (!b.residential || b.playerHome || b.underConstruction) continue;
+      const crew = L.npcs.filter((r) => r.home === b.id && r.alive !== false && !r.migrated);
+      const beds = b.beds.filter((q) => !q.hammock);
+      const list = (slung[b.id] ||= []);
+      const free = (x, z) => w.getBlock(x, GROUND, z) === B.air && w.getBlock(x, GROUND + 1, z) === B.air && BLOCKS[w.getBlock(x, GROUND - 1, z)].solid;
+      const wall = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => BLOCKS[w.getBlock(x + dx, GROUND, z + dz)].solid).length;
+      for (let z = b.z0 + 1; z < b.z1; z++) {
+        for (let x = b.x0 + 1; x < b.x1; x++) {
+          if (beds.length + list.length >= crew.length) break;
+          if (!free(x, z) || Math.abs(x - b.door.x) + Math.abs(z - b.door.z) <= 1 || !wall(x, z) || list.some((q) => q[0] === x && q[1] === z)) continue;
+          list.push([x, z]);
+          this.sim.setBlocks([[x, GROUND, z, B.hammock, 0]]);
+          n++;
+        }
+      }
+      if (!list.length) delete slung[b.id];
+      b.beds = [...beds, ...list.map(([x, z]) => ({ x, z, hammock: true }))];
+      // (Everyone to one of their own.)
+      if (list.length) crew.forEach((r, i) => { r.bed = i; });
+    }
+    return n;
   }
 
   // The haven at settlement `sid` (standing or burned), or null.

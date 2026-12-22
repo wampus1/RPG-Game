@@ -1742,9 +1742,11 @@ class Layout {
     const rng = new RNG(hash4(this.settlement.seed, 0xe4a, b.id, rev));
     const bld = {
       ...b, type: nb.type, x0: nb.x0, z0: nb.z0, x1: nb.x1, z1: nb.z1, beds: [], work: [], seats: [], free: [], homeSpots: [],
-      name: b.playerHome ? b.name : BUILDING_NAMES[nb.type], tall: up ? 5 : 2, upBeds: [], upstairs: undefined, stair: undefined,
+      name: b.playerHome || nb.type === 'tavern' ? b.name : BUILDING_NAMES[nb.type], tall: up ? 5 : 2, upBeds: [], upstairs: undefined, stair: undefined,
     };
     if (up) bld.storeys = 2;
+    // (Round 149: a tavern's rooms are laid out afresh.)
+    if (nb.type === 'tavern') Object.assign(bld, { inn: undefined, lodging: undefined, tall: up ? 5 : b.tall });
     const oldTop = (b.roofBase || Y0 + 2) + Math.max(b.x1 - b.x0, b.z1 - b.z0);
     const plan = this.planBuilding(bld, rng, Math.min(Y0 + 10, oldTop + 1));
     if (up) bld.beds.push(...bld.upBeds.filter((q) => q.access));
@@ -2035,6 +2037,62 @@ class Layout {
       }
     }
     return [];
+  }
+
+  // (Round 149) Bits of street and bridge that run nowhere (where a lane was
+  // cut short by a stream, or a house went up across it), and the shortest
+  // way to join each to the rest: open ground only, a short walk. The tiles
+  // to lay, piece by piece; a piece with no way to it is left be.
+  strays(max = 14) {
+    const b = this.bounds;
+    const key = (x, z) => x * 65536 + z;
+    const isRoad = (x, z) => this.isRoadTile(x, z);
+    const seen = new Map();
+    const comps = [];
+    for (let z = b.z0; z <= b.z1; z++) {
+      for (let x = b.x0; x <= b.x1; x++) {
+        if (seen.has(key(x, z)) || !isRoad(x, z)) continue;
+        const c = [[x, z]];
+        seen.set(key(x, z), comps.length);
+        for (let i = 0; i < c.length; i++) {
+          for (const [dx, dz] of DIRS4) {
+            const [nx, nz] = [c[i][0] + dx, c[i][1] + dz];
+            if (seen.has(key(nx, nz)) || !isRoad(nx, nz)) continue;
+            seen.set(key(nx, nz), comps.length);
+            c.push([nx, nz]);
+          }
+        }
+        comps.push(c);
+      }
+    }
+    if (comps.length < 2) return [];
+    const main = comps.reduce((m, c, i) => (c.length > comps[m].length ? i : m), 0);
+    const out = [];
+    comps.forEach((c, n) => {
+      // (A square's edge behind its stalls and flower beds is the square's.)
+      if (n === main || !c.some(([x, z]) => this.maskAt(x, z) !== M.PLAZA)) return;
+      const from = new Map(c.map(([x, z]) => [key(x, z), null]));
+      const q = c.map(([x, z]) => [x, z, 0]);
+      for (let i = 0; i < q.length; i++) {
+        const [x, z, d] = q[i];
+        if (d > max) return;
+        for (const [dx, dz] of DIRS4) {
+          const [nx, nz] = [x + dx, z + dz];
+          const k = key(nx, nz);
+          if (from.has(k)) continue;
+          if (seen.get(k) === main) {
+            const way = [];
+            for (let p = key(x, z); from.get(p) !== null; p = from.get(p)) way.push([Math.floor(p / 65536), p % 65536]);
+            if (way.length) out.push(way);
+            return;
+          }
+          if (!this.inside(nx, nz) || !this.roadable(nx, nz) || isRoad(nx, nz)) continue;
+          from.set(k, key(x, z));
+          q.push([nx, nz, d + 1]);
+        }
+      }
+    });
+    return out;
   }
 
   // Wall or breach finished (or restored): the layout mask follows.

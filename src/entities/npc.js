@@ -317,7 +317,10 @@ export class NPC extends Entity {
     if (!bed) return false;
     if (bed.tent) return true;
     const w = this.game.world;
-    for (const yy of new Set([bed.y ?? y, y, y - 1, y + 1])) if (w.getBlock(bed.x, yy, bed.z) === B.bed) return true;
+    for (const yy of new Set([bed.y ?? y, y, y - 1, y + 1])) {
+      const id = w.getBlock(bed.x, yy, bed.z);
+      if (id === B.bed || id === B.hammock) return true;
+    }
     return false;
   }
 
@@ -880,7 +883,7 @@ export class NPC extends Entity {
     }
     if (w.kind === 'spot') {
       const s = L.spots[w.spot];
-      if (!s) return null;
+      if (!s || s.gone) return null;
       s.claim = this.id;
       this.spot = s;
       return { x: s.x, y: s.y, z: s.z, face: s.face, tag: 'work' };

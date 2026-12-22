@@ -1109,6 +1109,7 @@ export class Game {
     if (missing) return;
     // The town's books were kept while we were away: catch up first.
     this.sim.catchUp(layout, true);
+    this.sim.havens?.bunks(layout);
     const dead = this.deadNpcs.get(s.id) || new Set();
     const npcs = [];
     for (const rec of layout.npcs) {

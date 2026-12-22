@@ -274,6 +274,15 @@ export function growth(sim, L, day) {
       return { building: p };
     }
   }
+  // (Round 149) Rooms over the tavern, for a place that's outgrown the one
+  // it had as a village.
+  if (e.treasury >= 160 + 80) {
+    const p = works.raiseRooms(L);
+    if (p) {
+      e.treasury -= 160;
+      return { rooms: p };
+    }
+  }
   // (Round 148) A roof over everyone, and money in the chest: something to
   // be known for (see cities.js).
   if (people.length <= beds && sim.cities) {

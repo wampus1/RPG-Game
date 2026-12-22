@@ -11880,6 +11880,18 @@ and what a grown town looks like.
 - Paths to a town's first lots are kept in the save.
 - An academy rivalry no longer stops with an error.
 
+## Round 149: Loose ends
+
+- **Taverns catch up with their towns.** A tavern built while its town was
+  a village gets a floor of rooms to let once the town has grown and has
+  160 coins to spare, with timber and stone. It keeps its name and sign.
+- **Streets join up.** Bits of street or bridge left running nowhere are
+  joined to the rest by a short path, where there's open ground for one.
+- **A bed for every pirate.** Where three share a shack with two beds in a
+  haven, the third has a hammock.
+- **People keep their places of work.** When a house was enlarged, some
+  townsfolk in the same town ended up working at the wrong spot.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

@@ -1216,6 +1216,15 @@ export const STEPS = [
       delete e.noRoom;
     },
   },
+  {
+    // (All three see to themselves as each town's next looked in on: see
+    // Works.raiseRooms, Roads.joinUp and Havens.bunks.)
+    to: '1.49.0',
+    game(game, log) {
+      void game;
+      log.push('Builders will put rooms to let over the taverns of villages that have become towns, and join up bits of street that ran nowhere. In the pirates\' havens, whoever slept on the boards has a hammock.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

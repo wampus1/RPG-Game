@@ -103,6 +103,7 @@ export class Roads {
     const s = L.settlement;
     if (s.deserted || s.condition === 'abandoned' || !L.econ) return;
     this.connect(L);
+    this.joinUp(L);
     this.startWaiting(L);
     const e = L.econ;
     const q = this.queue(L);
@@ -572,6 +573,23 @@ export class Roads {
       }
       this.pave(L, plot, ops);
     }
+  }
+
+  // (Round 149) A quiet day for the builders: a bit of street that runs
+  // nowhere joined to the rest (looked for once, and all of them seen to).
+  joinUp(L) {
+    const e = L.econ;
+    const works = this.sim.works;
+    if (e.joined || works.active(L.settlement.id).length) return null;
+    e.joined = true;
+    const tiles = [...new Map(L.strays().flat().map((t) => [t[0] * 65536 + t[1], t])).values()];
+    if (!tiles.length) return null;
+    const ops = L.roadOps(tiles);
+    for (const [x, z] of tiles) L.markRoad(x, z);
+    (e.paths ||= []).push(tiles);
+    const xs = tiles.map((t) => t[0]);
+    const zs = tiles.map((t) => t[1]);
+    return works.add({ sid: L.settlement.id, kind: 'path', blocks: ops, bounds: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }, label: 'joining up the loose ends of the streets' });
   }
 
   // The builders lay a path (and put up the sign) to a lot: until it's
