@@ -2140,6 +2140,14 @@ export class Game {
     // entities/tactics.js.)
     this.frameNo = (this.frameNo || 0) + 1;
     this.pathBudget = 5;
+    // A jolt of the screen fades at the end of a turn (ownAfterPhase). If
+    // the last turn never got that far (paused, time skipped, or something
+    // in it gone wrong), it fades here, or it would shake for good.
+    if (this.fadeOwed && !this.remote) {
+      this.fadeJolt(dt);
+      for (const s of this.seats || []) if (s !== this.seat && s.store && s.store.g) this.fadeJolt(dt, s.store.g);
+    }
+    this.fadeOwed = true;
     // (The land keeps the date too: a fresh lava flow cools in a few days.)
     this.world.ow.today = this.day;
     if (this.skipping) {
@@ -2679,6 +2687,13 @@ export class Game {
     return false;
   }
 
+  // The screen's shake, and the red of a wound, wearing off (`o`: the game,
+  // or another player's seat's own).
+  fadeJolt(dt, o = this) {
+    if (o.shake > 0) o.shake = Math.max(0, o.shake - dt * 3.6);
+    if (o.hurtFlash > 0) o.hurtFlash = Math.max(0, o.hurtFlash - dt * 2.2);
+  }
+
   // Each player's own part of the world's turn: the ground under them,
   // what ails them, the laws of the island, the storm round them.
   ownWorldPhase(dt) {
@@ -2702,8 +2717,8 @@ export class Game {
     this.updateFishing(dt, input);
     updateSpireStorm(this, dt);
     updateStormSea(this, dt);
-    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 3.6);
-    if (this.hurtFlash > 0) this.hurtFlash = Math.max(0, this.hurtFlash - dt * 2.2);
+    this.fadeJolt(dt);
+    this.fadeOwed = false;
     // Mended (by anything: a meal, a potion, a spring, a stone): a soft green
     // at the edges of the screen.
     const hpNow = this.player.hp;
@@ -4621,8 +4636,8 @@ export class Game {
     // (Round 73) Someone's front door broken down: a crash heard all
     // down the street.
     if (b && (b.id === B.door || b.id === B.door_top) && houseOfDoor(this, x, z)) {
+      // (The crash is enough: no shaking the screen over a door.)
       this.audio?.play('crash', { x, z });
-      this.shake = Math.min(1, (this.shake || 0) + 0.25);
       const wits = this.sim.witnesses(s.id, x, z, 14).filter((n) => !n.sleeping || Math.random() < 0.6);
       for (const n of wits) {
         n.sleeping = false;

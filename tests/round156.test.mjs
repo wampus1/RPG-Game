@@ -2,7 +2,7 @@
 // stories out of the town's own work (inventions, blight, laws, prices...).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeGame, stubUI } from './helpers.mjs';
+import { makeGame, stubInput, stubUI } from './helpers.mjs';
 import { R, pidOf } from '../src/sim/saga/refs.js';
 import { MOTIFS } from '../src/sim/saga/core.js';
 import { sagaRespond, sagaTopics } from '../src/sim/saga/talk.js';
@@ -14,6 +14,8 @@ import { LAWS, LAW_IDS, byDecree, lawFits, lawOn } from '../src/sim/laws.js';
 import { QuestWindow } from '../src/ui/quests.js';
 import { Grid } from '../src/ui/ascii.js';
 import { RNG } from '../src/util/rng.js';
+import { houseOfDoor } from '../src/game/doorlocks.js';
+import { B } from '../src/world/blocks.js';
 import { STEPS } from '../src/game/migrate.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 
@@ -338,6 +340,51 @@ test('the quest log says what it goes back to', () => {
   }
   assert.match(all.replace(/\s+/g, ' '), /goes back to the Pie/);
   assert.equal(theStory('Ada at Dawn'), '"Ada at Dawn"');
+});
+
+test('a shake of the screen always wears off, and a door is no cause for one', () => {
+  const q = makeGame(777, { learned: true, wg: 10 });
+  const run = (n) => { for (let i = 0; i < n; i++) try { q.update(0.05, stubInput()); } catch { /* as main.js does */ } };
+  q.shake = 1;
+  q.hurtFlash = 1;
+  run(20);
+  assert.equal(q.shake, 0);
+  // Something in the turn going wrong, every turn.
+  const was = q.sim.update;
+  q.sim.update = () => { throw new Error('no'); };
+  q.shake = 1;
+  q.hurtFlash = 1;
+  run(20);
+  assert.equal(q.shake, 0);
+  assert.equal(q.hurtFlash, 0);
+  q.sim.update = was;
+  // Paused.
+  const find = q.ui.find;
+  q.ui.find = (id) => id === 'pause';
+  q.shake = 1;
+  run(20);
+  assert.equal(q.shake, 0);
+  q.ui.find = find;
+  // A house's front door, broken down.
+  const s = q.world.ow.settlements.find((o) => o.type === 'town');
+  const T = q.world.getLayout(s);
+  q.loadAround(T.plaza.cx, T.plaza.cz, true);
+  const c = q.findFreeSpot(T.plaza.cx, T.plaza.cz, 8);
+  q.player.teleport(c.x, c.y, c.z);
+  q.updateSettlements(true);
+  let n = 0;
+  for (const b of T.buildings) {
+    if (n >= 3 || !b.door || !houseOfDoor(q, b.door.x, b.door.z)) continue;
+    q.loadAround(b.door.x, b.door.z, true);
+    for (let y = 1; y < 40; y++) {
+      if (q.world.getBlock(b.door.x, y, b.door.z) !== B.door) continue;
+      q.breakBlock(b.door.x, y, b.door.z, true);
+      n++;
+      break;
+    }
+    assert.equal(q.shake || 0, 0);
+  }
+  assert.ok(n > 0);
 });
 
 test('version and migration', () => {

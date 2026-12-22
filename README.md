@@ -12124,6 +12124,8 @@ and what a grown town looks like.
     and somebody at home is waiting for it.
 - Neighbours and adventurers see to some of these if you don't: fetching, finding the
   horse, going down for the letter.
+- Fixed: breaking down a front door no longer shakes the screen, and no shake can be
+  left going when the game's paused or something else goes wrong mid-turn.
 - Fixed: a business's story was sometimes called "Ada's A pie stall".
 
 ## Command console
