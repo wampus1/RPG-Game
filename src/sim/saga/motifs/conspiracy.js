@@ -95,7 +95,7 @@ export function composePlot(S, civ, o = {}) {
   if (!L || !L.econ || !ruler || ruler.sid !== undefined && ruler.sid !== L.settlement.id || !L.npcs.includes(ruler)) return null;
   if (residents(L).length < 14 || residents(L).filter((r) => r.job === 'guard').length < 2) return null;
   const live = liveArcs(S);
-  if (live.some((t) => t.vars.cap === L.settlement.id)) return null;
+  if (live.some((t) => t.vars.arc !== 'war' && t.vars.cap === L.settlement.id)) return null;
   if (!o.force) {
     if (live.filter((t) => t.vars.arc === 'conspiracy').length >= 2 || ruler.failing !== undefined || S.day - (Rm.since ?? 0) < 6) return null;
     if (S.threads.some((t) => t.m === 'conspiracy' && t.vars.civ === civ.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;

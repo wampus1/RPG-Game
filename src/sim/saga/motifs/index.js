@@ -11,6 +11,7 @@ import './realm.js';
 import './succession.js';
 import './rising.js';
 import './conspiracy.js';
+import './conquest.js';
 import './faith.js';
 import './world.js';
 import './academy.js';

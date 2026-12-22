@@ -24,14 +24,15 @@ const idOf = (c) => (c && typeof c === 'object' ? c.id : c);
 // ('sid'), the same two realms ('both'), one of them ('civ'), or the same
 // war ('war').
 const LINKS = {
-  war: [['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['famine', 20, 'civ']],
+  gather: [['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['stood_down', 60, 'both'], ['famine', 20, 'civ']],
+  war: [['gather', 10, 'both'], ['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['famine', 20, 'civ']],
   battle: [['war', 200, 'war']],
   siege: [['war', 200, 'war']],
   town_taken: [['siege', 40, 'sid'], ['battle', 20, 'war'], ['war', 200, 'war']],
-  war_over: [['town_taken', 40, 'war'], ['war', 300, 'war']],
+  war_over: [['mutiny', 3, 'civ'], ['town_taken', 40, 'war'], ['war', 300, 'war']],
   raid_war: [['war', 200, 'civ']],
   rising: [['riot', 20, 'sid'], ['famine', 30, 'sid'], ['broken', 60, 'sid'], ['crushed', 60, 'sid'], ['raid_war', 30, 'sid'], ['war', 60, 'civ']],
-  plot: [['broken', 60, 'civ'], ['crushed', 60, 'civ'], ['coup', 60, 'civ'], ['hanged', 60, 'civ'], ['town_taken', 40, 'civ'], ['famine', 30, 'civ'], ['crowned', 60, 'civ']],
+  plot: [['stood_down', 30, 'civ'], ['war_over', 30, 'civ'], ['broken', 60, 'civ'], ['crushed', 60, 'civ'], ['coup', 60, 'civ'], ['hanged', 60, 'civ'], ['town_taken', 40, 'civ'], ['famine', 30, 'civ'], ['crowned', 60, 'civ']],
   riot: [['famine', 25, 'sid'], ['raid', 12, 'sid'], ['broken', 30, 'sid']],
   famine: [['raid', 12, 'sid'], ['raid_war', 15, 'sid'], ['eruption', 25, null]],
   secession: [['won', 10, 'sid'], ['rising', 30, 'sid'], ['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
@@ -159,6 +160,8 @@ export class Facts {
     const home = s && s.civ ? [s.civ.id] : [];
     switch (ev.type) {
       case 'war_declared':
+        // (Round 152: told already, by the council that settled on it.)
+        if (this.last('war', 3, (f) => f.war === ev.war)) return null;
         return this.add({ k: 'war', w: 8, war: ev.war, civs: [idOf(ev.a), idOf(ev.b)], text: `The ${plain(this.civ(ev.a))} went to war with the ${plain(this.civ(ev.b))} over ${ev.why}.`, because: ev.because });
       case 'battle':
         return this.add({ k: 'battle', w: ev.decisive ? 6 : 5, war: ev.war, civs: [ev.a, ev.b], text: `The ${plain(this.civ(ev.winner))} won ${ev.name}${ev.dead ? ` (${ev.dead} dead)` : ''}.` });
@@ -204,7 +207,7 @@ export class Facts {
   whyWar(war, pid) {
     const f = this.last('war', 400, (q) => q.war === war);
     if (!f) return null;
-    const back = this.tale([f.id], pid).filter((q) => q !== f).slice(-2);
+    const back = this.tale([f.id], pid).filter((q) => q !== f && q.k !== 'gather').slice(-2);
     return back.length ? back.map((q) => q.text) : null;
   }
 

@@ -22,6 +22,7 @@
 // Near you, it all happens for real: raiders come over the fields with
 // torches, the guards ride out, and battles are fought out on the ground
 // by the actual soldiers of both sides.
+import { warBrewing, warCouncil, warHeld } from './saga/motifs/conquest.js';
 import { alive, ledger, stockOf, DAY } from './econ.js';
 import { deserted, canSpare, noteLeft } from './civic.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
@@ -50,6 +51,8 @@ export const TACTICS = {
   feint: { name: 'a feigned retreat', verb: 'fell back to draw them on, then turned on them' },
   retreat: { name: 'a fighting withdrawal', verb: 'fell back in good order' },
 };
+// How near two realms' towns must lie for one to help itself (in regions).
+const NEAR_ENOUGH = 30;
 // How well one plan answers another (mine against theirs).
 const MATCH = {
   line: { line: 1, flank: 0.85, pincer: 0.8, hold: 0.85, works: 0.7, feint: 0.8, retreat: 1.1 },
@@ -238,7 +241,7 @@ export class War {
   warDay(day, rng) {
     const civs = this.politics.live();
     this.planRaids(civs, day, rng);
-    if (day % 7 === 3) this.considerWars(civs, day, rng);
+    if (day % 7 === 3) this.considerWars(civs, day, rng, true);
     for (const w of this.wars.slice()) this.warTick(w, day, rng);
     // (Round 145) The towns near the front got ready to muster (laid out,
     // a little each frame, so their people are there to march).
@@ -565,14 +568,51 @@ export class War {
     if (hw) out.push(hw);
     // (Round 150) One who claims its throne, sheltered over the border.
     const claim = this.sim.saga?.facts.last('shelter', 60, (f) => f.civs[0] === a.id && f.civs[1] === b.id);
-    if (claim) out.push({ k: 'claim', text: `${claim.text.replace(/^.*gave shelter to ([^,]+),.*$/, '$1')}, who claims its throne and is sheltered there` });
+    if (claim) out.push({ k: 'claim', text: `${claim.text.replace(/^.*gave shelter to ([^,]+),.*$/, '$1')}, who claims its throne and is sheltered there`, f: claim.id });
     // Starving, beside a neighbour's full granaries.
     const hf = this.sim.hardship && this.sim.hardship.hungryFor(a, b);
     if (hf) out.push({ k: 'farmland', text: `the farmland round ${hf.field.settlement.name}, with ${hf.from.settlement.name} starving` });
+    // (Round 152) A neighbour with troubles of its own (a throne empty, a
+    // town risen or gone), and a ruler who'd use them. (Not put to one who
+    // plays: they can see for themselves.)
+    const r0 = realms.ruler(a);
+    if (r0 && this.sim.saga && !(this.sim.crown && this.sim.crown.ruled(a))) {
+      const n = r0.personality || {};
+      const grasping = (n.temper ?? 0.5) - (n.kindness ?? 0.5) + (amb === 'warlord' ? 0.4 : 0);
+      const near = grasping > 0 && this.politics.strength(a) >= this.politics.strength(b) ? this.nearestPair(a, b, NEAR_ENOUGH, false) : null;
+      const f = near && this.sim.saga.facts.last(['ruler_dead', 'split', 'secession', 'rising', 'mutiny', 'coup'], 18, (q) => (q.civs || [])[0] === b.id);
+      if (f) out.push({ k: 'weak', text: `the old border at ${near[1].name}, with the ${plain(b)} in no state to mind it`, f: f.id });
+    }
     return out;
   }
 
-  considerWars(civs, day, rng) {
+  // What a war's for (Round 152): a thing that can be had, so that it can be
+  // over once it is. { k: 'town' (to take `sid`), 'yoke' (to have them
+  // serve), 'handover' (someone sheltered there, given up), 'price' (to be
+  // paid for it) }, and the words for it.
+  aimOf(a, b, why) {
+    if (why.aim) return why.aim;
+    const T = (s) => ({ k: 'town', sid: s.id, text: `to take ${s.name}` });
+    if (why.k === 'yoke') return { k: 'yoke', text: `to bring the ${plain(b)} back under its rule` };
+    if (why.k === 'claim') return { k: 'handover', text: 'to have the one who claims its throne handed over' };
+    if (why.k === 'rebels') {
+      const s = this.realms.members(b)[0];
+      if (s) return { ...T(s), text: `to have ${s.name} back` };
+    }
+    if (['land', 'farmland', 'holy', 'weak'].includes(why.k)) {
+      // (The one the words of it name, if they name one.)
+      const named = this.realms.members(b).find((s) => why.text.includes(s.name) && !this.realms.isCapital(s));
+      const near = this.nearestPair(a, b, 99, false);
+      const s = named || (near && !this.realms.isCapital(near[1]) ? near[1] : null);
+      if (s) return T(s);
+    }
+    return { k: 'price', text: `to make the ${plain(b)} pay for ${why.text}` };
+  }
+
+  // (`told`, Round 152: a ruler who'd go to war puts it to their council
+  // first, for some days, where there's a story to be told of it: see
+  // saga/motifs/conquest.js.)
+  considerWars(civs, day, rng, told = false) {
     const realms = this.realms;
     for (const a of civs) {
       if (this.atWar(a) || this.politics.lordOf(a)) continue;
@@ -580,6 +620,7 @@ export class War {
       if (this.sim.crown && this.sim.crown.ruled(a)) continue;
       const ruler = realms.ruler(a);
       if (!ruler) continue;
+      if (told && warBrewing(this.sim.saga, a)) continue;
       for (const b of civs) {
         if (b === a || this.atWar(b) || this.politics.bound(a, b) || this.truce(a, b, day)) continue;
         if (cutOff(this.game.world.ow, a, b)) continue;
@@ -587,15 +628,15 @@ export class War {
         const why = this.reasons(a, b, day);
         this.seen[this.key(a, b)] = Math.max(this.seen[this.key(a, b)] || 0, r.incidents - 2);
         // (Hunger doesn't wait for a quarrel: cool relations will do.)
-        if (r.score > (why.some((q) => q.k === 'farmland') ? 5 : -30) || !why.length) continue;
+        if (r.score > (why.some((q) => q.k === 'farmland' || q.k === 'claim') ? 5 : why.some((q) => q.k === 'weak') ? 12 : -30) || !why.length) continue;
         const ratio = this.politics.strength(a) / Math.max(1, this.politics.strength(b));
         if (ratio < (why.some((q) => q.k === 'rebels' || q.k === 'yoke') ? 0.6 : 0.8)) continue;
         const p = ruler.personality || {};
         // (Embassies: envoys talk first; war half as often.)
         const talk = this.sim.tech.has(a, 'embassies') ? 0.5 : 1;
-        const chance = clamp(0.12 + why.length * 0.1 + ((p.temper ?? 0.5) - 0.5) * 0.3 - ((p.kindness ?? 0.5) - 0.5) * 0.3, 0.03, 0.6) * talk;
+        const chance = clamp(0.12 + why.length * 0.1 + (why.some((q) => q.k === 'weak') ? 0.15 : 0) + ((p.temper ?? 0.5) - 0.5) * 0.3 - ((p.kindness ?? 0.5) - 0.5) * 0.3, 0.03, 0.6) * talk;
         if (!rng.chance(chance)) continue;
-        this.declare(a, b, why[0], day, rng);
+        if (!told || !warCouncil(this.sim.saga, a, b, why[0])) this.declare(a, b, why[0], day, rng);
         break;
       }
     }
@@ -604,7 +645,7 @@ export class War {
   declare(a, b, why, day, rng) {
     const w = {
       id: this.nextId++, a: [a.id], b: [b.id], lead: { a: a.id, b: b.id }, reason: why.k, why: why.text, start: day,
-      score: 0, weary: { [a.id]: 0, [b.id]: 0 }, battles: [], plan: null, next: day, joined: [],
+      score: 0, weary: { [a.id]: 0, [b.id]: 0 }, battles: [], plan: null, next: day, joined: [], aim: this.aimOf(a, b, why),
     };
     this.wars.push(w);
     this.sim.saga?.emit('war_declared', { war: w.id, a: a.id, b: b.id, why: why.text });
@@ -653,9 +694,12 @@ export class War {
     for (const x of side('a')) for (const y of side('b')) this.realms.shift(x, y, -0.6, null);
     // (Round 145) Outposts put up near the front, and manned.
     outpostsDay(this, w, day, rng);
+    // (Round 152) Envoys at the table: nobody moves till they've risen.
+    if (w.parley !== undefined && day > w.parley) delete w.parley;
     // (Round 144) A siege under way: its day (a relief army may march from
     // it); no other battle meanwhile.
-    if (w.siege) siegeDay(this, w, day, rng);
+    if (w.parley !== undefined) w.next = Math.max(w.next, w.parley + 1);
+    else if (w.siege) siegeDay(this, w, day, rng);
     // The next battle: announced a day ahead, near the front.
     else if (!w.plan && day >= w.next) this.planBattle(w, day, rng);
     if (day % 7 === 6) {
@@ -679,6 +723,14 @@ export class War {
       if (!best || d < best.d) best = { sa: pair[0], sb: pair[1], d, ca: x, cb: y };
     }
     if (!best) return null;
+    // (Round 152: the town it's all for, if it's about as near.)
+    const aim = w.aim && w.aim.k === 'town' ? this.ow.settlements[w.aim.sid] : null;
+    if (aim && Bs.includes(aim.civ)) {
+      for (const x of A) for (const s of this.realms.members(x)) {
+        const d = Math.hypot(s.cx - aim.cx, s.cz - aim.cz);
+        if (d <= best.d + 3 && (best.sb !== aim || d < best.d)) best = { sa: s, sb: aim, d: best.sb === aim ? d : best.d, ca: x, cb: aim.civ };
+      }
+    }
     // Whoever's ahead carries the fight to the other.
     const attacker = w.score > 10 ? 'a' : w.score < -10 ? 'b' : rng.chance(0.6) ? 'a' : 'b';
     const def = attacker === 'a' ? best.sb : best.sa;
@@ -1886,6 +1938,8 @@ export class War {
     const wa = w.weary[w.lead.a] || 0;
     const wb = w.weary[w.lead.b] || 0;
     const long = day - w.start >= 60;
+    // (Round 152: how it ends is the councils' to settle, round a table.)
+    if (!long && warHeld(this.sim.saga, w)) return null;
     if (Math.abs(w.score) >= 100) return this.peace(w, day, rng, w.score > 0 ? 'a' : 'b', true);
     if (Math.max(wa, wb) < 1 && !long) return null;
     // The asking side is the wearier (or the one behind).
@@ -1909,7 +1963,9 @@ export class War {
 
   // Terms: the beaten serve the victor (badly beaten), cede a town (fairly
   // beaten), or both walk away.
-  peace(w, day, rng, victor, total) {
+  // (Round 152: `deal`, if they've been settled round a table: { k: 'white',
+  // 'keep', 'marriage', 'handover', 'paid', 'town' or 'vassal', sid, n, text }.)
+  peace(w, day, rng, victor, total, deal = null) {
     // (Round 144) A siege under way ends with the war.
     if (w.siege) endSiege(this, w, 'over', day, rng);
     this.wars = this.wars.filter((q) => q !== w);
@@ -1922,7 +1978,25 @@ export class War {
     const ca = this.civ(w.lead.a);
     const cb = this.civ(w.lead.b);
     const days = day - w.start;
-    if (V && Lz && this.realms.members(Lz).length && (total || Math.abs(w.score) >= 60) && this.politics.strength(Lz) <= this.politics.strength(V) * 1.3) {
+    if (deal) {
+      terms = { white: 'white', keep: 'kept', town: 'ceded', vassal: 'vassal' }[deal.k] || deal.k;
+      const s = deal.k === 'town' ? this.ow.settlements[deal.sid] : null;
+      if (s && V && s.civ === Lz) {
+        this.realms.join(s, V);
+        this.realms.allegiance.push([s.id, V.id]);
+      }
+      if (deal.k === 'vassal' && V && Lz) this.politics.makeVassal(Lz, V, day);
+      if (deal.k === 'paid' && V && Lz) {
+        const from = this.sim.layoutOf(this.realms.realm(Lz).capital);
+        const to = this.sim.layoutOf(this.realms.realm(V).capital);
+        const n = from && from.econ && to && to.econ ? Math.min(deal.n || 0, Math.max(0, Math.floor(from.econ.treasury * 0.6))) : 0;
+        if (n) {
+          from.econ.treasury -= n;
+          to.econ.treasury += n;
+        }
+      }
+      text = `The war between the ${plain(ca)} and the ${plain(cb)} is over after ${days} days. ${deal.text}`;
+    } else if (V && Lz && this.realms.members(Lz).length && (total || Math.abs(w.score) >= 60) && this.politics.strength(Lz) <= this.politics.strength(V) * 1.3) {
       terms = 'vassal';
       this.politics.makeVassal(Lz, V, day);
       text = `The war is over. The ${plain(Lz)} has admitted defeat and will serve the ${plain(V)}, paying tribute every week.`;

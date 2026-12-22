@@ -70,7 +70,7 @@ export function composeRising(S, L, o = {}) {
   // crown.js and office.js.)
   if (Rm.head || (S.sim.office && S.sim.office.governs(L)) || !S.sim.realms.ruler(civ)) return null;
   const live = liveArcs(S);
-  if (live.some((t) => (t.vars.arc === 'rising' && t.vars.civ === civ.id) || t.vars.cap === s.id)) return null;
+  if (live.some((t) => (t.vars.arc === 'rising' && t.vars.civ === civ.id) || (t.vars.arc !== 'war' && t.vars.cap === s.id))) return null;
   if (!o.force) {
     if (live.filter((t) => t.vars.arc === 'rising').length >= 3) return null;
     if (S.threads.some((t) => t.m === 'rising' && t.vars.cap === s.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;
@@ -98,7 +98,7 @@ export function composeRising(S, L, o = {}) {
 export function risingHolds(S, L) {
   if (!S) return false;
   const sid = L.settlement.id;
-  if (liveArcs(S).some((t) => t.vars.cap === sid)) return true;
+  if (liveArcs(S).some((t) => t.vars.arc !== 'war' && t.vars.cap === sid)) return true;
   const last = S.threads.filter((t) => t.m === 'rising' && t.vars.cap === sid && t.done).pop();
   if (last && (S.now - last.ended) / DAY < REST) return true;
   const o = composeRising(S, L);

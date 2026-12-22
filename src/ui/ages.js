@@ -16,6 +16,7 @@ import { arcs, civOfArc, claimant, firstName, hinges, plain, powerName, running,
 import { WANTS, WAYS } from '../sim/saga/moves.js';
 import { canSpeak, declareFor, formWords, speakAll } from '../sim/saga/motifs/succession.js';
 import { namesKnown, planOf } from '../sim/saga/motifs/conspiracy.js';
+import { civOf, seatName } from '../sim/saga/motifs/conquest.js';
 
 const COLS = ['#80c8ff', '#ffb070', '#a0e090', '#e0a0ff'];
 const colOf = (th, k) => COLS[Math.max(0, th.vars.c.findIndex((c) => c.k === k))] || C.fg;
@@ -98,6 +99,7 @@ const when = (S, at) => {
 // chosen on it.
 export function drawArc(S, th, pid, kit) {
   if (th.vars.arc === 'conspiracy') return void drawPlot(S, th, pid, kit);
+  if (th.vars.arc === 'war') return void drawWar(S, th, pid, kit);
   const { put, row, gap, pick, onPick, outcome } = kit;
   const v = th.vars;
   const K = v.known[pid];
@@ -226,6 +228,71 @@ function drawPlot(S, th, pid, kit) {
     for (const t of out) put(`· ${t}`, C.white);
   }
   history(S, th, pid, kit);
+}
+
+// (Round 152) The page for a war: what it's for, how it goes, who's in it,
+// and where those you've spoken to on either council stand.
+const WAR_PHASES = [['council', 'THE COUNCIL'], ['war', 'WAR'], ['parley', 'THE TABLE']];
+function drawWar(S, th, pid, kit) {
+  const { put, row, gap, outcome } = kit;
+  const v = th.vars;
+  const K = v.known[pid];
+  const w = S.sim.war.wars.find((q) => q.id === v.war);
+  const [A, B] = ['a', 'b'].map((k) => plain(civOf(S, th, k)));
+  const place = (sid) => powerName(S, { k: 'town', sid });
+  put(th.title, C.hi);
+  if (th.done) put(`Over: ${outcome}.`, C.dim);
+  else {
+    phases(WAR_PHASES, th.node, row);
+    if (th.node === 'council') put(`The council in ${place(v.cap)} settles it at noon ${when(S, v.gather)}: war, or not.`, C.gold || '#ffd890');
+    else if (th.node === 'parley') put(`They sit down to talk in ${place(v.table)} at noon ${when(S, v.gather)}. Nobody marches till then.`, C.green);
+    else if (w) {
+      const n = w.score;
+      put(`${S.day <= w.start ? 'It began today' : S.day - w.start === 1 ? 'A day of it' : `${S.day - w.start} days of it`}. ${Math.abs(n) < 12 ? 'Neither has the better of it.' : `The ${n > 0 ? A : B} ${Math.abs(n) >= 45 ? 'are winning' : 'have the better of it'}.`}`, C.orange);
+      if (w.plan) put(`The next battle: outside ${place(w.plan.def)}.`, C.dim);
+    }
+  }
+  put(`What it's over: ${v.why.text}.`);
+  put(`What the ${A} want: ${v.aim.text}.`);
+  for (const c of v.c) {
+    gap();
+    const col = colOf(th, c.k);
+    put(`${c.k === 'a' ? A : B}`, col);
+    put(`${c.name}${K.c[c.k] === 2 && c.way ? `, who ${WAYS[c.way].text}` : ''}.`, C.dim, 2);
+    const with_ = v.p.filter((p) => p.in === c.k);
+    if (with_.length && !th.done) put(`With them: ${with_.map((p) => powerName(S, p)).join(', ')}.`, C.fg, 2);
+    if (th.done) continue;
+    // Their council: only those you've asked.
+    v.council[c.k].forEach((q, j) => {
+      const m = (K.m || {})[`${c.k}${j}`];
+      const name = seatName(S, q);
+      row([[2, `${name[0].toUpperCase()}${name.slice(1)}`, m ? C.fg : C.dim], [18, !m ? `ask ${q.who}` : Math.abs(m.v) < 0.12 ? 'in two minds' : m.v > 0 ? 'for war' : 'for peace', !m ? C.faint : m.v > 0 ? C.orange : C.green], ...(m && S.day > dayOf(m.at) ? [[34, `(day ${dayOf(m.at)})`, C.faint]] : [])]);
+    });
+  }
+  const out = v.p.map((p, i) => ({ p, i })).filter(({ p }) => !p.gone && !p.in);
+  if (out.length && !th.done) {
+    gap();
+    put('WHO MIGHT COME IN', C.dim);
+    for (const { p, i } of out) {
+      const q = K.p[i];
+      const name = plain(S.game.world.ow.civs[p.civ]).slice(0, 24);
+      row([[0, name, q ? C.fg : C.dim], [26, !q ? `ask in ${place(p.sid)}` : q.k ? 'leaning' : 'keeping out', !q ? C.faint : q.k ? colOf(th, q.k) : '#f0e090']]);
+      if (q && q.k) put(`to the ${q.k === 'a' ? A : B}.`, colOf(th, q.k), 2);
+    }
+  }
+  if (!th.done) {
+    gap();
+    put('WHAT YOU COULD DO', C.dim);
+    for (const t of warAdvice(S, th)) put(`· ${t}`, C.white);
+  }
+  history(S, th, pid, kit);
+}
+function warAdvice(S, th) {
+  const open = (role) => S.tasksOf(th, role).some((t) => t.status === 'open');
+  const place = powerName(S, { k: 'town', sid: th.vars.cap });
+  if (th.node === 'council') return [...(open('amends') ? [`Carry the offer of amends to ${place} before the council sits.`] : []), `Talk to those on the council in ${place}. If enough of them say no, there may be no war.`, 'Talk to the neighbours. Somebody will be asking them to come in.'];
+  if (th.node === 'parley') return ['Go to either ruler, and ask them to talk to the other. It might keep them at the table.', ...(th.vars.wed ? [] : ['A wedding has ended wars before now. Somebody would have to say so.'])];
+  return [...(open('call') ? ['Carry the call for help to a neighbour, and speak for it there.'] : []), ...(open('supper') ? ['Bring the soldiers bread. Hungry ones go home.'] : []), 'Talk to either council. When it\'s had enough, its ruler will ask for terms.', 'Talk to the guards. If enough of them sit down, there\'s no army.', 'Ask the neighbours to come in, or to keep out.'].slice(0, 5);
 }
 
 function risingAdvice(S, th, pid, n) {

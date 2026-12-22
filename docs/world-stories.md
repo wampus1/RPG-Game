@@ -4,7 +4,9 @@ Status: step 1 of section 7 is built (Round 150, 1.50.0): the facts ledger
 (`src/sim/saga/facts.js`), the moves (`moves.js`), what the great stories share
 (`arc.js`), the succession (`motifs/succession.js`), and the GREAT EVENTS page
 (`src/ui/ages.js`). Step 2 is built too (Round 151, 1.51.0): plots
-(`motifs/conspiracy.js`) and risings (`motifs/rising.js`). Steps 3 to 5 are
+(`motifs/conspiracy.js`) and risings (`motifs/rising.js`). Step 3 is
+built as well (Round 152, 1.52.0): wars with aims, councils, and reasons to end
+(`motifs/conquest.js`, over the fighting in `src/sim/war.js`). Steps 4 and 5 are
 still a proposal.
 
 **In short:** stop writing grand stories, and start running them. Give a few dozen

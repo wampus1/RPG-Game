@@ -23,11 +23,11 @@ const charm = (r) => 0.35 + nature(r).sociability * 0.4 + (r.skills?.charm ?? 0.
 
 // The ways of going about it, and what each inclines to.
 export const WAYS = {
-  law: { text: 'means to let the law speak for them', love: ['court', 'promise', 'relief'] },
-  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry', 'rally'] },
-  coin: { text: 'is opening their purse', love: ['gift', 'promise', 'buyout'] },
-  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize', 'arrest', 'rally'] },
-  shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift'] },
+  law: { text: 'means to let the law speak for them', love: ['court', 'promise', 'relief', 'envoy'] },
+  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry', 'rally', 'envoy'] },
+  coin: { text: 'is opening their purse', love: ['gift', 'promise', 'buyout', 'spoils', 'hire'] },
+  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize', 'arrest', 'rally', 'rouse', 'warn_off'] },
+  shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift', 'warn_off', 'spoils'] },
   abroad: { text: 'has had visitors from over the border', love: ['abroad', 'promise'] },
 };
 
@@ -371,6 +371,81 @@ export const MOVES = {
       }
       S.note(th, f.text, { news: [th.vars.cap] });
       return false;
+    },
+  },
+  // (Round 152) In a war. Someone sent to another court, to talk.
+  envoy: {
+    rising: true,
+    look: (cx) => targets(cx, (p) => p.k === 'realm' && (p.why.find((q) => q.k === cx.c.k && q.tag === 'court')?.v || 0) < 0.4).map((q) => ({ ...q, v: q.v * (0.35 + charm(cx.r)) })),
+    act(cx, { p }) {
+      const { S, th, c, r, rng } = cx;
+      const ok = rng.chance(charm(r));
+      reason(p, c.k, 'court', ok ? 0.26 : -0.08, ok ? 'they sent to us, and spoke as equals' : 'their envoy talked down to us', { max: 0.45 });
+      S.note(th, `${c.name} sent an envoy to ${powerName(S, p)}, who ${ok ? pick(rng, ['came home smiling', 'was kept to supper', 'was heard out to the end', 'came home with a cheese']) : pick(rng, ['came home early', 'was left standing in the yard', 'was asked to wait, and is thought to be waiting still'])}.`);
+      return ok;
+    },
+  },
+  // A share of it, promised. (Owed, if they come in and it's won.)
+  spoils: {
+    rising: true,
+    look: (cx) => (cx.th.vars.promises.filter((q) => q.c === cx.c.k).length >= 2 ? [] : targets(cx, (p, i) => p.k === 'realm' && !cx.th.vars.promises.some((q) => q.p === i && q.c === cx.c.k))).map((q) => ({ ...q, v: q.v * 0.85 })),
+    act(cx, { p, i }) {
+      const { S, th, c } = cx;
+      const f = deed(cx, 'promise', `${c.name} promised ${powerName(S, p)} ¤120 out of the spoils.`);
+      th.vars.promises.push({ c: c.k, p: i, w: 'spoils', f: f.id });
+      reason(p, c.k, 'promise', 0.36, 'there\'s something in it for us', { fact: f.id });
+      S.note(th, f.text);
+      return true;
+    },
+  },
+  // What'll happen to them if they don't keep out of it.
+  warn_off: {
+    rising: true,
+    look: (cx) => targets(cx, (p, i, s) => p.k === 'realm' && s.k !== cx.c.k && !p.why.some((q) => q.tag === 'warned' && q.k !== cx.c.k)).map((q) => ({ ...q, v: q.v * (0.2 + nature(cx.r).temper * 0.7) })),
+    act(cx, { p }) {
+      const { S, th, c, r } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const other = rivals(cx)[0];
+      const ok = nature(sp.rec).bravery < 0.35 + nature(r).bravery * 0.3;
+      if (ok) reason(p, other.k, 'warned', -0.4, 'we\'ve been told what happens to us if we meddle');
+      else reason(p, other.k, 'warned', 0.3, `${c.name} thinks we can be frightened`);
+      S.note(th, `${c.name} sent word to ${powerName(S, p)} to keep out of it. ${ok ? 'No answer came, which is an answer.' : 'The word came back torn in half.'}`);
+      return ok;
+    },
+  },
+  // Swords for hire, out of the capital's coffers.
+  hire: {
+    rising: true,
+    look: (cx) => (cx.th.vars.war !== null && cx.L.econ.treasury > 220 && !(cx.th.vars.hired || {})[cx.c.k] ? [{ v: 0.7 }] : []),
+    act(cx) {
+      const { S, th, c, L } = cx;
+      const w = S.sim.war.wars.find((q) => q.id === th.vars.war);
+      const civ = S.game.world.ow.civs[c.k === 'a' ? th.vars.civ : th.vars.foe];
+      if (!w || !civ) return false;
+      (th.vars.hired ||= {})[c.k] = S.day;
+      L.econ.treasury -= 110;
+      w.weary[civ.id] = Math.max(0, (w.weary[civ.id] || 0) - 0.15);
+      w.score = Math.max(-150, Math.min(150, w.score + (c.k === 'a' ? 6 : -6)));
+      for (const q of th.vars.council[c.k]) {
+        if (q.k === 'captain') reason(q, 'fight', 'hired', 0.2, 'we\'ve hired blades, and they know their work');
+        if (q.k === 'purse') reason(q, 'fight', 'hired', -0.25, 'we\'re paying strangers to fight for us');
+      }
+      S.note(th, `${c.name} has hired swords, and the ${plain(civ)} is ¤110 the poorer.`, { news: [L.settlement.id] });
+      return true;
+    },
+  },
+  // On the steps, before everyone.
+  rouse: {
+    rising: true,
+    look: (cx) => (((cx.th.vars.roused || {})[cx.c.k] || 0) < 2 ? [{ v: 0.35 + nature(cx.r).sociability * 0.5 }] : []),
+    act(cx) {
+      const { S, th, c, r, L, rng } = cx;
+      const n = ((th.vars.roused ||= {})[c.k] = (th.vars.roused[c.k] || 0) + 1);
+      const ok = rng.chance(charm(r) * (n > 1 ? 0.7 : 1));
+      for (const q of th.vars.council[c.k]) if (q.k !== 'purse') reason(q, 'fight', 'roused', ok ? 0.14 : -0.08, ok ? 'the town would walk into the sea for them just now' : 'nobody cheered', { max: 0.3 });
+      S.note(th, ok ? `${c.name} spoke from the steps in ${L.settlement.name}, and people cheered themselves hoarse.` : `${c.name} spoke from the steps in ${L.settlement.name}. Somebody's baby cried all the way through.`, { news: [L.settlement.id] });
+      return ok;
     },
   },
   // Enough.

@@ -11952,6 +11952,33 @@ and what a grown town looks like.
   are always at least two days' warning.
 - Realms a player rules and towns a player governs aren't touched by either.
 
+## Round 152: Wars with a reason to end
+
+- **A ruler has to ask first.** Someone who wants a war puts it to their
+  council: the captain, the merchants, the temple, and the town nearest the
+  other side. It takes three days, and if you're in either realm, or live in
+  one, you hear which day it's settled, and if it's your home they want.
+- **The council can say no.** So can the other side's purse: amends, carried in
+  time, may stop it. Some rulers go anyway, and are remembered for it.
+- **Every war is for something.** A town, tribute, someone sheltered over the
+  border, or a price paid for a wrong. It can be over once they have it. And a
+  realm in trouble at home (an empty throne, a town risen) may tempt a neighbour.
+- **Neighbours choose.** Both rulers send envoys, promise shares of the spoils,
+  or warn them off. The more a conqueror takes, the more of them come in on the
+  other side, with real armies. Shares that aren't paid are remembered.
+- **It ends round a table, or before one.** Councils count the dead, the coin
+  and the weeks. When one has had enough its ruler asks for talks, and nobody
+  marches till they've sat down. They may get what they came for, be stopped by
+  the neighbours, go home with nothing, or make peace with a wedding (two real
+  people move and marry). Or the soldiers put down their spears first.
+- **You can lean on any of it.** Speak to anyone on either council, to either
+  ruler, or to a neighbour's; carry the amends or the call for help; bring the
+  soldiers bread, or talk them out of going; be the one who mentions a wedding.
+  If you rule, your side's decisions stay yours: amends, joining in, and peace
+  are put to you. Only one realm at a time is made to serve another.
+- **GREAT EVENTS (O) has a page for each war:** what it's for, how it goes, who
+  on each council you've heard from, who might come in, and what you could do.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

@@ -1239,6 +1239,14 @@ export const STEPS = [
       log.push('Rulers have reason to watch their cups now, and a town that has had enough finds somebody to say so. If people look as if they\'ve something on their mind, ask them.');
     },
   },
+  // (Round 152: wars with aims. A war already on goes on as it was.)
+  {
+    to: '1.52.0',
+    game(game, log) {
+      void game;
+      log.push('A ruler who wants a war has to put it to a council first now, and you\'ll hear of it days before. You can speak to the council, the neighbours, or the soldiers.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

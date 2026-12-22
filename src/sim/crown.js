@@ -27,6 +27,7 @@
 // you can offer a town's governorship to a fellow player, raise a town's
 // head to a lordship, or depose them; another player ruling a neighbour
 // answers your offers of alliance and peace.
+import { crownWord } from './saga/motifs/conquest.js';
 import { alive, ledger, mayorOf, DAY } from './econ.js';
 import { support } from './laws.js';
 import { REALM_FORMS, FORM_IDS, formFromLegacy, renameFor } from './realmforms.js';
@@ -967,6 +968,11 @@ export class Crown {
         const OC = this.of(o);
         if (OC) this.office.tell(OC.holder.pid, `The ${plain(civ)} has declared war on your realm!`, '#ff7060');
       }
+    }
+    // (Round 152: a word in a war's story: see saga/motifs/conquest.js.)
+    if (fx.saga) {
+      const w = crownWord(this.sim.saga, fx.saga[0], fx.saga[1], civ, fx.saga[2]);
+      if (w) words.push(w);
     }
     if (fx.peace !== undefined && this.sim.war) {
       const w = this.sim.war.wars.find((q) => q.id === fx.peace);

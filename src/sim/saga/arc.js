@@ -58,6 +58,12 @@ export function speaker(S, th, p) {
     const r = grown(m) ? m : best(L, (q) => (q.age === 'elder' ? 1 : 0) + nature(q).sociability, th);
     return r ? change(p, r.idx, { rec: r, name: full(r), title: r.job === 'mayor' ? 'its mayor' : 'who speaks for it', L }) : null;
   }
+  // (Round 152: another realm, that might come into a war: its ruler speaks.)
+  if (p.k === 'realm') {
+    const civ = S.game.world.ow.civs[p.civ];
+    const r = civ && !civ.merged && S.sim.realms.ruler(civ);
+    return r && !(S.sim.crown && S.sim.crown.ruled(civ)) ? change(p, r.idx, { rec: r, name: full(r), title: 'who rules it', L }) : null;
+  }
   const cur = L.npcs[p.idx];
   // (Round 151: in a rising, the sorts of people a town's made of.)
   const fits = FOLK[p.k] ? (r) => FOLK[p.k].jobs.includes(r.job) || (p.k === 'hearth' && r.age === 'elder') : { watch: (r) => r.job === 'guard', temple: (r) => r.job === 'priest', court: (r) => r.job === 'noble' || r.councillor !== undefined, guild: () => true }[p.k];
@@ -99,7 +105,7 @@ function change(p, idx, out) {
   return out;
 }
 
-export const powerName = (S, p) => ({ town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k] || FOLK[p.k]?.name);
+export const powerName = (S, p) => (p.k === 'realm' ? `the ${plain(S.game.world.ow.civs[p.civ])}` : {  town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k] || FOLK[p.k]?.name);
 
 // The power `npc` speaks for in this story, if any (its place in the list).
 export function powerOfNpc(S, th, npc) {
@@ -141,6 +147,8 @@ export function stance(th, p) {
   const ks = Object.keys(by).sort((a, b) => by[b] - by[a]);
   if (!ks.length) return { k: null, firm: false, by, margin: 0 };
   // (Its own speaker claiming it: no question who they're for.)
+  // (Round 152: in it already: there's no asking which side.)
+  if (p.in) return { k: p.in, firm: true, by, margin: 9 };
   const self = running(th).find((c) => p.idx === c.ref.idx && p.sid === c.ref.sid);
   if (self) return { k: self.k, firm: true, by, margin: 9 };
   const margin = ks.length > 1 ? by[ks[0]] - by[ks[1]] : by[ks[0]] + 1;

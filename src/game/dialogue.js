@@ -790,6 +790,8 @@ function realmTalk(npc, game) {
     // (Round 150: and what it came of, further back than that.)
     const back = sim.saga && sim.saga.facts.whyWar(war.id, sagaPidOf(game.player));
     if (back) lines.push(`How did it start? ${back.join(' ')} And then it was war.`);
+    // (Round 152: and what it's for.)
+    else if (war.aim && rng.chance(0.5)) lines.push(side === 'a' ? `We went ${war.aim.text}. That's what they said, at the start.` : `They came ${war.aim.text}. They'll go home when they've got it, or when we make them.`);
     if (R.decrees.draft === 'all' && rng.chance(0.6)) lines.push('They\'ve even put spears in the children\'s hands. It isn\'t right.');
   } else {
     const lord = sim.politics.lordOf(civ);
