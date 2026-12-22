@@ -31,8 +31,7 @@ import { opinionOf, remember } from '../../mind/memory.js';
 import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, sentence, speaker, stance,
-} from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, sentence, speaker, stance, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
@@ -234,20 +233,26 @@ export function leaning(S, th) {
 function askCrown(th, S) {
   const v = th.vars;
   const civ = civOfArc(S, th);
-  const C = civ && S.sim.crown && S.sim.crown.of(civ);
-  if (!C || !C.holder) return;
-  S.sim.crown.addItem(C, {
+  const C = civ && !civ.merged && S.sim.crown && S.sim.crown.of(civ);
+  const j = judgeOf(S, th);
+  if (!j || !j.pid) return;
+  // (Round 154: or whoever governs, where there's no realm over them.)
+  const rules = !!(C && C.holder);
+  const spec = {
     key: `schism:${th.id}`, kind: 'petition', prio: 8, by: v.cap, title: `The quarrel in the temple at ${townName(S, v.cap)}`,
     why: [`${claimant(th, 'a').name} says ${v.about.says}. ${claimant(th, 'b').name}, who keeps the temple, wants it stopped.`, `It's to be settled at noon on day ${Math.floor(v.gather / DAY)}, and both of them ask for your word.`],
     opts: [{ label: 'Let both be heard', fx: { saga: [th.id, 'tolerate'] } }, { label: 'Forbid the new teaching', fx: { saga: [th.id, 'forbid'] } }, { label: 'Take it up yourself', fx: { saga: [th.id, 'embrace'] } }],
-  }, S.day);
-  S.sim.crown.office.tell(C.holder.pid, `${townName(S, v.cap)} is quarrelling over its faith, and both sides ask for your word (N).`, '#ffd890');
+    until: v.gather - 30,
+  };
+  if (rules) S.sim.crown.addItem(C, spec, S.day);
+  else S.sim.office.addItem(S.sim.office.of(v.cap), spec, S.day, S.now);
+  S.sim.office.tell(j.pid, `${townName(S, v.cap)} is quarrelling over its faith, and both sides ask for your word (N).`, '#ffd890');
 }
 function crownWord(th, S, act, civ, pid) {
   if (!['tolerate', 'forbid', 'embrace'].includes(act)) return null;
   th.vars.word = act;
   const words = { tolerate: 'let both be heard', forbid: 'forbade the new teaching', embrace: 'took up the new teaching' }[act];
-  S.note(th, `Word has come from the throne: ${pid ? playerName(S.game, pid, S) : 'the ruler'} ${words}.`, { news: [th.vars.cap], by: pid });
+  S.note(th, `Word has come from ${civ ? 'the throne' : 'the hall'}: ${pid ? playerName(S.game, pid, S) : 'the ruler'} ${words}.`, { news: [th.vars.cap], by: pid });
   return words;
 }
 
@@ -485,7 +490,9 @@ motif({
   key: (o) => `schism:${o.vars.cap}`,
   title: (th, S) => `The Quarrel in the Temple at ${townName(S, th.vars.cap)}`,
   crownWord,
+  hallWord: (th, S, act, L, pid) => (judgeOf(S, th)?.pid === pid ? crownWord(th, S, act, null, pid) : null),
   scan(S, rng) {
+    if (!stageFree(S)) return null;
     if (!rng.chance(0.3)) return null;
     for (const L of rng.shuffle(laidTowns(S).filter((q) => q.econ)).slice(0, 5)) {
       if (!rng.chance(ripe(S, L) * 0.5)) continue;

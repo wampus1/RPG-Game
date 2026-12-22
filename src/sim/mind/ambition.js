@@ -192,7 +192,7 @@ export const AMBITIONS = {
   wed: {
     label: (a) => (a.n ? `to win ${a.n}'s heart` : 'to find someone to love'),
     want(c, r) {
-      if (r.age !== 'adult' || (r.partner !== null && r.partner !== undefined) || r.courting || r.visitor || busyOf(r)) return null;
+      if (r.age !== 'adult' || (r.partner !== null && r.partner !== undefined) || r.spouse || r.courting || r.visitor || busyOf(r)) return null;
       const p = P(r);
       const t = bestMatch(c, r);
       const s = -0.1 + p.sociability * 0.3 + feel(r, 'love', c.now) * 0.5 + (has(r, 'romantic') ? 0.25 : 0) + ((r.friends || []).length ? 0 : 0.1) + (t ? Math.max(0, t.v) * 0.5 : 0);
@@ -551,7 +551,7 @@ export const AMB_KINDS = Object.keys(AMBITIONS);
 function bestMatch(c, r) {
   let best = null;
   for (const q of c.adults) {
-    if (q === r || q.age !== 'adult' || (q.partner !== null && q.partner !== undefined) || q.courting || q.visitor || blood(r, q) || q.household === r.household) continue;
+    if (q === r || q.age !== 'adult' || (q.partner !== null && q.partner !== undefined) || q.spouse || q.courting || q.visitor || blood(r, q) || q.household === r.household) continue;
     const v = opinionOf(r, nk(q)) + chemistry(r, q) * 0.3;
     if (!best || v > best.v) best = { q, v };
   }

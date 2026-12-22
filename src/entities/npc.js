@@ -531,6 +531,9 @@ export class NPC extends Entity {
       // (Round 150) Come to see who'll rule (see saga/motifs/succession.js).
       case 'gathering':
         return target(e.target, { near: 1, tag: 'gathering' });
+      // (Round 154) Out of sight, in whoever's house will have them.
+      case 'hide':
+        return inBuilding(L.buildings[e.building] || home);
       case 'bury':
         return target(e.target, { face: 2, tag: 'bury', near: 1 });
       case 'build': {

@@ -156,6 +156,8 @@ export class Society {
       r.coins = (r.coins || 0) + amt;
     }
     if (rng.chance(clamp(0.3 + guards * 0.08, 0.3, 0.85))) {
+      // (Round 154) Gone to ground, if someone will have them.
+      if (type !== 'riot' && this.sim.deeds.goToGround(L, r, CRIME_TEXT[type], day, rng)) return;
       lifeOf(r).held = { crime: type, day, victim: victim ? victim.idx : null };
       ledger(L, day, `${fullName(r)} was taken in by the watch for ${CRIME_TEXT[type]}${victim && type !== 'riot' ? ` (${victim.name.first} ${victim.name.last} was the one wronged)` : ''}.`);
       if (victim && type !== 'riot') this.feud(L, r, victim, CRIME_TEXT[type], day);
@@ -170,6 +172,13 @@ export class Society {
       const lf = r.life;
       if (!lf || !lf.held || !alive(r) || lf.held.day >= day) continue;
       const { crime } = lf.held;
+      // (Round 154) A purse in the night, and the door left on the latch.
+      if (this.sim.deeds.slip(L, r, day, rng)) {
+        lf.held = null;
+        lf.lowUntil = day + 6;
+        this.release(L, r);
+        continue;
+      }
       lf.held = null;
       const prior = lf.convictions || 0;
       lf.convictions = prior + 1;
@@ -404,7 +413,7 @@ export class Society {
         for (const m of moved) {
           if (fate === 'merchant') {
             m.traveler = true;
-            m.tier = 'peddler';
+            m.tier = 1; // (Round 154: it was a name, not a number, and restocking them stopped the world.)
           }
           m.coins = (m.coins || 0) + 30;
           m.life = { ...(m.life || {}), fortune: { home: L.settlement.id, since: day, fate, at: day + rng.int(10, 30) } };
@@ -481,7 +490,7 @@ export class Society {
     const score = (T) => mood(T) - (T.econ.tax || 0) * 2 + ((mayor(T)?.personality?.kindness ?? 0.5) - 0.5) * 0.4;
     const here = score(L);
     const kind = rng.pick(['work', 'love', 'mayor']);
-    const single = (r) => r.age === 'adult' && (r.partner === null || r.partner === undefined) && !(r.children || []).length && !busy(r) && r.job !== 'mayor' && r.job !== 'guard';
+    const single = (r) => r.age === 'adult' && !r.spouse && (r.partner === null || r.partner === undefined) && !(r.children || []).length && !busy(r) && r.job !== 'mayor' && r.job !== 'guard';
     if (kind === 'work') {
       // Out of work here; hands wanted there.
       const T = near.find((q) => q.econ.hands);

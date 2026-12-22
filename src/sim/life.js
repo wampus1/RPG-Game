@@ -68,7 +68,7 @@ function related(L, a, b) {
 // home together (in the roomier of their two houses).
 export function weddings(sim, L, day, rng) {
   if (L.settlement.deserted) return null;
-  const single = (r) => r.partner === null || r.partner === undefined || !alive(L.npcs[r.partner]);
+  const single = (r) => !r.spouse && (r.partner === null || r.partner === undefined || !alive(L.npcs[r.partner]));
   const taken = sim.events.engaged(L);
   const singles = residents(L).filter((r) => r.age === 'adult' && single(r) && r.job !== 'merchant' && !taken.has(r.idx) && !r.courting);
   // (The more single grown-ups about, the sooner two of them hit it off.)

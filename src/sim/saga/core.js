@@ -34,7 +34,7 @@ import { R, refKey, sameRef, resolve, isAlive, nameOf, NameOf, whereOf, entOf, p
 import { Director } from './director.js';
 import { rememberStory } from './memory.js';
 import { legacy } from './legacy.js';
-import { Facts } from './facts.js';
+import { Facts, hasCauses } from './facts.js';
 import { storyOn } from '../../mod/rules.js';
 import { ITEMS } from '../../world/items.js';
 
@@ -250,8 +250,9 @@ export class Saga {
       this.fault(null, e);
     }
     // (Round 150) What matters is kept, with what brought it on.
+    let fact = null;
     try {
-      this.facts.observe(ev);
+      fact = this.facts.observe(ev);
     } catch (e) {
       this.fault(null, e);
     }
@@ -290,6 +291,11 @@ export class Saga {
         }
         for (const o of [].concat(made || [])) {
           if (!o) continue;
+          // (Round 154: and what set it off is kept with it.)
+          if (!o.because) {
+            fact ||= this.facts.small(ev);
+            if (fact) o.because = [fact.id];
+          }
           const th = this.begin(M.id, o);
           if (th) this.trace('start', `${th.title} began: set off by ${ev.type}`, th);
         }
@@ -407,6 +413,10 @@ export class Saga {
       born: this.now, nodeAt: this.now, clock: 0, tasks: [], hist: [], actors: [], parent: o.parent ?? null, kids: [],
       touched: {}, tier: 'simple', done: false, outcome: null, ended: null, seed: hash4(this.game.seed | 0, id, hashString(mid)), steps: 0,
     };
+    // (Round 154) What it came of: what set it off, or what lately happened
+    // there that such things come of (see facts.js).
+    const why = o.because || (this.facts.storyOf(mid, th.sid) ? [this.facts.storyOf(mid, th.sid).id] : null);
+    if (why) th.because = why;
     // (Names kept, for when they're gone.)
     for (const [k, r] of Object.entries(th.cast)) th.names[k] = nameOf(this, r);
     if (!th.title) th.title = typeof M.title === 'function' ? M.title(th, this) : M.title || mid;
@@ -806,6 +816,11 @@ export class Saga {
   }
 
   hourly(h) {
+    try {
+      this.sim.deeds?.hourly();
+    } catch (e) {
+      this.fault(null, e);
+    }
     for (const th of this.live()) {
       const M = MOTIFS[th.m];
       const node = M && M.nodes[th.node];
@@ -869,7 +884,16 @@ export class Saga {
       // them itself, see Director.workPlan.)
       if (!M.scan || !this.room(M) || (!M.daily && !this.director.allows(M, rng))) continue;
       try {
-        for (const o of [].concat(M.scan(this, rng, d) || [])) {
+        // (Round 154) Where it might begin in more than one place, sooner
+        // where something's happened that it could come of.
+        let got = [].concat(M.scan(this, rng, d) || []);
+        if (got.length === 1 && got[0] && !M.daily && hasCauses(M.id)) {
+          for (let i = 0; i < 5 && !this.facts.storyOf(M.id, got[0].sid); i++) {
+            const o = [].concat(M.scan(this, rng, d) || [])[0];
+            if (o && this.facts.storyOf(M.id, o.sid)) got = [o];
+          }
+        }
+        for (const o of got) {
           if (!o || !this.room(M)) continue;
           const th = this.begin(M.id, o);
           if (th && !M.daily) this.director.begun(M, th);
@@ -1400,13 +1424,21 @@ export class Saga {
             if (g && !t.claims.some((c) => c.who.t === 'rec' && c.who.sid === sid && c.who.idx === g.idx)) this.accept(t, R.rec(sid, g.idx));
           }
         }
+        // (Round 154) What nobody else has taken after a day, a neighbour
+        // does: for the coin, or to have it done.
+        if (h.npcs.folk && !t.claims.length && this.now - t.posted > DAY * 0.6 && t.sid !== null && t.sid !== undefined && rng.chance(h.npcs.folk)) {
+          const L = this.sim.layoutOf(t.sid);
+          const r = L && L.econ && rng.pick(L.npcs.filter((q) => recAlive(q) && q.age === 'adult' && !q.away && !q.migrated && q.soldier === undefined && q.captive === undefined && ['laborer', 'trapper', 'farmer', 'fisher', 'lumberjack', 'miner', 'beggar', 'handler'].includes(q.job)));
+          if (r && !(t.giver && t.giver.t === 'rec' && t.giver.sid === t.sid && t.giver.idx === r.idx)) this.accept(t, R.rec(t.sid, r.idx));
+        }
         // And each who's taken it on has a go at it (out of sight), now
         // and then (they've their own business too).
         if (h.npcTry) {
           for (const c of t.claims) {
             if (c.who.t === 'pl' || t.status !== 'open') continue;
             if (!rng.chance(h.npcPace ?? 0.3)) continue;
-            if (this.nearest(this.anchors(th)) <= SEEN) continue;
+            // (Round 154: a job off the board is done all round you, and you none the wiser.)
+            if (!h.npcNear && this.nearest(this.anchors(th)) <= SEEN) continue;
             try {
               h.npcTry(th, t, c.who, this, rng);
             } catch (e) {

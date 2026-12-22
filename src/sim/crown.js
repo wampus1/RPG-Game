@@ -969,6 +969,11 @@ export class Crown {
         if (OC) this.office.tell(OC.holder.pid, `The ${plain(civ)} has declared war on your realm!`, '#ff7060');
       }
     }
+    // (Round 154: see deeds.js.)
+    if (fx.deed) {
+      const w = this.sim.deeds.word(fx.deed, { civ, pid: C.holder.pid, day });
+      if (w) words.push(w);
+    }
     // (Round 152: a word in a war's story: see saga/motifs/conquest.js.)
     if (fx.saga) {
       const w = crownWord(this.sim.saga, fx.saga[0], fx.saga[1], civ, fx.saga[2]);

@@ -9,7 +9,9 @@ built as well (Round 152, 1.52.0): wars with aims, councils, and reasons to end
 (`motifs/conquest.js`, over the fighting in `src/sim/war.js`). Step 4 is built
 too (Round 153, 1.53.0): quarrels over a faith (`motifs/schism.js`) and outlaws with a
 name (`motifs/outlaw.js`), with what a great story leaves behind it: grudges, songs
-and books (`src/sim/saga/legacy.js`). Step 5 is still a proposal.
+and books (`src/sim/saga/legacy.js`). Step 5 is
+built too (Round 154, 1.54.0): the tuning measured in section 6, and what anyone
+may do on any ordinary day (`src/sim/deeds.js`, `src/game/deedtalk.js`).
 
 **In short:** stop writing grand stories, and start running them. Give a few dozen
 people in the world real aims, a shared set of moves that change the world, and
@@ -198,6 +200,20 @@ The same three worlds, nobody playing, 60 days each:
 | Tasks finished by townsfolk or adventurers | 2% | 25 to 40% |
 | Same world, one person's choice flipped at a hinge | n/a | a different ending at least a third of the time |
 
+**Measured after step 5** (Round 154; `tools/stories.mjs`, worlds 777, 33 and 12, 60 days
+each; `tools/flip.mjs`, seeds 1-9, 11-19 and 21-30; endings from one kind of story
+at a time, 24 to 170 told):
+
+| Measure | Result | Target met |
+|---|---|---|
+| Stories caused by an earlier one | 46 to 48% | yes |
+| Longest chain | 7 to 9 | yes |
+| Grand arcs settled per world | 10 to 15 | over: 5 to 10 of them successions |
+| Different endings per arc shape | 6 to 10; most common 21 to 41%, succession 51% | nearly |
+| Tasks finished by townsfolk or adventurers | 34 to 42% | yes |
+| One person's choice flipped at a hinge | a different ending 29 times in 58 (50%) | yes |
+| Time added to a skipped day | 1.1 to 1.3% | yes |
+
 The last is the real test of "influenced by individuals", and it can be automated.
 
 ## 7. Building it
@@ -210,6 +226,21 @@ The last is the real test of "influenced by individuals", and it can be automate
 3. **Conquest and coalition.** Wars get aims, war councils and reasons to end.
 4. **Schism and the outlaw crown.** Arcs meeting. Songs, books and family grudges.
 5. **Tuning** over many seeds, against the table above.
+
+### How step 5 did it (Round 154)
+
+- **Causes.** What sets a story off is kept with it (`th.because`), and a table in
+  `facts.js` (`WHY`) says what each kind can come of. Where a story might begin in
+  several places, it begins sooner where something has happened to bring it on.
+- **Room on the stage.** `stageFree` in `arc.js`: at most two risings, plots, quarrels or
+  outlaws at their height, and eleven days between beginnings. Thrones and wars come
+  when they come.
+- **Neighbours.** `npcs: { folk }` on a task: what nobody has taken after a day, someone
+  in town may.
+- **One person's choice.** Guards go by which way the watch leans, both ways counted; how
+  many stand on the square decides more.
+- **Leaders who play** are never skipped: each great story asks them (`ask`, `crownWord`,
+  `hallWord`), and silence is an answer. Pirate chiefs have theirs at the council table.
 
 Succession comes first because it touches the most (family, towns, watch, faith,
 neighbours) while needing the fewest new systems.

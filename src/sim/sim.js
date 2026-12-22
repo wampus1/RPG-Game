@@ -52,6 +52,7 @@ import { tradePrice } from './isletrades.js';
 import { Customs } from './culture.js';
 import { History } from './history.js';
 import { Society } from './society.js';
+import { Deeds } from './deeds.js';
 import { Bandits } from './bandits.js';
 import { Founding } from './founding.js';
 import { Havens } from './havens.js';
@@ -229,6 +230,8 @@ export class Sim {
     this.customs = new Customs(game, this);
     this.history = new History(game, this);
     this.society = new Society(game, this);
+    // (Round 154) What anyone may do: see deeds.js.
+    this.deeds = new Deeds(game, this);
     this.bandits = new Bandits(game, this);
     this.founding = new Founding(game, this);
     // (Round 130) The pirates' havens.
@@ -697,6 +700,8 @@ export class Sim {
     if (dark) radius = Math.max(3, Math.round(radius * 0.6));
     return a.npcs.filter((n) => {
       if (n.dead || n.sleeping || n === exclude || n.rec.away) return false;
+      // (Round 154: a guard who's been paid to look elsewhere.)
+      if (n.rec.job === 'guard' && this.deeds.looksAway(n.rec, sid)) return false;
       const d = Math.max(Math.abs(n.x - x), Math.abs(n.z - z));
       if (d > radius) return false;
       if (y !== null && y !== undefined && Math.abs(n.y - y) > 2) return false;
@@ -1417,6 +1422,7 @@ export class Sim {
   *civicSteps(L, day, rng) {
     this.history.daily(L, day);
     this.society.daily(L, day);
+    this.deeds.daily(L, day, new RNG(hash4(L.settlement.id, day, 0xdeed)));
     this.prosperity.daily(L, day);
     if (this.game.active.has(L.settlement.id)) this.checkTownSigns(L);
     // Stale news from afar comes down off the board.
@@ -2598,6 +2604,7 @@ export class Sim {
       causes: this.causes.serialize(),
       office: this.office.serialize(),
       crown: this.crown.serialize(),
+      deeds: this.deeds.serialize(),
       // How towns have grown: their size now, and ground they've spread onto.
       grown: this.game.world.ow.settlements.filter((s) => s.baseType || s.suburbs || s.reach).map((s) => [s.id, s.type, s.baseType || s.type, s.suburbs || null, s.reach || null]),
       favors: this.favors.serialize(),
@@ -2630,7 +2637,7 @@ export class Sim {
       emo: packFeelings(r.emo), mem: packMemories(r.mem, day), op: r.op,
       // (Round 136) What they're after, whom they're looking for, and when
       // they'll next set their heart on something (see mind/ambition.js).
-      amb: r.amb || undefined, seek: r.seek || undefined, ambCd: r.ambCd, strike: r.strike, friends: r.friends,
+      spouse: r.spouse, amb: r.amb || undefined, seek: r.seek || undefined, ambCd: r.ambCd, strike: r.strike, friends: r.friends,
       // (A cook's own recipes: see game/cooking.js.)
       ...(r.recipes && r.recipes.length ? { recipes: r.recipes } : {}),
       // A drilled guard keeps the toughness drill gave them.
@@ -2720,6 +2727,7 @@ export class Sim {
     this.office.load(data.office);
     this.mind.load(data.mind);
     this.crown.load(data.crown);
+    this.deeds.load(data.deeds);
     for (const [id, type, base, suburbs, reach] of data.grown || []) {
       const s = this.game.world.ow.settlements[id];
       if (!s) continue;

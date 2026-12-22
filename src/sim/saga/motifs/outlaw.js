@@ -28,8 +28,7 @@ import { hash4, clamp } from '../../../util/rng.js';
 import { removeItem } from '../../../game/inventory.js';
 import { newcomer } from '../../civic.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, stance, watchOf,
-} from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, firstName, full, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, stance, watchOf, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, songsIn } from '../legacy.js';
 import { castOut, expose, respond as arcRespond } from './succession.js';
@@ -52,7 +51,7 @@ export function composeOutlaw(S, band, o = {}) {
   if (!o.force && live.filter((t) => t.vars.arc === 'outlaw').length >= 2) return null;
   // The town they trouble most: the nearest that answers to a realm.
   const at = (s) => Math.hypot(s.cx - band.camp.x / 64, s.cz - band.camp.z / 36);
-  const L = laidTowns(S).filter((q) => q.econ && q.settlement.civ && !q.settlement.civ.merged && !q.settlement.haven && residents(q).length >= 12 && at(q.settlement) < 13 && !(S.sim.office && S.sim.office.governs(q)))
+  const L = laidTowns(S).filter((q) => q.econ && q.settlement.civ && !q.settlement.civ.merged && !q.settlement.haven && residents(q).length >= 12 && at(q.settlement) < 13)
     .sort((a, b) => at(a.settlement) - at(b.settlement))[0];
   if (!L) return null;
   const s = L.settlement;
@@ -240,6 +239,37 @@ function askCrown(th, S) {
   S.sim.crown.office.tell(C.holder.pid, `${townName(S, v.cap)} asks you for soldiers, against an outlaw called ${a.name} (N).`, '#ffb070');
   return true;
 }
+// (Round 154) Whoever governs the town, if they play: it's their watch, and
+// their bread that's going up the hill.
+function askHall(th, S) {
+  const v = th.vars;
+  const pid = hallPid(S, v.cap);
+  if (!pid || pid === crownPid(S, civOfArc(S, th))) return;
+  const a = claimant(th, 'a');
+  S.sim.office.addItem(S.sim.office.of(v.cap), {
+    key: `outlaw:${th.id}`, kind: 'petition', prio: 8, title: `${a.name}, in the hills`,
+    why: [`${claimant(th, 'b').name} means to go up after them at noon on day ${Math.floor(v.gather / DAY)}. Some of your own people would hide them.`],
+    opts: [{ label: 'Hire men to go with the watch (¤40)', fx: { saga: [th.id, 'hire'] } }, { label: 'Send up food, and a word of warning', fx: { saga: [th.id, 'warn'] } }, { label: 'Leave it to the watch', fx: {}, trivial: true }],
+    until: v.gather - 30,
+  }, S.day, S.now);
+  S.sim.office.tell(pid, `The watch of ${townName(S, v.cap)} is going up into the hills after ${a.name}, and asks what you'd have them do (N).`, '#ffb070');
+}
+function hallWord(th, S, act, L, pid) {
+  const v = th.vars;
+  const a = claimant(th, 'a');
+  if (act === 'hire') {
+    if (L.econ.treasury < 40) return null;
+    L.econ.treasury -= 40;
+    v.troops = (v.troops || 0) + 3;
+    S.note(th, `${townName(S, v.cap)} has hired three men to go up the hill with the watch. They're not from round here.`, { news: [v.cap], by: pid });
+    return `hired men to go after ${a.name}`;
+  }
+  if (act !== 'warn') return null;
+  for (const p of v.p) reason(p, 'a', 'hall', 0.16, 'even the hall feeds them');
+  a.will = Math.max(0, a.will - 0.15);
+  deed({ S, th, c: a }, 'sheltered', `${pid ? playerName(S.game, pid, S) : 'Somebody at the hall'} sent food and a warning up the hill to ${a.name}.`, { w: 3, secret: true, by: pid, wit: R.rec(v.cap, claimant(th, 'b').ref.idx) });
+  return null;
+}
 function crownWord(th, S, act, civ, pid) {
   if (!['soldiers', 'pardon', 'leave'].includes(act)) return null;
   const who = pid ? playerName(S.game, pid, S) : th.vars.rulerName;
@@ -398,6 +428,8 @@ function takeTown(th, S, rng, m) {
   const lb = claimant(th, 'b');
   const got = S.sim.realms.secede(L, S.day, rng, null);
   if (!got) return befriended(th, S);
+  // (Round 154: and whoever governed it, playing, is on the wrong side of it.)
+  if (hallPid(S, s.id)) S.sim.office.unseat(L, `${a.name} came in by the gate`, S.day);
   const f = deed({ S, th, c: a }, 'won', `${s.name} opened its gate to ${a.name}, and shut it again behind them.`, { w: 7, because: [v.facts[0]] });
   f.civs = [old.id, got.civ.id];
   const r = settle(S, L, m, 'laborer');
@@ -428,12 +460,15 @@ motif({
     return m ? `${full(m)} of the Hills` : 'The Outlaw';
   },
   crownWord,
+  hallWord,
   scan(S, rng) {
-    if (!rng.chance(0.35)) return null;
+    if (!stageFree(S)) return null;
+    // (Round 154: from 0.35; they hardly ever came to anything.)
+    if (!rng.chance(0.7)) return null;
     for (const b of rng.shuffle(S.sim.bandits.live())) {
       const age = S.day - b.since;
       const hard = laidTowns(S).some((L) => L.econ && Math.hypot(L.settlement.cx - (b.camp?.x || 0) / 64, L.settlement.cz - (b.camp?.z || 0) / 36) < 12 && ((L.econ.unrest || 0) > 0.6 || (L.econ.famineDays || 0) > 0));
-      if (age < 4 || (b.friends && b.friends.length) || !rng.chance(0.12 + Math.min(0.2, age * 0.01) + (hard ? 0.25 : 0) + (b.members.some((m) => m.why) ? 0.2 : 0))) continue;
+      if (age < 4 || (b.friends && b.friends.length) || !rng.chance(0.2 + Math.min(0.2, age * 0.01) + (hard ? 0.25 : 0) + (b.members.some((m) => m.why) ? 0.2 : 0))) continue;
       const o = composeOutlaw(S, b);
       if (o) return o;
     }
@@ -471,6 +506,7 @@ motif({
         S.note(th, `${b.name} has sent to the capital for soldiers. On day ${S.day + 3}, at noon, they mean to go up into the hills by ${townName(S, v.cap)}, and not come down without ${a.name}.`, { news: [v.cap] });
         for (const pid of Object.keys(v.known)) S.tell(pid, `They're going up into the hills after ${a.name} at noon on day ${S.day + 3}.`, '#ffb070');
         if (!askCrown(th, S)) v.sending = 1;
+        askHall(th, S);
         const f = L.npcs[v.friend];
         if (!f || !alive(f)) return;
         const giver = R.rec(v.cap, f.idx);

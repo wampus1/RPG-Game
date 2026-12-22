@@ -225,6 +225,8 @@ export const nat = (r, k, d = 0.5) => (r && r.personality && typeof r.personalit
 
 // Single (no partner, or theirs is gone).
 export function single(L, r) {
+  // (Round 154: or married to someone playing.)
+  if (r.spouse) return false;
   return r.partner === null || r.partner === undefined || !L.npcs[r.partner] || !alive(L.npcs[r.partner]);
 }
 

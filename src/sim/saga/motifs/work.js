@@ -130,6 +130,11 @@ function payFor(o) {
   return o.toSid === undefined ? 6 : 14;
 }
 
+// (Round 154) Someone of the town, or passing through, has a go at it.
+function byNeighbour(th, t, who, S, rng) {
+  if (rng.chance(0.75)) S.complete(t, who);
+}
+
 motif({
   id: 'help_wanted',
   family: 'work',
@@ -223,6 +228,10 @@ motif({
   },
   tasks: {
     job: {
+      npcs: { adv: 0.35, guard: 0, folk: 0.55 },
+      npcPace: 0.45,
+      npcNear: true,
+      npcTry: byNeighbour,
       // (Round 85) The hunting jobs, plainly (the rest say themselves).
       how: (th, t, S) => {
         const v = th.vars;
@@ -239,6 +248,10 @@ motif({
       },
     },
     lost: {
+      npcs: { adv: 0.25, guard: 0.05, folk: 0.4 },
+      npcPace: 0.35,
+      npcNear: true,
+      npcTry: byNeighbour,
       how: (th, t, S) => `Search the place marked on your map for ${th.vars.thing.replace(/^their /, `${nameOf(S, th.cast.giver)}'s `)}, and bring it back to ${nameOf(S, th.cast.giver)} in ${townName(S, th.sid)}.`,
       reach(th, t, pid, S) {
         S.tell(pid, `You find it, half hidden in the grass: ${th.vars.thing.replace(/^their /, `${nameOf(S, th.cast.giver)}'s `)}.`, '#e8e0a0');
@@ -250,6 +263,10 @@ motif({
       thanks: () => ['You found it! Oh, you found it.', 'I\'d given up. Thank you.'],
     },
     parcel: {
+      npcs: { adv: 0.35, guard: 0, folk: 0.55 },
+      npcPace: 0.5,
+      npcNear: true,
+      npcTry: byNeighbour,
       accepted(th, t, who, S) {
         if (who.t === 'pl') S.give(who.pid, 'crate', 1);
       },

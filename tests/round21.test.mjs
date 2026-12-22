@@ -115,6 +115,8 @@ test('a pickpocket is seen, taken in by the watch, locked up, and fined by the m
   assert.equal(n.state, 'jailed');
   assert.ok(n.rec.life.held);
   assert.ok(L.econ.ledger.some((q) => q.text.includes(n.rec.name.last) && /taken in|called before/.test(q.text)));
+  // (Round 154: with a watch that takes no purses: see round154.)
+  game.sim.deeds.slip = () => false;
   S.trials(L, game.day + 1, new RNG(1));
   assert.equal(n.rec.life.held, null);
   assert.equal(n.rec.life.convictions, 1);

@@ -31,7 +31,7 @@ import { shortTitle } from '../../realms.js';
 import { P as nature, residents, bond, CLOSE } from '../../mind/common.js';
 import { opinionOf, remember } from '../../mind/memory.js';
 import { clamp, hash4 } from '../../../util/rng.js';
-import { capOf, civOfArc, full, hearOf, known, liveArcs, plain } from '../arc.js';
+import { capOf, civOfArc, crownPid, full, hearOf, known, liveArcs, plain, standIn, stageFree } from '../arc.js';
 import { castOut } from './succession.js';
 
 const tid = (th) => `t${th.id}`;
@@ -46,7 +46,12 @@ const recAt = (S, th, idx) => {
 export const heartOf = (th) => th.vars.mem[0];
 const memberOf = (th, idx) => th.vars.mem.find((m) => m.idx === idx) || null;
 const knowerOf = (th, idx) => th.vars.knows.find((k) => k.idx === idx) || null;
-const rulerRec = (S, th) => recAt(S, th, th.vars.ruler.idx);
+// (Round 154) The one it's against may be playing: then it's the hall they
+// mean to have, by night, and never a knife; and word of it comes to them.
+const rulerRec = (S, th) => (th.vars.pl ? (crownPid(S, civOfArc(S, th)) === th.vars.pl ? standIn(S, th.vars.pl) : null) : recAt(S, th, th.vars.ruler.idx));
+const feels = (S, r, ruler, sid) => (ruler.pl
+  ? clamp(opinionOf(r, `p:${ruler.pl}`) + S.asPid(ruler.pl, () => S.sim.opinion({ rec: r, settlement: S.game.world.ow.settlements[sid], layout: layoutOf(S, sid) })) / 100, -1, 1)
+  : opinionOf(r, `n:${ruler.idx}`));
 
 // The captain of the watch, or whoever does for one: not one of them, if
 // they can help it (whoever warns them takes their chance on that).
@@ -56,8 +61,8 @@ export function captainOf(S, th) {
 }
 
 // How little someone here thinks of their ruler (about 0 to 1).
-function grudge(L, r, ruler) {
-  return clamp(0.18 - opinionOf(r, `n:${ruler.idx}`) * 0.7 + (L.econ.unrest || 0) * 0.12 + (0.5 - (r.mood ?? 0.5)) * 0.3 + (nature(r).temper - 0.5) * 0.3 + ((r.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.12 : 0), 0, 1);
+function grudge(S, L, r, ruler) {
+  return clamp(0.18 - feels(S, r, ruler, L.settlement.id) * 0.7 + (L.econ.unrest || 0) * 0.12 + (0.5 - (r.mood ?? 0.5)) * 0.3 + (nature(r).temper - 0.5) * 0.3 + ((r.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.12 : 0), 0, 1);
 }
 
 // ------------------------------------------------------------ is there a story in it?
@@ -74,7 +79,7 @@ function hearts(S, civ, L, ruler) {
     if (was) why.push([0.5, `they were passed over, when ${ruler.name.first} got ${lost.vars.form === 'council' ? 'the chair' : 'the throne'}`]);
     const m = (r.mem || []).filter((q) => q.k === 'killed' && q.s > 0.5 && q.n).sort((a, b) => b.s - a.s)[0];
     if (m) why.push([0.3, `${m.n} was killed, and they think ${ruler.name.first} could have stopped it`]);
-    const op = opinionOf(r, `n:${ruler.idx}`);
+    const op = feels(S, r, ruler, L.settlement.id);
     if (op < -0.2) why.push([-op * 0.6, `they've hated ${ruler.name.first} for years, and have their reasons`]);
     if (Rm.share >= 0.13 || (L.econ.unrest || 0) > 0.9) why.push([0.2, `they've watched ${ruler.name.first} bleed the towns white`]);
     if (n.kindness < 0.45 && (r.job === 'noble' || r.councillor !== undefined || (r.coins || 0) > 120)) why.push([0.22, 'they think the seat would suit them better']);
@@ -89,24 +94,26 @@ function hearts(S, civ, L, ruler) {
 export function composePlot(S, civ, o = {}) {
   if (!civ || civ.merged) return null;
   const Rm = S.sim.realms.realm(civ);
-  // (Against someone playing: the watch's plots are office.js's own.)
-  if (Rm.head) return null;
   const L = layoutOf(S, Rm.capital);
   const ruler = S.sim.realms.ruler(civ);
   if (!L || !L.econ || !ruler || ruler.sid !== undefined && ruler.sid !== L.settlement.id || !L.npcs.includes(ruler)) return null;
   if (residents(L).length < 14 || residents(L).filter((r) => r.job === 'guard').length < 2) return null;
+  const pl = Rm.head ? crownPid(S, civ) : null;
+  if (Rm.head && !pl) return null;
+  const who = pl ? standIn(S, pl) : ruler;
+  const since = pl ? S.sim.crown.of(civ).holder.since : Rm.since ?? 0;
   const live = liveArcs(S);
   if (live.some((t) => !['war', 'outlaw'].includes(t.vars.arc) && t.vars.cap === L.settlement.id)) return null;
   if (!o.force) {
-    if (live.filter((t) => t.vars.arc === 'conspiracy').length >= 2 || ruler.failing !== undefined || S.day - (Rm.since ?? 0) < 6) return null;
+    if (live.filter((t) => t.vars.arc === 'conspiracy').length >= 2 || (!pl && ruler.failing !== undefined) || S.day - since < 6) return null;
     if (S.threads.some((t) => t.m === 'conspiracy' && t.vars.civ === civ.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;
   }
-  const h = hearts(S, civ, L, ruler)[0];
+  const h = hearts(S, civ, L, who)[0];
   if (!h || (!o.force && h.heat < 0.46)) return null;
   return {
     sid: L.settlement.id, cast: { town: R.town(L.settlement.id) },
     vars: {
-      arc: 'conspiracy', civ: civ.id, cap: L.settlement.id, ruler: R.rec(L.settlement.id, ruler.idx), rulerName: `${shortTitle(civ)} ${full(ruler)}`, first: ruler.name.first,
+      arc: 'conspiracy', civ: civ.id, cap: L.settlement.id, ruler: R.rec(L.settlement.id, ruler.idx), rulerName: pl ? S.sim.crown.who(civ) : `${shortTitle(civ)} ${full(ruler)}`, first: who.name.first, ...(pl ? { pl } : {}),
       heart: h.r.idx, why: h.why, heat: h.heat, mem: [], knows: [], alarm: 0, c: [], p: [], facts: [], known: {}, in: {},
     },
   };
@@ -137,7 +144,7 @@ function hears(S, th, r, of, from, rng, clear = false) {
   let name = of;
   if (!clear && rng.chance(0.3)) {
     const L = capOf(S, th);
-    const o = residents(L).filter((q) => free(q) && q !== r && !memberOf(th, q.idx) && q.job !== 'guard').sort((a, b) => nature(b).temper + grudge(L, b, L.npcs[th.vars.ruler.idx]) - nature(a).temper - grudge(L, a, L.npcs[th.vars.ruler.idx]))[rng.int(0, 2)];
+    const o = residents(L).filter((q) => free(q) && q !== r && !memberOf(th, q.idx) && q.job !== 'guard').sort((a, b) => nature(b).temper + grudge(S, L, b, rulerRec(S, th) || L.npcs[th.vars.ruler.idx]) - nature(a).temper - grudge(S, L, a, rulerRec(S, th) || L.npcs[th.vars.ruler.idx]))[rng.int(0, 2)];
     if (o) name = o.idx;
   }
   const k = { idx: r.idx, name: full(r), of: name, from, at: S.day };
@@ -183,7 +190,7 @@ function recruit(S, th, rng) {
       const fits = want === 'hand' ? HANDS[v.plan].includes(r.job) : want === 'door' ? r.job === 'guard' : r.job !== 'guard';
       if (!fits) continue;
       const close = CLOSE[bond(by, r)] || 0;
-      const g = grudge(L, r, ruler);
+      const g = grudge(S, L, r, ruler);
       const s = close * 0.6 + g + opinionOf(by, `n:${r.idx}`) * 0.2 + rng.next() * 0.25;
       if (!best || s > best.s) best = { r, m, close, g, s };
     }
@@ -222,7 +229,7 @@ function whispers(S, th, rng) {
     }
     if (k.quiet || k.told || k.at === S.day) continue;
     const n = nature(r);
-    const loyal = clamp(0.4 + (n.diligence - 0.5) * 0.6 + (ruler ? opinionOf(r, `n:${ruler.idx}`) * 0.6 : 0) - (L.econ.unrest || 0) * 0.08, 0.05, 1);
+    const loyal = clamp(0.4 + (n.diligence - 0.5) * 0.6 + (ruler ? feels(S, r, ruler, L.settlement.id) * 0.6 : 0) - (L.econ.unrest || 0) * 0.08, 0.05, 1);
     if (!v.case && rng.chance(loyal * (0.25 + n.bravery * 0.75) * 0.15)) {
       k.told = true;
       // (If the captain's in it too, that's as far as it goes.)
@@ -249,7 +256,7 @@ function whispers(S, th, rng) {
     const n = nature(r);
     m.nerve = Math.round(clamp(m.nerve + (rng.next() - 0.5) * 0.12 - (planOf(th).kill ? n.kindness * 0.04 : 0.01) - v.alarm * 0.03, 0, 1) * 100) / 100;
     if (m.nerve > 0.24 || !rng.chance(0.45)) continue;
-    if (!v.case && rng.chance(0.25 + n.diligence * 0.3 + (ruler ? opinionOf(r, `n:${ruler.idx}`) * 0.3 : 0))) {
+    if (!v.case && rng.chance(0.25 + n.diligence * 0.3 + (ruler ? feels(S, r, ruler, L.settlement.id) * 0.3 : 0))) {
       S.note(th, `${m.name} went to the captain of the watch before dawn, and told it all.`, { hidden: true });
       v.turned = m.name;
       inform(S, th, { by: r, of: v.mem[0].idx, member: true });
@@ -294,9 +301,51 @@ function inform(S, th, { by = null, of, pid = null, member = false }) {
   th.vars.alarm = Math.min(3, th.vars.alarm + 1);
   th.vars.case = { by: by ? by.idx : null, name: by ? full(by) : playerName(S.game, pid, S), pid, of, member, at: S.day };
   if (!member) S.note(th, `${th.vars.case.name} went to the captain of the watch in ${townName(S, th.vars.cap)}, and gave a name.`, { hidden: true, by: pid });
+  if (th.vars.pl && pid !== th.vars.pl) bring(S, th);
+}
+// The captain brings the name to whoever rules, if they play: it's for them
+// to say what's done about it.
+function bring(S, th) {
+  const v = th.vars;
+  const civ = civOfArc(S, th);
+  const K = S.sim.crown.of(civ);
+  if (!K || !K.holder) return;
+  const name = full(recAt(S, th, v.case.of));
+  v.case.wait = 1;
+  told(th, v.pl, v.case.of, v.case.name);
+  hearOf(S, th, v.pl);
+  S.sim.crown.crisis(civ, K, {
+    key: `plot:${th.id}`, kind: 'crisis', crisis: 'plot', prio: 12, hours: 24, by: v.cap, title: `The captain has been given a name: ${name}`,
+    why: [`${v.case.name} says ${name} means to have the hall from you, by night. ${v.case.member ? 'They were in it themselves.' : 'They could be wrong. People are.'}`],
+    opts: [{ label: `Arrest ${name}`, fx: { saga: [th.id, 'arrest'] } }, { label: 'Have them followed, and double the lamps', fx: { saga: [th.id, 'follow'] } }, { label: 'Do nothing. It\'s gossip', fx: { saga: [th.id, 'gossip'] } }],
+    order: { crises: { cautious: 1, bold: 0 } },
+  }, S.day, S.now);
+}
+function crownWord(th, S, act, civ, pid) {
+  const v = th.vars;
+  const q = v.case;
+  if (!q || !q.wait || th.done) return null;
+  const name = full(recAt(S, th, q.of));
+  if (act === 'arrest') {
+    delete q.wait;
+    return `had ${name} taken up`;
+  }
+  v.case = null;
+  if (act === 'follow') {
+    const m = memberOf(th, q.of);
+    const o = m && v.mem.find((k) => k !== m);
+    v.alarm = Math.min(3, v.alarm + 0.5);
+    if (o) told(th, pid, o.idx, 'the one you had following them', true);
+    if (m) told(th, pid, m.idx, 'the one you had following them', true);
+    S.tell(pid, m ? `${name} was followed to the old storehouse, and stayed an hour.${o ? ` ${o.name} was there before them.` : ''}` : `${name} was followed for a night and a day. They went to work, and home, and to bed.`, m ? '#ffb070' : '#a0ffb0');
+    return `had ${name} followed`;
+  }
+  return act === 'gossip' ? 'paid no heed to gossip' : null;
 }
 
 const hard = (S, th) => {
+  // (Nobody's hanged in the name of someone playing.)
+  if (th.vars.pl) return 0;
   const r = S.sim.realms.ruler(civOfArc(S, th));
   return r ? nature(r).temper + 1 - nature(r).kindness : 1;
 };
@@ -488,14 +537,18 @@ function taken(S, th, r, ruler, with0, rng) {
   const f = fact(S, th, 'deposed', 7, `${full(r)} took the hall in ${L.settlement.name} by night, and put ${v.rulerName} out of it.`, { open: true });
   const how = v.why.replace(/\bthey were\b/g, 'I was').replace(/\bthey've\b/g, 'I\'ve').replace(/\bthey\b/g, 'I').replace(/\btheir\b/g, 'my').replace(/\bthem\b/g, 'me');
   S.note(th, `The watch in ${L.settlement.name} looked the other way (${with0.length} of them, at least), and in the morning it was ${full(r)} who came out on the steps. "You'll want to know why," they said. "${cap(how)}."`, { news: S.sim.realms.members(civ).map((s) => s.id) });
+  if (v.pl) {
+    if (S.sim.office.isHolder(v.cap, v.pl)) S.sim.office.unseat(L, 'put out of the hall by night', S.day);
+    S.sim.crown.depose(civ, `${full(r)} took the hall by night`, S.day);
+  }
   S.sim.realms.crown(civ, L, r, S.day, (t) => `${t} rules the ${plain(civ)} now, having taken the hall by night.`, { arc: th.id, because: [f.id] });
-  if (ruler && alive(ruler)) S.sim.society.exile(L, ruler, S.day, rng, 'losing the hall');
+  if (ruler && alive(ruler) && !v.pl) S.sim.society.exile(L, ruler, S.day, rng, 'losing the hall');
   for (const pid of Object.keys(v.in)) {
     S.person(pid).fame += 3;
     S.asPid(pid, () => S.sim.addRenown?.(v.cap, 12, 'standing with those who took the hall'));
     S.tell(pid, `${full(r)} has the hall, and hasn't forgotten who was with them.`, '#a0ffb0');
   }
-  over(S, th, 'hall_taken', `${v.first} was seen on the west road at sunrise, on foot. Nobody stopped them, and nobody waved.`, { news: [v.cap], keep: true });
+  over(S, th, 'hall_taken', v.pl ? `${v.first}'s things were put out on the steps, folded. Somebody had taken trouble over the folding.` : `${v.first} was seen on the west road at sunrise, on foot. Nobody stopped them, and nobody waved.`, { news: [v.cap], keep: true });
 }
 
 // ------------------------------------------------------------ gone wrong of itself
@@ -504,7 +557,7 @@ function lost(th, S) {
   const civ = civOfArc(S, th);
   const s = town(S, v.cap);
   if (!civ || civ.merged || !s || s.civ !== civ || s.deserted || !capOf(S, th)) return S.end(th, 'cut_short', 'There was a new banner over the town, and other things to whisper about.'), true;
-  if (!v.done && (!rulerRec(S, th) || S.sim.realms.ruler(civ) !== rulerRec(S, th))) return over(S, th, 'called_off', `${v.first} was gone before anybody could do anything about it. ${v.mem[0].name} laughed, when they heard, and then sat down for a while.`);
+  if (!v.done && (!rulerRec(S, th) || (!v.pl && S.sim.realms.ruler(civ) !== rulerRec(S, th)))) return over(S, th, 'called_off', `${v.first} was gone before anybody could do anything about it. ${v.mem[0].name} laughed, when they heard, and then sat down for a while.`);
   if (!v.done && !recAt(S, th, v.mem[0].idx)) return over(S, th, 'called_off', `With ${v.mem[0].name} gone, the rest of them never spoke of it again.`);
   return false;
 }
@@ -520,7 +573,7 @@ function sign(S, th, rng) {
   const v = th.vars;
   const line = rng.pick(SIGNS);
   S.note(th, line, { news: [v.cap] });
-  for (const { pid } of S.players()) if (homeOf(S, pid) === v.cap || inTown(S, pid)?.id === v.cap) hearOf(S, th, pid, `Something's wrong in ${townName(S, v.cap)}. ${line} Somebody there must know something.`);
+  for (const { pid } of S.players()) if (pid === v.pl || homeOf(S, pid) === v.cap || inTown(S, pid)?.id === v.cap) hearOf(S, th, pid, `Something's wrong in ${townName(S, v.cap)}. ${line} Somebody there must know something.`);
 }
 
 // ------------------------------------------------------------ the story itself
@@ -532,6 +585,7 @@ motif({
   key: (o) => `conspiracy:${o.vars.civ}`,
   title: (th, S) => `Something Wrong in ${townName(S, th.vars.cap)}`,
   scan(S, rng) {
+    if (!stageFree(S)) return null;
     for (const civ of rng.shuffle(S.game.world.ow.civs.slice())) {
       if (!civ || civ.merged || !rng.chance(0.3)) continue;
       const o = composePlot(S, civ);
@@ -550,7 +604,7 @@ motif({
         const r = L.npcs[v.heart];
         const n = nature(r);
         const rng = S.rng(th, 0x3a7);
-        v.plan = n.kindness > 0.5 || r.job === 'guard' ? 'hall' : n.temper > 0.55 ? 'blade' : rng.chance(0.65) ? 'poison' : 'hall';
+        v.plan = v.pl || n.kindness > 0.5 || r.job === 'guard' ? 'hall' : n.temper > 0.55 ? 'blade' : rng.chance(0.65) ? 'poison' : 'hall';
         th.cast.heart = R.rec(v.cap, r.idx);
         th.names.heart = full(r);
         join(S, th, r, r.job === 'guard' && v.plan === 'hall' ? 'door' : 'voice', v.why, 0.8 + n.bravery * 0.2);
@@ -561,7 +615,7 @@ motif({
       day(th, S, rng) {
         const v = th.vars;
         if (lost(th, S)) return;
-        if (v.case && v.case.at < S.day && inquiry(S, th, rng)) return;
+        if (v.case && !v.case.wait && v.case.at < S.day && inquiry(S, th, rng)) return;
         whispers(S, th, rng);
         hush(S, th, rng);
         const days = (S.now - th.born) / DAY;
@@ -588,7 +642,7 @@ motif({
       day(th, S, rng) {
         const v = th.vars;
         if (lost(th, S)) return;
-        if (v.case && v.case.at < S.day && inquiry(S, th, rng)) return;
+        if (v.case && !v.case.wait && v.case.at < S.day && inquiry(S, th, rng)) return;
         if (S.day >= v.night) return void strike(S, th, rng);
         whispers(S, th, rng);
         hush(S, th, rng);
@@ -607,7 +661,7 @@ motif({
         const v = th.vars;
         if (lost(th, S)) return;
         const days = (S.now - th.nodeAt) / DAY;
-        if (v.case && v.case.at < S.day && inquiry(S, th, rng)) return;
+        if (v.case && !v.case.wait && v.case.at < S.day && inquiry(S, th, rng)) return;
         whispers(S, th, rng);
         hush(S, th, rng);
         // (A knife's a knife: somebody has to be found for it.)
@@ -643,6 +697,7 @@ motif({
   journal: () => [['(See GREAT EVENTS.)', '#d8c8a0']],
   townTalk,
   respond,
+  crownWord,
 });
 
 // ------------------------------------------------------------ what someone playing knows
@@ -659,7 +714,7 @@ export function namesKnown(S, th, pid) {
   }
   return [...by.values()];
 }
-function told(th, pid, of, from, sure = false) {
+export function told(th, pid, of, from, sure = false) {
   const K = known(th, pid);
   K.n ||= [];
   if (!K.n.some((q) => q.of === of && q.from === from)) K.n.push({ of, from, ...(sure ? { sure: 1 } : {}) });
@@ -677,7 +732,7 @@ function townTalk(th, npc, pid, S) {
   const k = knowerOf(th, r.idx);
   if (v.in[pid] && m) out.push({ id: 'sgo_in', arg: T, label: 'How does it stand?' });
   else if (names.some((q) => q.of === r.idx)) out.push({ id: 'sgo_face', arg: T, label: '(Quietly) I\'ve been hearing your name.' });
-  else if (m && m === v.mem[0] && !v.done && S.sim.opinion && S.sim.opinion(npc) >= 12) out.push({ id: 'sgo_late', arg: T, label: 'You\'re keeping late hours.' });
+  else if (m && m === v.mem[0] && !v.done && pid !== v.pl && S.sim.opinion && S.sim.opinion(npc) >= 12) out.push({ id: 'sgo_late', arg: T, label: 'You\'re keeping late hours.' });
   if (k && !(known(th, pid).k || {})[k.idx]) out.push({ id: 'sgo_worry', arg: T, label: 'You look as if you\'ve something on your mind.' });
   else if (k && !k.quiet && !k.told) out.push({ id: 'sgo_again', arg: T, label: 'About what you told me...' });
   const cp = captainOf(S, th);
@@ -748,7 +803,7 @@ function respond(th, npc, pid, id, arg, S) {
       }
       const lines = [nature(r).temper > 0.55 ? 'From whom? ...No, don\'t tell me. I\'d only do something about it.' : 'People say all sorts of names. It\'s a dull town.', 'You\'d better come in off the street.'];
       const choices = [{ id: 'sgo_stop', arg: T, label: v.done ? 'Give yourself up. It won\'t stay hidden.' : 'Whatever it is, don\'t.' }];
-      if (!v.done) choices.push({ id: 'sgo_join', arg: T, label: 'I want to help.' });
+      if (!v.done && pid !== v.pl) choices.push({ id: 'sgo_join', arg: T, label: 'I want to help.' });
       if (!(v.paid || {})[pid]) choices.push({ id: 'sgo_price', arg: T, label: 'My silence costs ¤60.' });
       return { lines, choices, back: 'I\'ve seen enough.' };
     }
@@ -833,7 +888,7 @@ function respond(th, npc, pid, id, arg, S) {
     case 'sgo_door':
       if (!once(`g${r.idx}`)) return { lines: ['I didn\'t hear that yesterday, and I don\'t hear it now.'] };
       S.touch(th, pid);
-      if (persuade(S, npc, S.rng(th, S.day * 23 + r.idx), 0.25 + grudge(L, r, L.npcs[v.ruler.idx]) * 0.6, 0)) {
+      if (persuade(S, npc, S.rng(th, S.day * 23 + r.idx), 0.25 + grudge(S, L, r, rulerRec(S, th) || L.npcs[v.ruler.idx]) * 0.6, 0)) {
         (v.guards ||= {})[r.idx] = 1;
         return { lines: ['A long walk. ...I do like a walk.'] };
       }

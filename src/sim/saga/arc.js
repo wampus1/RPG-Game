@@ -181,6 +181,16 @@ export function count(th) {
   return { by, none, total, lead: ks[0] || null, second: ks[1] || null };
 }
 
+// (Round 154) Is there room on the stage for another great story? Not while
+// two are at their height, nor within a week or so of the last one: enough
+// that each has time to be heard of, and to be the one people talk about.
+// (Thrones and wars come when they come.)
+const APART = 11;
+export function stageFree(S) {
+  const big = S.threads.filter((t) => ['rising', 'conspiracy', 'schism', 'outlaw'].includes(t.m));
+  return big.filter((t) => !t.done && t.node !== 'aftermath').length < 2 && !big.some((t) => S.now - t.born < APART * DAY);
+}
+
 // What it turns on: the powers whose word, given to the one behind, would
 // put them level or ahead. The least set in their ways first.
 export function hinges(th, max = 2) {
@@ -244,7 +254,19 @@ export function addClaimant(S, th, L, r, by, claim) {
   return c;
 }
 
+// (Round 154) Someone playing, where a story needs one of its people: whoever
+// weighs them up sees neither the best of them nor the worst.
+export function standIn(S, pid) {
+  const name = playerName(S.game, pid, S) || 'someone';
+  const [first, ...last] = name.split(' ');
+  return { idx: -1, pl: pid, name: { first, last: last.join(' ') }, personality: { bravery: 0.5, kindness: 0.5, temper: 0.5, diligence: 0.5, sociability: 0.5 }, job: 'noble', age: 'adult', alive: true, coins: 0, mem: [], op: {}, skills: {}, traits: [], hobbies: [] };
+}
+// Whoever of those playing rules `civ`, or governs the town of `sid`.
+export const crownPid = (S, civ) => (civ && S.sim.crown && S.sim.crown.of(civ)?.holder?.pid) || null;
+export const hallPid = (S, sid) => (S.sim.office && S.sim.office.holder(sid)?.pid) || null;
+
 export function recOfClaimant(S, c) {
+  if (c.ref.t === 'pl' && c.by === 'claimant') return standIn(S, c.ref.pid);
   const r = resolve(S, c.ref);
   return r && alive(r) && !r.migrated ? r : null;
 }
@@ -303,7 +325,10 @@ export function guardFor(S, th, r, k) {
   const n = nature(r);
   const own = ((hash4(th.seed, r.idx, k.charCodeAt(0), 0x9a4d) % 1000) / 1000 - 0.5) * 0.9;
   const mate = c && c.by === 'captain' ? 0.15 : 0;
-  return (s.by[k] || 0) * 0.8 + mate + (n.bravery - 0.5) * 0.4 - (n.kindness - 0.5) * 0.6 + own > 0.16;
+  // (Round 154: set against what pulls the watch the other way. It wasn't,
+  // and nearly every guard went over, whatever the watch thought of it.)
+  const other = Math.max(0, ...Object.keys(s.by).filter((q) => q !== k).map((q) => s.by[q]));
+  return ((s.by[k] || 0) - other) * 0.8 + mate + (n.bravery - 0.5) * 0.4 - (n.kindness - 0.5) * 0.6 + own > 0.16;
 }
 
 export function watchOf(S, th) {

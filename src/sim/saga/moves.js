@@ -204,8 +204,8 @@ export const MOVES = {
       const L = capOf(S, th);
       if (L && q.ref.sid === th.vars.cap) {
         for (const o of rng.shuffle(residents(L).filter((x) => x.idx !== q.ref.idx)).slice(0, 5)) {
-          remember(o, { k: 'rumour_bad', w: `n:${q.ref.idx}`, n: q.name.split(' ')[0], v: -0.4, s: 0.45, h: 1 }, S.day);
-          warm(o, `n:${q.ref.idx}`, -0.12);
+          remember(o, { k: 'rumour_bad', w: q.ref.pid ? `p:${q.ref.pid}` : `n:${q.ref.idx}`, n: q.name.split(' ')[0], v: -0.4, s: 0.45, h: 1 }, S.day);
+          warm(o, q.ref.pid ? `p:${q.ref.pid}` : `n:${q.ref.idx}`, -0.12);
         }
       }
       deed(cx, 'rumour', `${c.name} spread ugly talk about ${q.name}.`, { secret: true, wit: L ? witness(cx, L, [cx.r]) : null, w: 1 });
@@ -225,7 +225,7 @@ export const MOVES = {
       const out = [];
       for (const q of rivals(cx)) {
         const o = recOfClaimant(S, q);
-        if (!o || q.ref.sid !== cx.c.ref.sid || !free(o) || blood(r, o) || (r.age === 'elder') !== (o.age === 'elder')) continue;
+        if (!o || o.pl || q.ref.sid !== cx.c.ref.sid || !free(o) || blood(r, o) || (r.age === 'elder') !== (o.age === 'elder')) continue;
         out.push({ q, o, v: 1.8 * (nature(r).kindness + nature(o).kindness) * (1.2 - q.will) });
       }
       return out;

@@ -46,6 +46,7 @@ import { choose as chooseLine } from './talk/rules.js';
 import { dominant } from '../sim/mind/emotion.js';
 import { emote } from '../ui/textfx.js';
 import { talentsOf, SKILLS, talentHint, skillOf } from '../sim/mind/talent.js';
+import { deedTopics, huntedTopics, deedRespond, isDeed } from './deedtalk.js';
 import { socialTopics, socialRespond, isSocial, seekLine, rallyBark, sulking, regardOf, allowedBy } from './social.js';
 import { pkey } from '../sim/mind/common.js';
 import { newcomerKey } from '../sim/newcomers.js';
@@ -464,12 +465,12 @@ export const TOPIC_CATS = [
 ];
 const CAT_OF = {};
 for (const [cat, ids] of Object.entries({
-  now: 'trip trip_when conduct surrender serve turn_away escort dismiss deliver favor_check host office offer so_seek',
+  now: 'de_ask de_report de_order de_owed de_hideme de_vows de_purse trip trip_when conduct surrender serve turn_away escort dismiss deliver favor_check host office offer so_seek',
   business: 'trade inn_room job hire companion bless research paper myworks expand wing adv_guard plan_build plan_pay sm_order sm_collect',
-  town: 'so_group so_plead towns mail dispatch give_core give_plans bounty donate ownhome renounce citizen naturalise profession petition sign cause_ask cause_sway cause_join cause_fund stand campaign seize lead sound',
+  town: 'de_command so_group so_plead towns mail dispatch give_core give_plans bounty donate ownhome renounce citizen naturalise profession petition sign cause_ask cause_sway cause_join cause_fund stand campaign seize lead sound',
   talk: 'ask chat howare goodat jest kind weathertalk favor who trip_tell adv_road adv_why adv_swap adv_duel adv_tip co_route co_company co_road nomad',
-  people: 'so_word so_share so_think so_me so_dream so_secret so_intro so_mediate so_spar so_teach so_show so_rumour kin',
-  manners: 'gift rude so_sorry so_threaten so_drink',
+  people: 'de_eye de_walk de_propose de_spouse so_word so_share so_think so_me so_dream so_secret so_intro so_mediate so_spar so_teach so_show so_rumour kin',
+  manners: 'de_away de_forget de_book de_lever gift rude so_sorry so_threaten so_drink',
 })) for (const id of ids.split(' ')) CAT_OF[id] = cat;
 
 export function topicCat(o) {
@@ -574,6 +575,8 @@ function topicsRaw(npc, game) {
   const held = !!(sim.justice.jail || sim.justice.escort || game.player.restrained);
   if (rec.job === 'guard' && !npc.hired && !held && (wanted || sim.justice.pendingIn(s.id).length)) add('surrender', 'I surrender.');
   if (wanted || sim.justice.exiled.has(s.id)) {
+    // (Round 154) A purse, or a door opened to you: see deedtalk.js.
+    if (wanted) out.push(...huntedTopics(npc, game));
     add('bye', 'Goodbye.');
     return out;
   }
@@ -604,6 +607,8 @@ function topicsRaw(npc, game) {
   if (mine) add('favor_check', mine.kind === 'deliver' ? `About your letter for ${mine.toName}...` : 'About your request...');
   // What the stories have them ask of you, or want to hear (see sim/saga).
   out.push(...sagaTopics(npc, game));
+  // (Round 154) What anyone may do (see deedtalk.js).
+  out.push(...deedTopics(npc, game));
   // (Round 130) In a pirates' haven, and about one (see haventalk.js).
   out.push(...havenTopics(npc, game));
   // (Round 132) A smith's commissions (see smithtalk.js).
@@ -1934,6 +1939,7 @@ export function respond(npc, game, id, arg) {
 function respondRaw(npc, game, id, arg) {
   if (isSagaTopic(id)) return sagaRespond(npc, game, id, arg);
   if (isSocial(id)) return socialRespond(npc, game, id, arg);
+  if (isDeed(id)) return deedRespond(npc, game, id, arg);
   if (id.startsWith('hv_')) {
     const hv = havenRespond(npc, game, id, arg);
     if (hv) return hv;

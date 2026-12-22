@@ -12015,6 +12015,40 @@ and what a grown town looks like.
   anyone old, what they're singing), and someone nearby may write the book of it.
 - **Fixed:** temples now back wars over faith at the council. They never had.
 
+## Round 154: What anyone may do, and leading through a story
+
+- **The same things are open to everyone.** Townsfolk bribe the watch, hide each
+  other, spy, propose, and refuse orders, out of who they are and what's
+  happened to them. You can do any of it too, and most of it on any ordinary day.
+- **A purse.** Hold one out to a guard who stops you, to whoever holds the keys
+  to your cell, to a witness, or to a clerk with a book. Kind and careful people
+  take it less often. Someone may see, and then it's a crime of its own.
+- **A place to hide.** Wanted? Ask someone who likes you. Stay in their house
+  until the search goes cold. They may ask the same of you, if you've a house.
+  The watch does search, and hiding someone is a crime too.
+- **A pair of eyes.** Pay or talk someone into watching a neighbour for you. They
+  come back with secrets, and sometimes with a plot. You can use what you know.
+- **Walking out, and marrying.** Court someone who's free, propose, and have a
+  priest marry you. A ruler may be offered a match by another realm.
+- **Orders, and no.** The hall may give you an order, and you may give them where
+  you govern. Anyone can refuse. Refusals catch on, and a town whose watch won't
+  obey is closer to rising.
+- **IN HAND**, a new page in the quest log (O), lists what's between you and others.
+- **If you lead, the stories come to you.** Governors, rulers and pirate chiefs
+  are asked, with real answers, when a town rises, a plot is found, a faith
+  splits a town, outlaws make a name, or a war is weighed. Saying nothing counts
+  as an answer. You can lose your hall or your throne, and you can stand for an
+  empty throne yourself.
+- **Stories come of one another.** About half now have a cause you can follow
+  back. There's room for one or two great stories at a time, not a crowd of them.
+- **People decide things.** Whoever changes sides at the end can change the
+  ending. In a rising, the watch goes by what the watch thinks (nearly all of it
+  used to go over to the crowd), and how many stand on the square matters more.
+- **Neighbours take jobs off the board**, so not every one waits for you.
+- For measuring: `node tools/stories.mjs [days] [seeds]` runs worlds with nobody
+  playing; `node tools/flip.mjs [first seed] [seeds]` tells each great story twice,
+  with one mind changed.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

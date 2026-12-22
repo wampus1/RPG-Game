@@ -35,6 +35,9 @@ export const CRIMES = {
   desertion: { label: 'Desertion', sev: 'severe', fine: 120 },
   // (Round 79) A forged paper, spotted (see saga/resolve.js).
   forgery: { label: 'Forgery', sev: 'moderate', fine: 50 },
+  // (Round 154: see deeds.js.)
+  bribery: { label: 'Bribery', sev: 'minor', fine: 25 },
+  sheltering: { label: 'Hiding someone from the watch', sev: 'minor', fine: 20 },
   // (Round 130) Known for a pirate in a realm whose ships you've sunk, and
   // recognised by its watch: the gallows, or the King's Pardon.
   piracy: { label: 'Piracy on the high seas', sev: 'severe', fine: 300 },
@@ -1366,7 +1369,7 @@ export class Justice {
     const night = m >= 1320 || m < 330;
     const b = this.game.buildingAtPlayer?.();
     const c = this.sim.citizen;
-    const mine = b && c && c.sid === s.id && (b.id === c.home || b.id === c.host);
+    const mine = b && c && c.sid === s.id && (b.id === c.home || b.id === c.host) || (!!b && this.sim.deeds.guestIn(s.id, b.id, pidOf(p)));
     // (Round 114: inside its walls, not standing in its doorway: on the
     // threshold after a knock, say, you're not in anyone's house.)
     const within = b && p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1;

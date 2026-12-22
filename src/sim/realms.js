@@ -662,11 +662,15 @@ export class Realms {
     if (e.secedeVotes === 1) ledger(L, day, `There's talk in ${s.name} of breaking away from the ${civ.name.replace(/^The /, '')}.`);
     // (A town a player governs: theirs to decide; a realm a player rules:
     // the ruler hears of it first.)
+    // (Round 154: left till the next week, someone stands up there too.)
     if (e.secedeVotes >= 1 && this.sim.office?.governs(L)) {
-      this.sim.office.secessionCall(L, day);
+      if (e.secedeVotes < 2 || !risingHolds(this.sim.saga, L)) this.sim.office.secessionCall(L, day);
       return null;
     }
-    if (e.secedeVotes === 1 && R.head && this.sim.crown) this.sim.crown.rebelTown(civ, L, day);
+    if (e.secedeVotes === 1 && R.head && this.sim.crown) {
+      this.sim.crown.rebelTown(civ, L, day);
+      return null;
+    }
     // (Round 151: a town big enough for it doesn't just leave: someone has
     // to stand up, and someone's in their way. See saga/motifs/rising.js.)
     if (e.secedeVotes >= 1 && risingHolds(this.sim.saga, L)) return null;

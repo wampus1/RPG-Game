@@ -30,8 +30,7 @@ import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
 import { removeItem } from '../../../game/inventory.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, guardFor, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf,
-} from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, firstName, full, guardFor, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
@@ -67,13 +66,14 @@ export function composeRising(S, L, o = {}) {
   const civ = s && s.civ;
   if (!civ || civ.merged || !L.econ || s.haven || s.deserted || residents(L).length < 14) return null;
   const Rm = S.sim.realms.realm(civ);
-  // (Where a player rules, or governs, it comes to them another way: see
-  // crown.js and office.js.)
-  if (Rm.head || (S.sim.office && S.sim.office.governs(L)) || !S.sim.realms.ruler(civ)) return null;
+  // (Round 154: where someone playing rules, it's their answer the town
+  // comes for; where one governs, they've to choose where to stand. See ask.)
+  const ruler = S.sim.realms.ruler(civ);
+  if (!ruler) return null;
   const live = liveArcs(S);
   if (live.some((t) => (t.vars.arc === 'rising' && t.vars.civ === civ.id) || (!['war', 'outlaw'].includes(t.vars.arc) && t.vars.cap === s.id))) return null;
   if (!o.force) {
-    if (live.filter((t) => t.vars.arc === 'rising').length >= 3) return null;
+    if (!stageFree(S)) return null;
     if (S.threads.some((t) => t.m === 'rising' && t.vars.cap === s.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;
     if (S.sim.war.sieges && S.sim.war.sieges.some?.((q) => q.sid === s.id)) return null;
   }
@@ -83,11 +83,10 @@ export function composeRising(S, L, o = {}) {
   const lead = leaderOf(S, L, against);
   if (!lead) return null;
   const why = cause(S, L);
-  const ruler = S.sim.realms.ruler(civ);
   return {
     sid: s.id, cast: { town: R.town(s.id) },
     vars: {
-      arc: 'rising', civ: civ.id, cap: s.id, seat: Rm.capital === s.id, first: s.name, about: why, rulerName: `${shortTitle(civ)} ${full(ruler)}`, ruler: R.rec(Rm.capital, ruler.idx),
+      arc: 'rising', civ: civ.id, cap: s.id, seat: Rm.capital === s.id, first: s.name, about: why, rulerName: Rm.head ? S.sim.crown.who(civ) : `${shortTitle(civ)} ${full(ruler)}`, ruler: R.rec(Rm.capital, ruler.idx),
       lead: lead.idx, against: against.idx, only: ['court', 'court_watch', 'promise', 'gift', 'threaten', 'rumour', 'abroad', 'rally', 'relief', 'arrest', 'buyout'],
       c: [], p: [], facts: [], promises: [], known: {},
     },
@@ -106,7 +105,7 @@ export function risingHolds(S, L) {
   if (o) return !!S.begin('rising', o);
   // (Another town of the realm is at it, or there's no more room on the
   // stage: they wait to see how it goes.)
-  return residents(L).length >= 14 && liveArcs(S).some((t) => t.vars.arc === 'rising');
+  return residents(L).length >= 14 && !stageFree(S);
 }
 
 // ------------------------------------------------------------ setting out
@@ -247,24 +246,96 @@ const calm = (th, S, k) => {
   e.secedeVotes = 0;
 };
 
+// (Round 154) Those who lead there, and play, are asked: the ruler, for an
+// answer; the town's own head, for which side of the square they'll be on.
+function ask(th, S) {
+  const v = th.vars;
+  const civ = civOfArc(S, th);
+  const a = claimant(th, 'a');
+  const [rp, gp] = [crownPid(S, civ), hallPid(S, v.cap)];
+  const name = townName(S, v.cap);
+  const by = Math.floor(v.gather / DAY);
+  const n = count(th);
+  if (rp) {
+    S.sim.crown.crisis(civ, S.sim.crown.of(civ), {
+      key: `rising:${th.id}`, kind: 'crisis', crisis: 'rising', prio: 12, hours: 48, by: v.cap, title: `${name} demands ${v.about.ask}`,
+      why: [`${a.name} speaks for them. At noon on day ${by} the town comes to the square for your answer.`, `About ${Math.round(((n.by.a || 0) / Math.max(1, n.total)) * 100)}% of ${name} stands with them.`, ...(v.seat ? ['It\'s your own capital: if the square is lost, so is the throne.'] : [])],
+      opts: [{ label: 'Give them what they ask', fx: { saga: [th.id, 'grant'] }, note: 'half tribute for forty days, and ¤70 from the capital' }, { label: 'Send soldiers', fx: { saga: [th.id, 'soldiers'] } }, { label: 'Send no answer', fx: { saga: [th.id, 'silence'] }, trivial: true }],
+      order: { crises: { cautious: 0, bold: 1 } },
+    }, S.day, S.now);
+  }
+  if (gp) {
+    const L = capOf(S, th);
+    S.sim.office.crisis(L, S.sim.office.of(v.cap), {
+      key: `rising:${th.id}`, kind: 'crisis', crisis: 'rising', prio: 12, hours: 48, title: `${name} is about to rise`,
+      why: [`${a.name} will have the square full by noon on day ${by}, over ${v.about.text}. Everyone wants to know where you'll be standing.`],
+      opts: [{ label: 'Keep the peace, for the crown', fx: { saga: [th.id, 'crown'] } }, { label: gp === rp ? 'Go down and hear them out' : 'Stand with them', fx: { saga: [th.id, gp === rp ? 'hear' : 'with'] }, note: gp === rp ? null : 'if they win, the free town is yours to lead' }, { label: 'Open the town\'s stores (¤40)', fx: { saga: [th.id, 'stores'] } }],
+      order: { crises: { cautious: 0, bold: 1 } },
+    }, S.day, S.now);
+  }
+}
+// What they said: from the throne...
+function crownWord(th, S, act, civ, pid) {
+  const v = th.vars;
+  if (!['grant', 'soldiers', 'silence'].includes(act) || v.answer || th.node !== 'standoff') return null;
+  say(th, S, act, S.rng(th, 0x154), pid);
+  return { grant: `gave ${townName(S, v.cap)} ${v.about.ask}`, soldiers: `sent soldiers to ${townName(S, v.cap)}`, silence: `sent ${townName(S, v.cap)} no answer` }[act];
+}
+// ...and from the town's own hall.
+function hallWord(th, S, act, L, pid) {
+  const v = th.vars;
+  if (v.gov || th.node !== 'standoff' || !['with', 'crown', 'stores', 'hear'].includes(act)) return null;
+  v.gov = act;
+  v.govBy = pid;
+  const name = pid ? playerName(S.game, pid, S) : 'the hall';
+  const e = L.econ;
+  if (act === 'with') {
+    for (const p of v.p) reason(p, 'a', 'hall', p.k === 'watch' ? 0.4 : 0.28, `${name} is with us`);
+    S.note(th, `${name} took down the crown's banner from the hall in ${L.settlement.name}, folded it, and went to stand with ${claimant(th, 'a').name}.`, { news: [v.cap], by: pid });
+    return `stood with ${claimant(th, 'a').name}`;
+  }
+  if (act === 'crown') {
+    for (const p of v.p) reason(p, 'b', 'hall', p.k === 'watch' ? 0.32 : 0.12, `${name} says to keep the peace`);
+    S.note(th, `${name} has told the watch in ${L.settlement.name} to hold the square for the crown.`, { news: [v.cap], by: pid });
+    return 'told the watch to hold the square';
+  }
+  if (act === 'stores') {
+    e.treasury = Math.max(0, e.treasury - 40);
+    feedHungry(L, S.day, name, true);
+  }
+  e.unrest = Math.max(0, (e.unrest || 0) - (act === 'stores' ? 0.4 : 0.2));
+  for (const p of v.p) reason(p, 'a', 'hall', act === 'stores' ? -0.22 : -0.14, act === 'stores' ? `${name} opened the stores` : `${name} came down and listened`);
+  S.note(th, act === 'stores' ? `${name} opened the stores in ${L.settlement.name}. There were people carrying sacks home till dark.` : `${name} came down to the square in ${L.settlement.name}, sat on a barrel, and listened till everybody had finished.`, { news: [v.cap], by: pid });
+  return act === 'stores' ? 'opened the stores' : 'heard them out';
+}
+
 // What the ruler says to it: by who they are, and how it reached them.
 function answer(th, S, rng) {
   const v = th.vars;
   const civ = civOfArc(S, th);
   const r = S.sim.realms.ruler(civ);
   if (!r) return;
+  // (One who plays has till the day itself; saying nothing says something.)
+  if (crownPid(S, civ)) {
+    if (Math.floor(v.gather / DAY) <= S.day) say(th, S, 'silence', rng);
+    return;
+  }
   const n = nature(r);
   const yes = n.kindness * 0.75 - n.temper * 0.4 + (v.carried ? 0.22 : 0) + (count(th).by.a || 0) * 0.03 - (S.sim.war.warOf(civ) ? 0.1 : 0);
+  say(th, S, rng.chance(clamp(yes, 0.05, 0.9)) ? 'grant' : rng.chance(0.25 + n.temper * 0.6 - n.kindness * 0.2) ? 'soldiers' : 'silence', rng);
+}
+function say(th, S, act, rng, by = null) {
+  const v = th.vars;
   const cs = [claimant(th, 'a'), claimant(th, 'b')];
-  if (rng.chance(clamp(yes, 0.05, 0.9))) {
+  if (act === 'grant') {
     v.answer = 'grant';
-    const f = deed({ S, th, c: cs[1] }, 'grant', `${v.rulerName} agreed to give ${townName(S, v.cap)} ${v.about.ask}.`, { w: 4 });
+    const f = deed({ S, th, c: cs[1] }, 'grant', `${v.rulerName} agreed to give ${townName(S, v.cap)} ${v.about.ask}.`, { w: 4, by });
     for (const p of v.p) reason(p, 'b', 'grant', 0.4, 'they listened, didn\'t they?', { fact: f.id });
     S.note(th, `An answer from ${v.rulerName}: yes. ${townName(S, v.cap)} shall have ${v.about.ask}. Some say it's a trick.`, { news: [v.cap] });
-  } else if (rng.chance(0.25 + n.temper * 0.6 - n.kindness * 0.2)) {
+  } else if (act === 'soldiers') {
     v.answer = 'soldiers';
     v.troops = 3 + rng.int(0, 3);
-    const f = deed({ S, th, c: cs[1] }, 'soldiers', `${v.rulerName} sent ${v.troops} soldiers to ${townName(S, v.cap)} by way of an answer.`, { w: 4 });
+    const f = deed({ S, th, c: cs[1] }, 'soldiers', `${v.rulerName} sent ${v.troops} soldiers to ${townName(S, v.cap)} by way of an answer.`, { w: 4, by });
     for (const p of v.p) reason(p, 'a', 'soldiers', p.k === 'hearth' || p.k === 'guild' ? -0.12 : 0.28, p.k === 'hearth' || p.k === 'guild' ? 'I don\'t want to see blood on the square' : 'they sent soldiers against us', { fact: f.id });
     S.note(th, f.text, { news: [v.cap] });
   } else {
@@ -298,8 +369,10 @@ function decide(th, S, rng) {
   const L = capOf(S, th);
   const q = strength(th, S);
   const share = (count(th).by.a || 0) / Math.max(1, count(th).total);
-  if (v.answer === 'grant' && (share < 0.62 || a.will < 0.7)) return reform(th, S);
-  if (share < 0.24) {
+  // (Round 154: how many are with them matters more: with half the town at
+  // your back you don't go home for bread; with a third, you do go home.)
+  if (v.answer === 'grant' && (share < 0.46 || a.will < 0.45)) return reform(th, S);
+  if (share < 0.34) {
     calm(th, S, 0.5);
     S.note(th, `Noon came to ${L.settlement.name}, and ${a.name} stood on the square with a dozen others. They waited an hour.`);
     return S.end(th, 'dispersed', `${a.name} went back to work the next day. Nobody spoke of it, much.`, { news: [v.cap] });
@@ -349,7 +422,8 @@ function crush(th, S, rng) {
   const f = deed({ S, th, c: a }, 'crushed', `The rising in ${L.settlement.name} was put down.`, { w: 6, because: v.because });
   calm(th, S, 0.45);
   const ruler = S.sim.realms.ruler(civOfArc(S, th));
-  const hard = ruler ? nature(ruler).temper + 1 - nature(ruler).kindness : 1;
+  // (Nobody's hanged in the name of someone playing.)
+  const hard = crownPid(S, civOfArc(S, th)) ? 0 : ruler ? nature(ruler).temper + 1 - nature(ruler).kindness : 1;
   if (r && hard > 1.05 && rng.chance(0.6)) {
     S.facts.add({ k: 'hanged', w: 5, sid: v.cap, civs: [v.civ], who: [a.ref], because: [f.id], text: `${a.name} was hanged for the rising in ${L.settlement.name}.` });
     grudge(S, L, r, { ...claimant(th, 'b').ref, name: claimant(th, 'b').name }, 'hanged');
@@ -371,6 +445,7 @@ function win(th, S, rng) {
   const b = claimant(th, 'b');
   const realms = S.sim.realms;
   const r = recOfClaimant(S, a);
+  const [rp, gp] = [crownPid(S, old), hallPid(S, v.cap)];
   if (!r) return void S.end(th, 'dispersed', 'There was nobody left to give it to.');
   const f = deed({ S, th, c: a }, 'won', `${L.settlement.name} rose, with ${a.name} at its head, and the watch didn't stop it.`, { w: 7, because: [v.facts[0], ...(v.because || [])] });
   const br = recOfClaimant(S, b);
@@ -381,10 +456,24 @@ function win(th, S, rng) {
       castOut(S, th, b, 'standing with the crown');
     }
   }
+  // (Round 154) Whoever governs there, and stood with them: it's theirs to
+  // lead. One who didn't has no hall to go back to.
+  if (gp && v.gov === 'with' && !v.seat) {
+    const G = S.sim.office.holder(v.cap);
+    const got = realms.secede(L, S.day, rng, null);
+    if (!got) return void S.end(th, 'dispersed');
+    calm(th, S, 0.2);
+    v.won = 'a';
+    if (!got.joined) S.sim.crown.crownPlayer(got.civ, gp, G.name, 'secession', S.day, { form: 'republic' });
+    if (rp && rp !== gp) S.tell(rp, `${L.settlement.name} has broken away from your realm, with ${G.name} at its head.`, '#ff7060');
+    return void S.end(th, 'free_town', `${L.settlement.name} is its own town tonight. ${a.name} put the keys in ${G.name}'s hand, and told them that everyone would be watching.`, { news: [v.cap], by: gp });
+  }
+  if (gp) S.sim.office.unseat(L, 'the town rose', S.day);
   const near = a.abroad !== undefined ? S.game.world.ow.civs[a.abroad] : null;
   if (v.seat) {
     // The capital: it's the throne itself.
-    const ruler = realms.ruler(old);
+    const ruler = rp ? null : realms.ruler(old);
+    if (rp) S.sim.crown.depose(old, 'the capital rose', S.day);
     realms.crown(old, L, r, S.day, (t) => `${t} rules the ${plain(old)} now, by the word of the square.`, { arc: th.id, because: [f.id] });
     if (ruler && ruler !== r) S.sim.society.exile(L, ruler, S.day, rng, 'the rising');
     if (r.job !== 'mayor') retrain(L, r, 'noble', rng);
@@ -401,6 +490,7 @@ function win(th, S, rng) {
     if (r.job !== 'mayor') retrain(L, r, 'noble', rng);
     S.note(th, `${L.settlement.name} is its own town tonight. Nobody has gone to bed.`, { news: [v.cap] });
     v.reigns = got.civ.id;
+    if (rp) S.tell(rp, `${L.settlement.name} has broken away from your realm. ${a.name} leads it.`, '#ff7060');
   }
   calm(th, S, 0.2);
   v.won = 'a';
@@ -430,6 +520,7 @@ motif({
         v.facts.push(f.id);
         S.note(th, `${a.name}, ${jobWord(L0(S, th).npcs[a.ref.idx])}, stood up in ${townName(S, v.cap)} and said what everyone's been saying, over ${v.about.text}. ${b.name} asked them to sit down.`, { news: [v.cap] });
         S.emit('arc_crisis', { sid: v.cap, civ: v.civ });
+        for (const pid of new Set([crownPid(S, civOfArc(S, th)), hallPid(S, v.cap)])) if (pid) hearOf(S, th, pid, `${townName(S, v.cap)}, which answers to you, is close to rising, over ${v.about.text}. ${a.name} speaks for those who've had enough. In a few days they'll want an answer.`);
       },
       day(th, S, rng) {
         if (lost(th, S) || onesided(th, S, rng)) return;
@@ -455,10 +546,11 @@ motif({
         v.gather = (S.day + 3) * DAY + NOON;
         S.note(th, `${a.name} has sent to ${v.rulerName} for ${v.about.ask}. On day ${S.day + 3}, at noon, ${townName(S, v.cap)} comes to the square to hear the answer, or to give its own.`, { news: [v.cap] });
         for (const pid of Object.keys(v.known)) S.tell(pid, `${townName(S, v.cap)}: they'll all be on the square at noon on day ${S.day + 3}, one way or the other.`, '#ffb070');
+        ask(th, S);
         const civ = civOfArc(S, th);
         const T = layoutOf(S, v.ruler.sid);
         const ruler = S.sim.realms.ruler(civ);
-        if (!v.seat && T && ruler) {
+        if (!v.seat && T && ruler && !crownPid(S, civ)) {
           const note = S.writeNote(th, 'letter', `TO ${v.rulerName.toUpperCase()}`, [`From the people of ${townName(S, v.cap)}:`, '', `We ask for ${v.about.ask}. We ask it politely, this once.`, '', a.name]);
           S.post(th, {
             role: 'demands', kind: 'deliver', title: `Carry ${townName(S, v.cap)}'s demands to ${townName(S, v.ruler.sid)}`, sid: v.cap, giver: a.ref, target: R.rec(v.ruler.sid, ruler.idx), item: note, n: 1, at: townMid(T.settlement), r: 40, days: 3, hand: 'auto', board: false,
@@ -576,6 +668,8 @@ motif({
   journal: () => [['(See GREAT EVENTS.)', '#d8c8a0']],
   townTalk,
   respond,
+  crownWord,
+  hallWord,
 });
 const L0 = (S, th) => capOf(S, th);
 
@@ -586,7 +680,7 @@ function townTalk(th, npc, pid, S) {
   if (!r || r.visitor || r.age === 'child' || !['brewing', 'standoff'].includes(th.node)) return [];
   const sid = r.sid ?? npc.settlement?.id;
   const T = tid(th);
-  if (sid === v.ruler.sid && r.idx === v.ruler.idx && !v.answer) return [{ id: 'sgu_ruler', arg: T, label: `About ${townName(S, v.cap)}...` }];
+  if (sid === v.ruler.sid && r.idx === v.ruler.idx && !v.answer && !crownPid(S, civOfArc(S, th))) return [{ id: 'sgu_ruler', arg: T, label: `About ${townName(S, v.cap)}...` }];
   if (sid !== v.cap) return [];
   const c = running(th).find((q) => q.ref.idx === r.idx);
   if (c) return [{ id: 'sgu_side', arg: `${T}:${c.k}`, label: c.k === 'a' ? 'I hear you\'ve had enough.' : 'What will you do about all this?' }];

@@ -124,7 +124,7 @@ export function grievanceOf(npc, game) {
 }
 
 // A single grown-up, free to court (one of the town: see intro).
-const courtable = (r) => r.age === 'adult' && (r.partner === null || r.partner === undefined) && !r.courting && !r.visitor;
+const courtable = (r) => r.age === 'adult' && !r.spouse && (r.partner === null || r.partner === undefined) && !r.courting && !r.visitor;
 
 // ------------------------------------------------------------ the topics
 export function socialTopics(npc, game) {

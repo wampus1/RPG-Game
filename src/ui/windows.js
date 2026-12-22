@@ -35,6 +35,7 @@ import { gemText } from '../game/gems.js';
 import { mastery, gainMastery, rankText } from '../game/mastery.js';
 import { pidOf as sagaPid } from '../sim/saga/refs.js';
 import { questSummary } from './quests.js';
+import { priceOf, purseAtHalt } from '../game/deedtalk.js';
 import { sortPack, quickStack, craftSources, countFrom, takeFrom } from '../game/invtools.js';
 import { ReforgeWindow } from './reforge.js';
 import { forgeKind } from '../game/smithing.js';
@@ -1288,6 +1289,7 @@ export class CurfewWindow extends Window {
   onKey(k, game) {
     if (k.code === 'Digit1' || k.code === 'Enter') this.answer(game, true);
     else if (k.code === 'Digit2' || k.code === 'Escape') this.answer(game, false);
+    else if (k.code === 'Digit3' && this.canPay(game)) this.purse(game);
     return true;
   }
   update(dt, game) {
@@ -1307,9 +1309,11 @@ export class CurfewWindow extends Window {
 
 export class HaltWindow extends Window {
   constructor(ui, guard, crimes) {
-    super(ui, 60, 13, { kind: 'halt' });
+    super(ui, 60, 14, { kind: 'halt' });
     this.guard = guard;
     this.crimes = crimes;
+    // (Round 154) What it'd take for them to have the wrong person.
+    this.price = priceOf(ui.game, guard.settlement.id);
   }
   draw(g, game) {
     g.box(0, 0, this.w, this.h, { bg: 'rgba(40,24,8,0.96)', double: true, fg: C.hi, title: 'HALT!' });
@@ -1329,6 +1333,7 @@ export class HaltWindow extends Window {
         : `"You're under arrest${what.length ? ' for ' + what.join(', ') : ''}. Come quietly to the ${this.guard.settlement.type === 'village' ? 'village' : 'town'} jail, or we do this the hard way."`, this.w - 4);
     lines.slice(0, 4).forEach((l, i) => g.text(2, 3 + i, l, C.white));
     const opts = [['1', ld ? 'Submit to the law (go to jail and face a hearing)' : 'Come quietly (go to jail and face a hearing)', () => this.answer(game, true)], ['2', ld ? `Resist! (your own watch will fight to subdue you)` : 'Resist! (the guards will fight to subdue you)', () => this.answer(game, false)]];
+    if (this.canPay(game)) opts.push(['3', `(Quietly) Hold out a purse (¤${this.price})`, () => this.purse(game)]);
     opts.forEach(([k, label, fn], i) => {
       const y = 8 + i;
       const hov = this.hovering(2, y, this.w - 4, 1);
@@ -1336,7 +1341,19 @@ export class HaltWindow extends Window {
       g.text(3, y, `[${k}] ${label}`, hov ? C.white : C.fg);
       this.hit(2, y, this.w - 4, 1, fn);
     });
-    g.text(2, this.h - 1, ' 1/2 choose ', C.faint);
+    g.text(2, this.h - 1, this.canPay(game) ? ' 1/2/3 choose ' : ' 1/2 choose ', C.faint);
+  }
+  canPay(game) {
+    return !this.tried && this.price > 0 && countItem(game.player.inv, 'coin') >= this.price;
+  }
+  purse(game) {
+    this.tried = true;
+    const r = purseAtHalt(game, this.guard);
+    this.guard.say(r.line, 3.5);
+    if (r.ok) {
+      this.answered = true;
+      this.close();
+    }
   }
   answer(game, quiet) {
     this.answered = true;

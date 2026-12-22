@@ -620,6 +620,15 @@ function paidAmends(th, S, by = null) {
 }
 
 // Said from a throne someone playing sits on (see crown.js).
+// (Round 154) The same, from whoever governs the town it's in.
+export function hallWord(S, id, act, L) {
+  const th = S && S.thread(id);
+  if (!th || th.done) return null;
+  const pid = S.sim.office.holder(L.settlement.id)?.pid || null;
+  if (pid) S.touch(th, pid);
+  const M = MOTIFS[th.m];
+  return M && M.hallWord ? M.hallWord(th, S, act, L, pid) : null;
+}
 export function crownWord(S, id, act, civ, k = null) {
   const th = S && S.thread(id);
   if (!th || th.done) return null;

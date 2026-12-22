@@ -749,8 +749,92 @@ export class Brethren {
     return m;
   }
 
+  // (Round 154) What's brought to any leader is brought to a chief too, now
+  // and then: a purse to look away, someone selling what they know, someone
+  // running from a realm who wants hiding. (See deeds.js.)
+  whispers(G, day, rng) {
+    if (G.broken || !this.chief(G.id) || G.matters.some((m) => ['purse', 'spy', 'shelter'].includes(m.kind)) || day - (G.whisper ?? -9) < 6 || !rng.chance(0.2)) return null;
+    const live = G.captains.filter((c) => ['haven', 'sea', 'careen'].includes(c.state) && !c.pid && !(G.chief.cap === c.id));
+    const civs = this.game.world.ow.civs.filter((c) => c && !c.merged && this.sim.realms.members(c).length);
+    const S = this.sim.saga;
+    // (Whoever lost in a great story lately, and got away.)
+    const lost = S && S.facts.last(['driven', 'crushed', 'deposed', 'foiled', 'caught'], 20, (f) => f.civs && f.civs.length && !f.secret && f.id !== G.hidFor);
+    const rn = (c) => c.name.replace(/^The /, '');
+    let m = null;
+    if (lost && rng.chance(0.6)) {
+      const C = this.game.world.ow.civs[lost.civs[0]];
+      if (!C || C.merged) return null;
+      G.hidFor = lost.id;
+      m = this.table(G, 'shelter', `Somebody the ${rn(C)} wants has come over the side at night, and asks to be hidden. (${lost.text}) The ${rn(C)} would pay ¤50 to have them back.`, [['hide', 'Hide them'], ['sell', 'Sell them back'], ['away', 'Send them off']], { civ: C.id, fact: lost.id }, day);
+    } else if (live.length && rng.chance(0.55)) {
+      const c = rng.pick(live);
+      const n = rng.int(3, 7) * 5;
+      m = this.table(G, 'purse', `${c.name} has left ¤${n} on your chair. It's about the last prize: the count was short, and they'd as soon nobody asked.`, [['keep', `Keep it (¤${n})`], ['read', 'Tell the captains'], ['back', 'Give it back']], { cap: c.id, n }, day);
+    } else if (live.length && civs.length) {
+      const c = rng.pick(live);
+      const C = rng.pick(civs);
+      m = this.table(G, 'spy', `${c.name} has been writing to the ${rn(C)}: where the ships lie, and when they sail.`, [['turn', 'Have them write lies'], ['plank', 'Put them off the ship'], ['wait', 'Say nothing yet']], { cap: c.id, civ: C.id }, day);
+    }
+    if (m) G.whisper = day;
+    return m;
+  }
+
+  hushed(G, m, k, pid, day) {
+    const c = m.cap !== undefined ? this.captain(G, m.cap) : null;
+    const C = m.civ !== undefined ? this.game.world.ow.civs[m.civ] : null;
+    const R = C ? (G.realms[m.civ] ||= { stance: 'prey', since: day, pressure: 0 }) : null;
+    const rn = C ? C.name.replace(/^The /, '') : '';
+    const mood = (d) => (G.mood = clamp(G.mood + d, 0, 1));
+    if (m.kind === 'purse') {
+      if (k === 'keep') {
+        if (pid) this.sim.saga.give(pid, 'coin', m.n);
+        if (c) c.loyalty = clamp(c.loyalty + 0.1, 0, 1);
+        // (It gets about, as often as not.)
+        const heard = hash4(G.id, day, 0x9a5e) % 100 < 45;
+        if (heard) mood(-0.1);
+        return heard ? 'A purse was taken over a short count, and somebody saw. The captains don\'t like it.' : 'The last count was right, it seems.';
+      }
+      if (c) c.loyalty = clamp(c.loyalty - (k === 'read' ? 0.2 : 0.05), 0, 1);
+      if (k === 'read') {
+        G.treasury += m.n;
+        mood(0.06);
+        return `${c ? c.name : 'A captain'} was made to put it in the chest, with everyone looking.`;
+      }
+      return 'The count was asked for again, and came out better.';
+    }
+    if (m.kind === 'spy') {
+      if (k === 'turn') {
+        if (R) R.pressure = Math.max(0, (R.pressure || 0) - 2);
+        return `The ${rn}'s ships are looking for us in the wrong sea.`;
+      }
+      if (k === 'plank') {
+        if (c && c.state !== 'gone') {
+          c.state = 'gone';
+          const r = this.recOf(c);
+          if (r) delete r.havenRank;
+        }
+        return `${c ? c.name : 'The spy'} was put off with a cask of water, and told to write to the ${rn} from there.`;
+      }
+      if (R) R.pressure = (R.pressure || 0) + 1;
+      return `Nothing was said. The ${rn}'s patrols have been lucky, lately.`;
+    }
+    if (k === 'hide') {
+      mood(0.05);
+      if (R) R.pressure = (R.pressure || 0) + 1;
+      return `Whoever the ${rn} is looking for, they aren't here.`;
+    }
+    if (k === 'sell') {
+      G.treasury += 50;
+      mood(-0.08);
+      if (R) R.pressure = Math.max(0, (R.pressure || 0) - 2);
+      return `They were rowed back to the ${rn}, for ¤50. Nobody sang that night.`;
+    }
+    return 'They were given a boat, and a day\'s start.';
+  }
+
   // Matters an NPC chief decides, and a player chief's left too long.
   autoMatters(G, day, rng) {
+    this.whispers(G, day, rng);
     const pid = this.chiefPid(G.id);
     for (const m of G.matters.slice()) {
       if (pid && day < m.until) continue;
@@ -764,6 +848,10 @@ export class Brethren {
         raid: m.opts[0][0],
         offer: G.mood > 0.5 ? 'accept' : 'refuse',
         king: 'refuse',
+        // (Round 154: as any chief might, short of coin or not.)
+        purse: G.treasury < 120 || rng.chance(0.4) ? 'keep' : 'read',
+        spy: rng.chance(0.5) ? 'turn' : 'plank',
+        shelter: G.mood > 0.45 ? 'hide' : 'sell',
       }[m.kind] || m.opts[0][0];
       this.decide(G.id, m.id, pick, null, true);
     }
@@ -872,6 +960,9 @@ export class Brethren {
         out = k === 'accept' ? 'Agreed.' : 'Refused.';
         break;
       }
+      case 'purse': case 'spy': case 'shelter':
+        out = this.hushed(G, m, k, pid, day);
+        break;
       default:
         out = 'So decided.';
     }

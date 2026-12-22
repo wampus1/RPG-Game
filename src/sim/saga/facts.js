@@ -41,7 +41,55 @@ const LINKS = {
   secession: [['won', 10, 'sid'], ['schism', 40, 'sid'], ['outlaw', 40, 'sid'], ['rising', 30, 'sid'], ['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
   ruler_dead: [['poison', 12, 'civ'], ['murder', 2, 'civ'], ['won', 2, 'civ'], ['battle', 3, 'civ']],
   crowned: [['won', 3, 'civ'], ['deposed', 3, 'civ'], ['ruler_dead', 20, 'civ']],
+  // (Round 154) What anyone may do (see ../deeds.js), and the smaller things
+  // that smaller stories come of.
+  refused: [['refused', 20, 'sid'], ['riot', 20, 'sid'], ['war', 60, 'civ'], ['famine', 25, 'sid']],
+  sheltered: [['riot', 15, 'sid'], ['famine', 25, 'sid'], ['raid', 12, 'sid']],
+  death: [['blood', 2, 'sid'], ['hanged', 1, 'sid'], ['silenced', 1, 'sid'], ['raid', 3, 'sid'], ['raid_war', 3, 'sid'], ['town_taken', 3, 'sid'], ['battle', 3, 'civ'], ['famine', 20, 'sid']],
+  theft: [['famine', 25, 'sid'], ['raid', 12, 'sid'], ['war', 60, 'civ']],
+  cause: [['refused', 15, 'sid'], ['riot', 20, 'sid'], ['famine', 25, 'sid'], ['war', 60, 'civ']],
 };
+LINKS.rising.push(['refused', 20, 'sid']);
+LINKS.riot.push(['refused', 15, 'sid']);
+LINKS.gather.push(['wed_realm', 90, 'both']);
+
+// (Round 154) And what each kind of story, begun out of how things stand,
+// can have come of. (Those that answer something that just happened have
+// that; those nothing leads to, like two people falling in love, have none.)
+const WHY = {
+  fever: [['famine', 30, 'sid'], ['siege', 30, 'sid'], ['town_taken', 30, 'sid'], ['raid_war', 20, 'sid'], ['battle', 15, 'civ'], ['war', 60, 'civ']],
+  shortage: [['famine', 30, 'sid'], ['raid', 15, 'sid'], ['raid_war', 20, 'sid'], ['theft', 15, 'sid'], ['war', 60, 'civ']],
+  refugees: [['town_taken', 30, 'civ'], ['raid_war', 20, 'civ'], ['famine', 20, 'civ'], ['eruption', 25, null], ['crushed', 25, 'civ']],
+  election: [['refused', 25, 'sid'], ['riot', 30, 'sid'], ['secession', 40, 'sid'], ['famine', 30, 'sid'], ['reform', 40, 'sid'], ['bribe', 25, 'sid'], ['cause', 20, 'sid'], ['death', 15, 'sid']],
+  strike: [['refused', 25, 'sid'], ['famine', 25, 'sid'], ['broken', 60, 'sid'], ['war', 60, 'civ'], ['cause', 20, 'sid']],
+  plea: [['raid', 15, 'sid'], ['raid_war', 20, 'sid'], ['famine', 25, 'sid'], ['war', 60, 'civ']],
+  spy: [['war', 60, 'civ'], ['gather', 20, 'civ'], ['shelter', 60, 'civ'], ['secession', 40, 'civ']],
+  pow: [['battle', 40, 'civ'], ['war', 200, 'civ']],
+  old_soldier: [['war_over', 60, 'civ'], ['battle', 60, 'civ'], ['war', 200, 'civ']],
+  homecoming: [['war_over', 40, 'civ'], ['battle', 40, 'civ'], ['town_taken', 40, 'civ']],
+  venture: [['theft', 15, 'sid'], ['war_over', 40, 'civ'], ['famine', 30, 'sid'], ['reform', 40, 'sid'], ['crowned', 15, 'civ']],
+  moneylender: [['famine', 40, 'sid'], ['raid', 20, 'sid'], ['theft', 15, 'sid'], ['war', 60, 'civ']],
+  thief: [['famine', 30, 'sid'], ['theft', 15, 'sid'], ['refused', 15, 'sid']],
+  murder: [['hush', 25, 'sid'], ['bribe', 25, 'sid'], ['riot', 20, 'sid']],
+  runaway: [['refused', 20, 'sid'], ['famine', 25, 'sid'], ['hanged', 30, 'sid'], ['war', 60, 'civ']],
+  smuggle: [['war', 60, 'civ'], ['famine', 30, 'sid'], ['bribe', 25, 'sid']],
+  witch_hunt: [['famine', 30, 'sid'], ['death', 12, 'sid'], ['schism', 40, 'sid']],
+  haunting: [['hanged', 60, 'sid'], ['blood', 60, 'sid'], ['death', 15, 'sid']],
+  bard_song: [['won', 60, 'civ'], ['crushed', 60, 'civ'], ['crowned', 30, 'civ'], ['battle', 40, 'civ'], ['hanged', 60, 'civ']],
+  festival: [['war_over', 30, 'civ'], ['crowned', 20, 'civ'], ['reform', 30, 'sid'], ['wed_realm', 30, 'civ']],
+  tournament: [['war_over', 30, 'civ'], ['crowned', 20, 'civ']],
+  pilgrim: [['schism', 60, 'civ'], ['famine', 30, 'sid'], ['death', 15, 'sid']],
+  barn_raising: [['raid', 25, 'sid'], ['raid_war', 25, 'sid'], ['famine', 25, 'sid']],
+  hidden_noble: [['deposed', 60, null], ['crowned', 30, 'civ'], ['hall_taken', 60, null], ['crushed', 60, 'civ']],
+  lost_traveller: [['war', 60, 'civ'], ['raid', 15, 'sid']],
+  missing: [['raid', 15, 'sid'], ['war', 60, 'civ'], ['refused', 15, 'sid']],
+  feud: [['hush', 30, 'sid'], ['sheltered', 30, 'sid'], ['death', 15, 'sid'], ['cause', 20, 'sid']],
+  honour_duel: [['hush', 30, 'sid'], ['bribe', 30, 'sid'], ['cause', 20, 'sid']],
+  vendetta: [['hanged', 60, 'sid'], ['death', 20, 'sid'], ['blood', 60, 'sid']],
+  apprentice: [['death', 15, 'sid'], ['war', 60, 'civ']],
+  den: [['famine', 25, 'sid'], ['battle', 15, 'civ']],
+};
+export const hasCauses = (m) => !!WHY[m];
 
 export class Facts {
   constructor(S) {
@@ -83,8 +131,8 @@ export class Facts {
     return null;
   }
 
-  causeOf(f) {
-    for (const [k, days, same] of LINKS[f.k] || []) {
+  causeOf(f, links = LINKS[f.k]) {
+    for (const [k, days, same] of links || []) {
       const hit = this.last(k, days, (q) => {
         if (q === f) return false;
         if (same === 'sid') return q.sid === f.sid;
@@ -97,6 +145,20 @@ export class Facts {
       if (hit) return hit;
     }
     return null;
+  }
+
+  // What a story of kind `m` in this town came of, if anything did.
+  storyOf(m, sid) {
+    const s = sid !== null && sid !== undefined ? this.town(sid) : null;
+    return s && WHY[m] ? this.causeOf({ sid, civs: s.civ ? [s.civ.id] : [] }, WHY[m]) : null;
+  }
+
+  // A smaller thing, that matters only because a story began with it.
+  small(ev) {
+    const s = ev.sid !== undefined && ev.sid !== null ? this.town(ev.sid) : ev.who && ev.who.sid !== undefined ? this.town(ev.who.sid) : null;
+    if (!s) return null;
+    const o = { npc_died: ['death', `${ev.name || 'Someone'} of ${s.name} died${ev.cause && ev.cause !== 'old age' ? ` (${ev.cause})` : ''}.`], robbery: ['theft', `There was a robbery in ${s.name}.`], crime: ['theft', `There was trouble with the law in ${s.name}.`], cause_decided: ['cause', `${s.name} settled an argument, and not everyone was happy.`] }[ev.type];
+    return o ? this.add({ k: o[0], w: 1, sid: s.id, civs: s.civ ? [s.civ.id] : [], text: o[1], by: ev.byPlayer && ev.by ? ev.by : null }) : null;
   }
 
   prune() {

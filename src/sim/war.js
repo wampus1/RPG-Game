@@ -627,6 +627,8 @@ export class War {
       for (const b of civs) {
         if (b === a || this.atWar(b) || this.politics.bound(a, b) || this.truce(a, b, day)) continue;
         if (cutOff(this.game.world.ow, a, b)) continue;
+        // (Round 154: what its spies write home, somebody else is writing.)
+        if (this.sim.deeds.putOff(a, b, day)) continue;
         const r = realms.relation(a, b);
         const why = this.reasons(a, b, day);
         this.seen[this.key(a, b)] = Math.max(this.seen[this.key(a, b)] || 0, r.incidents - 2);

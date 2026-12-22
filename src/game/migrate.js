@@ -1256,6 +1256,13 @@ export const STEPS = [
       log.push('Towns can quarrel over their faith now, and a new one may come of it; and an outlaw with friends can be pardoned, hidden, or end up on a throne. What happens is sung of at the inns, and written down in books.');
     },
   },
+  {
+    to: '1.54.0',
+    game(game, log) {
+      void game;
+      log.push('Anyone can be bribed, hidden, spied on, married or told no now, by you or by each other: talk to people, and see IN HAND in your quest log. If you lead a town or a realm, risings, plots, quarrels and outlaws come to you to be answered; and you may claim an empty throne.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

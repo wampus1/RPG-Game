@@ -367,7 +367,7 @@ test('you can speak on the square, stand with either side, and put coin into it'
   assert.deepEqual(w.faults, []);
 });
 
-test('a town on the brink of leaving its realm rises for it first, and no realm a player rules or town they govern does it behind their back', () => {
+test('a town on the brink of leaving its realm rises for it first, and a player who rules is told of it', () => {
   const w = world();
   const { civ, L } = w.caps.map((c) => ({ civ: c.civ, L: w.g.sim.realms.memberLayouts(c.civ).find((T) => T !== c.L && composeRising(w.S, T)) })).find((c) => c.L);
   assert.equal(risingHolds(w.S, L), true);
@@ -375,10 +375,12 @@ test('a town on the brink of leaving its realm rises for it first, and no realm 
   assert.equal(risingHolds(w.S, L), true, 'and is still at it');
   const other = w.caps.find((c) => c.civ !== civ && composePlot(w.S, c.civ, { force: true }));
   const Rm = w.g.sim.realms.realm(other.civ);
-  Rm.head = { pid: 'host' };
-  assert.equal(composePlot(w.S, other.civ, { force: true }), null);
-  assert.equal(composeRising(w.S, other.L, { force: true }), null);
-  delete Rm.head;
+  // (Round 154: it used not to happen to a realm a player rules. Now it does,
+  // and it's put to them: see round154.)
+  w.g.sim.crown.crownPlayer(other.civ, 'host', 'Host', 'elected', w.g.day, {});
+  assert.ok(Rm.head);
+  const o = composePlot(w.S, other.civ, { force: true });
+  if (o) assert.equal(o.vars.pl, 'host');
 });
 
 test('both are kept in a save, and go on after it', () => {

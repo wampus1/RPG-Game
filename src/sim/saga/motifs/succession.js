@@ -29,7 +29,8 @@ import { motif, R, sameRef, playerName, pidOf } from '../core.js';
 import { layoutOf, town, townName, townMid, persuade, repWith, purse, renownIn, homeOf, inTown, cap, andList } from './lib.js';
 import { alive, mayorOf, setOverride, DAY } from '../../econ.js';
 import { formOf, shortTitle } from '../../realms.js';
-import { P as nature, residents } from '../../mind/common.js';
+import { P as nature, residents, bond, CLOSE } from '../../mind/common.js';
+import { isOutworlder } from '../../../game/hero.js';
 import { opinionOf } from '../../mind/memory.js';
 import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
@@ -183,6 +184,49 @@ function lean(th, p, S) {
   }
 }
 
+// (Round 154) What claim someone playing would have, if any: a town of the
+// realm that's theirs, a match with the old ruler's house, or a name known
+// all over the capital.
+export function claimOf(S, th, pid) {
+  const v = th.vars;
+  if (v.arc !== 'succession' || !['brewing', 'vacant'].includes(th.node) || v.c.length >= 4 || v.c.some((c) => c.ref.pid === pid)) return null;
+  const civ = civOfArc(S, th);
+  if (!civ || S.sim.crown?.heldBy(pid) || S.asPid(pid, () => isOutworlder(S.game.hero))) return null;
+  const L = capOf(S, th);
+  const w = S.sim.deeds?.wed[pid];
+  const old = L && L.npcs[v.ruler.idx];
+  const T = S.sim.office?.heldBy(pid);
+  if (w && w.sid === v.cap && old && CLOSE[bond(old, L.npcs[w.idx])] > 0.4) return `married to ${w.name}, of ${v.first}'s own house`;
+  if (T && town(S, T.sid)?.civ === civ) return `who governs ${townName(S, T.sid)}`;
+  if (renownIn(S, pid, v.cap) >= 35) return `known to everyone in ${townName(S, v.cap)}`;
+  return null;
+}
+export function standFor(S, th, pid) {
+  const v = th.vars;
+  const claim = claimOf(S, th, pid);
+  if (!claim) return null;
+  const name = playerName(S.game, pid, S);
+  const T = S.sim.office?.heldBy(pid);
+  const sid = T && town(S, T.sid)?.civ === civOfArc(S, th) ? T.sid : v.cap;
+  const c = { k: 'abcd'[v.c.length], ref: { t: 'pl', pid, sid, idx: -1 }, name, by: 'claimant', claim, why: 'they\'ve seen how it\'s been done, and think they could do better', will: 1, wont: ['poison', 'seize', 'rise'], way: null, fails: 0, next: Infinity, out: null, did: [] };
+  v.c.push(c);
+  th.cast[`c${c.k}`] = c.ref;
+  th.names[`c${c.k}`] = name;
+  for (const p of v.p) {
+    if (p.idx === `pl:${pid}`) p.said = c.k;
+    const sp = speaker(S, th, p);
+    if (!sp || !sp.rec) continue;
+    const op = S.asPid(pid, () => S.sim.opinion({ rec: sp.rec, settlement: sp.L.settlement, layout: sp.L })) / 100;
+    if (Math.abs(op) > 0.05) reason(p, c.k, 'like', op * 0.7, op > 0 ? 'they\'ve always done right by me' : 'I know them too well', { own: true, set: true });
+    const known0 = Math.min(0.35, renownIn(S, pid, p.sid) / 100);
+    if (known0 > 0.05) reason(p, c.k, 'known', known0, 'everyone here knows what they\'ve done for us', { set: true });
+  }
+  const f = deed({ S, th, c }, 'claimed', `${name}, ${claim}, stood up and claimed ${formWords(th).seat} of the ${plain(civOfArc(S, th))}.`, { w: 4, by: pid });
+  S.touch(th, pid);
+  S.note(th, f.text, { news: v.p.filter((p) => p.k === 'town').map((p) => p.sid), by: pid });
+  return c;
+}
+
 // ------------------------------------------------------------ day by day
 function tick(th, S, rng) {
   const v = th.vars;
@@ -201,7 +245,8 @@ function tick(th, S, rng) {
       drop(S, th, c, 'gone', `${c.name} is gone, and their claim with them.`);
       continue;
     }
-    if (S.day < c.next) continue;
+    // (JSON has no Infinity: one playing makes their own moves.)
+    if (c.ref.t === 'pl' || S.day < c.next) continue;
     c.next = S.day + 1 + (rng.chance(0.45) ? 1 : 0);
     turn({ S, th, c, r, rng, L: layoutOf(S, c.ref.sid) });
   }
@@ -236,6 +281,7 @@ function talks(th, S, rng) {
 function letters(th, S) {
   const v = th.vars;
   for (const c of running(th)) {
+    if (c.ref.t === 'pl') continue;
     if (S.tasksOf(th, 'letter').some((t) => t.data.c === c.k && (t.status === 'open' || S.now - t.posted < 2 * DAY))) continue;
     const i = v.p.findIndex((p) => !p.gone && p.k === 'town' && p.sid !== c.ref.sid && typeof p.idx === 'number' && !stance(th, p).firm && !p.why.some((q) => q.k === c.k && q.tag === 'letter'));
     if (i < 0) continue;
@@ -280,7 +326,7 @@ export function expose(S, th, f, how, pid = null) {
 export function castOut(S, th, c, why) {
   const r = recOfClaimant(S, c);
   const L = layoutOf(S, c.ref.sid);
-  if (!r || !L) return;
+  if (!r || r.pl || !L) return;
   const near = c.abroad !== undefined ? S.game.world.ow.civs[c.abroad] : null;
   const T = near && !near.merged ? layoutOf(S, S.sim.realms.realm(near).capital) : null;
   const civ = civOfArc(S, th);
@@ -393,6 +439,23 @@ function decide(th, S, rng) {
   settle(th, S, a, rng);
 }
 
+// (Round 154) It's one playing: theirs to rule, and to live with those who
+// lost (see crown.js for all that comes after).
+function reign(th, S, c, beaten) {
+  const v = th.vars;
+  const civ = civOfArc(S, th);
+  const L = capOf(S, th);
+  v.won = c.k;
+  for (const t of S.tasksOf(th)) S.closeTask(t, 'void');
+  // (Someone has to keep the books: the lawful heir, or the next in line.)
+  const b = beaten.find((q) => q.ref.t === 'rec' && q.ref.sid === v.cap && recOfClaimant(S, q));
+  const next = (b && recOfClaimant(S, b)) || S.sim.realms.successor(civ, L, S.sim.realms.recOf(v.ruler))?.rec;
+  for (const q of beaten) if (q.ref.t === 'rec') q.out = 'bargain';
+  S.end(th, 'player_chosen', `${c.name} has ${formWords(th).seat} of the ${plain(civ)}. ${beaten.length ? `${andList(beaten.map((q) => q.name))} bowed with everyone else. How low, people are still discussing.` : 'There was nobody left to say otherwise.'}`, { news: v.p.filter((p) => p.k === 'town').map((p) => p.sid), by: c.ref.pid });
+  if (next) S.sim.realms.crown(civ, L, next, S.day, null, { arc: th.id });
+  S.sim.crown.crownPlayer(civ, c.ref.pid, c.name, 'election', S.day);
+}
+
 // `c` it is. And then what the others do about it.
 function settle(th, S, c, rng) {
   const v = th.vars;
@@ -402,6 +465,7 @@ function settle(th, S, c, rng) {
   if (!r) return void S.end(th, 'cut_short');
   const beaten = running(th).filter((q) => q !== c);
   const towns = v.p.filter((p) => p.k === 'town' && !p.gone);
+  if (r.pl) return void reign(th, S, c, beaten);
   if (c.ref.sid !== v.cap) {
     const FL = layoutOf(S, c.ref.sid);
     [r] = S.sim.sendPeople(FL, [r], TL, 'to rule from the capital');
@@ -418,6 +482,11 @@ function settle(th, S, c, rng) {
   for (const q of beaten) {
     const o = recOfClaimant(S, q);
     if (!o) continue;
+    if (o.pl) {
+      q.out = 'bargain';
+      S.tell(o.pl, `It's ${c.name} the ${plain(civ)} will have, and not you. They shook your hand, and held it a moment longer than they needed to.`, '#ffd890');
+      continue;
+    }
     const own = towns.filter((p) => p.sid !== v.cap && stance(th, p).k === q.k);
     const heart = q.will * 0.7 + (v.votes ? 0.35 - ((v.votes[c.k] || 0) - (v.votes[q.k] || 0)) * 0.08 : 0.2) + (q.abroad !== undefined ? 0.2 : 0) + (v.how === 'seized' ? 0.25 : 0);
     if (own.length && !v.riser && !q.wont.includes('rise') && rng.chance(clamp(heart - 0.45, 0, 0.6))) {
@@ -745,8 +814,8 @@ motif({
     letter: {
       yes: 'Give it here.',
       no: 'Find someone else.',
-      npcs: { adv: 0.3, guard: 0.2 },
-      npcPace: 0.45,
+      npcs: { adv: 0.35, guard: 0.3 },
+      npcPace: 0.9,
       accepted: (th, t, who, S) => {
         if (who.t === 'pl') S.give(who.pid, t.item, 1);
       },
@@ -891,6 +960,8 @@ function townTalk(th, npc, pid, S) {
   else out.push({ id: 'sgs_ask', arg: T, label: v.dead ? 'Who\'s to rule now?' : `Who'll come after ${v.first}?` });
   if (r.job === 'guard' && sid === v.cap && v.dead) out.push({ id: 'sgs_guard', arg: T, label: 'If it came to blows here, what would you do?' });
   if (v.facts.some((id) => seenBy(S, id, sid, r.idx, pid))) out.push({ id: 'sgs_saw', arg: T, label: 'You look as if you\'ve something on your mind.' });
+  const claim = claimOf(S, th, pid);
+  if (claim && i >= 0) out.push({ id: 'sgs_stand', arg: `${T}:${i}`, label: 'And if I were to stand for it?' });
   return out;
 }
 const seenBy = (S, id, sid, idx, pid) => {
@@ -915,7 +986,7 @@ export function respond(th, npc, pid, id, arg, S) {
   if (th.done || !['brewing', 'vacant', 'standoff'].includes(th.node)) return { lines: ['That\'s all settled now.'] };
   const Kn = known(th, pid);
   const live = running(th);
-  const pushK = live.slice(0, 3);
+  const pushK = [...live].sort((x, y) => (y.ref.pid === pid) - (x.ref.pid === pid)).slice(0, 4);
   switch (id) {
     // --- anyone in the street
     case 'sgs_ask': {
@@ -946,6 +1017,16 @@ export function respond(th, npc, pid, id, arg, S) {
       if (bad) lines.push(`And ${bad.t}.`);
       return { lines, choices: live.filter((q) => q !== c).map((q) => ({ id: 'sgs_who', arg: `${T}:${q.k}`, label: `And ${firstName(q)}?` })), back: 'I see.' };
     }
+    // (Round 154) Yourself.
+    case 'sgs_stand': {
+      const claim = claimOf(S, th, pid);
+      if (!claim) return { lines: ['You? ...No. I don\'t think so.'] };
+      if (b !== 'yes') return { lines: [`You? ${cap(claim)}. ...I've heard worse. I've heard worse this week.`, 'You\'d have to say it out loud, mind. And then you\'d have to go round and ask people, like the rest of them.'], choices: [{ id: 'sgs_stand', arg: `${T}:${a}:yes`, label: `I claim ${W.seat}.` }], back: 'It was only a thought.' };
+      const c = standFor(S, th, pid);
+      if (!c) return { lines: ['It\'s too late for that.'] };
+      const s = stance(th, v.p[+a]);
+      return { lines: ['Well. You\'ve said it now.', s.k === c.k ? 'You can count on me.' : 'I don\'t say I\'m with you. But I\'ll listen.', '(Talk to those who speak for the towns, the watch, the temple and the merchants. The GREAT EVENTS page shows who.)'] };
+    }
     // --- whoever speaks for a town, the watch, the temple...
     case 'sgs_power': {
       const i = +a;
@@ -967,7 +1048,7 @@ export function respond(th, npc, pid, id, arg, S) {
       // (Round 153: in a quarrel over a faith, or an outlaw, it isn't that sort of thing.)
       if (!['schism', 'outlaw'].includes(v.arc) && !v.promises.some((q) => q.p === i)) lines.push(WANTS[p.want].say);
       const choices = [];
-      if ((v.asked || {})[`${pid}:${i}`] !== S.day) for (const c of pushK) choices.push({ id: 'sgs_push', arg: `${T}:${i}:${c.k}`, label: `Stand with ${c.name}.` });
+      if ((v.asked || {})[`${pid}:${i}`] !== S.day) for (const c of pushK) choices.push({ id: 'sgs_push', arg: `${T}:${i}:${c.k}`, label: c.ref.pid === pid ? 'Stand with me.' : `Stand with ${c.name}.` });
       if (purse(S, pid) >= 40) choices.push({ id: 'sgs_pay', arg: `${T}:${i}`, label: 'I could make it worth your while. (¤40)' });
       const known0 = secretsOf(S, th, pid)[0];
       if (known0) choices.push({ id: 'sgs_tell', arg: `${T}:${i}:${known0.id}`, label: `There's something you should know about ${firstName(claimant(th, known0.data.c))}.` });
@@ -984,7 +1065,7 @@ export function respond(th, npc, pid, id, arg, S) {
       return { lines: [s.k === b ? `Well. Put like that... ${firstName(c)} it is. ${s.firm ? 'You have my word on it.' : 'For now.'}` : `You may have something there. I'll think about ${firstName(c)}. I'm not there yet.`] };
     }
     case 'sgs_pay':
-      return { lines: ['...Go on. For whom?'], choices: pushK.map((c) => ({ id: 'sgs_paid', arg: `${T}:${a}:${c.k}`, label: `For ${c.name}. (¤40)` })), back: 'Forget I said it.' };
+      return { lines: ['...Go on. For whom?'], choices: pushK.map((c) => ({ id: 'sgs_paid', arg: `${T}:${a}:${c.k}`, label: c.ref.pid === pid ? 'For me. (¤40)' : `For ${c.name}. (¤40)` })), back: 'Forget I said it.' };
     case 'sgs_paid': {
       const p = v.p[+a];
       const c = claimant(th, b);

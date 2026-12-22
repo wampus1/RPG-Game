@@ -278,6 +278,16 @@ motif({
     },
   },
   tasks: { mend: {
+    // (Round 154: a neighbour may do it as well as anyone.)
+    npcs: { adv: 0.05, guard: 0, folk: 0.3 },
+    npcPace: 0.5,
+    npcNear: true,
+    npcTry(th, t, who, S, rng) {
+      const r = recOf(S, th.cast.loser);
+      if (!r || !rng.chance(0.75 - nat(r, 'temper') * 0.5)) return;
+      S.complete(t, who);
+      S.end(th, 'stayed', `${nameOf(S, who)} sat up with ${th.names.loser} till late, and talked them into staying in ${townName(S, th.sid)}.`, { news: [th.sid] });
+    },
     how: (th, t, S) => `Talk to ${th.names.loser} in ${townName(S, th.sid)} and talk them into staying, before day ${th.vars.due}.`,
   } },
   townTalk(th, npc, pid, S) {

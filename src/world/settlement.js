@@ -1380,6 +1380,34 @@ class Layout {
     return null;
   }
 
+  // (Round 154) Every tile a street could be reached from, in `max` paces,
+  // walked once outwards from the streets: a lot with none of these beside
+  // it can't be joined to one, and needn't be walked out from to find that
+  // out. (A big city looking for a great lot did that thousands of times,
+  // and the world stood still for seconds.)
+  nearStreets(max = 30) {
+    const seen = new Set();
+    let edge = [];
+    const b = this.bounds;
+    for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (this.isRoadTile(x, z)) edge.push(x * 65536 + z);
+    if (this.outRoads) for (const k of this.outRoads.keys()) edge.push(k);
+    for (const k of edge) seen.add(k);
+    for (let d = 0; d < max && edge.length; d++) {
+      const next = [];
+      for (const k of edge) {
+        for (const q of [k + 65536, k - 65536, k + 1, k - 1]) {
+          if (seen.has(q)) continue;
+          const z = ((q % 65536) + 65536) % 65536;
+          if (!this.roadable((q - z) / 65536, z)) continue;
+          seen.add(q);
+          next.push(q);
+        }
+      }
+      edge = next;
+    }
+    return seen;
+  }
+
   // A way from a new lot's front step to the nearest street, laid before
   // the house goes up: the tiles, from the lot outwards. Marked as road so
   // nothing else is put on it.
@@ -1484,8 +1512,8 @@ class Layout {
   }
 
   // A lot just outside the edge (on the flattened fringe) facing the town.
-  fringePlot(sign = true, reach = 7, flat = 0.05, needRoad = true, spaced = true, side = 5) {
-    const steps = this.fringePlotSteps(sign, reach, flat, needRoad, spaced, side, Infinity);
+  fringePlot(sign = true, reach = 7, flat = 0.05, needRoad = true, spaced = true, side = 5, known = {}) {
+    const steps = this.fringePlotSteps(sign, reach, flat, needRoad, spaced, side, Infinity, known);
     let r;
     do r = steps.next();
     while (!r.done);
@@ -1493,7 +1521,7 @@ class Layout {
   }
 
   // (Round 77) The same, `every` lots looked at a time (see openPlotSteps).
-  *fringePlotSteps(sign = true, reach = 7, flat = 0.05, needRoad = true, spaced = true, side = 5, every = 150) {
+  *fringePlotSteps(sign = true, reach = 7, flat = 0.05, needRoad = true, spaced = true, side = 5, every = 150, known = {}) {
     // (A square lot `side` tiles across; h is its middle, e the far edge.)
     const e = side - 1;
     const h = Math.floor(side / 2);
@@ -1560,6 +1588,11 @@ class Layout {
     }
     cands.sort((a, c) => a.d - c.d);
     const exits = this.exits();
+    let lost = 0;
+    const beside = (x, z) => {
+      for (let i = 0; i <= e; i++) for (const k of [(x + i) * 65536 + z - 1, (x + i) * 65536 + z + e + 1, (x - 1) * 65536 + z + i, (x + e + 1) * 65536 + z + i]) if (known.streets.has(k)) return true;
+      return false;
+    };
     let looked = 0;
     for (const { x, z } of cands) {
       if (++looked % every === 0) yield;
@@ -1572,9 +1605,15 @@ class Layout {
       if (!ok) continue;
       // Door on the side facing the nearest street (else the plaza), so a
       // house beside a road running north-south faces east or west.
+      // (Round 154: after a few with no way to a street, see which have one
+      // at all, all at once. `known`: kept from one look to the next.)
+      if (!sign && needRoad && known.streets && !beside(x, z)) continue;
       const rd = sign ? null : this.reachableRoad({ x0: x, z0: z, x1: x + e, z1: z + e });
       // A lot marked out later needs a way to the streets.
-      if (!sign && !rd && needRoad) continue;
+      if (!sign && !rd && needRoad) {
+        if (!known.streets && ++lost >= 4) known.streets = this.nearStreets();
+        continue;
+      }
       const dx = (rd ? rd.x : p.cx) - (x + h);
       const dz = (rd ? rd.z : p.cz) - (z + h);
       let door;

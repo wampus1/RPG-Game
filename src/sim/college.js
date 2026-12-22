@@ -60,8 +60,9 @@ export function foundAcademy(sim, L) {
   // (As big a lot as there's room for out there: (Round 83) 17 across,
   // down to 11.)
   let plot = null;
+  const known = {};
   for (const [side, reach] of [[17, 22], [17, 34], [15, 30], [13, 30], [12, 30], [11, 30]]) {
-    plot = L.fringePlot(false, reach, 0, true, true, side);
+    plot = L.fringePlot(false, reach, 0, true, true, side, known);
     if (plot) break;
   }
   if (!plot) {

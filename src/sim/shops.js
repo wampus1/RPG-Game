@@ -214,7 +214,7 @@ export function restockStall(rec, rng) {
   const stall = (rec.stall ||= {});
   const total = Object.values(stall).reduce((n, v) => n + v, 0);
   if (total >= 10 || !rng.chance(0.3)) return 0;
-  const T = MERCHANT_TIERS[rec.tier || 1];
+  const T = MERCHANT_TIERS[rec.tier] || MERCHANT_TIERS[1];
   const k = rng.pick([...STALL_GOODS, ...T.goods]);
   if (!ITEMS[k]) return 0;
   const cost = Math.max(1, Math.round(price(k) * 0.45));
@@ -235,7 +235,7 @@ export function setUpMerchants(L, rng) {
       rec.tier = 2;
       rec.master = true;
     }
-    const T = MERCHANT_TIERS[rec.tier];
+    const T = MERCHANT_TIERS[rec.tier] || MERCHANT_TIERS[1];
     rec.coins = Math.max(rec.coins || 0, Math.round(T.coins * rng.float(0.8, 1.3)));
     const biz = rec.work && rec.work.building != null ? e.biz[rec.work.building] : null;
     const goods = tierGoods(rec.tier, rng);
@@ -246,6 +246,6 @@ export function setUpMerchants(L, rng) {
 }
 
 export function tierOf(rec) {
-  return MERCHANT_TIERS[rec && rec.tier] || null;
+  return (rec && (MERCHANT_TIERS[rec.tier] || (rec.tier ? MERCHANT_TIERS[1] : null))) || null;
 }
 

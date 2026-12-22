@@ -34,6 +34,7 @@ import { authority, formOf, shortTitle } from './realms.js';
 import { retrain } from '../entities/npcgen.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
 import { pidOf, playerOf, playerName } from './saga/refs.js';
+import { hallWord } from './saga/motifs/conquest.js';
 import { countItem, removeItem, addItem } from '../game/inventory.js';
 import { isOutworlder } from '../game/hero.js';
 import { traitsOf, hasTrait, suits, OTRAITS } from './officertraits.js';
@@ -1388,6 +1389,16 @@ export class Office {
     if (fx.appoint) words.push(this.appoint(L, fx.appoint.office, fx.appoint.idx, day, true) || '');
     if (fx.act && ACTS[fx.act]) {
       const w = ACTS[fx.act](this, L, T, day, it, fx);
+      if (w) words.push(w);
+    }
+    // (Round 154) What anyone may do, put to whoever leads (see deeds.js);
+    // and a word in a great story.
+    if (fx.deed) {
+      const w = sim.deeds.word(fx.deed, { L, pid: T.holder.pid, day });
+      if (w) words.push(w);
+    }
+    if (fx.saga) {
+      const w = hallWord(sim.saga, fx.saga[0], fx.saga[1], L);
       if (w) words.push(w);
     }
     if (fx.realmVote !== undefined) this.realmBallot(L, T, fx.realmVote, it);
