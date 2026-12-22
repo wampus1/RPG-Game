@@ -1,0 +1,214 @@
+# World stories: a design for the next step
+
+Status: a proposal. Nothing here is built yet.
+
+**In short:** stop writing grand stories, and start running them. Give a few dozen
+people in the world real aims, a shared set of moves that change the world, and
+reasons that link one event to the next. A story is then what the game *notices*
+happening. Players and townsfolk change it with the same moves.
+
+## 1. What happens today
+
+I ran three worlds with nobody playing (111 world-days in all, on 1.48/1.49).
+
+| Measured | Result | What it means |
+|---|---|---|
+| Stories begun | 790, of 61 kinds | Plenty of stories |
+| Began on their own, not from another story | 761 (96%) | Almost no chains; one story went three deep |
+| Notice-board odd jobs | 287 (36%) | The most common "story" is an advert |
+| In kinds that never got past their first situation | 539 (68%) | Most are a timer with one outcome |
+| Tasks finished by anyone in the world | 16 of 661 | Without a player, almost nothing gets done |
+| Rulers crowned | 152, about 60 of them at the start | Rulers change often; one realm had 3 in 5 days |
+| Pretenders to a throne | 9, none won | See below |
+| Wars declared | 2 | In a 30-day check of one world, no two realms were hostile until after day 21 |
+| Stories begun because another ended | 1 | Endings lead nowhere |
+
+The cause is in how it's built, not in how much there is:
+
+1. **The big simulation and the stories hardly speak.** Realms, wars, religion and
+   secession do run. But a town breaking away tells the stories nothing, and
+   declaring a war sets off little more than an errand carrying orders.
+2. **Only a player can tip things.** In `pretender`, the towns' leaning moves only
+   when a player hands over a letter. With no player the claimant can't win.
+3. **Nobody has a plan.** A ruler's ambition is one of three labels, and most have
+   none. Rulers have the feelings, memories and grudges everyone has, but these
+   hardly touch how they rule.
+4. **Nothing knows why.** Events are used once and thrown away, so the game can't
+   say "the war began because your caravan was robbed".
+
+What's good and should stay: minds, memories and gossip; groups that petition,
+strike and riot; wars, sieges, faith, laws, offices; the thread engine; and the
+61 kinds of story, which make fine small scenes *inside* larger ones.
+
+## 2. The idea
+
+Five parts, each small. They sit on the present systems and replace none of them.
+
+```
+ tensions  -->  principals  -->  moves  -->  facts  -->  arcs
+ what's wrong   who wants what   what they   what happened,  the story the
+ in the world   and their plan   (or you) do  and because of  game notices
+     ^                                            what            |
+     +--------------- aftermath makes new tensions ---------------+
+```
+
+### Facts: everything has a because
+
+A ledger of events that mattered: who, what, where, when, and `because` (the facts
+that led to it). A few thousand small records, old minor ones dropped.
+
+- Any event can be traced back. "Why are we at war?" has a true answer, and
+  a townsperson can give it to you.
+- Each fact has **who knows it**, carried by the gossip that already exists. So
+  secrets, lies and forged proof work: people act on what they believe. Kill the
+  only witness and the realm goes on believing the king died in his sleep.
+
+### Tensions: what's wrong in the world
+
+A handful of numbers per realm, town and great family, worked out from things
+that are already simulated: a weak succession, hunger, a border claim, faith,
+an unpaid debt, a killing unavenged, a lord grown stronger than the crown.
+Each remembers the facts feeding it. Nothing is rolled from nowhere.
+
+### Principals: people with plans
+
+Thirty to sixty people at a time: rulers, heirs, mayors, captains, high priests,
+band and guild chiefs, leaders of groups. **Anyone can become one.** The baker who
+leads the bread riot is promoted into it, and drops out when it's over.
+
+Each has an aim, a plan of three to six steps, allies, a sticking point (what
+they won't do) and a breaking point (when they'd turn). Every few days they look
+again: is it working, who's in the way, is there a better move? Aims come from
+personality, memories and tensions. The daughter of a hanged man remembers.
+
+### Moves: one set of verbs for everyone
+
+About 25 moves, each with what it needs, costs and risks, and a real effect:
+
+- **Win over:** persuade, bribe, marry, promise, threaten, call in a debt
+- **Work in secret:** spy, forge, spread a rumour, poison, hide someone, frame
+- **Force:** arrest, raid, seize a hall, raise a levy, assassinate, besiege
+- **Rule:** decree, tax, pardon, ally, swear loyalty, renounce
+- **Humble:** carry, warn, shelter, witness, refuse, desert
+
+This is what lets individuals matter. NPCs do moves themselves, and a move
+that needs hands becomes a task that a player *or* a townsperson can take, spoil
+or sell to the other side. The last row matters most: a guard who refuses to
+open fire, or a miller who hides the heir, can turn a realm.
+
+### Arcs: the story the game notices
+
+An arc isn't a script. When a tension has two or more principals pulling against
+each other, the game opens one and keeps track of:
+
+- **Sides and support.** Named people and towns, not a score. "Seven towns: three
+  for Aldous, two for his niece, two waiting." Each has a reason and can change.
+- **Phase:** brewing, open, crisis, settled, aftermath. It moves when the world
+  does, not on a timer.
+- **Hinges:** the few people or places it now turns on, e.g. the captain who holds
+  the gate. Worked out by asking whose change of side would alter the result.
+- **Aftermath.** Every ending leaves new tensions: an exiled loser, a debt to the
+  ally who came, orphans, a town that chose wrong. Stories chain because of this.
+
+Start with six shapes, each with no fixed ending:
+
+| Arc | Some of the ways it can go |
+|---|---|
+| Succession | peaceful heir; regency; bought council; civil war; the realm splits; elections instead |
+| Rising | reform; crushed; the leader bought; a free town; the leader becomes the new tyrant |
+| Conquest | quick win; coalition; bled dry; marriage peace; mutiny |
+| Conspiracy | done and hidden; done and exposed; betrayed from inside; an innocent hanged |
+| Schism | tolerance; exile and a new town; holy war; a new faith takes the throne |
+| Outlaw crown | hanged; pardoned into the army; protects the poor; takes a town |
+
+Arcs meet: hunger feeds a rising, which weakens a king, which tempts a neighbour.
+
+### The director: a spotlight, not an author
+
+It never picks who wins. It decides what's told and how loudly: about one grand
+arc and two or three regional ones at once, the rest running quietly. It spaces
+out crises, and favours arcs near players or touching people they know.
+
+## 3. One story, three ways
+
+Queen Maren is old. Her son Tobin is timid; her niece Isaude commands the watch.
+
+**No player.** Isaude courts three mayors. One refuses, since her soldiers beat his
+brother in the bread riot last season. Maren dies. Tobin offers that mayor lower
+taxes. Isaude, short of support, marches anyway; half her guards won't fight
+their own town. She flees over the border and is sheltered by a rival king, who
+now has a claim to press. *A new conquest arc begins.*
+
+**A small push.** You're paid to carry a sealed letter. You read it, and tell the
+baker. By the time Isaude moves, two towns know, and she's arrested. The king
+who was backing her now wants to know who talked.
+
+**An NPC did it.** Nobody you know was involved. A stable hand saw the poison, was
+frightened, and told his sister, who sells bread to the captain. You arrive to
+find Isaude hanged, a song about a stable hand, and a boy with too much money.
+
+Nobody wrote any of the three. They fall out of aims, memories and who knew what.
+
+## 4. How a player would feel it
+
+- **You meet it in the world first.** Banners change, recruiters in the square,
+  refugees on the road, prices up, a stranger asking questions. No new icons
+  over heads and no new body language.
+- **People talk about it from where they stand,** and get it wrong if they heard wrong.
+- **An arc page** in the quest log: the sides, who leans which way *as far as you
+  know*, and how it came to this, step by step, with your own part marked.
+- **Many ways in.** Fight, carry, tell, hide, lie, marry, pay, govern, refuse, or
+  ignore it. If you ignore it, it goes on without you.
+- **Endings stay.** Borders, laws, statues, songs, books in the library, grudges
+  in families, and children named after the winner.
+
+## 5. Keeping it sound
+
+- **Speed.** Principals think on staggered days, a few at a time, inside the
+  existing step-by-step day work. Target: under 5% added to a skipped day.
+- **Fairness.** No unavoidable doom while you sleep. A crisis near a player's home
+  gives at least two days' warning in the world. Limits on how many realms can
+  fall in a season, so worlds don't burn out.
+- **Saves.** New books start empty in an old world and fill from its current state.
+- **Playing together.** The host decides everything, as now. Players can back
+  different sides.
+- **Mods.** New moves and arc shapes register as motifs do today.
+- **Finding out why.** The story debugger shows each principal's plan and what they
+  passed over.
+
+## 6. How we'd know it works
+
+The same three worlds, nobody playing, 60 days each:
+
+| Measure | Now | Target |
+|---|---|---|
+| Stories caused by an earlier one | 4% | at least 40% |
+| Longest chain | 3 | 6 or more |
+| Grand arcs settled per world | about 0 | 3 to 6 |
+| Different endings per arc shape, over 20 seeds | n/a | at least 4, none above half |
+| Tasks finished by townsfolk or adventurers | 2% | 25 to 40% |
+| Same world, one person's choice flipped at a hinge | n/a | a different ending at least a third of the time |
+
+The last is the real test of "influenced by individuals", and it can be automated.
+
+## 7. Building it
+
+1. **Facts and moves, and one arc: succession.** Also longer reigns, stories told of
+   secessions, sieges and battles, and odd jobs taken out of the story count. This
+   proves or sinks the whole idea in one round.
+2. **Conspiracy and rising,** with who-knows-what, hinges, and minor people
+   promoted to principals.
+3. **Conquest and coalition.** Wars get aims, war councils and reasons to end.
+4. **Schism and the outlaw crown.** Arcs meeting. Songs, books and family grudges.
+5. **Tuning** over many seeds, against the table above.
+
+Succession comes first because it touches the most (family, towns, watch, faith,
+neighbours) while needing the fewest new systems.
+
+## 8. Choices to make
+
+- **How much may change without you?** Suggested: realms can fall, but your home
+  town is never destroyed or taken without warning you can act on.
+- **How long is a grand arc?** Suggested: 10 to 25 days, so you see several.
+- **How much are you told?** Suggested: only what your character could know, with
+  the full truth in the chronicle once it's over.
