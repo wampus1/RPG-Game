@@ -23,11 +23,11 @@ const charm = (r) => 0.35 + nature(r).sociability * 0.4 + (r.skills?.charm ?? 0.
 
 // The ways of going about it, and what each inclines to.
 export const WAYS = {
-  law: { text: 'means to let the law speak for them', love: ['court', 'promise', 'relief', 'envoy'] },
-  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry', 'rally', 'envoy'] },
-  coin: { text: 'is opening their purse', love: ['gift', 'promise', 'buyout', 'spoils', 'hire'] },
-  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize', 'arrest', 'rally', 'rouse', 'warn_off'] },
-  shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift', 'warn_off', 'spoils'] },
+  law: { text: 'means to let the law speak for them', love: ['court', 'promise', 'relief', 'envoy', 'pardon', 'patrol', 'debate'] },
+  friends: { text: 'is going from door to door, making friends', love: ['court', 'promise', 'marry', 'rally', 'envoy', 'preach', 'table', 'share', 'nightcall'] },
+  coin: { text: 'is opening their purse', love: ['gift', 'promise', 'buyout', 'spoils', 'hire', 'table', 'price', 'share'] },
+  steel: { text: 'is often seen with the watch', love: ['court_watch', 'threaten', 'seize', 'arrest', 'rally', 'rouse', 'warn_off', 'ban', 'patrol', 'heist', 'toll'] },
+  shadow: { text: 'smiles a great deal, and is seldom where you\'d expect', love: ['rumour', 'poison', 'gift', 'warn_off', 'spoils', 'sign', 'toll', 'price'] },
   abroad: { text: 'has had visitors from over the border', love: ['abroad', 'promise'] },
 };
 
@@ -55,7 +55,7 @@ export const WANTS = {
   tolls: { ask: 'an end to the tariffs', gave: 'they\'ve promised to lift the tolls', say: 'Every toll is a hand in my pocket. Take the hand out, and we\'re friends.' },
 };
 export function wantOf(L, k) {
-  if (k !== 'town') return { watch: 'pay', temple: 'alms', court: 'seat', guild: 'tolls', craft: 'works', hearth: 'alms', farm: residents(L).filter((r) => (r.hungry || 0) >= 1).length > 2 ? 'grain' : 'tribute' }[k];
+  if (k !== 'town') return { crew: 'pay', watch: 'pay', temple: 'alms', court: 'seat', guild: 'tolls', craft: 'works', hearth: 'alms', farm: residents(L).filter((r) => (r.hungry || 0) >= 1).length > 2 ? 'grain' : 'tribute' }[k];
   const e = L.econ;
   if ((e.recent?.raids || 0) > 0 || !L.npcs.some((r) => r.job === 'guard' && r.alive !== false && !r.migrated)) return 'guard';
   if (residents(L).filter((r) => (r.hungry || 0) >= 2).length > 2) return 'grain';
@@ -104,19 +104,22 @@ function witness(cx, L, not = []) {
 export const MOVES = {
   // Calling on them, and talking.
   court: {
-    look: (cx) => targets(cx, (p) => p.k !== 'watch').map((q) => ({ ...q, v: q.v * charm(cx.r) })),
-    act(cx, { p }) {
+    // (Round 153: and not to the same door every day, where there are others.)
+    look: (cx) => targets(cx, (p) => p.k !== 'watch').map((q) => ({ ...q, v: (q.v * charm(cx.r)) / (1 + 0.6 * ((cx.c.seen || {})[q.i] || 0)) })),
+    act(cx, { p, i }) {
       const { S, th, c, r, rng } = cx;
+      if (['schism', 'outlaw'].includes(th.vars.arc)) (c.seen ||= {})[i] = (c.seen[i] || 0) + 1;
       const sp = recsOf(cx, p);
       if (!sp || !sp.rec) return false;
       const like = 1 - Math.abs(nature(sp.rec).temper - nature(r).temper) * 0.6;
       if (rng.chance(charm(r) * like)) {
         reason(p, c.k, 'court', 0.3, pick(rng, ['they came and listened', 'they talk sense', 'they took the trouble to come here']), { own: true });
-        S.note(th, `${c.name} called on ${sp.name} of ${powerName(S, p)}, and was well received.`);
+        // (Round 153: nobody calls on an outlaw's own people by the front door.)
+        S.note(th, p.k !== 'crew' ? `${c.name} called on ${sp.name} of ${powerName(S, p)}, and was well received.` : c.k === 'a' ? `${c.name} sat up late by the fire with ${sp.name} and the rest of them. There was singing.` : `${c.name} got word to ${sp.name}, one of the band, and had an answer back.`, p.k === 'crew' && c.k !== 'a' ? { hidden: true } : {});
         return true;
       }
       reason(p, c.k, 'court', -0.1, 'they talked a great deal and said nothing', { own: true });
-      S.note(th, `${c.name} called on ${sp.name} of ${powerName(S, p)}. It didn't go well.`);
+      S.note(th, p.k !== 'crew' ? `${c.name} called on ${sp.name} of ${powerName(S, p)}. It didn't go well.` : c.k === 'a' ? `There were words at the fire between ${c.name} and ${sp.name}, over whose turn it was to go cold.` : `${c.name} sent word up the hill, to any who'd come in. It came back torn in four.`);
       return false;
     },
   },
@@ -446,6 +449,245 @@ export const MOVES = {
       for (const q of th.vars.council[c.k]) if (q.k !== 'purse') reason(q, 'fight', 'roused', ok ? 0.14 : -0.08, ok ? 'the town would walk into the sea for them just now' : 'nobody cheered', { max: 0.3 });
       S.note(th, ok ? `${c.name} spoke from the steps in ${L.settlement.name}, and people cheered themselves hoarse.` : `${c.name} spoke from the steps in ${L.settlement.name}. Somebody's baby cried all the way through.`, { news: [L.settlement.id] });
       return ok;
+    },
+  },
+  // (Round 153) In a quarrel over a faith. On the steps of the temple, or a
+  // barrel, or out in a field.
+  preach: {
+    rising: true,
+    look: (cx) => [{ v: (0.55 + nature(cx.r).sociability * 0.6) / (1 + ((cx.th.vars.preached || {})[cx.c.k] || 0) * 0.3) }],
+    act(cx) {
+      const { S, th, c, r, rng } = cx;
+      const n = ((th.vars.preached ||= {})[c.k] = (th.vars.preached[c.k] || 0) + 1);
+      const ok = rng.chance(charm(r) + 0.05);
+      for (const p of th.vars.p) reason(p, c.k, 'preach', ok ? (p.k === 'town' ? 0.1 : 0.17) : -0.05, ok ? (c.k === 'a' ? 'I heard them, and I went home and couldn\'t sleep' : 'they reminded us who we are') : 'I couldn\'t follow a word of it', { max: 0.5 });
+      const yes = c.k === 'a' ? ['spoke in the open, by the well, and people put down their buckets to listen.', 'spoke again. There were people from two towns over.', 'spoke in the rain, and nobody left.'] : ['spoke from the temple steps, and the temple was full for the first time in years.', 'spoke in the temple again. People stood at the back.', 'read the old words out, slowly, and some of the old folk wept.'];
+      const no = c.k === 'a' ? ['spoke by the well. A dog barked all the way through.', 'spoke again, to much the same faces.', 'lost their thread halfway, and had to start again.'] : ['spoke from the temple steps for two hours. People remembered things they had to do.', 'spoke in the temple again, and could be heard echoing.', 'spoke against it once more. Everybody\'s heard it now.'];
+      S.note(th, `${c.name} ${(ok ? yes : no)[Math.min(n, 3) - 1]}`, { news: n === 1 ? [th.vars.cap] : [] });
+      return ok;
+    },
+  },
+  // Something to eat, for whoever comes: out of the temple's own money, or
+  // whatever people bring.
+  table: {
+    rising: true,
+    look: (cx) => ((cx.th.vars.fed || {})[cx.c.k] || (cx.c.k === 'b' && cx.L.econ.treasury < 60) ? [] : [{ v: 0.35 + nature(cx.r).kindness * 0.7 }]),
+    act(cx) {
+      const { S, th, c, L } = cx;
+      (th.vars.fed ||= {})[c.k] = S.day;
+      if (c.k === 'b') L.econ.treasury -= 20;
+      feedHungry(L, S.day, c.name, true);
+      const f = deed(cx, 'table', c.k === 'a' ? `${c.name} set a long table in the street in ${L.settlement.name}, and anyone could sit at it.` : `${c.name} opened the temple's stores in ${L.settlement.name}, and fed whoever came.`, { w: 3 });
+      for (const p of th.vars.p) reason(p, c.k, 'table', p.k === 'farm' || p.k === 'hearth' ? 0.3 : 0.14, 'they fed people, and didn\'t ask who they prayed to', { fact: f.id });
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // A sign. It may have been one. It may have been a bucket of red dye.
+  sign: {
+    rising: true,
+    look: (cx) => (cx.th.vars.sign ? [] : [{ v: 0.85 - nature(cx.r).kindness * 0.5 }]),
+    act(cx) {
+      const { S, th, c, r, L, rng } = cx;
+      th.vars.sign = c.k;
+      const what = pick(rng, ['The well in {t} ran red at dawn, and clear by noon', 'The bell in {t} rang in the night, with nobody at the rope', 'Every candle in the temple at {t} went out at once', 'A white bird sat on {c}\'s shoulder in {t}, and wouldn\'t be shooed']).replace('{t}', L.settlement.name).replace('{c}', c.name);
+      for (const p of th.vars.p) reason(p, c.k, 'sign', 0.24, 'there\'s been a sign', {});
+      deed(cx, 'sign', `${c.name} had a hand in that sign: ${what[0].toLowerCase()}${what.slice(1)}, because it was made to.`, { secret: true, wit: witness(cx, L, [r]), w: 3 });
+      S.note(th, `${what}. ${c.k === 'a' ? `${c.name} said only that they weren't surprised.` : `${c.name} says the god is angry, and it's no secret who with.`}`, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // The temple's doors shut to whoever goes to hear the other one.
+  ban: {
+    rising: true,
+    look: (cx) => (cx.c.k !== 'b' || cx.th.vars.banned ? [] : [{ v: 0.15 + nature(cx.r).temper * 0.7 }]),
+    act(cx) {
+      const { S, th, c, L } = cx;
+      const q = rivals(cx)[0];
+      th.vars.banned = S.day;
+      L.econ.unrest = Math.min(3, (L.econ.unrest || 0) + 0.25);
+      const f = deed(cx, 'ban', `${c.name} shut the temple in ${L.settlement.name} to anyone who'd been to hear ${q ? q.name : 'the other one'}: no weddings, and no burials.`, { w: 4 });
+      for (const p of th.vars.p) {
+        const sp = recsOf(cx, p);
+        const bold = sp && sp.rec ? nature(sp.rec).bravery : 0.5;
+        if (bold > 0.5) reason(p, c.k, 'ban', -0.32, 'they turned away a widow at the door', { fact: f.id });
+        else reason(p, c.k, 'ban', 0.22, 'I want to be buried with my people', { fact: f.id });
+      }
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // The two of them, in front of everyone.
+  debate: {
+    rising: true,
+    look: (cx) => (cx.th.vars.debated || !rivals(cx).length ? [] : [{ v: 0.3 + (cx.r.skills?.lore || 0) * 0.4 + nature(cx.r).bravery * 0.4 }]),
+    act(cx) {
+      const { S, th, c, r, rng } = cx;
+      const q = rivals(cx)[0];
+      const o = recOfClaimant(S, q);
+      if (!o) return false;
+      th.vars.debated = true;
+      const wit = (x) => charm(x) + (x.skills?.lore || 0) * 0.5 + rng.next() * 0.5;
+      const won = wit(r) > wit(o);
+      const w = won ? c : q;
+      for (const p of th.vars.p) reason(p, w.k, 'debate', 0.26, 'they had the better of it, when the two of them stood up together');
+      S.note(th, `${c.name} and ${q.name} argued it out in front of everyone, till the lamps were lit. ${w.name} had the last word, and it was a good one.`, { news: [th.vars.cap] });
+      return won;
+    },
+  },
+  // (Round 153) In an outlaw's story. What was taken from some, given to
+  // others.
+  share: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'a' && cx.band && cx.band.loot >= 24 ? targets(cx, (p) => ['farm', 'hearth', 'town'].includes(p.k)).map((q) => ({ ...q, v: q.v * (0.15 + nature(cx.r).kindness) })) : []),
+    act(cx, { p }) {
+      const { S, th, c, band } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp) return false;
+      const n = Math.min(60, Math.floor(band.loot * 0.5));
+      band.loot -= n;
+      const poor = residents(sp.L).filter((q) => q.age !== 'child').sort((x, y) => (x.coins || 0) - (y.coins || 0)).slice(0, 8);
+      for (const q of poor) q.coins = (q.coins || 0) + Math.floor(n / Math.max(1, poor.length));
+      feedHungry(sp.L, S.day, c.name, true);
+      const f = deed(cx, 'share', `There were coins on eight doorsteps in ${sp.L.settlement.name} one morning, and ${c.name} was seen on the road.`, { sid: p.sid, w: 3 });
+      for (const q of th.vars.p) if (q === p || (q.sid === p.sid && ['farm', 'hearth'].includes(q.k))) reason(q, c.k, 'share', q === p ? 0.36 : 0.2, 'there were coins on the doorstep', { fact: f.id });
+      S.note(th, f.text, { news: [p.sid] });
+      return true;
+    },
+  },
+  // The carts with the tribute in them, on their way to the capital.
+  heist: {
+    rising: true,
+    look: (cx) => {
+      const civ = civOfArc(cx.S, cx.th);
+      const C = civ && cx.S.sim.layoutOf(cx.S.sim.realms.realm(civ).capital);
+      return cx.c.k === 'a' && cx.band && C && C.econ.treasury > 80 && ((cx.th.vars.heists || 0) < 2) ? [{ C, v: (0.25 + nature(cx.r).bravery * 0.8) / (1 + (cx.th.vars.heists || 0)) }] : [];
+    },
+    act(cx, { C }) {
+      const { S, th, c, band, rng } = cx;
+      th.vars.heists = (th.vars.heists || 0) + 1;
+      if (!rng.chance(0.35 + band.members.length * 0.06)) {
+        const lost = band.members.length > 3 ? band.members.pop() : null;
+        S.note(th, `${c.name} went for the tribute carts, and the guards were ready for them.${lost ? ` ${lost.name.first} ${lost.name.last} didn't come back.` : ''}`, { news: [th.vars.cap] });
+        for (const p of th.vars.p) if (p.k === 'crew') reason(p, c.k, 'heist', -0.2, 'they\'ll get us all killed');
+        return false;
+      }
+      const n = Math.min(90, Math.floor(C.econ.treasury * 0.3));
+      C.econ.treasury -= n;
+      band.loot += n;
+      const f = deed(cx, 'heist', `${c.name} took the tribute carts on the road, with ¤${n} in them, and let the drivers walk home.`, { w: 4 });
+      for (const p of th.vars.p) reason(p, c.k, 'heist', { guild: -0.15, watch: -0.12, crew: 0.3 }[p.k] ?? 0.2, { guild: 'if it\'s the crown\'s carts today, it\'s ours tomorrow', watch: 'we were laughed at', crew: 'we ate well that night' }[p.k] || 'nobody here wept for the tribute', { fact: f.id });
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // Pay, or else.
+  toll: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'a' && cx.band ? targets(cx, (p) => ['guild', 'town'].includes(p.k) && !p.why.some((q) => q.tag === 'toll')).map((q) => ({ ...q, v: q.v * (0.75 - nature(cx.r).kindness + nature(cx.r).temper * 0.4) })) : []),
+    act(cx, { p }) {
+      const { S, th, c, r, band } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const ok = nature(sp.rec).bravery < 0.4 + nature(r).bravery * 0.25;
+      if (ok) {
+        const n = Math.min(40, Math.floor(sp.L.econ.treasury * 0.12));
+        sp.L.econ.treasury -= n;
+        band.loot += n;
+        reason(p, c.k, 'toll', 0.3, 'it\'s cheaper to pay them than to fight them');
+        S.note(th, `${powerName(S, p)[0].toUpperCase()}${powerName(S, p).slice(1)} paid ${c.name} ¤${n} to be let alone.`, { news: [p.sid] });
+      } else {
+        reason(p, c.k, 'toll', -0.4, 'they tried to make us pay');
+        S.note(th, `${c.name} sent to ${powerName(S, p)} for money. ${sp.name} sent back a dead fish.`, { news: [p.sid] });
+      }
+      return ok;
+    },
+  },
+  // Someone who'd sooner be out there.
+  recruit: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'a' && cx.band && cx.band.members.length < 9 ? [{ v: 0.75 - cx.band.members.length * 0.06 }] : []),
+    act(cx) {
+      const { S, th, c, L, band, rng } = cx;
+      const who = residents(L).filter((q) => q.age === 'adult' && !['mayor', 'guard', 'priest', 'noble'].includes(q.job) && q.ruler === undefined && q.councillor === undefined && !q.away && q.soldier === undefined && (q.partner === null || q.partner === undefined) && !(q.children || []).length && !q.hired && !(q.trip && q.trip.phase !== 'home') && (nature(q).bravery > 0.5 || q.sore));
+      const q = who.length && residents(L).length > 14 ? pick(rng, who) : null;
+      if (!q) {
+        if (band.members.length < 6) band.members.push(S.sim.bandits.outlaw(rng, L.settlement.style));
+        S.note(th, `Another has gone to join ${c.name} in the hills. There's talk of them as far as the coast.`);
+        return true;
+      }
+      S.sim.society.gone(L, q, 'left', null, S.day);
+      q.away = true;
+      (q.life ||= {}).exiled = { from: L.settlement.id, day: S.day, why: 'gone to the hills' };
+      if (q.ent && !q.ent.dead) S.game.despawnNpc(q.ent);
+      const m = S.sim.bandits.member(q.name, q.look, q.personality, q.traits, null, rng);
+      m.from = L.settlement.id;
+      band.members.push(m);
+      for (const p of th.vars.p) if (p.k === 'farm' || p.k === 'crew') reason(p, c.k, 'joined', 0.14, `${q.name.first} ${q.name.last}'s gone to them, and ${q.name.first}'s no thief`);
+      S.note(th, `${q.name.first} ${q.name.last}, a ${q.job} of ${L.settlement.name}, left a note on the table, and has gone to ${c.name}.`, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // By the back door, after dark.
+  nightcall: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'a' ? targets(cx, (p) => p.k !== 'crew').map((q) => ({ ...q, v: q.v * charm(cx.r) * 0.9 })) : []),
+    act(cx, { p }) {
+      const { S, th, c, r, rng } = cx;
+      const sp = recsOf(cx, p);
+      if (!sp || !sp.rec) return false;
+      const ok = rng.chance(charm(r) * (p.k === 'watch' ? 0.6 : 1));
+      reason(p, c.k, 'court', ok ? 0.3 : -0.14, ok ? 'they came themselves, and sat at my table' : 'I found them in my kitchen, and I didn\'t like it', { own: true });
+      S.note(th, ok ? `Somebody saw ${c.name} leave by ${sp.name}'s back door, before light.` : `${sp.name} of ${powerName(S, p)} found ${c.name} in their kitchen one night, and shouted till the neighbours came.`, { news: ok ? [] : [p.sid] });
+      return ok;
+    },
+  },
+  // The watch out on the road, night after night.
+  patrol: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'b' && cx.band && watchOf(cx.S, cx.th).length ? [{ v: 0.4 + nature(cx.r).diligence * 0.4 }] : []),
+    act(cx) {
+      const { S, th, c, band, rng } = cx;
+      const w = watchOf(S, th);
+      const hid = th.vars.p.filter((p) => ['farm', 'hearth'].includes(p.k) && stance(th, p).k === 'a').length;
+      if (band.members.length > 2 && rng.chance(0.12 + w.length * 0.05 - hid * 0.08)) {
+        const i = band.members.findIndex((m, j) => j > 0 && m.id !== th.vars.chief);
+        const m = i > 0 ? band.members.splice(i, 1)[0] : null;
+        if (m) {
+          S.note(th, `The watch caught ${m.name.first} ${m.name.last}, one of ${band.name}, asleep in a barn.`, { news: [th.vars.cap] });
+          for (const p of th.vars.p) reason(p, c.k, 'patrol', p.k === 'crew' ? 0.2 : 0.16, p.k === 'crew' ? 'they\'re picking us off, one by one' : 'the road\'s safer than it was');
+          return true;
+        }
+      }
+      for (const p of th.vars.p) if (p.k === 'guild') reason(p, c.k, 'patrol', 0.12, 'there are guards on the road, at least');
+      S.note(th, `${c.name} had the watch out all night after ${claimant(th, 'a').name}. ${hid ? 'Nobody in any house they knocked at had seen a thing.' : 'They found a warm fire, and nobody at it.'}`);
+      return false;
+    },
+  },
+  // More on their heads: enough for a friend to think about.
+  price: {
+    rising: true,
+    look: (cx) => (cx.c.k === 'b' && cx.band && cx.L.econ.treasury > 90 && (cx.th.vars.priced || 0) < 2 ? [{ v: 0.7 }] : []),
+    act(cx) {
+      const { S, th, c, L, band } = cx;
+      th.vars.priced = (th.vars.priced || 0) + 1;
+      const b = S.sim.bandits.postBounty(L, band, 60, S.day);
+      for (const p of th.vars.p) if (p.k === 'crew') reason(p, c.k, 'price', 0.28, `¤${b.perHead} a head is a great deal of money`);
+      S.note(th, `The price on ${claimant(th, 'a').name} and the rest is ¤${b.perHead} a head now. That's more than most people here see in a season.`, { news: [th.vars.cap] });
+      return true;
+    },
+  },
+  // Come in, and it's forgotten.
+  pardon: {
+    rising: true,
+    look: (cx) => (cx.c.k !== 'b' || cx.th.vars.pardon ? [] : [{ v: 0.02 + nature(cx.r).kindness * 0.55 }]),
+    act(cx) {
+      const { S, th, c } = cx;
+      th.vars.pardon = c.name;
+      const f = deed(cx, 'pardon', `${c.name} gave out that any of them who came in, and took the realm's pay, would be forgiven.`, { w: 3 });
+      for (const p of th.vars.p) reason(p, c.k, 'pardon', p.k === 'crew' ? 0.34 : 0.12, p.k === 'crew' ? 'I\'d like to sleep in a bed again' : 'they offered them a fair way out', { fact: f.id });
+      S.note(th, f.text, { news: [th.vars.cap] });
+      return true;
     },
   },
   // Enough.

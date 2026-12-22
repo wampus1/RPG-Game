@@ -134,9 +134,13 @@ for (const k of ['garum_stew', 'salt_fish', 'fish_pie', 'shrimp_soup']) FISHY.ad
 // A realm's faith (a free town keeps the folk ways of its people).
 export function religionOf(s) {
   if (!s) return null;
+  // (Round 153: a faith somebody began, kept by a town or by a whole realm:
+  // see religion.js newCreed.)
+  if (s.creed) return s.creed;
   // (A town may keep another realm's faith: one it was conquered from,
   // or one carried to it by merchants and missionaries.)
   const civ = s.faithCiv !== undefined ? s.faithCiv : s.civ || null;
+  if (civ && civ.creed) return civ.creed;
   const style = (civ ? civ.style : s.style) || 'vale';
   const G = GODS[style] || GODS.vale;
   const seed = civ ? strHash(`${civ.name}:${civ.id}`) : hash4(s.seed >>> 0, 0x6f1c);
@@ -169,6 +173,11 @@ export function religionOf(s) {
     rite: RITES[pickBy(STYLE_RITES[style] || [0], h(9))],
     beast: pickBy(BEASTS[style] || BEASTS.vale, h(10)),
   };
+}
+
+// What a people's gods might ask that this faith doesn't yet (Round 153).
+export function stricter(f) {
+  return (LEANS[f.style] || LEANS.vale).find((t) => !f.taboos.includes(t)) || null;
 }
 
 // The faith a realm keeps (for missionaries and holy wars).

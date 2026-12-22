@@ -13,7 +13,7 @@
 // shops stock, what the readers of a town go out to buy, and what's in
 // their hands on the bench by the well.
 import { loreOf } from '../game/books/lore.js';
-import { library, metaOf, idOf, GENRES } from '../game/books/books.js';
+import { library, metaOf, idOf, taleSubj, GENRES } from '../game/books/books.js';
 import { newSeries, addBook, nextBookType } from '../game/books/novels.js';
 import { voiceFor } from '../game/books/voice.js';
 import { BOOKS, BOOK_HOOKS, TOP_BOOKS, bookKey, bookIdOf } from '../world/bookreg.js';
@@ -85,6 +85,11 @@ export class Publishing {
     }
     const subjects = (lore._subjects ||= {});
     for (const p of this.pieces) {
+      // (Round 153: a tale of a great story keeps the tale it tells.)
+      if (p.tale) {
+        out.push({ genre: p.genre, subj: taleSubj(lore, p.tale), n: p.n, meta: { author: p.author, year: p.year } });
+        continue;
+      }
       const G = GENRES[p.genre];
       if (!G) continue;
       const list = (subjects[p.genre] ||= G.subjects(lore));
@@ -271,7 +276,8 @@ export class Publishing {
       const G = GENRES[kind];
       const list = G ? G.subjects(lore) : [];
       const T = lore.town(s0);
-      const subj = list.find((q) => q.town === s0.id) || list.find((q) => q.style && q.style === T.style) || null;
+      const tale = kind === 'ages' ? (this.sim.saga.tales || []).find((q) => q.id === rec.writing.tale) : null;
+      const subj = kind === 'ages' ? tale && taleSubj(lore, tale) : list.find((q) => q.town === s0.id) || list.find((q) => q.style && q.style === T.style) || null;
       if (!subj) return null;
       const sign = this.signOf(rec, L);
       const author = { name, first: rec.name.first, sign, voice: voiceFor(hash4(this.game.seed, s0.id, rec.idx), sign), sid: s0.id, idx: rec.idx };
@@ -283,9 +289,10 @@ export class Publishing {
         if (!this.titleTaken(title)) break;
       }
       const p = { genre: kind, subj: subj.id, n, author, year, town: s0.id, day };
+      if (tale) p.tale = tale;
       this.pieces.push(p);
       id = `${kind}:${subj.id}:${n}`;
-      this.launch[id] = { start: day, peak: 15 + rng.int(0, 25) };
+      this.launch[id] = { start: day, peak: (tale ? 35 : 15) + rng.int(0, 25) };
     }
     lore._library = null;
     this.pop[id] = 8;

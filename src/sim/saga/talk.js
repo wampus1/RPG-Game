@@ -8,6 +8,7 @@ import { MOTIFS, R, sameRef, nameOf, NameOf, pidOf, resolve, isAlive, lcFirst } 
 import { RNG, hash4 } from '../../util/rng.js';
 import { ITEMS } from '../../world/items.js';
 import { countItem, removeItem } from '../../game/inventory.js';
+import { songsIn } from './legacy.js';
 import { peaceTopics, peaceRespond, isPeaceTopic } from './resolve.js';
 
 // (A task's 'food' is any food at all.)
@@ -91,6 +92,9 @@ export function sagaTopics(npc, game) {
   } catch (e) {
     S.fault(null, e);
   }
+  // (Round 153: what's sung there, of what's happened: at the inn, or by
+  // anyone old enough to have the time.)
+  if (npc.rec && !npc.rec.visitor && (npc.rec.job === 'innkeeper' || npc.rec.age === 'elder') && songsIn(S, townOf(npc)).length) out.push({ id: 'sg_song', label: 'What\'s that they\'re all singing?' });
   if (npc.rec && npc.rec.age !== 'child' && !npc.rec.visitor && S.tasksIn(townOf(npc), pid).some((t) => !isGiver(t, npc))) out.push({ id: 'sg_trouble', label: 'Heard of any trouble round here?' });
   return out;
 }
@@ -193,6 +197,19 @@ export function sagaRespond(npc, game, id, arg) {
       else if ((t.reward.coins || 0) > 0) lines.push('I\'ve nothing left to give you, but you have my thanks.');
       for (const [k, n] of (paid && paid.items) || []) lines.push(`(You receive ${n > 1 ? `${n} ` : ''}${game.itemName ? game.itemName(k) : k}.)`);
       return { lines };
+    }
+    // (The newest of them; or, asked again, an older one.)
+    case 'sg_song': {
+      const all = songsIn(S, townOf(npc)).slice().reverse();
+      if (!all.length) return { lines: ['Nothing. It\'s been quiet.'] };
+      const i = Math.min(all.length - 1, Math.max(0, +arg || 0));
+      const q = all[i];
+      const days = Math.max(0, S.day - q.day);
+      const town = game.world.ow.settlements[q.sid]?.name || 'somewhere';
+      return {
+        lines: [`That? That's "${q.name}".`, `♪ ${q.lines[0]} / ${q.lines[1]}`, `♪ ${q.lines[2]} / ${q.lines[3]}`, `It's about ${q.about}, ${q.sid === townOf(npc) ? 'who was here' : `over in ${town}`}${days > 60 ? '. That was a good while ago now' : days > 12 ? ', not so long ago' : ', only the other day'}.`],
+        choices: i + 1 < all.length ? [{ id: 'sg_song', arg: String(i + 1), label: 'Do you know an older one?' }] : [], back: 'I\'ll be humming that all day.',
+      };
     }
     case 'sg_trouble': {
       const sid = townOf(npc);

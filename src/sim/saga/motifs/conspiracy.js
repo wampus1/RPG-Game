@@ -23,6 +23,7 @@
 // each of them knows one name, and it isn't always the right one). Anyone
 // playing can learn it from them, and then warn, join, sell their silence,
 // hush the witnesses, or talk the plotters out of it, one at a time.
+import { grudge as familyGrudge } from '../legacy.js';
 import { motif, R, sameRef, playerName, pidOf } from '../core.js';
 import { layoutOf, town, townName, townMid, persuade, repWith, homeOf, inTown, andList, cap } from './lib.js';
 import { alive, DAY } from '../../econ.js';
@@ -95,7 +96,7 @@ export function composePlot(S, civ, o = {}) {
   if (!L || !L.econ || !ruler || ruler.sid !== undefined && ruler.sid !== L.settlement.id || !L.npcs.includes(ruler)) return null;
   if (residents(L).length < 14 || residents(L).filter((r) => r.job === 'guard').length < 2) return null;
   const live = liveArcs(S);
-  if (live.some((t) => t.vars.arc !== 'war' && t.vars.cap === L.settlement.id)) return null;
+  if (live.some((t) => !['war', 'outlaw'].includes(t.vars.arc) && t.vars.cap === L.settlement.id)) return null;
   if (!o.force) {
     if (live.filter((t) => t.vars.arc === 'conspiracy').length >= 2 || ruler.failing !== undefined || S.day - (Rm.since ?? 0) < 6) return null;
     if (S.threads.some((t) => t.m === 'conspiracy' && t.vars.civ === civ.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;
@@ -306,6 +307,7 @@ function hang(S, th, r, why) {
     if (c > 0.4 || S.rng(th, q.idx + 0x4a).chance(0.3)) remember(q, { k: 'killed', n: r.name.first, v: c > 0.4 ? -1 : -0.5, s: c > 0.4 ? 0.95 : 0.5 }, S.day);
   }
   const f = fact(S, th, 'hanged', 5, `${full(r)} was hanged in ${townName(S, th.vars.cap)} ${why}.`, { open: true, who: [R.rec(th.vars.cap, r.idx)] });
+  familyGrudge(S, L, r, { ...th.vars.ruler, name: th.vars.rulerName }, 'hanged');
   S.sim.recordDeath(L, r, 'hanging', null, S.day);
   return f;
 }

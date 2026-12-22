@@ -1234,6 +1234,78 @@ GENRES.faith = {
   },
 };
 
+// ============================================================ the tale of a great story
+// (Round 153) Something that happened in the world as it's been played: a
+// rising, a war, a quarrel over a faith; written by someone who was there,
+// or had it from someone who was (see sim/saga/legacy.js, publishing.js).
+// Nothing in it but what came to be known. (None on the old shelves: they're
+// all written since.)
+const TALE_WORDS = {
+  succession: ['the throne', 'Everyone will tell you now that they knew how it would go. I wrote down what people said at the time, and nobody knew.'],
+  rising: ['the rising', 'I have put down what I saw from my window, and what I was told by those who were braver than I was.'],
+  conspiracy: ['the plot', 'I have written only what came out. There is more. There is always more.'],
+  war: ['the war', 'Those who fought in it have asked me to say less about the banners, and more about the rain.'],
+  schism: ['the quarrel in the temple', 'I have friends who went one way and friends who went the other, and I have tried to be fair to both. Neither will thank me.'],
+  outlaw: ['the outlaw', 'There are three songs about it, and they can\'t all be true. This is as near as I could get.'],
+};
+export const taleSubj = (lore, t) => ({ id: t.id, town: t.sid, realm: t.civ, land: (lore.ow.settlements[t.sid] || {}).island || 'thessa', tale: t });
+GENRES.ages = {
+  weight: 1.4,
+  copies: 0,
+  subjects: () => [],
+  title: (rng, subj, lore) => {
+    const t = subj.tale;
+    const a = t.who[0] ? t.who[0].name : t.title;
+    const town = (lore.ow.settlements[t.sid] || {}).name || 'the Town';
+    return rng.pick([t.title, `${a}: A True Account`, `What Happened in ${town}`, `The Days of ${a}`]);
+  },
+  style: (subj, lore) => (lore.ow.settlements[subj.tale.sid] || {}).style || 'vale',
+  topic: (subj) => subj.tale.title,
+  where: (subj, lore) => {
+    const s = lore.ow.settlements[subj.tale.sid];
+    return s ? { name: s.name, faith: lore.town(s).faith } : null;
+  },
+  write(W, lore, subj, meta) {
+    const t = subj.tale;
+    const [what, note] = TALE_WORDS[t.arc] || ['it', 'I have set it down as I heard it.'];
+    const out = [];
+    chapter(out, 0, 'To the Reader');
+    out.push(note);
+    out.push(`> ${meta.author.sign}, in the year ${meta.year}`);
+    let n = 1;
+    if (t.root.length) {
+      chapter(out, n++, 'What Came Before');
+      out.push(t.root.join(' '));
+    }
+    if (t.who.length) {
+      chapter(out, n++, 'Of Those in It');
+      for (const c of t.who) out.push(`${c.name}: ${c.claim}. They say ${c.why}.`);
+    }
+    chapter(out, n++, cap(what));
+    const days = [];
+    // (Counted from when it began; and nothing told twice.)
+    const told = new Set();
+    const counted = (x) => x.replace(/\bday (\d+)\b/g, (_, d) => `the ${ordinal(Math.max(1, d - t.from + 1))} day`);
+    for (const q0 of t.lines.slice(0, -1)) {
+      if (told.has(q0.text)) continue;
+      told.add(q0.text);
+      const q = { ...q0, text: counted(q0.text) };
+      const last = days[days.length - 1];
+      if (last && last.day === q.day) last.text += ` ${q.text}`;
+      else days.push({ ...q });
+    }
+    for (const q of days) out.push(`On the ${ordinal(q.day - t.from + 1)} day: ${q.text}`);
+    chapter(out, n++, 'How It Ended');
+    out.push(counted(t.lines[t.lines.length - 1].text));
+    out.push('~');
+    return out;
+  },
+};
+function ordinal(n) {
+  const w = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+  return w[n - 1] || `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+}
+
 export { loreOf };
 
 // ============================================================ novels

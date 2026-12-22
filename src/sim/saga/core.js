@@ -33,6 +33,7 @@ import { asSeat } from '../../game/party.js';
 import { R, refKey, sameRef, resolve, isAlive, nameOf, NameOf, whereOf, entOf, pidOf, seatOfPid, playerOf, playerName, townMid, directions, poss } from './refs.js';
 import { Director } from './director.js';
 import { rememberStory } from './memory.js';
+import { legacy } from './legacy.js';
 import { Facts } from './facts.js';
 import { storyOn } from '../../mod/rules.js';
 import { ITEMS } from '../../world/items.js';
@@ -499,6 +500,14 @@ export class Saga {
     if (M && M.ended) {
       try {
         M.ended(th, this, outcome);
+      } catch (e) {
+        this.fault(null, e);
+      }
+    }
+    // (Round 153) The great ones leave songs, and somebody writing.
+    if (th.vars.arc) {
+      try {
+        legacy(this, th);
       } catch (e) {
         this.fault(null, e);
       }
@@ -1762,7 +1771,7 @@ export class Saga {
       threads: this.threads.map((t) => ({ ...t, near: undefined })),
       next: this.next, taskNext: this.taskNext, people: this.people, named: this.named, dens: this.dens, tally: this.tally,
       lastHour: this.lastHour, started: this.started, chronicle: this.chronicle, queue: this.queue.slice(-50),
-      director: this.director.save(), facts: this.facts.save(), memories: this.memories, marked85: !!this.marked85,
+      director: this.director.save(), facts: this.facts.save(), memories: this.memories, marked85: !!this.marked85, songs: this.songs || [], tales: this.tales || [],
     };
   }
 
@@ -1794,6 +1803,8 @@ export class Saga {
     this.facts.load(d.facts);
     this.memories = d.memories || [];
     this.marked85 = !!d.marked85;
+    this.songs = d.songs || [];
+    this.tales = d.tales || [];
   }
 
   // ------------------------------------------------------------ for the journal

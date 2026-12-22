@@ -10,7 +10,7 @@
 import { alive, ledger } from './econ.js';
 import { isHaven } from './havenref.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
-import { religionOf, realmFaith, TABOOS } from './culture.js';
+import { religionOf, realmFaith, stricter, TABOOS } from './culture.js';
 
 const residents = (L) => L.npcs.filter((r) => alive(r) && !r.away && !r.migrated && !r.visitor);
 const plain = (civ) => (civ ? civ.name.replace(/^The /, '') : 'free folk');
@@ -20,6 +20,10 @@ export class Religion {
     this.game = game;
     this.sim = sim;
     this.lastDay = null;
+    // (Round 153) The faiths people have begun since, and the old faith of
+    // a realm that's taken up one of them, by key ('n1', 'c3').
+    this.creeds = {};
+    this.nextCreed = 1;
   }
 
   ow() {
@@ -67,7 +71,7 @@ export class Religion {
     const kt = this.keyOf(to.settlement);
     if (!kf || kf === kt) return;
     // (A realm's own towns hold to its faith more stubbornly.)
-    const loyal = to.settlement.civ && kt === `c${to.settlement.civ.id}` ? 0.4 : 1;
+    const loyal = to.settlement.civ && kt === realmFaith(to.settlement.civ).key ? 0.4 : 1;
     const e = to.econ;
     e.faithPull ||= {};
     e.faithPull[kf] = clamp((e.faithPull[kf] || 0) + n * loyal, 0, 2);
@@ -92,10 +96,53 @@ export class Religion {
 
   // The town keeps faith `key` from now on.
   adopt(s, key) {
+    s.creed = undefined;
+    if (s.civ && realmFaith(s.civ).key === key) {
+      s.faithCiv = undefined;
+      return;
+    }
+    if (this.creeds[key]) {
+      s.creed = this.creeds[key];
+      return;
+    }
     if (key.startsWith('c')) {
       const civ = this.ow().civs[Number(key.slice(1))];
       if (civ) s.faithCiv = civ === s.civ ? undefined : civ;
     } else s.faithCiv = null;
+  }
+
+  // ------------------------------------------------------------ a new faith
+  // (Round 153) Someone's teaching, set down as a faith of its own: the one
+  // they were brought up in, with what they'd change changed. `o`: { k (what
+  // it's about: 'rule', 'alms', 'voice', 'strict'), name, sid (where it
+  // began), by (whose teaching) }.
+  newCreed(from, o) {
+    const add = o.k === 'strict' ? stricter(from) : null;
+    const c = {
+      ...from, key: `n${this.nextCreed++}`, faith: o.name, base: from.key, sid: o.sid, by: o.by, about: o.k,
+      taboos: o.k === 'rule' ? from.taboos.slice(1) : add ? [...from.taboos, add] : from.taboos.slice(),
+      virtue: { rule: 'honesty', alms: 'charity', voice: 'hospitality', strict: 'patience' }[o.k] || from.virtue,
+      clergy: o.k === 'voice' ? 'speaker' : from.clergy,
+    };
+    this.creeds[c.key] = c;
+    return c;
+  }
+
+  // A whole realm takes up `creed`. Its towns go with it, but for those in
+  // `not` (their ids), who keep the old faith; as does any town elsewhere
+  // that had it from this realm.
+  convertRealm(civ, creed, not = []) {
+    const old = realmFaith(civ);
+    if (old.key === creed.key) return;
+    this.creeds[old.key] ||= { ...old };
+    const own = new Set(this.sim.realms.members(civ).map((s) => s.id));
+    for (const s of this.ow().settlements) if (this.keyOf(s) === old.key && (!own.has(s.id) || not.includes(s.id))) s.creed = this.creeds[old.key];
+    civ.creed = creed;
+    for (const s of this.ow().settlements) {
+      if (!own.has(s.id) || not.includes(s.id) || this.keyOf(s) !== creed.key) continue;
+      s.creed = undefined;
+      s.faithCiv = undefined;
+    }
   }
 
   // ------------------------------------------------------------ conquest
@@ -105,10 +152,11 @@ export class Religion {
   onConquest(s, oldCiv, newCiv, day) {
     if (!oldCiv || oldCiv === newCiv) return;
     const before = religionOf({ ...s, civ: oldCiv, faithCiv: s.faithCiv });
-    if (s.faithCiv === undefined) s.faithCiv = oldCiv;
+    if (s.faithCiv === undefined && !s.creed) s.faithCiv = oldCiv;
     const theirs = realmFaith(newCiv);
     if (!before || !theirs || before.key === theirs.key) {
       s.faithCiv = undefined;
+      s.creed = undefined;
       return;
     }
     const zealot = this.sim.realms.ambition && this.sim.realms.ambition(newCiv, day) === 'zealot';
@@ -117,6 +165,7 @@ export class Religion {
     if (zealot || (pious && hash4(s.id, newCiv.id, day) % 2 === 0)) {
       // Their gods, by order.
       s.faithCiv = undefined;
+      s.creed = undefined;
       if (L && L.econ) {
         const newTaboos = theirs.taboos.filter((t) => !before.taboos.includes(t)).map((t) => TABOOS[t].rule);
         L.econ.resent = { from: before.key, god: before.god, day, faith: before.faith };
@@ -177,6 +226,13 @@ export class Religion {
     if (!mine) return null;
     const theirs = realmFaith(b);
     if (theirs && theirs.key === mine.key) return null;
+    // (Round 153: a town that broke away over its faith; or a neighbour
+    // that's thrown out the old one, to a zealot.)
+    const split = this.sim.saga && this.sim.saga.facts.last('schism_split', 40, (f) => f.civs[1] === b.id && (f.civs[0] === a.id || amb === 'zealot'));
+    if (split) {
+      const s = this.sim.realms.members(b).find((q) => q.id === split.sid);
+      if (s) return { k: 'faith', text: `the altars of ${s.name}, where they keep a faith the ${plain(a)} calls a lie`, f: split.id };
+    }
     for (const s of this.sim.realms.members(b)) {
       const L = this.game.world.layouts.get(s.id);
       const forced = L && L.econ && L.econ.resent && L.econ.resent.from === mine.key && day - L.econ.resent.day <= 60;
@@ -191,6 +247,11 @@ export class Religion {
   // oldest town of that people with a temple).
   holyCity(key) {
     const ow = this.ow();
+    // (Where it began.)
+    if (key.startsWith('n')) {
+      const s = this.creeds[key] && ow.settlements[this.creeds[key].sid];
+      return s && !s.deserted ? s : null;
+    }
     if (key.startsWith('c')) {
       const civ = ow.civs[Number(key.slice(1))];
       const R = civ && this.sim.realms.realm ? this.sim.realms.realm(civ) : null;
@@ -218,7 +279,11 @@ export class Religion {
   serialize() {
     const faith = {};
     for (const s of this.ow().settlements) if (s.faithCiv !== undefined) faith[s.id] = s.faithCiv ? s.faithCiv.id : null;
-    return { faith, lastDay: this.lastDay };
+    const kept = {};
+    for (const s of this.ow().settlements) if (s.creed) kept[s.id] = s.creed.key;
+    const realms = {};
+    for (const c of this.ow().civs) if (c.creed) realms[c.id] = c.creed.key;
+    return { faith, lastDay: this.lastDay, creeds: this.creeds, nextCreed: this.nextCreed, kept, realms };
   }
 
   load(d) {
@@ -228,5 +293,9 @@ export class Religion {
       const s = ow.settlements[sid];
       if (s) s.faithCiv = cid === null ? null : ow.civs[cid] || undefined;
     }
+    this.creeds = (d && d.creeds) || {};
+    this.nextCreed = (d && d.nextCreed) || 1;
+    for (const [sid, k] of Object.entries((d && d.kept) || {})) if (ow.settlements[sid] && this.creeds[k]) ow.settlements[sid].creed = this.creeds[k];
+    for (const [id, k] of Object.entries((d && d.realms) || {})) if (ow.civs[id] && this.creeds[k]) ow.civs[id].creed = this.creeds[k];
   }
 }

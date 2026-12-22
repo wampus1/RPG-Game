@@ -33,6 +33,7 @@ import {
   addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, guardFor, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf,
 } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
+import { grudge, isSore, songsIn } from '../legacy.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
 
 const tid = (th) => `t${th.id}`;
@@ -56,7 +57,7 @@ function leaderOf(S, L, not) {
   const g = groupsOf(L).find((q) => !q.out && ['tax', 'hunger', 'mayor', 'safety'].includes(q.k));
   const r = g && L.npcs[g.lead];
   if (free(r) && r !== not && r.job !== 'guard') return r;
-  const v = (q) => nature(q).bravery + nature(q).temper * 0.5 + nature(q).sociability * 0.4 + (q.skills?.leadership || 0) * 0.5 + ((q.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.3 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, q.idx, S.day >> 3) % 1000) / 1000) * 0.5;
+  const v = (q) => nature(q).bravery + nature(q).temper * 0.5 + nature(q).sociability * 0.4 + (q.skills?.leadership || 0) * 0.5 + ((q.mem || []).some((m) => m.v < -0.5 && m.s > 0.4) ? 0.3 : 0) + (isSore(S, q) ? 0.6 : 0) + ((hash4(S.game.seed | 0, L.settlement.id, q.idx, S.day >> 3) % 1000) / 1000) * 0.5;
   return residents(L).filter((q) => free(q) && q !== not && !['mayor', 'guard', 'noble'].includes(q.job) && q.councillor === undefined).sort((a, b) => v(b) - v(a))[0] || null;
 }
 
@@ -70,7 +71,7 @@ export function composeRising(S, L, o = {}) {
   // crown.js and office.js.)
   if (Rm.head || (S.sim.office && S.sim.office.governs(L)) || !S.sim.realms.ruler(civ)) return null;
   const live = liveArcs(S);
-  if (live.some((t) => (t.vars.arc === 'rising' && t.vars.civ === civ.id) || (t.vars.arc !== 'war' && t.vars.cap === s.id))) return null;
+  if (live.some((t) => (t.vars.arc === 'rising' && t.vars.civ === civ.id) || (!['war', 'outlaw'].includes(t.vars.arc) && t.vars.cap === s.id))) return null;
   if (!o.force) {
     if (live.filter((t) => t.vars.arc === 'rising').length >= 3) return null;
     if (S.threads.some((t) => t.m === 'rising' && t.vars.cap === s.id && (S.now - (t.ended ?? S.now)) / DAY < REST)) return null;
@@ -98,7 +99,7 @@ export function composeRising(S, L, o = {}) {
 export function risingHolds(S, L) {
   if (!S) return false;
   const sid = L.settlement.id;
-  if (liveArcs(S).some((t) => t.vars.arc !== 'war' && t.vars.cap === sid)) return true;
+  if (liveArcs(S).some((t) => !['war', 'outlaw'].includes(t.vars.arc) && t.vars.cap === sid)) return true;
   const last = S.threads.filter((t) => t.m === 'rising' && t.vars.cap === sid && t.done).pop();
   if (last && (S.now - last.ended) / DAY < REST) return true;
   const o = composeRising(S, L);
@@ -115,7 +116,7 @@ function setOut(th, S) {
   const [a, b] = [L.npcs[v.lead], L.npcs[v.against]];
   const ca = addClaimant(S, th, L, a, 'rising', a.job === 'retired' ? 'an old hand, who had meant to have a quiet year' : `${jobWord(a)}, until a week ago`);
   const cb = addClaimant(S, th, L, b, 'crown', b.job === 'mayor' ? 'the mayor, who answers for the crown here' : 'who answers for the crown here');
-  ca.why = ['killed', 'loss', 'famine'].some((k) => (a.mem || []).some((m) => m.k === k && m.s > 0.4 && m.v < 0)) ? ca.why : v.about.why;
+  ca.why = isSore(S, a) || ['killed', 'loss', 'famine'].some((k) => (a.mem || []).some((m) => m.k === k && m.s > 0.4 && m.v < 0)) ? ca.why : v.about.why;
   cb.why = nature(b).kindness > 0.55 ? 'they think people will die of it' : nature(b).diligence > 0.55 ? 'they swore an oath, and meant it' : 'they\'ve a good deal to lose';
   if (nature(b).kindness > 0.62) cb.wont.push('arrest');
   delete v.lead;
@@ -135,6 +136,7 @@ function setOut(th, S) {
     reason(p, 'a', 'cause', clamp(0.18 + (e.unrest || 0) * 0.16 + sore + (n.bravery - 0.5) * 0.3, 0.02, 0.7), { bread: 'my own children are hungry', war: 'it isn\'t our war', word: 'we were lied to', tribute: 'they take, and take' }[v.about.k], { set: true });
     reason(p, 'b', 'law', 0.1 + n.diligence * 0.2 + (p.k === 'watch' ? 0.12 : 0), p.k === 'watch' ? 'we swore to keep the peace' : 'there are proper ways to do things', { set: true });
     reason(p, 'b', 'fear', clamp((0.55 - n.bravery) * 0.5, 0, 0.3), 'I\'ve seen what happens to towns that try it', { own: true, set: true });
+    if (songsIn(S, v.cap).some((q) => q.arc === 'rising' && ['sad', 'glad'].includes(q.mood))) reason(p, 'a', 'song', 0.08, 'there\'s a song about the last ones who tried', { set: true });
     if (got) reason(p, 'b', 'aid', 0.15, 'the capital did send something', { set: true });
     for (const c of v.c) {
       const t = taste(c.k.charCodeAt(0)) + opinionOf(sp.rec, `n:${c.ref.idx}`) * 0.5;
@@ -283,7 +285,10 @@ export function strength(th, S) {
   const w = watchOf(S, th);
   const over = w.filter((g) => guardFor(S, th, g, 'a'));
   const stand = w.filter((g) => !over.includes(g) && (v.guards || {})[g.idx] !== null);
-  return { crowd, over, stand, a: crowd + over.length * 3, b: stand.length * 3.2 + (v.troops || 0) * 4 + 2 };
+  // (Round 153: and whoever comes down from the hills, if they're the
+  // town's own outlaws.)
+  const hills = S.sim.bandits.live().filter((b) => b.friends && b.friends.includes(v.cap) && !b.hired).reduce((n, b) => n + b.members.length, 0);
+  return { crowd, over, stand, hills, a: crowd + over.length * 3 + hills * 2.5, b: stand.length * 3.2 + (v.troops || 0) * 4 + 2 };
 }
 
 function decide(th, S, rng) {
@@ -309,6 +314,7 @@ function decide(th, S, rng) {
   const side = rng.shuffle([...residents(L).filter((r) => free(r) && r.age === 'adult' && r.job !== 'mayor' && nature(r).bravery > 0.55 && !v.c.some((c) => c.ref.idx === r.idx)).slice(0, 12)]);
   for (const r of side.slice(0, rng.int(1, 3))) {
     fell.push(full(r));
+    grudge(S, L, r, { ...claimant(th, 'b').ref, name: claimant(th, 'b').name }, 'killed on the square');
     S.sim.recordDeath(L, r, 'the fighting on the square', null, S.day);
   }
   for (const r of residents(L)) if (rng.chance(0.4)) remember(r, { k: 'riot', v: -0.7, s: 0.7 }, S.day);
@@ -346,6 +352,7 @@ function crush(th, S, rng) {
   const hard = ruler ? nature(ruler).temper + 1 - nature(ruler).kindness : 1;
   if (r && hard > 1.05 && rng.chance(0.6)) {
     S.facts.add({ k: 'hanged', w: 5, sid: v.cap, civs: [v.civ], who: [a.ref], because: [f.id], text: `${a.name} was hanged for the rising in ${L.settlement.name}.` });
+    grudge(S, L, r, { ...claimant(th, 'b').ref, name: claimant(th, 'b').name }, 'hanged');
     S.sim.recordDeath(L, r, 'hanging', null, S.day);
     for (const q of residents(L)) if (rng.chance(0.5)) remember(q, { k: 'killed', n: a.name.split(' ')[0], v: -0.7, s: 0.75 }, S.day);
     S.end(th, 'martyr', `They hanged ${a.name} at dusk. By morning somebody had put flowers there, and by evening it was a great many flowers.`, { news: [v.cap] });

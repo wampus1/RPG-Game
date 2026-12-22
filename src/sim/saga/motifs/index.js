@@ -12,6 +12,8 @@ import './succession.js';
 import './rising.js';
 import './conspiracy.js';
 import './conquest.js';
+import './schism.js';
+import './outlaw.js';
 import './faith.js';
 import './world.js';
 import './academy.js';

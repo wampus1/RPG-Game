@@ -270,7 +270,8 @@ export function expose(S, th, f, how, pid = null) {
   for (const p of th.vars.p) reason(p, c.k, 'shame', bad[0] * (0.6 + (speaker(S, th, p)?.rec ? nature(speaker(S, th, p).rec).kindness * 0.7 : 0.4)), bad[1], { max: 0.8, fact: f.id });
   // (Whoever was bought or bullied is ashamed of it.)
   for (const p of th.vars.p) for (const q of p.why) if (q.f === f.id && q.v > 0) q.v = 0;
-  S.note(th, `It's all over the realm: ${f.text}`, { news: [th.vars.cap, ...(f.sid !== th.vars.cap ? [f.sid] : [])], by: pid });
+  // (Once is enough for the same thing.)
+  if (!th.hist.some((h) => h.text === `It's all over the realm: ${f.text}`)) S.note(th, `It's all over the realm: ${f.text}`, { news: [th.vars.cap, ...(f.sid !== th.vars.cap ? [f.sid] : [])], by: pid });
   return g;
 }
 
@@ -855,7 +856,7 @@ export function canSpeak(S, th, pid) {
 // The town you govern, for one of them (or, with null, for nobody yet).
 export function declareFor(S, th, pid, i, k) {
   const p = th.vars.p[i];
-  if (!p || p.idx !== `pl:${pid}` || th.done || !['brewing', 'vacant'].includes(th.node)) return false;
+  if (!p || p.idx !== `pl:${pid}` || th.done || !['brewing', 'vacant', 'standoff'].includes(th.node)) return false;
   p.said = k;
   const c = claimant(th, k);
   S.touch(th, pid);
@@ -963,7 +964,8 @@ export function respond(th, npc, pid, id, arg, S) {
         if (o) lines.push(`As for ${o.name}: ${whyNot(th, p, o.k)[0]}.`);
         if (!s.firm) lines.push('I could be wrong, mind.');
       } else lines.push('I haven\'t made up my mind. They\'ve all been so very kind to me lately.');
-      if (!v.promises.some((q) => q.p === i)) lines.push(WANTS[p.want].say);
+      // (Round 153: in a quarrel over a faith, or an outlaw, it isn't that sort of thing.)
+      if (!['schism', 'outlaw'].includes(v.arc) && !v.promises.some((q) => q.p === i)) lines.push(WANTS[p.want].say);
       const choices = [];
       if ((v.asked || {})[`${pid}:${i}`] !== S.day) for (const c of pushK) choices.push({ id: 'sgs_push', arg: `${T}:${i}:${c.k}`, label: `Stand with ${c.name}.` });
       if (purse(S, pid) >= 40) choices.push({ id: 'sgs_pay', arg: `${T}:${i}`, label: 'I could make it worth your while. (¤40)' });

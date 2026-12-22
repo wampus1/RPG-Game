@@ -6,8 +6,10 @@ Status: step 1 of section 7 is built (Round 150, 1.50.0): the facts ledger
 (`src/ui/ages.js`). Step 2 is built too (Round 151, 1.51.0): plots
 (`motifs/conspiracy.js`) and risings (`motifs/rising.js`). Step 3 is
 built as well (Round 152, 1.52.0): wars with aims, councils, and reasons to end
-(`motifs/conquest.js`, over the fighting in `src/sim/war.js`). Steps 4 and 5 are
-still a proposal.
+(`motifs/conquest.js`, over the fighting in `src/sim/war.js`). Step 4 is built
+too (Round 153, 1.53.0): quarrels over a faith (`motifs/schism.js`) and outlaws with a
+name (`motifs/outlaw.js`), with what a great story leaves behind it: grudges, songs
+and books (`src/sim/saga/legacy.js`). Step 5 is still a proposal.
 
 **In short:** stop writing grand stories, and start running them. Give a few dozen
 people in the world real aims, a shared set of moves that change the world, and

@@ -1247,6 +1247,15 @@ export const STEPS = [
       log.push('A ruler who wants a war has to put it to a council first now, and you\'ll hear of it days before. You can speak to the council, the neighbours, or the soldiers.');
     },
   },
+  // (Round 153: quarrels over faith, outlaws with a name. Nothing saved needs
+  // changing: there are no new faiths till somebody begins one.)
+  {
+    to: '1.53.0',
+    game(game, log) {
+      void game;
+      log.push('Towns can quarrel over their faith now, and a new one may come of it; and an outlaw with friends can be pardoned, hidden, or end up on a throne. What happens is sung of at the inns, and written down in books.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

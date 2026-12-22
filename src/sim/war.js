@@ -565,7 +565,9 @@ export class War {
     if (amb === 'warlord' && g.some((d) => d.kind === 'border') && !out.some((q) => q.k === 'land')) out.push({ k: 'land', text: 'the land between them, which its warlord ruler covets' });
     // A holy war, for the faithful under a foreign yoke (see religion.js).
     const hw = this.sim.religion && this.sim.religion.holyCause(a, b, amb, day);
-    if (hw) out.push(hw);
+    // (Round 153: a town gone over its faith is that, before it's rebels.)
+    if (hw && hw.f) out.unshift(hw);
+    else if (hw) out.push(hw);
     // (Round 150) One who claims its throne, sheltered over the border.
     const claim = this.sim.saga?.facts.last('shelter', 60, (f) => f.civs[0] === a.id && f.civs[1] === b.id);
     if (claim) out.push({ k: 'claim', text: `${claim.text.replace(/^.*gave shelter to ([^,]+),.*$/, '$1')}, who claims its throne and is sheltered there`, f: claim.id });
@@ -599,7 +601,8 @@ export class War {
       const s = this.realms.members(b)[0];
       if (s) return { ...T(s), text: `to have ${s.name} back` };
     }
-    if (['land', 'farmland', 'holy', 'weak'].includes(why.k)) {
+    if (why.k === 'faith' && why.f) return { k: 'yoke', text: `to bring the ${plain(b)} back to the old faith, and under its rule` };
+    if (['land', 'farmland', 'faith', 'weak'].includes(why.k)) {
       // (The one the words of it name, if they name one.)
       const named = this.realms.members(b).find((s) => why.text.includes(s.name) && !this.realms.isCapital(s));
       const near = this.nearestPair(a, b, 99, false);

@@ -102,7 +102,8 @@ export class Founding {
     }
     if (go.filter((r) => r.age === 'adult').length < 2) return null;
     // The village itself: on the map, in the realm.
-    const s = ow.makeSettlement('village', at.cx, at.cz, 1, 1, s0.civ || null, new RNG(hash4(s0.seed >>> 0, day, 0xf0d)));
+    // (Round 153: `lead.free`, they go where no realm will ask after them.)
+    const s = ow.makeSettlement('village', at.cx, at.cz, 1, 1, lead && lead.free ? null : s0.civ || null, new RNG(hash4(s0.seed >>> 0, day, 0xf0d)));
     s.condition = 'normal';
     s.founding = { from: s0.id, day };
     this.register(s);

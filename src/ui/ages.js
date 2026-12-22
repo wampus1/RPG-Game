@@ -17,6 +17,7 @@ import { WANTS, WAYS } from '../sim/saga/moves.js';
 import { canSpeak, declareFor, formWords, speakAll } from '../sim/saga/motifs/succession.js';
 import { namesKnown, planOf } from '../sim/saga/motifs/conspiracy.js';
 import { civOf, seatName } from '../sim/saga/motifs/conquest.js';
+import { judgeOf } from '../sim/saga/motifs/schism.js';
 
 const COLS = ['#80c8ff', '#ffb070', '#a0e090', '#e0a0ff'];
 const colOf = (th, k) => COLS[Math.max(0, th.vars.c.findIndex((c) => c.k === k))] || C.fg;
@@ -88,6 +89,34 @@ const SHAPES = {
     },
     advice: risingAdvice,
   },
+  // (Round 153)
+  schism: {
+    phases: [['brewing', 'TALK'], ['standoff', 'TO BE JUDGED']],
+    who: 'WHO SAYS WHAT', was: 'WHO SAID WHAT', rules: 'is followed',
+    now(S, th, put) {
+      const v = th.vars;
+      const place = powerName(S, { k: 'town', sid: v.cap });
+      put(`The temple in ${place} is quarrelling over ${v.about.text}. ${claimant(th, 'a').name} wants ${v.about.want}.`);
+      if (th.node === 'standoff') put(`${judgeOf(S, th)?.name || 'The council'} settles it before the temple at noon ${when(S, v.gather)}.`, C.gold || '#ffd890');
+      if (v.word) put({ tolerate: 'Word from the throne: let both be heard.', forbid: 'Word from the throne: the new teaching is forbidden.', embrace: 'Word from the throne: it has taken up the new teaching.' }[v.word], C.orange);
+      if (v.bent && v.bent.a && v.bent.b) put('Both of them have said they\'d sit down and talk.', C.green);
+    },
+    advice: schismAdvice,
+  },
+  outlaw: {
+    phases: [['brewing', 'A NAME'], ['standoff', 'THE HUNT'], ['aftermath', 'A NEW MASTER']],
+    who: 'WHO IT\'S BETWEEN', was: 'WHO IT WAS BETWEEN', rules: 'rules there now',
+    now(S, th, put) {
+      const v = th.vars;
+      const place = powerName(S, { k: 'town', sid: v.cap });
+      if (th.node === 'brewing') put(`${claimant(th, 'a').name} is out in the hills by ${place}. Whether they're caught depends on who'd hide them.`);
+      else if (th.node === 'standoff') {
+        put(`The watch goes up into the hills by ${place} at noon ${when(S, v.gather)}${v.troops ? `, with ${v.troops} soldiers` : ''}.`, C.gold || '#ffd890');
+        if (v.pardon) put(`${v.pardon} has offered a pardon to any who come in.`, C.green);
+      } else put(`${claimant(th, 'a').name} has ${place}, and everyone's waiting to see what they do with it.`);
+    },
+    advice: outlawAdvice,
+  },
 };
 const when = (S, at) => {
   const n = Math.floor(at / DAY) - S.day;
@@ -107,7 +136,7 @@ export function drawArc(S, th, pid, kit) {
   put(th.title, C.hi);
   if (th.done) put(`Over: ${outcome}.`, C.dim);
   else {
-    phases(shape.phases.filter(([k]) => k !== 'war' || th.node === 'war'), th.node, row);
+    phases(shape.phases.filter(([k]) => th.node === k || (k !== 'war' && !(v.arc === 'outlaw' && k === 'aftermath'))), th.node, row);
     shape.now(S, th, put);
   }
   // Those who want it, and who's for them.
@@ -138,12 +167,12 @@ export function drawArc(S, th, pid, kit) {
       const old = q && !mine ? S.day - dayOf(q.at) : 0;
       const c = q && q.k ? claimant(th, q.k) : null;
       row([[0, '•'.repeat(p.w), C.hi], [3, `${name[0].toUpperCase()}${name.slice(1)}`, q ? C.fg : C.dim],
-        [18, !q ? `ask ${p.who}` : c ? `for ${firstName(c)}` : 'undecided', !q ? C.faint : c ? colOf(th, c.k) : '#f0e090'], ...(old > 0 ? [[34, `(day ${dayOf(q.at)})`, C.faint]] : [])]);
+        [18, !q ? (p.k === 'crew' ? 'send word to them' : `ask ${p.who}`) : c ? `for ${firstName(c)}` : 'undecided', !q ? C.faint : c ? colOf(th, c.k) : '#f0e090'], ...(old > 0 ? [[34, `(day ${dayOf(q.at)})`, C.faint]] : [])]);
       if (q && c && !mine) {
         const why = whyStands(th, p, c.k, 1)[0];
         if (why && old <= 0) put(`"${why}"`, C.dim, 3);
       }
-      if (K.w && K.w[i] && p.want && !v.promises.some((o) => o.p === i)) put(`wants ${WANTS[p.want].ask}`, C.cyan, 3);
+      if (K.w && K.w[i] && p.want && !['schism', 'outlaw'].includes(v.arc) && !v.promises.some((o) => o.p === i)) put(`wants ${WANTS[p.want].ask}`, C.cyan, 3);
       // (What it turns on: said only of those you've heard from.)
       if (q && hot.includes(i)) put('It could turn on them.', C.orange, 3);
     });
@@ -293,6 +322,38 @@ function warAdvice(S, th) {
   if (th.node === 'council') return [...(open('amends') ? [`Carry the offer of amends to ${place} before the council sits.`] : []), `Talk to those on the council in ${place}. If enough of them say no, there may be no war.`, 'Talk to the neighbours. Somebody will be asking them to come in.'];
   if (th.node === 'parley') return ['Go to either ruler, and ask them to talk to the other. It might keep them at the table.', ...(th.vars.wed ? [] : ['A wedding has ended wars before now. Somebody would have to say so.'])];
   return [...(open('call') ? ['Carry the call for help to a neighbour, and speak for it there.'] : []), ...(open('supper') ? ['Bring the soldiers bread. Hungry ones go home.'] : []), 'Talk to either council. When it\'s had enough, its ruler will ask for terms.', 'Talk to the guards. If enough of them sit down, there\'s no army.', 'Ask the neighbours to come in, or to keep out.'].slice(0, 5);
+}
+
+function schismAdvice(S, th, pid, n) {
+  const v = th.vars;
+  const place = powerName(S, { k: 'town', sid: v.cap });
+  const open = (role) => S.tasksOf(th, role).some((t) => t.status === 'open');
+  const out = [];
+  if (canSpeak(S, th, pid)) out.push('Speak before noon: choose a name above, then press K.');
+  else if (th.node === 'standoff') out.push(`Be in ${place} before noon on day ${Math.floor(v.gather / DAY)}, and speak for whichever you believe.`);
+  if (v.facts.map((id) => S.facts.get(id)).some((f) => f && f.secret && S.facts.knows(f, pid))) out.push('You know a secret. Go and see whose it is; or tell someone it would shock.');
+  if (!(v.bent && v.bent.a && v.bent.b)) out.push('Ask each of them if they could bend a little. If both would, nobody need leave.');
+  out.push(`Talk to ${judgeOf(S, th)?.name || 'the mayor'}, who'll settle it.`);
+  if (open('word')) out.push('Carry the preacher\'s letter to the next town; or show it to the priest.');
+  if (open('table')) out.push('Bring bread for the long table.');
+  if (n.unknown) out.push('Ask those who speak for the farms, the workshops and the old folk which they believe.');
+  return out.slice(0, 5);
+}
+
+function outlawAdvice(S, th, pid, n) {
+  const v = th.vars;
+  const place = powerName(S, { k: 'town', sid: v.cap });
+  const open = (role) => S.tasksOf(th, role).some((t) => t.status === 'open');
+  const found = (v.found || {})[pid];
+  const out = [];
+  if (canSpeak(S, th, pid)) out.push('Speak before noon: choose a name above, then press K.');
+  if (v.friend !== undefined && !found) out.push(`Somebody in ${place} takes word to them. Ask about.`);
+  else if (found) out.push(`Go to ${v.friendName}, to send word up the hill: a gift, a warning, a question.`);
+  if (!v.pardon) out.push(`Ask ${claimant(th, 'b').name} to offer them a pardon${open('plea') ? '; or carry the town\'s plea to the throne' : ''}.`);
+  if (open('supper')) out.push('Bring bread, for the birds.');
+  if (!v.told) out.push('Or find their camp, and tell the law where it is. Or go up there yourself.');
+  if (n.unknown) out.push('Ask the farms, the merchants and the old folk who they\'d stand with.');
+  return out.slice(0, 5);
 }
 
 function risingAdvice(S, th, pid, n) {

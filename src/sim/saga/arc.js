@@ -24,6 +24,7 @@ import { resolve, nameOf, pidOf, playerName } from './refs.js';
 import { alive, mayorOf, DAY } from '../econ.js';
 import { hash4, clamp } from '../../util/rng.js';
 import { P as nature, residents } from '../mind/common.js';
+import { isSore, soreWhy } from './legacy.js';
 
 // How a power stands: below this it hasn't made up its mind; above, it
 // won't easily be moved.
@@ -63,6 +64,12 @@ export function speaker(S, th, p) {
     const civ = S.game.world.ow.civs[p.civ];
     const r = civ && !civ.merged && S.sim.realms.ruler(civ);
     return r && !(S.sim.crown && S.sim.crown.ruled(civ)) ? change(p, r.idx, { rec: r, name: full(r), title: 'who rules it', L }) : null;
+  }
+  // (Round 153: an outlaw's own people: whoever's next after the chief.)
+  if (p.k === 'crew') {
+    const b = S.sim.bandits.get(p.band);
+    const m = b && b.members.filter((q) => q.id !== th.vars.chief)[0];
+    return m ? change(p, m.id, { rec: m, name: full(m), title: 'second in the band', L }) : null;
   }
   const cur = L.npcs[p.idx];
   // (Round 151: in a rising, the sorts of people a town's made of.)
@@ -105,7 +112,7 @@ function change(p, idx, out) {
   return out;
 }
 
-export const powerName = (S, p) => (p.k === 'realm' ? `the ${plain(S.game.world.ow.civs[p.civ])}` : {  town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k] || FOLK[p.k]?.name);
+export const powerName = (S, p) => (p.k === 'crew' ? 'the band' : p.k === 'realm' ? `the ${plain(S.game.world.ow.civs[p.civ])}` : {  town: S.game.world.ow.settlements[p.sid]?.name || 'a town', watch: 'the watch', temple: 'the temple', court: 'the court', guild: 'the merchants' }[p.k] || FOLK[p.k]?.name);
 
 // The power `npc` speaks for in this story, if any (its place in the list).
 export function powerOfNpc(S, th, npc) {
@@ -206,6 +213,8 @@ export function wont(r) {
 // What drives them: from what they remember, what they dream of, and who
 // they are. A clause: "They want it because...".
 export function drive(S, L, r, day) {
+  // (Round 153: a family that hasn't forgotten.)
+  if (isSore(S, r)) return soreWhy(r);
   const mem = (r.mem || []).filter((m) => m.v < 0).sort((a, b) => b.s - a.s)[0];
   const n = nature(r);
   const from = {

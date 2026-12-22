@@ -24,18 +24,21 @@ const idOf = (c) => (c && typeof c === 'object' ? c.id : c);
 // ('sid'), the same two realms ('both'), one of them ('civ'), or the same
 // war ('war').
 const LINKS = {
-  gather: [['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['stood_down', 60, 'both'], ['famine', 20, 'civ']],
-  war: [['gather', 10, 'both'], ['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['famine', 20, 'civ']],
+  gather: [['schism_split', 60, 'both'], ['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['stood_down', 60, 'both'], ['famine', 20, 'civ']],
+  war: [['gather', 10, 'both'], ['schism_split', 60, 'both'], ['split', 40, 'both'], ['secession', 60, 'both'], ['merchant', 30, 'both'], ['shelter', 60, 'both'], ['raid_war', 30, 'both'], ['famine', 20, 'civ']],
   battle: [['war', 200, 'war']],
   siege: [['war', 200, 'war']],
   town_taken: [['siege', 40, 'sid'], ['battle', 20, 'war'], ['war', 200, 'war']],
   war_over: [['mutiny', 3, 'civ'], ['town_taken', 40, 'war'], ['war', 300, 'war']],
   raid_war: [['war', 200, 'civ']],
-  rising: [['riot', 20, 'sid'], ['famine', 30, 'sid'], ['broken', 60, 'sid'], ['crushed', 60, 'sid'], ['raid_war', 30, 'sid'], ['war', 60, 'civ']],
+  // (Round 153)
+  schism: [['famine', 30, 'sid'], ['hanged', 40, 'sid'], ['town_taken', 60, 'sid'], ['eruption', 40, null], ['hanged', 40, 'civ'], ['war_over', 30, 'civ'], ['crushed', 40, 'civ'], ['raid', 15, 'sid']],
+  outlaw: [['raid', 15, 'sid'], ['crushed', 80, 'sid'], ['driven', 60, 'sid'], ['famine', 40, 'sid'], ['crushed', 80, 'civ'], ['war', 60, 'civ'], ['famine', 30, 'civ']],
+  rising: [['riot', 20, 'sid'], ['hanged', 40, 'sid'], ['famine', 30, 'sid'], ['broken', 60, 'sid'], ['crushed', 60, 'sid'], ['raid_war', 30, 'sid'], ['war', 60, 'civ']],
   plot: [['stood_down', 30, 'civ'], ['war_over', 30, 'civ'], ['broken', 60, 'civ'], ['crushed', 60, 'civ'], ['coup', 60, 'civ'], ['hanged', 60, 'civ'], ['town_taken', 40, 'civ'], ['famine', 30, 'civ'], ['crowned', 60, 'civ']],
   riot: [['famine', 25, 'sid'], ['raid', 12, 'sid'], ['broken', 30, 'sid']],
   famine: [['raid', 12, 'sid'], ['raid_war', 15, 'sid'], ['eruption', 25, null]],
-  secession: [['won', 10, 'sid'], ['rising', 30, 'sid'], ['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
+  secession: [['won', 10, 'sid'], ['schism', 40, 'sid'], ['outlaw', 40, 'sid'], ['rising', 30, 'sid'], ['riot', 30, 'sid'], ['broken', 60, 'sid'], ['famine', 40, 'sid'], ['town_taken', 40, 'sid'], ['war', 80, 'civ']],
   ruler_dead: [['poison', 12, 'civ'], ['murder', 2, 'civ'], ['won', 2, 'civ'], ['battle', 3, 'civ']],
   crowned: [['won', 3, 'civ'], ['deposed', 3, 'civ'], ['ruler_dead', 20, 'civ']],
 };

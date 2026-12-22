@@ -98,7 +98,10 @@ export class Bandits {
     if (!band) band = this.form(s, rng, day);
     if (!band) return null;
     band.members.push(this.member(rec.name, rec.look, rec.personality, rec.traits, (rec.equipment?.items || []).find((i) => /sword|axe|spear|club/.test(i.item))?.item, rng));
-    band.members[band.members.length - 1].from = s.id;
+    const m = band.members[band.members.length - 1];
+    m.from = s.id;
+    // (Round 153: and what for. It isn't always thieving.)
+    if (rec.life && rec.life.exiled) m.why = rec.life.exiled.why;
     return band;
   }
 
@@ -229,6 +232,17 @@ export class Bandits {
         if (civ) this.sim.realms.proclaim?.(civ, day, `${band.name} have taken their pay and gone back to the hills.`);
       }
       this.hire(band, day, rng);
+      // (Round 153: what the towns about have agreed to pay: see saga/motifs/outlaw.js.)
+      if (band.tribute && day % 5 === 0 && day <= band.tribute.until) {
+        for (const sid of band.tribute.sids) {
+          const L = this.game.world.layouts.get(sid);
+          const n = L && L.econ ? Math.min(12, Math.floor(L.econ.treasury * 0.05)) : 0;
+          if (n > 0) {
+            L.econ.treasury -= n;
+            band.loot += n;
+          }
+        }
+      }
       if (!band.hired) {
         if (day - band.robbed >= 2 && rng.chance(0.35)) this.rob(band, day, rng);
         if (band.members.length >= 3 && day - band.raided >= 5 && rng.chance(0.15)) this.raid(band, day, rng);
@@ -257,6 +271,7 @@ export class Bandits {
   // A merchant of a nearby town, set on on the road.
   rob(band, day, rng) {
     for (const L of rng.shuffle(this.nearTowns(band))) {
+      if (this.spares(band, L.settlement.id)) continue;
       const rec = L.npcs.find((r) => alive(r) && r.traveler && r.trip && r.trip.phase === 'away' && !r.trip.robbed);
       if (!rec) continue;
       const coins = Math.min(rec.coins || 0, rng.int(10, 40));
@@ -281,7 +296,7 @@ export class Bandits {
 
   // A village with a weak watch: in by night, out with what they can carry.
   raid(band, day, rng) {
-    const L = this.nearTowns(band, 10).filter((q) => (q.settlement.type === 'village' || (q.walled === false && q.settlement.type === 'town')) && !((q.econ.beaconUntil || 0) > this.sim.abs))
+    const L = this.nearTowns(band, 10).filter((q) => !this.spares(band, q.settlement.id) && (q.settlement.type === 'village' || (q.walled === false && q.settlement.type === 'town')) && !((q.econ.beaconUntil || 0) > this.sim.abs))
       .sort((a, b) => this.guardsOf(a) - this.guardsOf(b))[0];
     if (!L) return null;
     band.raided = day;
@@ -306,6 +321,12 @@ export class Bandits {
     this.sim.saga?.emit('raid', { band: band.id, sid: L.settlement.id, won: false, take: 0 });
     if (!band.members.length) this.wipedOut(band, day, `the watch of ${L.settlement.name}`, { t: 'town', sid: L.settlement.id });
     return { won: false };
+  }
+
+  // (Round 153) Towns a band leaves alone: those that hide them, or feed
+  // them (see saga/motifs/outlaw.js).
+  spares(band, sid) {
+    return !!(band.friends && band.friends.includes(sid));
   }
 
   guardsOf(L) {
@@ -380,7 +401,8 @@ export class Bandits {
         ledger(L, day, `${nm} went after ${band.name} for the bounty, and came back empty-handed and bloodied.`);
         return;
       }
-      band.members.splice(0, kills);
+      // (Round 153: whoever leads them is the last of them to be caught.)
+      band.members.splice(kills < band.members.length ? 1 : 0, kills);
       const pay = Math.min(L.econ.treasury, kills * bt.perHead);
       L.econ.treasury -= pay;
       a.coins += pay;
@@ -411,6 +433,21 @@ export class Bandits {
         this.ents.delete(k);
       }
     }
+  }
+
+  // (Round 153) A band that's done with it, and gone, with nobody to thank:
+  // pardoned, or sent home, or master of a town.
+  disband(band) {
+    if (band.done) return;
+    band.done = true;
+    this.strikeCamp(band);
+    for (const L of this.game.world.layouts.values()) if (L.econ && L.econ.bounties) L.econ.bounties = L.econ.bounties.filter((b) => b.band !== band.id);
+    for (const [k, n] of this.ents) {
+      if (!k.startsWith(`${band.id}:`)) continue;
+      if (n && !n.dead) this.game.despawnNpc(n);
+      this.ents.delete(k);
+    }
+    this.sim.saga?.emit('band_gone', { band: band.id, by: null, byName: null, name: band.name, at: null, near: band.near, quiet: true });
   }
 
   // ------------------------------------------------------------ hired swords

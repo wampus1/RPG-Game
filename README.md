@@ -11979,6 +11979,42 @@ and what a grown town looks like.
 - **GREAT EVENTS (O) has a page for each war:** what it's for, how it goes, who
   on each council you've heard from, who might come in, and what you could do.
 
+## Round 153: New faiths, and outlaws with a name
+
+- **A town can quarrel over its faith.** Someone devout stands up by the well
+  and says that a rule is the priests' and not the god's, that the temple's
+  silver would buy bread, that anyone may speak to the god, or that it's all
+  gone soft. The priest says otherwise. For some days they each work on the
+  farms, the workshops, the old folk and the next towns, and then it's settled
+  at noon, before the ruler (or the mayor, in a free town).
+- **It can end nine ways and more.** Nobody comes; it's taken back; the temple
+  bends a little; both are let be; the town goes over to it, or the whole realm
+  and its throne; the town breaks away over it, and its old ruler may call for
+  a holy war; the preacher leaves with their followers and founds a town; or is
+  driven out; or is hanged.
+- **A new faith is a real one.** It has its own name, rules and clergy, towns
+  keep it, and it spreads along the roads like the old ones.
+- **An outlaw can have a name, and friends.** Someone in the hills gives to
+  doorsteps, robs the tribute carts, or takes a toll. Whoever answers for the law
+  puts a price on them, sends out the watch, or offers a pardon, and then asks
+  for soldiers. The band has a say too, and may sell its own chief.
+- **Eight ways that can end.** Sold, hanged, scattered, killed in the hills;
+  pardoned, and in the watch with a bed of their own; hidden by the towns, which
+  they then leave alone; feared, and paid; or sitting on the throne of the town
+  that opened its gate to them.
+- **You can lean on either.** Ask both sides to bend. Carry the preacher's
+  letter, or show it to the priest. Find out who made the well run red. Ask who
+  takes the outlaws their bread; send word, coins, or a warning up the hill;
+  plead for a pardon; or say where they sleep. If you rule, both sides ask for
+  your word. GREAT EVENTS (O) has a page for each.
+- **They run into the other great stories.** People driven out for speaking up
+  may come back as outlaws. Outlaws a town has hidden come down to help when it
+  rises. A war takes the soldiers away, and changes who people pray with.
+- **What happens is remembered.** Families don't forget who hanged one of
+  theirs, and may be the next to stand up. Songs are made (ask an innkeeper, or
+  anyone old, what they're singing), and someone nearby may write the book of it.
+- **Fixed:** temples now back wars over faith at the council. They never had.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

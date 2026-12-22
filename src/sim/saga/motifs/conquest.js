@@ -21,7 +21,7 @@
 //
 // (Where someone playing rules one of the realms, that side's decisions are
 // theirs: this only tells them of it. See crown.js.)
-import { motif, R, playerName } from '../core.js';
+import { MOTIFS, motif, R, playerName } from '../core.js';
 import { layoutOf, town, townName, townMid, persuade, repWith, homeOf, cap, single, andList } from './lib.js';
 import { DAY } from '../../econ.js';
 import { shortTitle } from '../../realms.js';
@@ -118,7 +118,7 @@ function seatCouncil(th, S, k) {
       reason(m, 'peace', 'cost', 0.28, 'nobody buys a hat in the middle of a war', { set: true });
       if (e && e.treasury < 120) reason(m, 'peace', 'coffers', 0.2, 'there\'s nothing in the coffers to fight it with', { set: true });
     } else if (m.k === 'temple') {
-      if (v.why.k === 'holy') reason(m, 'fight', 'cause', 0.6, 'the faithful over there are waiting for us', { set: true });
+      if (v.why.k === 'faith') reason(m, 'fight', 'cause', 0.6, 'the faithful over there are waiting for us', { set: true });
       reason(m, 'peace', 'mercy', 0.05 + n.kindness * 0.4, 'I\'d be the one to bury them', { own: true, set: true });
     } else {
       if (v.why.k === 'weak' && k === 'a') reason(m, 'fight', 'cause', 0.2, 'they\'d do the same to us', { set: true });
@@ -625,6 +625,9 @@ export function crownWord(S, id, act, civ, k = null) {
   if (!th || th.done) return null;
   const pid = S.sim.crown.of(civ)?.holder?.pid || null;
   if (pid) S.touch(th, pid);
+  // (Round 153: the other great stories have words of their own for it.)
+  const M = MOTIFS[th.m];
+  if (M && M.crownWord) return M.crownWord(th, S, act, civ, pid);
   if (act === 'amends') {
     paidAmends(th, S, pid);
     return 'sent amends';
