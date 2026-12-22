@@ -12132,8 +12132,8 @@ and what a grown town looks like.
 
 - **The writing has been gone over for stock phrases.** Everything people say, the
   stories, the quest text, the inscriptions and journals in the old places, the books,
-  town history and the messages on screen were read through, and about a thousand lines
-  were rewritten.
+  town history and the messages on screen were searched for them, the townsfolk's talk was
+  read in full, and a little under a thousand lines were rewritten.
 - **What went.** Words said twice for effect ("Fine. FINE."), one-word afterthoughts
   ("Mostly."), wise sayings to end on ("Some things don't mend"), hills and stones that
   remember things, dark hints with nothing behind them ("Something is coming"), and
