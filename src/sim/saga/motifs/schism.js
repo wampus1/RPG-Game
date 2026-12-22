@@ -27,11 +27,11 @@ import { alive, mayorOf, ledger, DAY } from '../../econ.js';
 import { shortTitle } from '../../realms.js';
 import { religionOf, TABOOS } from '../../culture.js';
 import { P as nature, residents, bond, CLOSE } from '../../mind/common.js';
-import { opinionOf, remember } from '../../mind/memory.js';
+import { remember } from '../../mind/memory.js';
 import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, drop, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, sentence, speaker, stance, stageFree } from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, drop, tiesDay, firstName, full, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, sentence, speaker, stance, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
@@ -135,8 +135,9 @@ function setOut(th, S) {
   const [a, b] = [L.npcs[v.lead], L.npcs[v.against]];
   const ca = addClaimant(S, th, L, a, 'preacher', `${/^[aeiou]/.test(a.job || '') ? 'an' : 'a'} ${a.job === 'retired' ? 'grey head' : a.job || 'neighbour'}, who says ${v.about.says}`);
   const cb = addClaimant(S, th, L, b, 'temple', `who keeps the temple of ${v.god}, and says that it's always been done this way`);
-  if (!isSore(S, a)) ca.why = nature(a).kindness > 0.55 ? 'they can\'t see people go wanting and say nothing' : nature(a).temper > 0.55 ? 'they never could be told' : 'they lay awake with it for a month, and then it was easy';
-  cb.why = nature(b).kindness > 0.55 ? 'they\'ve sat with half the town\'s dying, and know what the old words are for' : nature(b).diligence > 0.55 ? 'they swore to hand it on as they had it' : 'they\'re nobody at all without the temple';
+  if (!['grudge', 'grief', 'wrong'].includes(ca.mk)) ca.why = nature(a).kindness > 0.55 ? 'they can\'t see people go wanting and say nothing' : nature(a).temper > 0.55 ? 'they never could be told' : 'they lay awake with it for a month, and then it was easy';
+  if (!['grudge', 'love'].includes(cb.mk)) cb.mk = nature(b).kindness > 0.55 ? 'kindness' : nature(b).diligence > 0.55 ? 'duty' : 'greed';
+  if (!['grudge', 'love'].includes(cb.mk)) cb.why = nature(b).kindness > 0.55 ? 'they\'ve sat with half the town\'s dying, and know what the old words are for' : nature(b).diligence > 0.55 ? 'they swore to hand it on as they had it' : 'they\'re nobody at all without the temple';
   // (A preacher who believes it doesn't frighten people into it.)
   if (devout(a) || nature(a).kindness > 0.45) ca.wont.push('threaten', 'gift');
   if (nature(b).kindness > 0.6) cb.wont.push('ban');
@@ -167,16 +168,18 @@ function setOut(th, S) {
     reason(p, 'b', 'law', clamp(0.18 + n.diligence * 0.15 + (devout(sp.rec) ? 0.2 : 0) + (sp.rec.age === 'elder' && v.about.k !== 'old' && v.about.k !== 'strict' ? 0.1 : 0), 0, 0.6), 'it was good enough for my mother', { set: true });
     if (songsIn(S, p.sid).some((q) => q.arc === 'schism')) reason(p, 'a', 'song', 0.08, 'there\'s a song about the last one who said it', { set: true });
     for (const c of v.c) {
-      const t = taste(c.k.charCodeAt(0)) + (c.ref.sid === p.sid ? opinionOf(sp.rec, `n:${c.ref.idx}`) * 0.5 : 0);
+      const t = taste(c.k.charCodeAt(0));
       if (Math.abs(t) > 0.1) reason(p, c.k, 'like', t, t > 0 ? `there's no harm in ${firstName(c)}, and a good deal of sense` : `${firstName(c)} likes the sound of their own voice`, { own: true, set: true });
     }
   }
+  tiesDay(S, th);
 }
 
 // ------------------------------------------------------------ day by day
 function tick(th, S, rng) {
   const v = th.vars;
   for (const p of v.p) if (!p.gone && !speaker(S, th, p)) p.gone = 1;
+  tiesDay(S, th);
   for (const c of [...running(th)].sort(() => rng.next() - 0.5)) {
     if (th.done || c.out) continue;
     const r = recOfClaimant(S, c);

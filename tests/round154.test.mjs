@@ -497,7 +497,7 @@ test('the quest log shows what you have in hand', () => {
   w.D.wed[w.pid] = { sid: w.C.settlement.id, idx: 1, day: 3, name: 'Ada Vale' };
   const ui = Object.assign(stubUI(), { game: w.g, mouseCell: { x: -1, y: -1 } });
   const q = new QuestWindow(ui);
-  q.tab = 'mine';
+  q.tab = 'todo';
   const grid = new Grid(q.w, q.h);
   q.draw(grid, w.g);
   assert.ok(q.entries(w.g).some((e) => /Ada Vale/.test(e.line)));

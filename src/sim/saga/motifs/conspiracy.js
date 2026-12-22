@@ -33,6 +33,7 @@ import { opinionOf, remember } from '../../mind/memory.js';
 import { clamp, hash4 } from '../../../util/rng.js';
 import { capOf, civOfArc, crownPid, full, hearOf, known, liveArcs, plain, standIn, stageFree } from '../arc.js';
 import { castOut } from './succession.js';
+import { tie } from '../why.js';
 
 const tid = (th) => `t${th.id}`;
 const REST = 30; // days before a realm has another
@@ -72,7 +73,8 @@ function hearts(S, civ, L, ruler) {
   const lost = S.threads.filter((t) => t.m === 'succession' && t.done && t.vars.civ === civ.id && t.vars.cap === L.settlement.id).pop();
   const out = [];
   for (const r of residents(L)) {
-    if (!free(r) || r.partner === ruler.idx || bond(r, ruler) === 'child') continue;
+    // (Round 155: nobody plots against someone they love.)
+    if (!free(r) || r.partner === ruler.idx || (tie(r, ruler)?.v || 0) > 0.3) continue;
     const n = nature(r);
     const why = [];
     const was = lost && lost.vars.c.find((c) => c.k !== lost.vars.won && c.ref.sid === L.settlement.id && c.ref.idx === r.idx);
@@ -186,7 +188,7 @@ function recruit(S, th, rng) {
     const by = recAt(S, th, m.idx);
     if (!by) continue;
     for (const r of residents(L)) {
-      if (!free(r) || memberOf(th, r.idx) || knowerOf(th, r.idx) || (v.no || []).includes(r.idx) || r.partner === ruler.idx) continue;
+      if (!free(r) || memberOf(th, r.idx) || knowerOf(th, r.idx) || (v.no || []).includes(r.idx) || r.partner === ruler.idx || (tie(r, ruler)?.v || 0) > 0.4 || (tie(r, by)?.v || 0) < -0.2) continue;
       const fits = want === 'hand' ? HANDS[v.plan].includes(r.job) : want === 'door' ? r.job === 'guard' : r.job !== 'guard';
       if (!fits) continue;
       const close = CLOSE[bond(by, r)] || 0;
@@ -230,7 +232,18 @@ function whispers(S, th, rng) {
     if (k.quiet || k.told || k.at === S.day) continue;
     const n = nature(r);
     const loyal = clamp(0.4 + (n.diligence - 0.5) * 0.6 + (ruler ? feels(S, r, ruler, L.settlement.id) * 0.6 : 0) - (L.econ.unrest || 0) * 0.08, 0.05, 1);
-    if (!v.case && rng.chance(loyal * (0.25 + n.bravery * 0.75) * 0.15)) {
+    // (Round 155: it's harder to say the name of someone you love, and
+    // easier if it's someone you never could stand.)
+    const whose = tie(r, recAt(S, th, k.of));
+    if (whose && whose.v > 0.45 && memberOf(th, k.of) && rng.chance(0.3)) {
+      const m = memberOf(th, k.of);
+      const q = recAt(S, th, k.of);
+      k.quiet = 'love';
+      m.nerve = Math.max(0, m.nerve - 0.18);
+      S.note(th, `${k.name} begged ${m.name}, their ${whose.word === 'friend' ? 'friend' : `own ${tie(r, q)?.word || 'kin'}`}, to have nothing more to do with it; and told nobody else.`, { hidden: true });
+      continue;
+    }
+    if (!v.case && rng.chance(loyal * (0.25 + n.bravery * 0.75) * 0.15 * (whose ? clamp(1 - whose.v * 1.1, 0.15, 1.8) : 1))) {
       k.told = true;
       // (If the captain's in it too, that's as far as it goes.)
       const cp = captainOf(S, th);

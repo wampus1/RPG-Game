@@ -12049,6 +12049,39 @@ and what a grown town looks like.
   playing; `node tools/flip.mjs [first seed] [seeds]` tells each great story twice,
   with one mind changed.
 
+## Round 155: Long reigns, and reasons
+
+- **Rulers last.** A reign is 150 to 280 days, unless somebody cuts it short. When
+  one ends, the next in line often just sits down. It's only a fight if someone has
+  a reason to make it one (a grudge, a wrong, a dream of it) and the nerve, or if
+  it's your own realm. About four thrones in ten are fought over; all of them were.
+- **People have reasons.** Everyone in a story has a motive, taken from their own
+  life: who hurt them, whom they buried, who's ill at home, what they've set their
+  heart on, and only then what they're like. The same grief sends one person after
+  a throne and another to someone's door. It changes what they do: someone with a
+  grudge spreads talk and threatens, someone who's grieving calls people to the
+  square, someone who's kind offers a pardon.
+- **Ask them.** "Why does it matter so much to you?" They won't say, if they can't
+  stand you.
+- **Sides are taken by who's who.** Family and friends stand together, unless
+  they've fallen out. Nobody poisons a brother, or plots against someone they love.
+  Guards think of who they know before they draw. Someone who learns that a friend
+  is in a plot begs them to stop, sooner than tell. Claimants give way to people
+  they're fond of. It's weighed again every day, so a falling-out changes things.
+- **Quarrels are between people who really don't get on**, and over what really
+  happened. Their own people step in: to calm them down, or to make it worse.
+- **Friends take each other's jobs** off the board first, and enemies never do.
+- **And you're somebody to them.** You hear when a friend, an enemy or the one you
+  married is in a story. Friends ask you first. Help someone, and those who love
+  them think better of you, and those who don't, less. Ask a speaker's sister to
+  have a word with them, and she may. If you claim a throne, the one you married
+  stands with you.
+- **The quest log (O) is made over**: four pages (TO DO, STORIES, GREAT EVENTS,
+  YOU), lists under plain headings with the most pressing first, and every quest
+  told in the same order: what to do, what you get, who it's for and why. Great
+  events have leaves (NOW, WHO DECIDES, WHAT TO DO, SO FAR), and show each
+  claimant's motive, and who they are to each other and to you.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

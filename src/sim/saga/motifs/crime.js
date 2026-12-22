@@ -16,6 +16,7 @@ import {} from '../actors.js';
 import { mayorOf, alive, DAY } from '../../econ.js';
 import { countItem, removeItem } from '../../../game/inventory.js';
 import { lawOn } from '../../laws.js';
+import { foeFor } from '../why.js';
 
 const tid = (th) => `t${th.id}`;
 const hairOf = (r) => hairWord(r);
@@ -34,7 +35,7 @@ motif({
       const killers = ppl.filter((r) => r.life && (r.life.vice === 'brawler' || r.life.vice === 'thief'));
       if (!killers.length || ppl.length < 8) continue;
       const k = rng.pick(killers);
-      const v = rng.pick(ppl.filter((r) => r !== k && r.household !== k.household));
+      const v = foeFor(k, ppl.filter((r) => r !== k && r.household !== k.household), rng);
       if (!v) continue;
       return { cast: { victim: R.rec(L.settlement.id, v.idx), killer: R.rec(L.settlement.id, k.idx), town: R.town(L.settlement.id) }, sid: L.settlement.id };
     }

@@ -24,6 +24,7 @@ import { pick, say, layoutOf, laidTowns, townName, townMid, adults, fullName, ki
 import { makePerson } from '../actors.js';
 import { alive, DAY, ledger } from '../../econ.js';
 import { retrain } from '../../../entities/npcgen.js';
+import { foeFor } from '../why.js';
 import { ITEMS } from '../../../world/items.js';
 import { removeItem } from '../../../game/inventory.js';
 import { RNG, hash4 } from '../../../util/rng.js';
@@ -847,7 +848,7 @@ motif({
       const ppl = adults(L).filter((r) => has(r, 'proud') || has(r, 'stubborn') || nat(r, 'temper') > 0.5);
       if (ppl.length < 2) continue;
       const a = rng.pick(ppl);
-      const b = rng.pick(ppl.filter((q) => q !== a && q.household !== a.household));
+      const b = foeFor(a, ppl.filter((q) => q !== a && q.household !== a.household), rng);
       if (!b) continue;
       return { cast: { a: R.rec(L.settlement.id, a.idx), b: R.rec(L.settlement.id, b.idx), town: R.town(L.settlement.id) }, sid: L.settlement.id, vars: { over: a.job === b.job ? `who's the better ${a.job}` : rng.pick(PRIZES) } };
     }

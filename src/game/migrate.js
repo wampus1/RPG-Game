@@ -1263,6 +1263,15 @@ export const STEPS = [
       log.push('Anyone can be bribed, hidden, spied on, married or told no now, by you or by each other: talk to people, and see IN HAND in your quest log. If you lead a town or a realm, risings, plots, quarrels and outlaws come to you to be answered; and you may claim an empty throne.');
     },
   },
+  {
+    // (Those ruling now have been at it a while: each has some of their time
+    // still to come, given them the first morning: see mortality in econ.js.)
+    to: '1.55.0',
+    game(game, log) {
+      void game;
+      log.push('Rulers reign far longer now, and most thrones pass on quietly. People have reasons for what they do, and take sides by who they love and who they can\'t stand: ask them why. Your quest log (O) has been made over.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

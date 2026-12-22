@@ -17,6 +17,7 @@ import { remember, warm } from '../mind/memory.js';
 import { marry } from '../events.js';
 import { feedHungry } from '../agenda.js';
 import { R } from './refs.js';
+import { LOVES, tie } from './why.js';
 
 const pick = (rng, a) => a[Math.floor(rng.next() * a.length)];
 const charm = (r) => 0.35 + nature(r).sociability * 0.4 + (r.skills?.charm ?? 0.3) * 0.3;
@@ -111,7 +112,7 @@ export const MOVES = {
       if (['schism', 'outlaw'].includes(th.vars.arc)) (c.seen ||= {})[i] = (c.seen[i] || 0) + 1;
       const sp = recsOf(cx, p);
       if (!sp || !sp.rec) return false;
-      const like = 1 - Math.abs(nature(sp.rec).temper - nature(r).temper) * 0.6;
+      const like = 1 - Math.abs(nature(sp.rec).temper - nature(r).temper) * 0.6 + (p.sid === c.ref.sid ? (tie(sp.rec, r)?.v || 0) * 0.5 : 0);
       if (rng.chance(charm(r) * like)) {
         reason(p, c.k, 'court', 0.3, pick(rng, ['they came and listened', 'they talk sense', 'they took the trouble to come here']), { own: true });
         // (Round 153: nobody calls on an outlaw's own people by the front door.)
@@ -696,7 +697,11 @@ export const MOVES = {
       const n = count(cx.th);
       const mine = n.by[cx.c.k] || 0;
       if (running(cx.th).length < 2 || mine >= n.total * 0.25) return [];
-      return [{ v: Math.max(0, 1.5 - cx.c.will * 1.8) + cx.c.fails * 0.25 + (cx.th.vars.dead && mine <= 1 ? 0.9 - cx.c.will * 0.6 : 0) }];
+      // (Round 155: sooner for a brother or a friend; never for someone they
+      // can't abide.)
+      const q = top(cx);
+      const fond = q && q.ref.t === 'rec' && q.ref.sid === cx.c.ref.sid ? tie(cx.r, cx.L?.npcs[q.ref.idx])?.v || 0 : 0;
+      return [{ v: fond * 0.7 + Math.max(0, 1.5 - cx.c.will * 1.8) + cx.c.fails * 0.25 + (cx.th.vars.dead && mine <= 1 ? 0.9 - cx.c.will * 0.6 : 0) }];
     },
     act(cx) {
       const { S, th, c } = cx;
@@ -712,6 +717,22 @@ const blood = (a, b) => ['child', 'parent', 'sibling', 'household'].includes(bon
 
 // A claimant's turn: the best of what they could do, with a little of
 // chance in it. What they passed over is kept for the story debugger.
+// (Round 155) What it is to them to do it to that one: a door's easier
+// knocked at if it's a friend's, and there are things you don't do to family.
+const HARM = new Set(['threaten', 'rumour', 'poison', 'arrest', 'seize', 'price', 'toll', 'debate', 'ban']);
+function closeTo(cx, k, o) {
+  const { S, th, c, r } = cx;
+  let v = 0;
+  if (o.p) {
+    const sp = o.p.sid === c.ref.sid && speaker(S, th, o.p);
+    v = (sp && sp.rec && tie(r, sp.rec)?.v) || 0;
+  } else {
+    const q = o.q || (HARM.has(k) && (th.vars.ruler && k === 'poison' ? { ref: th.vars.ruler } : top(cx)));
+    if (q && q.ref && q.ref.t === 'rec' && q.ref.sid === c.ref.sid) v = tie(r, S.sim.layoutOf(q.ref.sid)?.npcs[q.ref.idx])?.v || 0;
+  }
+  if (k === 'withdraw') return 1;
+  return HARM.has(k) ? (v > 0.5 ? 0.06 : 1 - v * 0.7) : 1 + v * 0.45;
+}
 export function turn(cx) {
   const { S, th, c, rng } = cx;
   c.way ||= chooseWay(cx);
@@ -731,7 +752,7 @@ export function turn(cx) {
     } catch (e) {
       S.fault(null, e);
     }
-    for (const o of opts) if (o.v > 0) all.push({ k, o, v: o.v * (love.includes(k) ? 1.7 : ['rumour', 'poison', 'abroad', 'threaten', 'gift'].includes(k) ? 0.6 : 1) * (0.65 + rng.next() * 0.7) * (c.did[c.did.length - 1] === k ? 0.6 : 1) });
+    for (const o of opts) if (o.v > 0) all.push({ k, o, v: o.v * (LOVES[c.mk]?.includes(k) ? 1.35 : 1) * closeTo(cx, k, o) * (love.includes(k) ? 1.7 : ['rumour', 'poison', 'abroad', 'threaten', 'gift'].includes(k) ? 0.6 : 1) * (0.65 + rng.next() * 0.7) * (c.did[c.did.length - 1] === k ? 0.6 : 1) });
   }
   all.sort((a, b) => b.v - a.v);
   const best = all[0];

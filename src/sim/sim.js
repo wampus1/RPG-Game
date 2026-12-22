@@ -2628,7 +2628,7 @@ export class Sim {
       lastMeal: r.lastMeal, grief: r.grief, override: r.override, away: r.away, leaving: r.leaving, trip: r.trip, errand: r.errand, roadwork: r.roadwork || null, readEdition: r.readEdition, doneKey: r.doneKey,
       hp: r.hp, alive: r.alive, traveler: r.traveler, sick: r.sick, deathDay: r.deathDay, cause: r.cause, stall: r.stall, snares: r.snares, tier: r.tier, shopDue: r.shopDue, wear: r.wear, gems: r.gems,
       migrated: r.migrated, home: r.home, bed: r.bed, household: r.household, children: r.children, partner: r.partner, age: r.age, grown: r.grown,
-      born: r.born, span: r.span, elderSince: r.elderSince, aged: r.aged, failing: r.failing, ruler: r.ruler, councillor: r.councillor, outing: r.outing, tripMem: r.tripMem,
+      born: r.born, span: r.span, elderSince: r.elderSince, aged: r.aged, failing: r.failing, reign: r.reign, ruler: r.ruler, councillor: r.councillor, outing: r.outing, tripMem: r.tripMem,
       drafted: r.drafted, raid: r.raid, soldier: r.soldier, captive: r.captive, walkHome: r.walkHome,
       // Ranks, vices, feuds, affairs, time in the cells, fortunes sought.
       life: r.life,

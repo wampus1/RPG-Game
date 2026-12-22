@@ -1445,13 +1445,23 @@ export function oldAgeRisk(rec, day) {
   if (rec.age !== 'elder') return 0;
   const years = Math.max(0, day - (rec.elderSince ?? day));
   // (Round 150: those who rule have the best of care, and reign the longer
-  // for it.)
-  return Math.min(0.3, 0.008 + 0.003 * years) * (rec.ruler !== undefined ? 0.45 : 1);
+  // for it. Round 155: a good deal longer: see reignSpan.)
+  return Math.min(0.3, 0.008 + 0.003 * years) * (rec.ruler !== undefined ? 0.1 : 1);
 }
 
-// Old age come for a ruler: not that night, but in five to eight days (it
-// can be put off a little: see the succession's healer). What they die of
-// today, if anything.
+// (Round 155) How long someone will rule, if nobody cuts it short: the best
+// part of a lifetime. (A ruler died of old age somewhere every week, and
+// every one of them was a great story: nobody had time to care.) `old`:
+// they were ruling before anyone was counting, so some of it's behind them.
+export function reignSpan(rec, day, old = false) {
+  const h = hash4(rec.idx, day, 0x4e16, 5) % 1000;
+  return old ? 20 + Math.floor(h * 0.24) : 150 + Math.floor(h * 0.13);
+}
+
+// (Round 150) A ruler's end is seen coming: some days of failing first, the
+// whole realm watching (see saga/motifs/succession.js). Not that
+// night, but in five to eight days (it can be put off a little: see the
+// succession's healer). What they die of today, if anything.
 function rulerFails(sim, L, rec, day, cause) {
   if (rec.failing === undefined) {
     const civ = L.settlement.civ;
@@ -1469,13 +1479,18 @@ function mortality(sim, L, day, rng) {
   for (const rec of L.npcs) {
     if (!alive(rec) || rec.away) continue;
     let cause = null;
+    // (Round 155) A ruler wants for neither bread nor a physician, and
+    // doesn't check traps: only age has them, and only when it's their time.
+    if (rec.ruler !== undefined) {
+      if (rec.reign === undefined) rec.reign = day + reignSpan(rec, day, true);
+      if (rec.failing !== undefined || (day >= rec.reign && !rec.visitor)) cause = rulerFails(sim, L, rec, day, 'old age');
+      if (cause) sim.recordDeath(L, rec, cause, null, day);
+      continue;
+    }
     if (rec.age === 'elder' && !rec.visitor && rng.chance(oldAgeRisk(rec, day))) cause = 'old age';
     else if (rec.job === 'trapper' && rng.chance(0.0006)) cause = 'a hunting accident';
     else if (rec.hungry >= 5 && rng.chance(0.15)) cause = 'starvation';
     else if (rec.hp <= 1 && rec.sick && rng.chance(0.05)) cause = 'illness';
-    // (Round 150) A ruler's end is seen coming: some days of failing first,
-    // the whole realm watching (see saga/motifs/succession.js).
-    if (rec.ruler !== undefined && (cause === 'old age' || rec.failing !== undefined)) cause = rulerFails(sim, L, rec, day, cause);
     if (cause) sim.recordDeath(L, rec, cause, null, day);
   }
 }

@@ -19,11 +19,13 @@
 //     Win it back, catch the cheat, or talk them out of the next throw.
 //   - The tonic: a travelling doctor's miracle cure. It might even work.
 import { motif, R, nameOf } from '../core.js';
-import { pick, say, layoutOf, laidTowns, townName, townMid, whereOf, living, adults, fullName, kinOf, recOf, purse, has, nat, spotNear, persuade, repWith, isRec, someone } from './lib.js';
+import { pick, say, layoutOf, laidTowns, townName, townMid, whereOf, living, adults, fullName, kinOf, recOf, purse, has, nat, spotNear, persuade, repWith, isRec } from './lib.js';
 import { makePerson } from '../actors.js';
 import { mayorOf, alive, DAY } from '../../econ.js';
 import { relocate } from '../../civic.js';
 import { retrain } from '../../../entities/npcgen.js';
+import { opinionOf } from '../../mind/memory.js';
+import { foeFor, quarrelOf } from '../why.js';
 import { removeItem } from '../../../game/inventory.js';
 import { RNG, hash4 } from '../../../util/rng.js';
 
@@ -629,7 +631,8 @@ motif({
         if (!L || !a) return S.end(th, 'faded');
         const rng = S.rng(th, 0x3c4);
         th.vars.anger = 0.4;
-        const lead = someone(L, rng, (r) => r !== a && (nat(r, 'temper') > 0.55 || has(r, 'superstitious')));
+        // (Round 155: said loudest by whoever liked them least.)
+        const lead = foeFor(a, adults(L).filter((r) => r !== a && r.job !== 'mayor' && (nat(r, 'temper') > 0.55 || has(r, 'superstitious') || opinionOf(r, `n:${a.idx}`) < -0.25)), rng);
         if (lead) {
           th.cast.lead = R.rec(th.sid, lead.idx);
           th.names.lead = fullName(lead);
@@ -720,9 +723,10 @@ motif({
     for (const L of rng.shuffle(laidTowns(S)).slice(0, 3)) {
       const hot = adults(L).filter((r) => nat(r, 'temper') > 0.6 || has(r, 'proud') || has(r, 'hot-headed'));
       if (hot.length < 2) continue;
-      const [a, b] = rng.shuffle(hot.slice());
-      if (a.household === b.household) continue;
-      return { cast: { a: R.rec(L.settlement.id, a.idx), b: R.rec(L.settlement.id, b.idx), town: R.town(L.settlement.id) }, sid: L.settlement.id, vars: { insult: rng.pick(['a remark about a mother', 'a spilt drink', 'a slur on a dead father\'s name', 'a cheat at cards', 'a sneer at a sweetheart']) } };
+      const a = rng.pick(hot);
+      const b = foeFor(a, hot.filter((q) => q !== a && q.household !== a.household), rng);
+      if (!b) continue;
+      return { cast: { a: R.rec(L.settlement.id, a.idx), b: R.rec(L.settlement.id, b.idx), town: R.town(L.settlement.id) }, sid: L.settlement.id, vars: { insult: quarrelOf(a, b) || rng.pick(['a remark about a mother', 'a spilt drink', 'a slur on a dead father\'s name', 'a cheat at cards', 'a sneer at a sweetheart']) } };
     }
     return null;
   },

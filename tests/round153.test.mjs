@@ -125,14 +125,16 @@ const page = (w) => {
   q.tab = 'events';
   q.sel = Math.max(0, q.entries(w.g).findIndex((e) => e.arc === w.th));
   let text = '';
-  for (let d = 0; d < 8; d++) {
+  for (let d = 0; d < 16; d++) {
+    // (Round 155: every leaf of it.)
+    q.page = d % 4;
     const G = new Grid(q.w, q.h);
     const put = G.text.bind(G);
     G.text = (x, y, s, ...o) => {
       text += `${s}\n`;
       return put(x, y, s, ...o);
     };
-    q.dscroll = d * 9;
+    q.dscroll = (d >> 2) * 9;
     q.hits = [];
     q.draw(G, w.g);
   }
@@ -160,7 +162,7 @@ test('a quarrel over a faith has two sides, people who weigh them, and somebody 
   assert.ok(['forbid', 'tolerate', 'embrace'].includes(leaning(w.S, w.th).k));
   know(w);
   const p = page(w);
-  assert.match(p, /WHOSE WORD DECIDES IT/);
+  assert.match(p, /WHO DECIDES/);
   w.S.go(w.th, 'standoff');
   assert.ok(w.v.gather - w.S.now >= 2 * DAY, 'at least two days\' warning');
   page(w);

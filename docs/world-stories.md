@@ -242,6 +242,25 @@ The last is the real test of "influenced by individuals", and it can be automate
 - **Leaders who play** are never skipped: each great story asks them (`ask`, `crownWord`,
   `hallWord`), and silence is an answer. Pirate chiefs have theirs at the council table.
 
+### Reigns, motives and ties (Round 155)
+
+- **Reigns.** `reignSpan` in `econ.js`: 150 to 280 days for a new ruler; those ruling
+  when a world begins have 20 to 260 left. Hunger, sickness and accidents don't take
+  a ruler. A throne is only a story if somebody would fight for it (`bitter` in
+  `succession.js`), or if someone playing lives in the realm or is in it.
+- **Motives.** `motive` in `why.js`. What someone is after (`power`, `heart`, `fight`,
+  `hold`, `mend`) decides how the same thing in their life counts, and how it's
+  said (`SAY`). It's worked out when the story begins, and kept. `LOVES` says which
+  moves each kind of motive makes likelier.
+- **Ties.** `tie`: the bond between two people, with what they think of each other laid
+  over it. `leanTies` gives every speaker a reason (tag `tie`) for or against each
+  claimant they know, afresh each day; `closeTo` in `moves.js` keeps harm away from
+  family; `pullOf` weighs on guards; `foeFor` and `helperFor` choose who's in a story
+  and who takes a job; `stepIn` has friends cool a quarrel, or heat it.
+- **You.** `tiePl`: who a player is to somebody. `wordOf` brings news of those they care
+  about; `ripple` spreads thanks; `whyTopics` is where they ask why, and ask someone to
+  have a word with their own.
+
 Succession comes first because it touches the most (family, towns, watch, faith,
 neighbours) while needing the fewest new systems.
 

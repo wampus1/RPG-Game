@@ -348,8 +348,9 @@ test('the page for it: drawn whole at every turn, telling no more than you know;
       return t(x, y, s, ...o);
     };
     let all = '';
-    for (let d = 0; d < 12; d++) {
-      qw.dscroll = d * 9;
+    for (let d = 0; d < 16; d++) {
+      qw.page = d % 4;
+      qw.dscroll = (d >> 2) * 9;
       qw.hits = [];
       text = '';
       qw.draw(G, g);

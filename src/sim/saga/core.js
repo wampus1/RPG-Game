@@ -34,6 +34,7 @@ import { R, refKey, sameRef, resolve, isAlive, nameOf, NameOf, whereOf, entOf, p
 import { Director } from './director.js';
 import { rememberStory } from './memory.js';
 import { legacy } from './legacy.js';
+import { MOVED, helperFor, motivesOf, ripple, stepIn, wordOf } from './why.js';
 import { Facts, hasCauses } from './facts.js';
 import { storyOn } from '../../mod/rules.js';
 import { ITEMS } from '../../world/items.js';
@@ -429,6 +430,8 @@ export class Saga {
     }
     for (const pid of o.touched || []) th.touched[pid] = this.now;
     this.retier(th);
+    // (Round 155) Why each of them's in it: as things stand when it begins.
+    if (MOVED.has(mid)) for (const role of Object.keys(th.cast)) motivesOf(this, th, role);
     this.go(th, M.start || Object.keys(M.nodes)[0], o.line || null);
     return th;
   }
@@ -862,7 +865,11 @@ export class Saga {
       if (!node) continue;
       if (node.day) {
         try {
+          // (Round 155) Those who love them may step in first; and word of
+          // it gets to anyone playing whom they're something to.
+          if (MOVED.has(th.m)) stepIn(this, th, this.rng(th, 0x155 + (d & 0xff)));
           node.day(th, this, this.rng(th, d & 0xffff));
+          if (MOVED.has(th.m)) wordOf(this, th);
         } catch (e) {
           this.fault(th, e);
         }
@@ -1263,6 +1270,8 @@ export class Saga {
       }
       if (rw.renown !== undefined && rw.renown !== null) sim.addRenown(rw.renown, rw.renownPts || 3, rw.renownWhy || lcFirst(t.title));
     });
+    // (Round 155: those who love whoever asked have heard of it too.)
+    ripple(this, t, pid);
     k.fame += rw.fame ?? 1;
     if (rw.under) k.under = Math.max(0, k.under + rw.under);
     k.deeds.push({ at: this.now, text: t.title });
@@ -1420,7 +1429,9 @@ export class Saga {
             if (rng.chance(h.npcs.adv ?? 0.3)) this.accept(t, R.adv(a.id));
           }
           if (!besieged && h.npcs.guard && L.npcs.filter((r) => recAlive(r) && r.job === 'guard').length >= 3 && rng.chance(h.npcs.guard)) {
-            const g = rng.pick(L.npcs.filter((r) => recAlive(r) && r.job === 'guard' && !r.away && r.soldier === undefined));
+            // (Round 155: a friend of whoever's asking, first.)
+            const from = t.giver && t.giver.t === 'rec' && t.giver.sid === sid ? L.npcs[t.giver.idx] : null;
+            const g = helperFor(from, L.npcs.filter((r) => recAlive(r) && r.job === 'guard' && !r.away && r.soldier === undefined), rng)?.r;
             if (g && !t.claims.some((c) => c.who.t === 'rec' && c.who.sid === sid && c.who.idx === g.idx)) this.accept(t, R.rec(sid, g.idx));
           }
         }
@@ -1428,8 +1439,12 @@ export class Saga {
         // does: for the coin, or to have it done.
         if (h.npcs.folk && !t.claims.length && this.now - t.posted > DAY * 0.6 && t.sid !== null && t.sid !== undefined && rng.chance(h.npcs.folk)) {
           const L = this.sim.layoutOf(t.sid);
-          const r = L && L.econ && rng.pick(L.npcs.filter((q) => recAlive(q) && q.age === 'adult' && !q.away && !q.migrated && q.soldier === undefined && q.captive === undefined && ['laborer', 'trapper', 'farmer', 'fisher', 'lumberjack', 'miner', 'beggar', 'handler'].includes(q.job)));
-          if (r && !(t.giver && t.giver.t === 'rec' && t.giver.sid === t.sid && t.giver.idx === r.idx)) this.accept(t, R.rec(t.sid, r.idx));
+          const from = L && t.giver && t.giver.t === 'rec' && t.giver.sid === t.sid ? L.npcs[t.giver.idx] : null;
+          const h2 = L && L.econ && helperFor(from, L.npcs.filter((q) => recAlive(q) && q.age === 'adult' && !q.away && !q.migrated && q.soldier === undefined && q.captive === undefined && ['laborer', 'trapper', 'farmer', 'fisher', 'lumberjack', 'miner', 'beggar', 'handler'].includes(q.job) && q !== from), rng);
+          if (h2) {
+            this.accept(t, R.rec(t.sid, h2.r.idx));
+            if (h2.tie && h2.tie.v > 0.3 && th) this.note(th, `(${h2.r.name.first} did it for ${from.name.first}'s sake: ${from.name.first}'s their ${h2.tie.word}.)`);
+          }
         }
         // And each who's taken it on has a go at it (out of sight), now
         // and then (they've their own business too).

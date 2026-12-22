@@ -23,14 +23,14 @@ import { layoutOf, town, townName, townMid, persuade, repWith, homeOf, purse, ca
 import { alive, mayorOf, DAY } from '../../econ.js';
 import { shortTitle } from '../../realms.js';
 import { P as nature, residents } from '../../mind/common.js';
-import { opinionOf, remember } from '../../mind/memory.js';
+import { remember } from '../../mind/memory.js';
 import { groupsOf } from '../../mind/groups.js';
 import { feedHungry } from '../../agenda.js';
 import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
 import { removeItem } from '../../../game/inventory.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, firstName, full, guardFor, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf, stageFree } from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, tiesDay, firstName, full, guardFor, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, watchOf, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, isSore, songsIn } from '../legacy.js';
 import { callIn, castOut, expose, respond as arcRespond } from './succession.js';
@@ -115,8 +115,10 @@ function setOut(th, S) {
   const [a, b] = [L.npcs[v.lead], L.npcs[v.against]];
   const ca = addClaimant(S, th, L, a, 'rising', a.job === 'retired' ? 'an old hand, who had meant to have a quiet year' : `${jobWord(a)}, until a week ago`);
   const cb = addClaimant(S, th, L, b, 'crown', b.job === 'mayor' ? 'the mayor, who answers for the crown here' : 'who answers for the crown here');
-  ca.why = isSore(S, a) || ['killed', 'loss', 'famine'].some((k) => (a.mem || []).some((m) => m.k === k && m.s > 0.4 && m.v < 0)) ? ca.why : v.about.why;
-  cb.why = nature(b).kindness > 0.55 ? 'they think people will die of it' : nature(b).diligence > 0.55 ? 'they swore an oath, and meant it' : 'they\'ve a good deal to lose';
+  // (Their own reason, if it's a real one; or else everyone's.)
+  if (!['grudge', 'grief', 'wrong', 'need'].includes(ca.mk)) Object.assign(ca, { why: v.about.why, mk: 'wrong' });
+  if (!['grudge', 'love'].includes(cb.mk)) cb.mk = nature(b).kindness > 0.55 ? 'kindness' : nature(b).diligence > 0.55 ? 'duty' : 'greed';
+  if (!['grudge', 'love'].includes(cb.mk)) cb.why = nature(b).kindness > 0.55 ? 'they think people will die of it' : nature(b).diligence > 0.55 ? 'they swore an oath, and meant it' : 'they\'ve a good deal to lose';
   if (nature(b).kindness > 0.62) cb.wont.push('arrest');
   delete v.lead;
   delete v.against;
@@ -138,10 +140,11 @@ function setOut(th, S) {
     if (songsIn(S, v.cap).some((q) => q.arc === 'rising' && ['sad', 'glad'].includes(q.mood))) reason(p, 'a', 'song', 0.08, 'there\'s a song about the last ones who tried', { set: true });
     if (got) reason(p, 'b', 'aid', 0.15, 'the capital did send something', { set: true });
     for (const c of v.c) {
-      const t = taste(c.k.charCodeAt(0)) + opinionOf(sp.rec, `n:${c.ref.idx}`) * 0.5;
+      const t = taste(c.k.charCodeAt(0));
       if (Math.abs(t) > 0.1) reason(p, c.k, 'like', t, t > 0 ? `I've known ${firstName(c)} for years, and they're honest` : `I wouldn't follow ${firstName(c)} across the street`, { own: true, set: true });
     }
   }
+  tiesDay(S, th);
 }
 const jobWord = (r) => (r.job === 'retired' ? 'an old hand' : `${/^[aeiou]/.test(r.job || '') ? 'an' : 'a'} ${r.job || 'neighbour'}`);
 
@@ -149,6 +152,7 @@ const jobWord = (r) => (r.job === 'retired' ? 'an old hand' : `${/^[aeiou]/.test
 function tick(th, S, rng) {
   const v = th.vars;
   for (const p of v.p) if (!p.gone && !speaker(S, th, p)) p.gone = 1;
+  tiesDay(S, th);
   for (const c of [...running(th)].sort(() => rng.next() - 0.5)) {
     if (th.done || c.out) continue;
     const r = recOfClaimant(S, c);

@@ -11,7 +11,7 @@
 // Realms also get on with each other, or don't: friendly, wary or hostile,
 // moved by how much they trade, land their towns both want, and how each
 // treats the other's merchants.
-import { alive, ledger, stockOf } from './econ.js';
+import { alive, ledger, stockOf, reignSpan } from './econ.js';
 import { deserted } from './civic.js';
 import { retrain } from '../entities/npcgen.js';
 import { RNG, hash4, clamp } from '../util/rng.js';
@@ -267,6 +267,7 @@ export class Realms {
     if (e && !e.dead) e.look = rec.look;
     R.ruler = { sid: L.settlement.id, idx: rec.idx };
     R.since = day;
+    rec.reign = day + reignSpan(rec, day, first);
     this.sim.saga?.emit('crowned', { civ: civ.id, sid: L.settlement.id, idx: rec.idx, day, name: `${shortTitle(civ)} ${fullName(rec)}`, first, ...o });
     // How much the realm asks of its towns depends on the ruler.
     const k = rec.personality?.kindness ?? 0.5;
@@ -284,7 +285,9 @@ export class Realms {
     if (!people.length) return null;
     if (f === 'monarch') {
       const kids = (old ? old.children || [] : []).map((i) => L.npcs[i]).filter((r) => r && people.includes(r)).sort((a, b) => (a.born ?? 0) - (b.born ?? 0));
-      if (kids.length) return { rec: kids[0], why: 'heir' };
+      // (Round 155: the eldest with a reign ahead of them, if there's one.)
+      const heir = kids.find((r) => r.age !== 'elder') || kids[0];
+      if (heir) return { rec: heir, why: 'heir' };
       const nobles = people.filter((r) => r.job === 'noble').sort((a, b) => respect(b) - respect(a));
       if (nobles.length) return { rec: nobles[0], why: 'noble' };
       return { rec: people.filter((r) => r.job !== 'guard').sort((a, b) => respect(b) - respect(a))[0] || people[0], why: 'chosen' };

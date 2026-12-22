@@ -36,10 +36,11 @@ import { hash4, clamp } from '../../../util/rng.js';
 import { retrain } from '../../../entities/npcgen.js';
 import { countItem, removeItem } from '../../../game/inventory.js';
 import {
-  addClaimant, both, capOf, civOfArc, claimant, count, daysTo, drop, firstName, full, guardFor, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc,
+  addClaimant, both, capOf, civOfArc, claimant, count, daysTo, drop, tiesDay, firstName, full, guardFor, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc,
   reason, recOfClaimant, running, sentence, speaker, stance, watchOf, whyNot, whyStands,
 } from '../arc.js';
 import { WANTS, WAYS, deed, turn, wantOf } from '../moves.js';
+import { asI, motive, tie, tiePl } from '../why.js';
 
 const tid = (th) => `t${th.id}`;
 const NOON = 12 * 60;
@@ -88,6 +89,19 @@ function contenders(S, civ, L, old) {
   return out.length > 1 ? out : null;
 }
 
+// Would they fight for it? Those with a grudge or a dream of it, and the bold
+// with a wrong or a grief behind them; the one who made the vacancy; and family that's
+// been passed over and minds. (Not everyone who's buried somebody: that's
+// everyone.)
+function bitter(S, civ, q, heir, old) {
+  if (q.by === 'friend') return true;
+  const m = motive(S, q.L, q.r, { foe: q.L === heir.L ? heir.r : null, over: q.L === heir.L ? old : null });
+  if (q.L === heir.L && (tie(q.r, heir.r)?.v || 0) > 0.5) return false;
+  const bold = nature(q.r).bravery + nature(q.r).temper;
+  if (q.by === 'blood') return bold > 1.05 || ['grudge', 'pride', 'greed', 'temper', 'ambition'].includes(m.k);
+  return m.k === 'grudge' || (['wrong', 'grief', 'temper', 'ambition'].includes(m.k) && bold > 1.05) || (q.r.amb && q.r.amb.k === 'office');
+}
+
 // Whether there's a great story in who comes after the ruler of `civ`: its
 // beginnings (for Saga.begin), or null.
 export function compose(S, civ, o = {}) {
@@ -114,6 +128,9 @@ export function compose(S, civ, o = {}) {
   if (S.threads.some((t) => t.m === 'succession' && t.vars.civ === civ.id && t.vars.ruler.sid === L.settlement.id && t.vars.ruler.idx === old.idx)) return null;
   const list = contenders(S, civ, L, old);
   if (!list) return null;
+  // (Round 155) It's only a story if somebody has a reason to make it one:
+  // most of the time the next in line sits down, and people go home.
+  if (!o.force && !near && !list.slice(1).some((q) => bitter(S, civ, q, list[0], old))) return null;
   return {
     sid: L.settlement.id, cast: { town: R.town(L.settlement.id) },
     vars: {
@@ -157,6 +174,7 @@ function setOut(th, S) {
   put('court', v.cap, 1);
   put('guild', v.cap, 1);
   for (const p of v.p) lean(th, p, S);
+  tiesDay(S, th);
 }
 
 // Where a power stands before anyone's said a word: the law, who they are,
@@ -170,7 +188,7 @@ function lean(th, p, S) {
     const r = recOfClaimant(S, c);
     if (!r) continue;
     if (c.by === 'heir') reason(p, c.k, 'law', 0.1 + n.diligence * 0.26 + (p.k === 'court' ? 0.1 : 0), W.law, { set: true });
-    const taste = ((hash4(th.seed, p.sid, sp.rec.idx, c.k.charCodeAt(0)) % 1000) / 1000 - 0.5) * 0.95 + (sp.rec.sid === c.ref.sid || p.sid === c.ref.sid ? opinionOf(sp.rec, `n:${c.ref.idx}`) * 0.5 : 0);
+    const taste = ((hash4(th.seed, p.sid, sp.rec.idx, c.k.charCodeAt(0)) % 1000) / 1000 - 0.5) * 0.7;
     if (Math.abs(taste) > 0.1) reason(p, c.k, 'like', taste, taste > 0 ? 'I\'ve always thought well of them' : 'I never could take to them', { own: true, set: true });
     if (p.k === 'town' && c.ref.sid === p.sid && p.sid !== th.vars.cap) reason(p, c.k, 'home', 0.55, 'they\'re one of our own', { set: true });
     if (p.k === 'watch' && c.by === 'captain') reason(p, c.k, 'home', 0.35, 'they\'re one of ours', { set: true });
@@ -217,6 +235,7 @@ export function standFor(S, th, pid) {
     const sp = speaker(S, th, p);
     if (!sp || !sp.rec) continue;
     const op = S.asPid(pid, () => S.sim.opinion({ rec: sp.rec, settlement: sp.L.settlement, layout: sp.L })) / 100;
+    if (tiePl(S, pid, sp.rec, p.sid)?.k === 'spouse') reason(p, c.k, 'tie', 0.6, 'I married them, and I\'d do it again', { own: true, set: true });
     if (Math.abs(op) > 0.05) reason(p, c.k, 'like', op * 0.7, op > 0 ? 'they\'ve always done right by me' : 'I know them too well', { own: true, set: true });
     const known0 = Math.min(0.35, renownIn(S, pid, p.sid) / 100);
     if (known0 > 0.05) reason(p, c.k, 'known', known0, 'everyone here knows what they\'ve done for us', { set: true });
@@ -238,6 +257,7 @@ function tick(th, S, rng) {
     if (!s || s.civ !== civOfArc(S, th) || !speaker(S, th, p)) p.gone = 1;
     else if (p.idx !== was) lean(th, p, S);
   }
+  tiesDay(S, th);
   for (const c of [...running(th)].sort(() => rng.next() - 0.5)) {
     if (th.done || c.out) continue;
     const r = recOfClaimant(S, c);
@@ -970,8 +990,6 @@ const seenBy = (S, id, sid, idx, pid) => {
 };
 
 // Why they want it, in their own words: "they saw..." as "I saw...".
-const asI = (t) => t.replace(/\bthey were\b/g, 'I was').replace(/\bthey\b/g, 'I').replace(/\bthem\b/g, 'me').replace(/\btheir\b/g, 'my');
-
 const secretsOf = (S, th, pid, k = null) => th.vars.facts.map((id) => S.facts.get(id)).filter((f) => f && f.secret && f.data && (k === null || f.data.c === k) && S.facts.knows(f, pid) && claimant(th, f.data.c) && !claimant(th, f.data.c).out);
 
 export function respond(th, npc, pid, id, arg, S) {

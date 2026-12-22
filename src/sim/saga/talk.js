@@ -9,6 +9,9 @@ import { RNG, hash4 } from '../../util/rng.js';
 import { ITEMS } from '../../world/items.js';
 import { countItem, removeItem } from '../../game/inventory.js';
 import { songsIn } from './legacy.js';
+import { whyTopics, whyRespond, tiePl } from './why.js';
+import { reason } from './arc.js';
+import { persuade } from './motifs/lib.js';
 import { peaceTopics, peaceRespond, isPeaceTopic } from './resolve.js';
 
 // (A task's 'food' is any food at all.)
@@ -86,6 +89,12 @@ export function sagaTopics(npc, game) {
       }
     }
   }
+  // (Round 155) Why they're in it, and a word with those they love (see why.js).
+  try {
+    out.push(...whyTopics(S, npc, pid));
+  } catch (e) {
+    S.fault(null, e);
+  }
   // (Round 79) Other ways out of a story than a fight (see resolve.js).
   try {
     out.push(...peaceTopics(S, npc, pid));
@@ -107,6 +116,14 @@ export function sagaRespond(npc, game, id, arg) {
   if (isPeaceTopic(id)) {
     try {
       return peaceRespond(S, npc, game, id, arg) || { lines: ['Hm?'] };
+    } catch (e) {
+      S.fault(null, e);
+      return { lines: ['Hm?'] };
+    }
+  }
+  if (typeof id === 'string' && id.startsWith('sgy_')) {
+    try {
+      return whyRespond(S, npc, pid, id, arg, { persuade, reason });
     } catch (e) {
       S.fault(null, e);
       return { lines: ['Hm?'] };
@@ -135,6 +152,9 @@ export function sagaRespond(npc, game, id, arg) {
       // (Nobody in particular asking: what's heard of it, then it's yours to
       // take on; the one who's asking speaks for themselves.)
       const lines = [isGiver(t, npc) ? t.pitch || `${t.title}.` : `${pickOf(rng, ['From what I hear', 'Word is', 'So they say'])}: ${lcFirst(t.rumour || t.title)}.`];
+      // (Round 155: you're not a stranger to everyone.)
+      const me = isGiver(t, npc) ? tiePl(S, pid, npc.rec, townOf(npc)) : null;
+      if (me) lines.unshift({ spouse: 'I didn\'t want to worry you with it. But who else would I ask?', friend: 'I was hoping it\'d be you.', foe: 'You. Well. I\'ve nobody else to ask, so I\'ll ask you.' }[me.k]);
       if (h && h.offer) lines.push(...[].concat(h.offer(th, t, pid, S) || []));
       const others = t.claims.filter((c) => !(c.who.t === 'pl' && c.who.pid === pid)).map((c) => c.name);
       if (others.length) lines.push(`${others.slice(0, 2).join(' and ')} ${others.length > 1 ? 'are' : 'is'} already on it, but the more the better.`);

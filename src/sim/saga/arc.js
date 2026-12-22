@@ -24,7 +24,7 @@ import { resolve, nameOf, pidOf, playerName } from './refs.js';
 import { alive, mayorOf, DAY } from '../econ.js';
 import { hash4, clamp } from '../../util/rng.js';
 import { P as nature, residents } from '../mind/common.js';
-import { isSore, soreWhy } from './legacy.js';
+import { leanTies, motive, pullOf, tie } from './why.js';
 
 // How a power stands: below this it hasn't made up its mind; above, it
 // won't easily be moved.
@@ -164,6 +164,11 @@ export function stance(th, p) {
   return { k: margin >= LEAN ? ks[0] : null, firm: margin >= FIRM, by, margin, near: ks[0] };
 }
 
+// (Round 155) Who the speakers are to the claimants, weighed again each day.
+export function tiesDay(S, th) {
+  for (const p of th.vars.p) if (!p.gone) leanTies(S, th, p, speaker(S, th, p), reason);
+}
+
 // How it stands altogether: { by: {k: weight}, none, total, lead, second }.
 export function count(th) {
   const by = {};
@@ -220,32 +225,20 @@ export function wont(r) {
   return out;
 }
 
-// What drives them: from what they remember, what they dream of, and who
-// they are. A clause: "They want it because...".
-export function drive(S, L, r, day) {
-  // (Round 153: a family that hasn't forgotten.)
-  if (isSore(S, r)) return soreWhy(r);
-  const mem = (r.mem || []).filter((m) => m.v < 0).sort((a, b) => b.s - a.s)[0];
-  const n = nature(r);
-  const from = {
-    loss: mem && mem.n ? `they buried ${mem.n}, and the throne did nothing for them` : null, killed: mem && mem.n ? `${mem.n} was killed, and nobody answered for it` : null,
-    famine: 'they saw their town go hungry while the storehouses here were full', riot: 'they saw the watch turned on its own people', war: 'they\'ve seen enough of other people\'s wars',
-    raid: 'they saw the town burn and no help come', robbed: 'they were robbed, and the crown shrugged',
-  };
-  if (mem && from[mem.k] && mem.s >= 0.4) return from[mem.k];
-  if (r.amb && r.amb.k === 'office') return 'they\'ve dreamed of office since they were young';
-  if (n.kindness > 0.65) return 'they think they could do right by people';
-  if (n.temper > 0.62) return 'they can\'t bear to bow to anyone else';
-  if (n.diligence > 0.62) return 'they\'ve kept the place running for years, and had no thanks for it';
-  if ((r.coins || 0) > 150) return 'they\'ve money enough, and want the rest';
-  return 'they believe nobody else is fit for it';
+// What drives them: what's been done to them, who they love, what they want
+// (Round 155: see why.js). A clause: "They want it because...". Those they're
+// up against, and whoever's place it is, come into it.
+export function drive(S, th, L, r, by = null) {
+  const at = (ref) => (ref && ref.t === 'rec' && ref.sid === L.settlement.id ? L.npcs[ref.idx] : null);
+  return motive(S, L, r, { goal: ['crown', 'temple'].includes(by) ? 'hold' : 'power', foe: th.vars.c.map((c) => at(c.ref)).find((q) => q && (tie(r, q)?.v || 0) < 0), over: at(th.vars.ruler) });
 }
 
 export function addClaimant(S, th, L, r, by, claim) {
   const n = nature(r);
   const k = 'abcd'[th.vars.c.length];
+  const m = drive(S, th, L, r, by);
   const c = {
-    k, ref: { t: 'rec', sid: L.settlement.id, idx: r.idx }, name: full(r), by, claim, why: drive(S, L, r, S.day), will: Math.round(clamp(0.35 + n.bravery * 0.3 + n.diligence * 0.2 + (1 - n.kindness) * 0.2 + (by === 'heir' ? 0.1 : 0), 0.2, 1) * 100) / 100,
+    k, ref: { t: 'rec', sid: L.settlement.id, idx: r.idx }, name: full(r), by, claim, why: m.t, mk: m.k, will: Math.round(clamp(0.35 + n.bravery * 0.3 + n.diligence * 0.2 + (1 - n.kindness) * 0.2 + (by === 'heir' ? 0.1 : 0) + (['grudge', 'grief', 'love'].includes(m.k) ? 0.08 : 0), 0.2, 1) * 100) / 100,
     wont: wont(r), way: null, fails: 0, next: S.day, out: null, did: [],
   };
   th.vars.c.push(c);
@@ -328,7 +321,7 @@ export function guardFor(S, th, r, k) {
   // (Round 154: set against what pulls the watch the other way. It wasn't,
   // and nearly every guard went over, whatever the watch thought of it.)
   const other = Math.max(0, ...Object.keys(s.by).filter((q) => q !== k).map((q) => s.by[q]));
-  return ((s.by[k] || 0) - other) * 0.8 + mate + (n.bravery - 0.5) * 0.4 - (n.kindness - 0.5) * 0.6 + own > 0.16;
+  return ((s.by[k] || 0) - other) * 0.8 + mate + (n.bravery - 0.5) * 0.4 - (n.kindness - 0.5) * 0.6 + own + (c ? pullOf(S, th, r, c) * 0.5 : 0) > 0.16;
 }
 
 export function watchOf(S, th) {

@@ -579,12 +579,12 @@ test('the quest log (O) and the board\'s WORK side draw inside themselves, and l
   ui.game = game;
   ui.mouseCell = { x: -1, y: -1 };
   const qw = new QuestWindow(ui);
-  for (const tab of ['tasks', 'heard', 'stories', 'name']) {
+  for (const tab of ['todo', 'stories', 'events', 'you']) {
     qw.tab = tab;
     qw.sel = 0;
     drawsInside(qw, game, `quest log: ${tab}`);
   }
-  qw.tab = 'tasks';
+  qw.tab = 'todo';
   assert.ok(qw.entries(game).length >= 1);
   const sum = questSummary(game);
   assert.ok(Array.isArray(sum) ? sum.length : String(sum).length, 'a summary for the journal');

@@ -28,6 +28,7 @@ import { ITEMS } from '../../../world/items.js';
 import { countItem, removeItem } from '../../../game/inventory.js';
 import { BEASTS } from './beasts.js';
 import { pickAccused } from './troubles.js';
+import { foeFor, quarrelOf } from '../why.js';
 
 const tid = (th) => `t${th.id}`;
 
@@ -524,9 +525,9 @@ motif({
     const ppl = adults(L).filter((r) => (r.personality?.temper ?? 0.5) > 0.5 && r.job !== 'mayor');
     if (ppl.length < 2) return null;
     const a = rng.pick(ppl);
-    const b = rng.pick(ppl.filter((r) => r !== a && r.household !== a.household && r.name.last !== a.name.last));
+    const b = foeFor(a, ppl.filter((r) => r !== a && r.household !== a.household && r.name.last !== a.name.last), rng);
     if (!b) return null;
-    const why = rng.pick(['a boundary stone moved in the night', 'a debt never paid', 'a broken betrothal', 'a dog that killed chickens', 'an insult at a wedding', 'water from the well']);
+    const why = quarrelOf(a, b) || rng.pick(['a boundary stone moved in the night', 'a debt never paid', 'a broken betrothal', 'a dog that killed chickens', 'an insult at a wedding', 'water from the well']);
     return { cast: { a: R.rec(L.settlement.id, a.idx), b: R.rec(L.settlement.id, b.idx), town: R.town(L.settlement.id) }, sid: L.settlement.id, vars: { why, fa: a.name.last, fb: b.name.last, step: 0 } };
   },
   nodes: {
@@ -549,7 +550,8 @@ motif({
         const a = recOf(S, th.cast.a);
         const b = recOf(S, th.cast.b);
         if (!a || !b || !alive(a) || !alive(b)) return S.end(th, 'over');
-        if (th.vars.calmA && th.vars.calmB) return;
+        // (Round 155: calmed by their own, with nobody else's help.)
+        if (th.vars.calmA && th.vars.calmB) return S.end(th, 'peace', `The ${th.vars.fa}s and the ${th.vars.fb}s have let it lie. It was their own people who talked them into it.`, { news: [th.sid] });
         if (!rng.chance(0.4)) return;
         const step = FEUD_STEPS[Math.min(th.vars.step, FEUD_STEPS.length - 1)];
         th.vars.step++;

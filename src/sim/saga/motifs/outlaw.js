@@ -23,12 +23,11 @@ import { layoutOf, laidTowns, town, townName, townMid, persuade, repWith, homeOf
 import { alive, mayorOf, ledger, DAY } from '../../econ.js';
 import { shortTitle } from '../../realms.js';
 import { P as nature, residents } from '../../mind/common.js';
-import { opinionOf } from '../../mind/memory.js';
 import { hash4, clamp } from '../../../util/rng.js';
 import { removeItem } from '../../../game/inventory.js';
 import { newcomer } from '../../civic.js';
 import {
-  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, firstName, full, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, stance, watchOf, stageFree } from '../arc.js';
+  addClaimant, capOf, civOfArc, claimant, count, crownPid, drop, tiesDay, firstName, full, hallPid, hearOf, hinges, known, learn, liveArcs, plain, powerName, powerOfNpc, reason, recOfClaimant, running, speaker, stance, watchOf, stageFree } from '../arc.js';
 import { WAYS, deed, turn } from '../moves.js';
 import { grudge, songsIn } from '../legacy.js';
 import { castOut, expose, respond as arcRespond } from './succession.js';
@@ -100,7 +99,8 @@ function setOut(th, S) {
   ca.wont = ca.wont.filter((q) => q !== 'rumour');
   const law = L.npcs[v.law];
   const cb = addClaimant(S, th, L, law, 'crown', law.job === 'mayor' ? 'the mayor, who answers for the roads here' : 'who has the watch here, and has had no sleep');
-  cb.why = nature(law).kindness > 0.55 ? 'they\'ve a town to look after, and the carts have stopped coming' : nature(law).diligence > 0.55 ? 'the law\'s the law, or it\'s nothing' : 'they\'ve been laughed at, in their own square';
+  if (!['grudge', 'love'].includes(cb.mk)) cb.mk = nature(law).kindness > 0.55 ? 'kindness' : nature(law).diligence > 0.55 ? 'duty' : 'greed';
+  if (!['grudge', 'love'].includes(cb.mk)) cb.why = nature(law).kindness > 0.55 ? 'they\'ve a town to look after, and the carts have stopped coming' : nature(law).diligence > 0.55 ? 'the law\'s the law, or it\'s nothing' : 'they\'ve been laughed at, in their own square';
   delete v.law;
   for (const [k, w] of [['farm', 2], ['guild', 1], ['hearth', 1], ['watch', 1]]) {
     const p = { k, sid: v.cap, w, why: [] };
@@ -131,7 +131,7 @@ function setOut(th, S) {
     reason(p, 'b', 'law', clamp(0.14 + n.diligence * 0.16 + (p.k === 'watch' ? 0.14 : p.k === 'guild' ? 0.12 : 0) + hurt, 0, 0.7), hurt ? 'they came over our fence in the night, with torches' : p.k === 'guild' ? 'I\'ve lost two carts this season' : 'thieves are thieves', { set: true });
     if (songsIn(S, p.sid).some((q) => q.arc === 'outlaw' || q.arc === 'rising')) reason(p, 'a', 'song', 0.08, 'there\'s an old song, and it\'s on their side', { set: true });
     if (m.from === p.sid) reason(p, 'a', 'ours', 0.15, `${m.name.first}'s one of ours, whatever they've done`, { set: true });
-    const t = opinionOf(sp.rec, `n:${cb.ref.idx}`) * 0.5 + ((hash4(th.seed, sp.rec.idx, 0x0b) % 1000) / 1000 - 0.5) * 0.4;
+    const t = ((hash4(th.seed, sp.rec.idx, 0x0b) % 1000) / 1000 - 0.5) * 0.4;
     if (Math.abs(t) > 0.1) reason(p, 'b', 'like', t, t > 0 ? `${firstName(cb)}'s doing their best` : `I'd sooner trust the outlaw than ${firstName(cb)}`, { own: true, set: true });
   }
   // Somebody in the town takes word to them.
@@ -142,6 +142,7 @@ function setOut(th, S) {
     v.friend = f.idx;
     v.friendName = full(f);
   }
+  tiesDay(S, th);
 }
 
 // ------------------------------------------------------------ day by day
@@ -150,6 +151,7 @@ function tick(th, S, rng) {
   const b = bandOf(S, th);
   if (!b) return;
   for (const p of v.p) if (!p.gone && !speaker(S, th, p)) p.gone = 1;
+  tiesDay(S, th);
   for (const c of [...running(th)].sort(() => rng.next() - 0.5)) {
     if (th.done || c.out) continue;
     const r = recOfClaimant(S, c);

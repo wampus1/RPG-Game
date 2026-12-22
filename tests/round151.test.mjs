@@ -106,14 +106,16 @@ const page = (w, th) => {
   q.tab = 'events';
   q.sel = Math.max(0, q.entries(w.g).findIndex((e) => e.arc === th));
   let all = '';
-  for (let d = 0; d < 10; d++) {
+  for (let d = 0; d < 20; d++) {
+    // (Round 155: every leaf of it.)
+    q.page = d % 4;
     const G = new Grid(q.w, q.h);
     const put = G.text.bind(G);
     G.text = (x, y, s, ...o) => {
       all += `${s}\n`;
       return put(x, y, s, ...o);
     };
-    q.dscroll = d * 9;
+    q.dscroll = (d >> 2) * 9;
     q.hits = [];
     q.draw(G, w.g);
   }
