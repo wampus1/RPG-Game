@@ -1,10 +1,8 @@
-// What comes with the islands' masters, drawn (see the bosses_ files):
-// the little ones, sixteen pixels square (the masters themselves are
-// painted large: see bossbeasts.js and bossfigs.js). And how the ones
+// What comes with the islands' masters (see the bosses_ files): the small
+// ones are drawn in art/islands.mjs, and the masters themselves are
+// painted large (see bossbeasts.js and bossfigs.js); here's how the ones
 // shaped like people are dressed (see sprites.js, which draws people).
-import { Px, hex, shade } from './pixel.js';
 
-const OUT = '#1a1420';
 
 // --------------------------------------------------------------- people
 export const ISLE_LOOKS = {

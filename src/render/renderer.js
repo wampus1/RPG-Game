@@ -46,7 +46,7 @@ import { TUNNEL_DIG } from '../game/evolvedgear.js';
 import { displayItems, paintingSubject, wallDirOf } from '../game/displays.js';
 import { paintingArt } from './paintings.js';
 import { GroundFx } from './groundfx.js';
-import { steedSprite, dirAngle, easeAngle, steedSlices, steedRows } from './steeds.js';
+import { steedSprite, dirAngle, easeAngle, steedSlices, steedRows, horseFrame } from './steeds.js';
 import { chairTable } from '../game/chairs.js';
 import { pixelsIn } from './pixels.js';
 import { drawSpecialTele } from './specialfx.js';
@@ -2255,10 +2255,13 @@ export class Renderer {
   drawMount(ctx, e, m, sx, feetY) {
     const a = this.steedAngle(e, m) - (this.view * Math.PI) / 2;
     e._seat = this.seatDir(a);
-    const legs = e.moving ? 1 + (Math.floor(this.time * 6) % 2) : 0;
+    const legs = horseFrame(this.time, e.moving, e.id || 0);
     if (m.kind === 'horse') {
       const S = steedSprite('horse', { coat: m.coat || 0, banner: m.banner || null, saddle: !!m.saddle, frame: legs }, a, makeCanvas);
       this.steedImg(ctx, S, Math.round(sx + 8 - S.ox), Math.round(feetY - S.oy));
+      // (Round 158) Coming toward you, its head's in front of them: drawn
+      // again once they are.
+      this.steedHead = S.over ? { img: S.over, x: Math.round(sx + 8 - S.ox), y: Math.round(feetY - S.oy) } : null;
       return 12;
     }
     this.drawWagonAt(ctx, sx + 8, feetY, a, m, e.moving ? Math.floor(this.time * 5) : 0, { coat: m.coat || 0, saddle: !!m.saddle }, legs);
@@ -2407,7 +2410,7 @@ export class Renderer {
     // under it.)
     const a = this.steedAngle(e) - (this.view * Math.PI) / 2;
     const going = !!(e.moving && e.ride);
-    const legs = going ? 1 + (Math.floor(this.time * 6) % 2) : 0;
+    const legs = horseFrame(this.time, going, e.id || 0);
     // (Round 84) In the look of the people it was made among (the town it
     // was first seen in, or is still kept by).
     if (e.wagonLook === undefined) e.wagonLook = this.lookAt(this.game, Math.round(e.x), Math.round(e.z));
@@ -2823,7 +2826,7 @@ export class Renderer {
       else if (e.mount) this.drawMount(ctx, e, e.mount, sx, feetY);
       else {
         const a = this.steedAngle(e) - (this.view * Math.PI) / 2;
-        const f = e.moving ? 1 + (Math.floor(this.time * 6) % 2) : 0;
+        const f = horseFrame(this.time, e.moving, e.id || 0);
         const S = steedSprite('horse', { coat: e.variant || 0, banner: e.banner || null, saddle: !!e.saddled, frame: f }, a, makeCanvas);
         this.steedImg(ctx, S, Math.round(sx + 8 - S.ox), Math.round(feetY - S.oy));
       }
@@ -2874,10 +2877,9 @@ export class Renderer {
     const rolling = (e.kind === 'player' || e.kind === 'creature' || (e.kind === 'npc' && e.wing)) && e.rollT > 0 && !e.mount && !e.raft;
     if (!rolling && e.rollTrail) e.rollTrail = null;
     if (e.kind === 'creature' && e.species === 'horse') {
-      // A horse, bigger than the rest: in the round (Round 82), turning
-      // the way it's going.
+      // A horse, bigger than the rest, turning the way it's going.
       const a = this.steedAngle(e) - (this.view * Math.PI) / 2;
-      const f = e.moving ? 1 + (Math.floor(this.time * 6) % 2) : 0;
+      const f = horseFrame(this.time, e.moving, e.id || 0);
       const S = steedSprite('horse', { coat: e.variant || 0, banner: e.banner || null, saddle: !!e.saddled, frame: f }, a, makeCanvas);
       this.steedImg(ctx, S, Math.round(sx + 8 - S.ox), Math.round(feetY - S.oy));
     } else if (master && drawBossArt(this, ctx, e, sx, feetY)) {
@@ -2971,6 +2973,7 @@ export class Renderer {
         // first, the rider sitting up on top.
         const mount = e.mount && !e.sleeping ? e.mount : null;
         let lift = 0;
+        this.steedHead = null;
         if (mount) lift = this.drawMount(ctx, e, mount, sx, feetY);
         // (Down on one knee, a bout lost: low, as if sitting on nothing.)
         const kneel = e.kneelT > 0 && !mount && !e.moving;
@@ -3100,6 +3103,7 @@ export class Renderer {
           if (ia && ia.kind === 'sweep' && !mount && ia.t > SWEEP_STOW && ia.t < ia.dur - SWEEP_STOW) this.drawBroom(ctx, sx, top, feetY, dir);
           if (ia && (ia.kind === 'gesture' || ia.kind === 'stretch') && !mount && !e.look) this.drawIdleHands(ctx, e, ia, sx, top, dir);
         }
+        if (this.steedHead) ctx.drawImage(this.steedHead.img, this.steedHead.x, this.steedHead.y);
         if (wing && wingInFront(dir)) drawWing(ctx, dir, sx, top, wing.k, this.time + (e.id || 0));
         // ...and now and then a mote of its light drifting off it.
         if (wing && wing.k >= 0.999 && !this.spin) {

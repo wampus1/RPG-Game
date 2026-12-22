@@ -12155,7 +12155,8 @@ and what a grown town looks like.
 - **Drawn so far:** the beasts of the fields and woods, the slime, the ghoul and the
   will-o'-the-wisp; the beasts and birds of the far lands;
   the dungeons' vermin, hounds, spiders and mimics, and the Kavorent's drones and golems;
-  the islands' crabs, toads, slugs, moths and wraiths.
+  the islands' crabs, toads, slugs, moths and wraiths;
+  horses, flat from the side, front and back, with their saddles and cloths.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light

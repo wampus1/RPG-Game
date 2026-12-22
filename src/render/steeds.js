@@ -1,7 +1,9 @@
-// (Round 82) Horses and wagons in the round. Each is a little model of
-// boxes (a horse's barrel, legs, neck and head; a wagon's bed, bench,
-// shafts, hooped canvas and spoked wheels), drawn turned to whatever way
-// it's heading, the way the world's own cubes are drawn: every face that
+// (Round 82) Wagons in the round, and the horses that pull them. (Round
+// 158: a horse is drawn flat now, as every other beast is, from its side,
+// from in front or from behind, whichever's nearest its heading: see
+// art/horses.mjs. It was a model of boxes, too.) A wagon's a little model
+// of boxes (its bed, bench, shafts, hooped canvas and spoked wheels),
+// drawn turned to whatever way it's heading, the way the world's own cubes are drawn: every face that
 // can be seen, pixel by pixel, the nearest kept, lit from the upper left
 // so its sides darken and brighten as it comes round. Worked out once for
 // each of TURNS headings (and each step of its legs or turn of its
@@ -11,7 +13,8 @@
 // is the view's (see Renderer.toView): forward on screen is (sin a,
 // cos a), as a raft's is.
 import { TILE, LH } from '../config.js';
-import { HORSE_COATS } from './sprites.js';
+import { HORSE_ART } from './art/horses.js';
+import { lookOf } from './pixart.js';
 
 export const TURNS = 48;
 const TAU = Math.PI * 2;
@@ -44,60 +47,6 @@ const LIGHT = (() => {
 // `paint(p, face)` (p its point in model space, face 'top', 'f', 'r')
 // gives a colour, or 0 for none (a gap: the wheel's round, say).
 const box = (f0, f1, r0, r1, h0, h1, paint) => ({ f0, f1, r0, r1, h0, h1, paint: typeof paint === 'function' ? paint : () => paint });
-
-function horseParts(o, df = 0) {
-  const coat = col(HORSE_COATS[(o.coat || 0) % HORSE_COATS.length]);
-  const dark = shade(coat, 0.72);
-  const light = shade(coat, 1.15);
-  const mane = (o.coat || 0) === 4 ? col('#c8c0b0') : (o.coat || 0) === 3 ? col('#e8e8e8') : col('#2a2024');
-  const hoof = col('#1a1420');
-  const blaze = (o.coat || 0) % 3 === 1;
-  const parts = [];
-  const F = (v) => v + df;
-  // Legs (walking: each pair swings in turn, the lifted one off the
-  // ground), dark at the hoof.
-  const sw = o.frame === 1 ? 0.11 : o.frame === 2 ? -0.11 : 0;
-  const leg = (f, r, s, far) => {
-    const lift = s > 0 ? 0.06 : 0;
-    const c = far ? dark : coat;
-    parts.push(box(F(f + s - 0.05), F(f + s + 0.05), r - 0.05, r + 0.05, lift, 0.62, (p) => (p.h < lift + 0.08 ? hoof : c)));
-  };
-  leg(0.42, -0.15, sw, false);
-  leg(0.42, 0.15, -sw, true);
-  leg(-0.42, -0.15, -sw, false);
-  leg(-0.42, 0.15, sw, true);
-  // The barrel of a body, a deeper chest and a rounded rump, light along
-  // the back.
-  const body = (p, face) => (face === 'top' ? light : p.h < 0.66 ? dark : coat);
-  parts.push(box(F(-0.5), F(0.5), -0.23, 0.23, 0.58, 0.98, body));
-  parts.push(box(F(0.48), F(0.68), -0.2, 0.2, 0.62, 1.02, body));
-  parts.push(box(F(-0.7), F(-0.48), -0.21, 0.21, 0.62, 1.0, body));
-  // The neck, rising forward to the head; the mane along its crest.
-  parts.push(box(F(0.56), F(0.78), -0.11, 0.11, 0.95, 1.2, coat));
-  parts.push(box(F(0.64), F(0.86), -0.1, 0.1, 1.18, 1.42, coat));
-  parts.push(box(F(0.6), F(0.66), -0.035, 0.035, 1.02, 1.46, mane));
-  // The head (a long face, darker at the muzzle), its ears pricked.
-  parts.push(box(F(0.74), F(1.12), -0.1, 0.1, 1.3, 1.54, (p, face) => {
-    if (blaze && face === 'f') return col('#f0ece0');
-    if (blaze && face === 'top' && Math.abs(p.r) < 0.03) return col('#f0ece0');
-    return p.f > F(1.02) ? shade(coat, 0.8) : coat;
-  }));
-  parts.push(box(F(0.74), F(0.8), -0.09, -0.04, 1.54, 1.65, dark));
-  parts.push(box(F(0.74), F(0.8), 0.04, 0.09, 1.54, 1.65, dark));
-  // A full tail.
-  parts.push(box(F(-0.86), F(-0.7), -0.04, 0.04, 0.45, 0.96, mane));
-  // Its saddle (and a trader's cloth in their colours under it, a gold
-  // coin sewn on).
-  if (o.banner) {
-    const b = col(o.banner);
-    parts.push(box(F(-0.26), F(0.22), -0.25, 0.25, 0.72, 0.99, (p, face) => (face === 'r' && Math.abs(p.f - F(-0.02)) < 0.05 && Math.abs(p.h - 0.85) < 0.05 ? col('#f0d040') : b)));
-  }
-  if (o.saddle) {
-    parts.push(box(F(-0.2), F(0.2), -0.24, 0.24, 0.98, 1.04, col('#5a3a20')));
-    parts.push(box(F(-0.22), F(-0.14), -0.12, 0.12, 1.04, 1.1, col('#4a2e18')));
-  }
-  return parts;
-}
 
 // A spoked wheel: thin slabs stacked into its round (`turn` how far
 // round it's rolled).
@@ -210,8 +159,6 @@ function wagonParts(o) {
     wheel(parts, f, 0.57, 0.64, 0.42, turn);
     wheel(parts, f, -0.64, -0.57, 0.42, turn);
   }
-  // The horse in the shafts.
-  if (o.horse) parts.push(...horseParts({ ...o.horse, frame: o.legs || 0 }, 1.25));
   return parts;
 }
 
@@ -341,6 +288,93 @@ function finish(R, foot) {
   return out;
 }
 
+// ------------------------------------------------------------- horses
+const HORSE = {};
+for (const [k, d] of Object.entries(HORSE_ART)) HORSE[k] = lookOf(d);
+
+// Which of a horse's frames: standing (now and then its head goes down a
+// little), or a step of its walk.
+export function horseFrame(time, moving, id = 0) {
+  return moving ? 2 + (Math.floor(time * 6.5) % 4) : Math.floor(time / 0.7 + id * 0.37) % 2;
+}
+
+// A horse heading `a` on screen: { px, w, h, ox, oy (its middle, on the
+// ground), head (how many rows down its head goes, facing you) }.
+function horsePixels(o, a) {
+  const u = Math.sin(a);
+  const v = Math.cos(a);
+  // (Mostly side on, as whoever's on it is: see Renderer.seatDir.)
+  const way = Math.abs(u) > Math.abs(v) * 0.7 ? 'side' : v < 0 ? 'back' : 'front';
+  const end = way === 'side' ? 'side' : 'front';
+  const f = o.frame || 0;
+  const p = HORSE[`horse_${way}`].draw(f, o.coat || 0);
+  if (o.banner) {
+    const c = HORSE[`cloth_${end}`].draw(f);
+    const b = rgb(o.banner);
+    for (let i = 0; i < c.d.length; i += 4) for (let k = 0; k < 3; k++) if (c.d[i + 3]) c.d[i + k] = Math.min(255, (c.d[i + k] * (b[k] + 12)) / 200);
+    p.blit(c, 0, 0);
+  }
+  if (o.saddle) p.blit(HORSE[`saddle_${end}`].draw(f), 0, 0);
+  // (Side on it's drawn facing left.)
+  const flip = way === 'side' && u > 0;
+  const n = p.w;
+  const x0 = way === 'side' ? 0 : 7;
+  const w = n - x0 * 2;
+  const px = new Uint32Array(w * (n + 1));
+  const oy = n - (way === 'side' ? 3 : 5);
+  // Its shadow, and it.
+  const [rx, ry] = way === 'side' ? [13, 3] : [7, 3];
+  for (let y = 0; y <= n; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = ((y * n) + (flip ? n - 1 - x : x + x0)) * 4;
+      if (y < n && p.d[i + 3]) px[y * w + x] = pack(p.d[i], p.d[i + 1], p.d[i + 2], p.d[i + 3]);
+      else if (((x + 0.5 - w / 2) / rx) ** 2 + ((y - n + 3) / ry) ** 2 < 1) px[y * w + x] = SHADOW;
+    }
+  }
+  return { px, w, h: n + 1, ox: w / 2, oy, head: way === 'front' ? 16 : 0 };
+}
+
+// One picture of either: { px, w, h, ox, oy, dv, at }.
+const DRAFT = 1.25; // how far ahead of the bench its horse is
+function build(kind, o, a) {
+  const spot = (f, r, h) => ({ x: (f * Math.sin(a) - r * Math.cos(a)) * TILE, y: (f * Math.cos(a) + r * Math.sin(a)) * TILE - h * LH });
+  if (kind === 'horse') {
+    const H = horsePixels(o, a);
+    return { ...H, dv: new Float32Array(H.px.length), at: spot };
+  }
+  const R = raster(wagonParts(o), a);
+  R.sa = Math.sin(a);
+  R.ca = Math.cos(a);
+  const W = { px: finish(R, [-2.15, 0.35, -0.66, 0.66]), w: R.w, h: R.h, ox: R.ox, oy: R.oy, dv: R.dv, at: spot };
+  if (!o.horse) return W;
+  // The horse in the shafts: over the wagon, or, going away, behind it.
+  const H = horsePixels({ ...o.horse, frame: o.legs || 0 }, a);
+  const q = spot(DRAFT, 0, 0);
+  const hx = Math.round(q.x - H.ox);
+  const hy = Math.round(q.y - H.oy);
+  const x0 = Math.min(-W.ox, hx);
+  const y0 = Math.min(-W.oy, hy);
+  const w = Math.max(W.w - W.ox, hx + H.w) - x0;
+  const h = Math.max(W.h - W.oy, hy + H.h) - y0;
+  const px = new Uint32Array(w * h);
+  const dv = new Float32Array(w * h).fill(NaN);
+  const away = R.ca < -0.3;
+  const put = (P, dx, dy, d, over) => {
+    for (let y = 0; y < P.h; y++) {
+      for (let x = 0; x < P.w; x++) {
+        const c = P.px[y * P.w + x];
+        const i = (y + dy) * w + x + dx;
+        if (!c || (px[i] && px[i] !== SHADOW && (!over || c === SHADOW))) continue;
+        px[i] = c;
+        dv[i] = d === null ? P.dv[y * P.w + x] : d;
+      }
+    }
+  };
+  put(W, -W.ox - x0, -W.oy - y0, null, true);
+  put(H, hx - x0, hy - y0, DRAFT * R.ca, !away);
+  return { px, w, h, ox: -x0, oy: -y0, dv, at: spot };
+}
+
 const cache = new Map();
 const CACHE_MAX = 700;
 
@@ -360,18 +394,17 @@ export function steedSprite(kind, o, a, makeCanvas) {
     return got;
   }
   const ang = (k / TURNS) * TAU;
-  const parts = kind === 'horse' ? horseParts(o) : wagonParts(o);
-  const R = raster(parts, ang);
-  R.sa = Math.sin(ang);
-  R.ca = Math.cos(ang);
-  const foot = kind === 'horse' ? [-0.75, 0.95, -0.28, 0.28] : [-2.15, o.horse ? 2.2 : 0.35, -0.66, 0.66];
-  const out = finish(R, foot);
-  const img = makeCanvas(R.w, R.h);
-  const ctx = img.getContext('2d');
-  const id = ctx.createImageData(R.w, R.h);
-  new Uint32Array(id.data.buffer).set(out);
-  ctx.putImageData(id, 0, 0);
-  got = { img, ox: R.ox, oy: R.oy, at: (f, r, h) => ({ x: R.sx(f, r), y: R.sy(f, r, h) }), ang, px: out, dv: R.dv, w: R.w, h: R.h, slices: new Map() };
+  const B = build(kind, o, ang);
+  const canvas = (px, h) => {
+    const img = makeCanvas(B.w, h);
+    const ctx = img.getContext('2d');
+    const id = ctx.createImageData(B.w, h);
+    new Uint32Array(id.data.buffer).set(px.subarray(0, B.w * h));
+    ctx.putImageData(id, 0, 0);
+    return img;
+  };
+  // (`over`: a horse's head, facing you, that's in front of its rider.)
+  got = { ...B, img: canvas(B.px, B.h), over: B.head ? canvas(B.px, B.head) : null, ang, slices: new Map() };
   cache.set(key, got);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
   return got;
@@ -428,11 +461,7 @@ export function steedRows(kind, horse, a, fr) {
 
 // (For the tests: the pixels of one, without a canvas.)
 export function steedPixels(kind, o, a) {
-  const parts = kind === 'horse' ? horseParts(o) : wagonParts(o);
-  const R = raster(parts, a);
-  R.sa = Math.sin(a);
-  R.ca = Math.cos(a);
-  return { ...R, px: finish(R, null) };
+  return build(kind, o, a);
 }
 
 // A world heading from a facing (0 down the world's z, 1 toward -x, 2

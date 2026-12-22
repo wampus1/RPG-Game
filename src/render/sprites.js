@@ -193,78 +193,7 @@ export function creatureSheet(kind, variant = 0) {
   return c;
 }
 
-// ---------------------------------------------------------------- horses & wagons
-export const HORSE_COATS = ['#8a5a34', '#a0602e', '#3a3034', '#a8a8a8', '#e0dcd0', '#6a4a2a'];
-export const HORSE_W = 30;
-export const HORSE_H = 22;
-
-// A horse from the side, facing left (the renderer flips it): `coat` an
-// index into HORSE_COATS, `banner` a trade banner's colour on the saddle
-// cloth (null for none), `saddle` a riding saddle of its own, `frame` 0
-// standing, 1-2 walking.
-export function horseSprite(frame, coat = 0, banner = null, saddle = false) {
-  const key = `h:${frame}:${coat}:${banner || ''}:${saddle ? 1 : 0}`;
-  let c = sheetCache.get(key);
-  if (c) return c;
-  const p = new Px(HORSE_W, HORSE_H);
-  const base = hex(HORSE_COATS[coat % HORSE_COATS.length]);
-  const dark = shade(base, 0.68);
-  const light = shade(base, 1.2);
-  const mane = coat === 4 ? hex('#c8c0b0') : coat === 3 ? hex('#e8e8e8') : hex('#2a2024');
-  const hoof = '#1a1420';
-  // Legs, the far pair darker (walking: they swing in turn).
-  const w = frame === 0 ? 0 : frame === 1 ? 1 : -1;
-  for (const [x, o, far] of [[9, w, true], [11, -w, false], [20, -w, true], [22, w, false]]) {
-    const c2 = far ? dark : base;
-    p.rect(x + o, 14, 2, 6, c2);
-    p.set(x + o + (far ? 0 : 1), 16, shade(c2, 0.85));
-    p.rect(x + o, 20, 2, 1, hoof);
-  }
-  // Barrel of a body, a rounded chest and rump, light along the back.
-  p.ellipse(16, 11, 8.5, 4, base);
-  p.ellipse(9.5, 11, 3, 3.5, base);
-  p.ellipse(22.5, 10.5, 3, 3.5, base);
-  p.hline(11, 22, 7, light);
-  p.hline(10, 22, 14, dark);
-  p.hline(12, 20, 15, dark);
-  // Neck rising to the head, ears pricked, a white blaze on some.
-  for (let k = 0; k < 7; k++) p.rect(8 - k * 0.6, 9 - k, 3, 2, base);
-  p.rect(1, 1, 6, 4, base);
-  p.rect(0, 4, 4, 2, shade(base, 0.85));
-  p.set(0, 5, hoof);
-  p.set(5, 0, dark);
-  p.set(6, 0, dark);
-  p.set(4, 2, '#1a1420');
-  if (coat % 3 === 1) p.vline(2, 1, 4, '#f0ece0');
-  // Mane down the crest of the neck, a full tail.
-  for (let k = 0; k < 7; k++) p.set(7 - Math.round(k * 0.6) + 2, 2 + k, mane);
-  for (let k = 0; k < 7; k++) p.set(8 - Math.round(k * 0.6) + 2, 2 + k, mane);
-  p.line(25, 8, 27, 12, mane);
-  p.line(26, 8, 28, 15, mane);
-  p.line(27, 9, 27, 16, mane);
-  // Saddle cloth: a trader's banner colours, with a gold coin sewn on.
-  if (banner) {
-    const b = hex(banner);
-    p.rect(12, 7, 8, 6, b);
-    p.hline(12, 19, 12, shade(b, 0.7));
-    p.set(16, 9, '#f0d040');
-    p.set(16, 10, '#c8a020');
-  }
-  // A riding saddle: leather seat, pommel and cantle, a stirrup down.
-  if (saddle) {
-    const lea = hex('#6a3a1c');
-    p.rect(13, 6, 6, 3, lea);
-    p.set(12, 5, shade(lea, 1.2));
-    p.rect(18, 4, 2, 3, shade(lea, 0.8));
-    p.hline(13, 18, 6, shade(lea, 1.3));
-    p.vline(15, 9, 13, '#3a2a1a');
-    p.hline(14, 16, 14, '#a8a8b0');
-  }
-  c = toCanvas(p.outline(OUT));
-  sheetCache.set(key, c);
-  return c;
-}
-
+// ---------------------------------------------------------------- tents
 // A tent, the size of one you could stand up in: canvas over a ridge pole,
 // two and a half paces across, pegged out with guy ropes. `rot` is the way
 // its opening faces on screen (0 toward you, 1 left, 2 away, 3 right): end
