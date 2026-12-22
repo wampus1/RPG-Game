@@ -5,6 +5,8 @@ import { TILE, LH } from '../config.js';
 import { B, BLOCKS, CROPS } from '../world/blocks.js';
 import { Px, shade, hex } from './pixel.js';
 import { mulberry32, hash4 } from '../util/rng.js';
+import { frameOf } from './pixart.js';
+import { FITTINGS } from './art/fittings.js';
 import { dungeonTop, dungeonFront, dungeonFlat, bonesSprite, DSPRITES, DANIM } from './dungeontex.js';
 import { isleTop, isleFront, islePlant, ISLE_SPRITES } from './isleart.js';
 import { farTop, farFront, farPlant, FAR_ROT_TOP, FAR_SPRITES, FAR_ANIM } from './farart.js';
@@ -960,109 +962,6 @@ export const DECOR_PALETTES = [
 ];
 
 const SPRITES = {
-  chest(rot, st, f, rand) {
-    const p = spr();
-    const wood = P.planks;
-    p.rect(2, 12, 12, 5, wood[2]);
-    p.hline(2, 13, 12, shade(wood[2], 1.15));
-    p.rect(2, 17, 12, 9, wood[0]);
-    p.hline(2, 13, 17, P.planks_dark[1]);
-    p.vline(4, 12, 25, FIT.iron);
-    p.vline(11, 12, 25, FIT.iron);
-    p.set(4, 12, FIT.ironHi);
-    p.set(11, 12, FIT.ironHi);
-    p.hline(2, 13, 25, wood[1]);
-    if (rot === 0) {
-      p.rect(7, 16, 2, 3, FIT.lock);
-      p.set(7, 18, FIT.lockShade);
-    }
-    return p.outline(OUT);
-  },
-  barrel() {
-    const p = spr();
-    const c = FIT.staves;
-    p.rect(3, 13, 10, 13, c[0]);
-    p.ellipse(7.5, 12, 5, 2, c[2]);
-    p.ellipse(7.5, 12, 3, 1, FIT.barrelTop);
-    for (let x = 4; x < 13; x += 3) p.vline(x, 14, 25, c[1]);
-    p.hline(3, 12, 16, FIT.iron);
-    p.hline(3, 12, 22, FIT.iron);
-    p.set(3, 16, FIT.ironHi);
-    p.set(3, 22, FIT.ironHi);
-    p.vline(3, 14, 25, shade(c[0], 1.15));
-    return p.outline(OUT);
-  },
-  crate(rot, st, f, rand) {
-    const p = spr();
-    const w = P.planks;
-    p.rect(2, 11, 12, 6, w[2]);
-    p.rect(2, 17, 12, 9, w[0]);
-    p.line(2, 17, 13, 25, w[1]);
-    p.line(13, 17, 2, 25, w[1]);
-    p.hline(2, 13, 17, P.planks_dark[1]);
-    p.vline(2, 11, 25, P.planks_dark[0]);
-    p.vline(13, 11, 25, P.planks_dark[0]);
-    p.line(3, 12, 12, 15, w[1]);
-    return p.outline(OUT);
-  },
-  workbench() {
-    const p = spr();
-    p.rect(1, 12, 14, 5, P.planks[2]);
-    p.hline(1, 14, 12, shade(P.planks[2], 1.15));
-    p.rect(1, 17, 14, 2, P.planks[1]);
-    p.rect(2, 19, 2, 7, P.planks_dark[0]);
-    p.rect(12, 19, 2, 7, P.planks_dark[0]);
-    p.rect(4, 21, 8, 1, P.planks_dark[1]);
-    // Tools on top: saw and hammer.
-    p.hline(3, 7, 13, '#c0c0c8');
-    p.set(8, 13, '#6a4a2e');
-    p.hline(10, 12, 14, '#6a4a2e');
-    p.rect(12, 13, 2, 2, '#5a5a62');
-    return p.outline(OUT);
-  },
-  furnace(rot, st, f) {
-    const p = spr();
-    const s = P.stone;
-    p.rect(1, 6, 14, 20, s[0]);
-    p.rect(1, 6, 14, 5, s[2]);
-    for (let y = 12; y < 26; y += 4) p.hline(1, 14, y, s[1]);
-    p.rect(4, 15, 8, 9, '#1e1a1a');
-    p.hline(5, 10, 14, '#1e1a1a');
-    const fl = [['#e04a18', '#f8a030', '#fff0a0'], ['#d83a10', '#f8b840', '#ffe070']][f % 2];
-    p.rect(5, 20, 6, 4, fl[0]);
-    p.rect(6, 19 + (f % 2), 4, 3, fl[1]);
-    p.set(7 + (f % 2), 21, fl[2]);
-    p.rect(6, 7, 4, 2, '#3a3a40');
-    return p.outline(OUT);
-  },
-  anvil() {
-    const p = spr();
-    const m = ['#4a4a56', '#32323c', '#6a6a78'];
-    p.rect(2, 15, 12, 3, m[0]);
-    p.hline(2, 13, 15, m[2]);
-    p.rect(0, 16, 3, 1, m[0]);
-    p.rect(5, 18, 6, 4, m[1]);
-    p.rect(3, 22, 10, 4, m[0]);
-    p.hline(3, 12, 22, m[2]);
-    return p.outline(OUT);
-  },
-  // --- trade benches ---
-  loom() {
-    const p = spr();
-    const w = P.planks;
-    const d = P.planks_dark;
-    p.rect(1, 8, 2, 18, d[0]);
-    p.rect(13, 8, 2, 18, d[0]);
-    p.hline(1, 14, 8, d[1]);
-    p.rect(3, 9, 10, 1, w[1]);
-    for (let x = 4; x <= 11; x++) p.vline(x, 10, 16, x % 2 ? '#e8e0d0' : '#c8c0b0');
-    p.rect(3, 16, 10, 4, '#c83a32');
-    p.hline(3, 12, 17, '#e8a030');
-    p.hline(3, 12, 19, '#8a2a22');
-    p.rect(2, 20, 12, 2, w[2]);
-    p.rect(3, 24, 10, 1, d[1]);
-    return p.outline(OUT);
-  },
   alembic() {
     const p = spr();
     p.rect(2, 20, 12, 6, '#6a6a72');
@@ -1077,21 +976,6 @@ const SPRITES = {
     p.ellipse(12, 16, 2, 3, '#a8d8e8');
     p.rect(11, 17, 3, 2, '#50c070');
     p.set(12, 13, '#e8f4f8');
-    return p.outline(OUT);
-  },
-  writing_desk() {
-    const p = spr();
-    const d = P.planks_dark;
-    p.rect(1, 13, 14, 5, d[0]);
-    p.hline(1, 14, 13, shade(d[0], 1.25));
-    p.rect(1, 18, 14, 2, d[1]);
-    p.rect(2, 20, 2, 6, d[1]);
-    p.rect(12, 20, 2, 6, d[1]);
-    p.rect(2, 11, 7, 3, '#f0e8d0');
-    p.hline(3, 7, 12, '#8a7a6a');
-    p.rect(10, 11, 2, 2, '#1a1a2a');
-    p.line(11, 10, 14, 5, '#f4f4f4');
-    p.set(14, 5, '#d8d8e0');
     return p.outline(OUT);
   },
   jeweler_bench() {
@@ -1109,20 +993,6 @@ const SPRITES = {
     p.vline(5, 6, 11, '#8a8a94');
     p.hline(5, 9, 6, '#8a8a94');
     p.rect(8, 7, 3, 2, '#f0d070');
-    return p.outline(OUT);
-  },
-  oven(rot, st, f) {
-    const p = spr();
-    const br = ['#a8503a', '#8a3e2e', '#c8684a'];
-    p.ellipse(8, 13, 7, 5, br[0]);
-    p.rect(1, 13, 14, 13, br[0]);
-    p.hline(3, 12, 9, br[2]);
-    for (let y = 15; y < 26; y += 3) p.hline(1, 14, y, br[1]);
-    p.rect(4, 17, 8, 6, '#2a1a14');
-    const fl = f % 2 ? ['#f8a030', '#e85a18'] : ['#e85a18', '#f8a030'];
-    p.rect(5, 20, 6, 3, fl[0]);
-    p.rect(6, 19, 4, 2, fl[1]);
-    p.rect(6, 5, 3, 4, '#6a6a72');
     return p.outline(OUT);
   },
   grindstone() {
@@ -1324,20 +1194,6 @@ const SPRITES = {
     p.set(9, 16, '#c83a32');
     p.set(10, 16, '#d84a3a');
     p.set(6, 16, '#58a040');
-    return p.outline(OUT);
-  },
-  torch(rot, st, f) {
-    const p = spr();
-    p.rect(7, 14, 2, 12, '#7a5430');
-    p.vline(7, 14, 25, '#8e6840');
-    p.rect(6, 12, 4, 3, '#3a2a1a');
-    if (st) {
-      const fl = [[0, 0], [1, -1], [-1, 0]][f % 3];
-      p.rect(6 + fl[0], 7 + fl[1], 4, 5, '#e85a18');
-      p.rect(7 + fl[0], 5 + fl[1], 2, 6, '#f8a830');
-      p.set(7 + fl[0], 9 + fl[1], '#fff4c0');
-      p.set(8, 4 + fl[1], '#f8a830');
-    }
     return p.outline(OUT);
   },
   canopy(rot, st, f, rand, colour = 0, style = 0) {
@@ -1573,34 +1429,6 @@ const SPRITES = {
     p.rect(7, 14, 2, 2, '#d8a840');
     return p.outline(OUT);
   },
-  lantern(rot, st, f) {
-    const p = spr();
-    const m = '#3a3a44';
-    p.rect(5, 15, 6, 10, m);
-    p.rect(6, 16, 4, 8, st ? (f % 2 ? '#ffd860' : '#ffe890') : '#4a5058');
-    if (st) p.set(7, 18, '#fff8e0');
-    p.hline(4, 11, 25, m);
-    p.hline(5, 10, 14, m);
-    p.set(7, 12, m);
-    p.set(8, 12, m);
-    p.set(6, 13, m);
-    p.set(9, 13, m);
-    return p.outline(OUT);
-  },
-  campfire(rot, st, f) {
-    const p = spr();
-    for (let i = 0; i < 7; i++) p.set(2 + i * 2, 25 - (i % 2), '#7a7a82');
-    p.line(3, 24, 12, 21, '#6a4a2e');
-    p.line(3, 21, 12, 24, '#5a3e26');
-    if (st) {
-      const o = f % 3;
-      p.rect(5, 15 + (o === 1 ? 1 : 0), 6, 6, '#e04a18');
-      p.rect(6, 12 + o, 4, 7, '#f8a030');
-      p.rect(7, 16, 2, 3, '#fff0a0');
-      p.set(8 - (o === 2 ? 1 : 0), 10 + o, '#f8a030');
-    }
-    return p.outline(OUT);
-  },
   bed(rot, st, f, rand, variant = 0) {
     const p = spr();
     const blanket = ['#b03a3a', '#3a5ab0', '#3a8a4a', '#8a5aa8'][variant % 4];
@@ -1623,116 +1451,6 @@ const SPRITES = {
     for (let x = 1; x < 15; x += 3) p.set(x, FLOOR + 6, shade(blanket, 1.2));
     return p.outline(OUT);
   },
-  table() {
-    const p = spr();
-    p.rect(1, 12, 14, 6, P.planks[2]);
-    p.hline(1, 14, 12, shade(P.planks[2], 1.15));
-    p.rect(1, 18, 14, 2, P.planks[1]);
-    p.rect(2, 20, 2, 6, P.planks_dark[0]);
-    p.rect(12, 20, 2, 6, P.planks_dark[0]);
-    return p.outline(OUT);
-  },
-  chair(rot) {
-    const p = spr();
-    const w = P.planks;
-    p.rect(4, 16, 8, 4, w[2]);
-    p.rect(4, 20, 8, 1, w[1]);
-    p.vline(4, 21, 26, P.planks_dark[0]);
-    p.vline(11, 21, 26, P.planks_dark[0]);
-    if (rot === 0) p.rect(4, 9, 8, 7, w[0]);
-    else if (rot === 2) p.rect(4, 19, 8, 6, w[0]);
-    else if (rot === 1) p.rect(11, 9, 2, 12, w[0]);
-    else p.rect(3, 9, 2, 12, w[0]);
-    return p.outline(OUT);
-  },
-  bench(rot) {
-    const p = spr();
-    const w = P.planks;
-    if (rot === 0 || rot === 2) {
-      p.rect(0, 16, 16, 4, w[2]);
-      p.rect(0, 20, 16, 1, w[1]);
-      p.vline(2, 21, 26, P.planks_dark[0]);
-      p.vline(13, 21, 26, P.planks_dark[0]);
-      if (rot === 0) p.rect(0, 11, 16, 4, w[0]);
-      else p.rect(0, 21, 16, 3, w[0]);
-    } else {
-      p.rect(5, 10, 6, 16, w[2]);
-      p.vline(5, 10, 25, w[1]);
-      p.rect(rot === 1 ? 10 : 4, 6, 2, 16, w[0]);
-    }
-    return p.outline(OUT);
-  },
-  well() {
-    // (Round 79) Drawn as the world is, looking down at it a little: the
-    // round of its stones seen from above (the rim, the shaft going down
-    // into the dark, the water glinting at the bottom), its curved face of
-    // coursed stone lit from the left, two posts and a little gabled roof
-    // over it, the windlass, the rope and a bucket hung over the shaft.
-    const p = spr(TALL_H);
-    const s = P.cobblestone;
-    const lit = hex(s[2]);
-    const mid = hex(s[0]);
-    const dk = hex(s[1]);
-    // The face of the ring: a short cylinder, rows of stone curving round.
-    const cy = 29;
-    for (let y = cy; y <= 38; y++) {
-      for (let x = 1; x <= 14; x++) {
-        const u = (x - 7.5) / 6.5;
-        // (Rounded: lit on the left, shadowed on the right.)
-        const k = 1.05 - u * 0.25 - Math.max(0, Math.abs(u) - 0.7) * 0.6;
-        const course = (y - cy) % 3 === 2;
-        const joint = (x + ((Math.floor((y - cy) / 3) % 2) * 2)) % 4 === 0;
-        let c = shade(mid, k);
-        if (course || joint) c = shade(dk, k);
-        else if ((x * 7 + y * 3) % 11 === 0) c = shade(lit, k);
-        p.set(x, y, c);
-      }
-    }
-    // (Its foot, sunk in the ground: a dark line.)
-    p.hline(2, 13, 38, shade(dk, 0.7));
-    // The rim from above: a ring of capstones, the shaft inside it.
-    p.ellipse(7.5, cy, 6.6, 3.4, lit);
-    for (let x = 1; x <= 14; x += 3) p.set(x, cy + (x < 4 || x > 11 ? 1 : 2), shade(dk, 1.1));
-    p.ellipse(7.5, cy - 0.2, 4.6, 2.2, shade(dk, 0.75));
-    // Down the shaft: the far wall lit, the near one dark, the water deep down.
-    p.hline(4, 11, cy - 2, shade(mid, 0.8));
-    p.ellipse(7.5, cy + 0.3, 3.2, 1.3, '#0e1a30');
-    p.set(6, cy, '#3a6aa8');
-    p.set(9, cy + 1, '#5a8ac8');
-    // The posts: square timbers, a lit face and a dark one.
-    for (const x of [1, 13]) {
-      p.rect(x, 9, 2, cy - 8, '#6a4a2a');
-      p.vline(x, 9, cy, '#8a6438');
-      p.vline(x + 1, 9, cy, '#4a3018');
-    }
-    // The little roof: its top slopes seen from above, its gable end toward you.
-    for (let y = 0; y < 7; y++) {
-      const half = 2 + y;
-      for (let x = 8 - half; x <= 7 + half; x++) {
-        const c = x < 8 ? P.roof_red[0] : P.roof_red[1];
-        p.set(x, y + 1, (x + y) % 3 === 0 ? shade(hex(c), 0.85) : c);
-      }
-    }
-    p.hline(0, 15, 8, '#5a2a1c');
-    p.hline(1, 14, 9, '#3a1a10');
-    // (The ridge.)
-    p.vline(7, 1, 7, shade(hex(P.roof_red[0]), 1.2));
-    // The windlass across, its crank on the right.
-    p.hline(3, 12, 13, '#8a6438');
-    p.hline(3, 12, 14, '#5a3c22');
-    p.set(13, 12, '#4a4a52');
-    p.set(14, 11, '#6a6a72');
-    p.set(14, 10, '#4a4a52');
-    // The rope wound on it, and down to the bucket over the shaft.
-    for (let x = 6; x <= 9; x++) p.set(x, 13, x % 2 ? '#d8c898' : '#b8a878');
-    p.vline(8, 15, 22, '#c8b890');
-    p.rect(6, 22, 4, 3, '#7a5430');
-    p.hline(6, 9, 22, '#9a7040');
-    p.hline(6, 9, 24, '#4a4a52');
-    p.set(5, 21, '#4a4a52');
-    p.set(10, 21, '#4a4a52');
-    return p.outline(OUT);
-  },
   // A portal: two dressed-stone pillars and a keystone arch, a swirl of
   // violet light between them (or, cut off, a dull dark glass).
   portal() {
@@ -1740,43 +1458,6 @@ const SPRITES = {
   },
   portal_dark() {
     return portalArch(false);
-  },
-  altar() {
-    const p = spr();
-    const m = P.marble;
-    p.rect(1, 12, 14, 5, m[0]);
-    p.rect(1, 17, 14, 9, m[1]);
-    p.rect(1, 15, 14, 4, '#c8a030');
-    p.hline(1, 14, 15, '#f0d060');
-    p.rect(3, 8, 1, 4, '#f0ece0');
-    p.rect(12, 8, 1, 4, '#f0ece0');
-    p.set(3, 7, '#ffc040');
-    p.set(12, 7, '#ffc040');
-    p.rect(6, 19, 4, 5, '#c8a030');
-    return p.outline(OUT);
-  },
-  sign(rot) {
-    const p = spr();
-    p.rect(7, 18, 2, 8, P.planks_dark[0]);
-    p.rect(2, 9, 12, 9, P.planks[0]);
-    p.hline(2, 13, 9, P.planks[2]);
-    for (let y = 11; y < 17; y += 2) p.hline(4, 11 - (y % 4), y, '#4a3420');
-    return p.outline(OUT);
-  },
-  notice_board() {
-    const p = spr(TALL_H);
-    p.rect(2, 14, 2, 24, P.planks_dark[0]);
-    p.rect(12, 14, 2, 24, P.planks_dark[0]);
-    p.rect(1, 12, 14, 16, P.planks[1]);
-    p.hline(1, 14, 12, P.planks[2]);
-    p.rect(0, 10, 16, 2, P.roof_wood[1]);
-    const notes = [[3, 14, 4, 5], [9, 15, 4, 4], [4, 21, 5, 4], [10, 21, 3, 5]];
-    for (const [x, y, w, h] of notes) {
-      p.rect(x, y, w, h, '#f0e8d0');
-      p.hline(x + 1, x + w - 2, y + 2, '#8a8070');
-      p.set(x + 1, y, '#c83a32');
-    }
-    return p.outline(OUT);
   },
   // (Round 129) A straw butt for the archers on the green: a fat round boss
   // of bound straw on a wooden easel, its face painted in rings (white,
@@ -1845,16 +1526,6 @@ const SPRITES = {
     for (let y = 4; y < 26; y += 4) p.hline(0, 3, y, '#9a9aa8');
     return p.outline(OUT);
   },
-  stool() {
-    const p = spr();
-    const w = P.planks;
-    p.ellipse(7.5, 17, 4, 2, w[2]);
-    p.hline(4, 11, 18, w[1]);
-    p.vline(5, 19, 26, P.planks_dark[0]);
-    p.vline(10, 19, 26, P.planks_dark[0]);
-    p.hline(5, 10, 23, P.planks_dark[1]);
-    return p.outline(OUT);
-  },
   hanging_sign(rot) {
     // A board hung from an iron bracket; the renderer paints the trade icon.
     const p = spr();
@@ -1881,71 +1552,6 @@ const SPRITES = {
     } else {
       for (let a = 0; a < 12; a++) p.set(7.5 + Math.cos(a / 1.9) * 3, 23 + Math.sin(a / 1.9) * 1.5, '#e8e4d8');
     }
-    return p.outline(OUT);
-  },
-  gravestone() {
-    const p = spr();
-    const s = ['#9a9aa4', '#72727c', '#b4b4be'];
-    p.rect(4, 13, 8, 12, s[0]);
-    p.hline(5, 10, 12, s[0]);
-    p.hline(6, 9, 11, s[0]);
-    p.vline(4, 13, 24, s[2]);
-    p.vline(7, 14, 20, s[1]);
-    p.hline(5, 9, 16, s[1]);
-    p.rect(3, 25, 10, 1, '#5e3f28');
-    return p.outline(OUT);
-  },
-  statue() {
-    const p = spr(TALL_H);
-    const m = P.marble;
-    p.rect(1, 28, 14, 10, m[1]);
-    p.rect(1, 28, 14, 3, m[0]);
-    p.hline(1, 14, 28, '#ffffff');
-    const g = ['#b8b8c4', '#9a9aa8', '#d0d0dc'];
-    p.rect(6, 6, 4, 4, g[0]);
-    p.rect(5, 10, 6, 9, g[0]);
-    p.vline(5, 10, 18, g[2]);
-    p.rect(5, 19, 2, 8, g[1]);
-    p.rect(9, 19, 2, 8, g[1]);
-    p.rect(11, 4, 1, 8, g[0]);
-    p.rect(3, 11, 2, 6, g[1]);
-    p.rect(10, 1, 3, 3, '#e0c040');
-    return p.outline(OUT);
-  },
-  training_dummy() {
-    const p = spr(TALL_H);
-    p.rect(7, 10, 2, 28, P.planks_dark[0]);
-    p.rect(1, 16, 14, 2, P.planks[1]);
-    p.rect(4, 13, 8, 14, P.hay_bale[0]);
-    for (let i = 0; i < 12; i++) p.set(4 + (i * 5) % 8, 13 + (i * 3) % 14, P.hay_bale[1]);
-    p.ellipse(7.5, 19, 2, 2, '#f0ece0');
-    p.ellipse(7.5, 19, 1, 1, '#c83a32');
-    p.ellipse(7.5, 9, 3, 3, P.hay_bale[0]);
-    return p.outline(OUT);
-  },
-  scarecrow() {
-    const p = spr(TALL_H);
-    p.rect(7, 12, 2, 26, P.planks_dark[0]);
-    p.rect(1, 15, 14, 2, P.planks[1]);
-    p.rect(4, 14, 8, 10, '#8a4a3a');
-    p.vline(4, 14, 23, '#a45a48');
-    p.set(1, 17, P.hay_bale[0]);
-    p.set(14, 17, P.hay_bale[0]);
-    p.ellipse(7.5, 9, 3, 3, '#e8d098');
-    p.set(6, 9, '#2a1a10');
-    p.set(9, 9, '#2a1a10');
-    p.rect(3, 5, 10, 2, P.hay_bale[1]);
-    p.rect(5, 2, 6, 3, P.hay_bale[0]);
-    return p.outline(OUT);
-  },
-  pumpkin() {
-    const p = spr();
-    const o = ['#e07a20', '#b85a14', '#f09a40'];
-    p.ellipse(7.5, 21, 6, 4, o[0]);
-    p.vline(5, 18, 24, o[1]);
-    p.vline(10, 18, 24, o[1]);
-    p.hline(4, 8, 18, o[2]);
-    p.rect(7, 15, 2, 3, '#4a7a2a');
     return p.outline(OUT);
   },
   // (Round 78) A ladder, as you see it (`rot` turned by the camera): face
@@ -2000,21 +1606,6 @@ const SPRITES = {
     p.ellipse(7 + (v % 2), 21, 5 + (v % 2), 4, s[0]);
     p.ellipse(6, 19, 2, 1, s[2]);
     p.hline(3, 11, 24, s[1]);
-    return p.outline(OUT);
-  },
-  cactus(rot, st, f, rand) {
-    const p = spr();
-    const g = ['#4a9a3a', '#387a2c', '#62b44a'];
-    // (Round 73: down to the frame's foot, so one stacked on another meets
-    // it without a dark line between them.)
-    p.rect(4, 0, 8, SPR_H, g[0]);
-    p.vline(4, 0, SPR_H - 1, g[2]);
-    p.vline(11, 0, SPR_H - 1, g[1]);
-    p.vline(7, 0, SPR_H - 1, g[1]);
-    for (let y = 2; y < 25; y += 4) {
-      p.set(3, y, '#f0e8c0');
-      p.set(12, y + 2, '#f0e8c0');
-    }
     return p.outline(OUT);
   },
 };
@@ -2385,6 +1976,18 @@ const CUBE_ROT_TOP = new Set(['thatch', 'roof_red', 'roof_slate', 'roof_wood', '
 const CUBE_ROT_FRONT = new Set(['bookshelf', 'arrow_slit', 'kav_emitter', ...CITY_ROT_FRONT]);
 const ANIM = { furnace: 2, torch: 3, lantern: 2, campfire: 3, bell: 4, oven: 2, maypole: 2, steam_vent: 4, ash_brazier: 3, glass_kiln: 3, spore_bed: 2, glass_lamp: 3, fog_lantern: 2, ...DANIM, ...FAR_ANIM, ...SHIP_ANIM, ...HAVEN_ANIM, ...CITY_ANIM };
 Object.assign(SPRITES, DSPRITES);
+// (Round 158) Drawn in art/ now, not worked out here (see art/kit.mjs's
+// `block`): the picture for how it's turned (`r1`) and its state (`s1`),
+// in the craft being made.
+let CRAFT = 0;
+export function drawnSprite(def) {
+  return (rot = 0, st = 0, f = 0) => {
+    const G = def.groups;
+    const g = G[`r${rot}s${st}`] || G[`s${st}`] || G[`r${rot}`] || G.r;
+    return frameOf({ ...def, ...(CRAFT && def.alts ? def.alts[CRAFT - 1] : null) }, g[0] + (f % g[1]));
+  };
+}
+for (const [k, def] of Object.entries(FITTINGS)) SPRITES[k] = drawnSprite(def);
 export { speckle, frontify, cobble, bricks, planks, randomWalk, spr, P, OUT };
 
 export function buildTextures() {
@@ -2397,6 +2000,7 @@ export function buildTextures() {
   const oak = { planks: P.planks, planks_dark: P.planks_dark };
   for (const k of [1, 2, 3]) {
     const L = CRAFT_LOOKS[k];
+    CRAFT = k;
     P.planks = L.planks;
     P.planks_dark = L.planks_dark;
     FIT = { ...FIT_OAK, ...L.fit };
@@ -2406,6 +2010,7 @@ export function buildTextures() {
     T.fence = { post: addImage(fp.post), east: addImage(fp.east), west: addImage(fp.west), north: addImage(fp.north), south: addImage(fp.south) };
     TEX.craft.push(T);
   }
+  CRAFT = 0;
   P.planks = oak.planks;
   P.planks_dark = oak.planks_dark;
   FIT = FIT_OAK;

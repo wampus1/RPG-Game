@@ -40,7 +40,7 @@ function stuff(spec) {
 // `sculpt`: a figure built in space (see `sculpted` below), its stuffs said
 // one by one.
 function script(size, mats, body, verb, outline, extra = '', after = []) {
-  const lines = [`canvas pixel ${size}x${size}`, 'spec subject="creature" light=top_left', `palette color out ${OUT}`];
+  const lines = [`canvas pixel ${[size].flat()[0]}x${[size].flat().at(-1)}`, 'spec subject="creature" light=top_left', `palette color out ${OUT}`];
   const names = new Map();
   const legend = [];
   for (const [ch, spec] of Object.entries(mats)) {
@@ -80,6 +80,8 @@ function sculpted(c, mats, pose) {
 function frameOf(c, mats, pose) {
   if (c.sculpt) return sculpted(c, mats, pose);
   const map = lay(c, pose);
+  const W = c.w || c.size;
+  const H = c.h || c.size;
   const clear = {};
   for (const [ch, spec] of Object.entries(mats)) {
     const s = stuff(spec);
@@ -88,10 +90,10 @@ function frameOf(c, mats, pose) {
   const solid = map.map((r) => [...r].map((ch) => (clear[ch] ? '.' : ch)).join(''));
   const used = new Set(solid.join(''));
   const m2 = Object.fromEntries(Object.entries(mats).filter(([ch]) => used.has(ch)));
-  let img = { w: c.size, h: c.size, d: new Uint8Array(c.size * c.size * 4) };
-  if (Object.keys(m2).length) img = paint(c.size, script(c.size, m2, solid, 'sprite', c.outline || 'out', 'at=(0,0)'), c.name);
+  let img = { w: W, h: H, d: new Uint8Array(W * H * 4) };
+  if (Object.keys(m2).length) img = paint([W, H], script([W, H], m2, solid, 'sprite', c.outline || 'out', 'at=(0,0)'), c.name);
   map.forEach((r, y) => [...r].forEach((ch, x) => {
-    if (clear[ch] && !img.d[(y * c.size + x) * 4 + 3]) img.d.set(clear[ch], (y * c.size + x) * 4);
+    if (clear[ch] && !img.d[(y * W + x) * 4 + 3]) img.d.set(clear[ch], (y * W + x) * 4);
   }));
   if (c.alpha) for (let i = 3; i < img.d.length; i += 4) if (img.d[i]) img.d[i] = Math.min(img.d[i], c.alpha);
   return img;
@@ -123,14 +125,17 @@ function pack(imgs) {
   if (pal.size > AB.length) throw new Error(`too many colours: ${pal.size}`);
   return { pal, base: all[0], frames: all.map((rows) => Object.fromEntries(rows.map((r, y) => [y, r]).filter(([y, r]) => r !== all[0][y]))) };
 }
-const js = (def) => {
+// (Another colouring that's the same picture is only its palette.)
+const js = (def, of = null) => {
   const q = (s) => `'${s}'`;
   const pal = [...def.pal].map(([k, ch]) => {
     const [h, a] = k.split('@');
     return `${/[a-zA-Z]/.test(ch) ? ch : q(ch)}: ${a ? `['${h}', ${a}]` : q(h)}`;
   }).join(', ');
+  if (of && JSON.stringify([of.base, of.frames]) === JSON.stringify([def.base, def.frames])) return `{ pal: { ${pal} } }`;
   const fr = def.frames.map((f) => `      { ${Object.entries(f).map(([y, r]) => `${y}: ${q(r)}`).join(', ')} },`.replace('{  }', '{}'));
-  return `pal: { ${pal} },\n    rows: [\n${def.base.map((r) => `      ${q(r)},`).join('\n')}\n    ],\n    frames: [\n${fr.join('\n')}\n    ],`;
+  const all = `pal: { ${pal} },\n    rows: [\n${def.base.map((r) => `      ${q(r)},`).join('\n')}\n    ],\n    frames: [\n${fr.join('\n')}\n    ],`;
+  return of ? `{\n    ${all}\n    }` : all;
 };
 
 export async function drawSheet(name) {
@@ -157,8 +162,8 @@ export async function drawSheet(name) {
       return pack(imgs);
     });
     const [first, ...rest] = defs;
-    const alts = rest.length ? `\n    alts: [${rest.map((d) => `{\n    ${js(d)}\n    }`).join(', ')}],` : '';
-    out.push(`  // ${c.about}\n  ${c.name}: {\n    size: ${c.size},\n    groups: ${JSON.stringify(groups).replace(/"(\w+)":/g, ' $1: ').replace(/}$/, ' }')},\n    ${js(first)}${alts}\n  },`);
+    const alts = rest.length ? `\n    alts: [${rest.map((d) => js(d, first)).join(', ')}],` : '';
+    out.push(`  // ${c.about}\n  ${c.name}: {\n    ${c.w ? `w: ${c.w},\n    h: ${c.h}` : `size: ${c.size}`},\n    groups: ${JSON.stringify(groups).replace(/"(\w+)":/g, ' $1: ').replace(/}$/, ' }')},\n    ${js(first)}${alts}\n  },`);
   }
   const file = path.join(ROOT, 'src/render/art', `${mod.file}.js`);
   fs.writeFileSync(file, `// ${mod.about}\n// (Round 158) Drawn in art/${name}.mjs: change it there, and run\n// \`node tools/art.mjs ${name}\`, rather than here.\nexport const ${mod.key} = {\n${out.join('\n')}\n};\n`);

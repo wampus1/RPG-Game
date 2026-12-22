@@ -22,8 +22,8 @@ test('every drawing in art/ is in the game, whole', async () => {
     for (const c of src.default) {
       const d = made[c.name];
       assert.deepEqual(lint(d, c.name), []);
-      for (const a of d.alts || []) assert.deepEqual(lint(a, c.name), []);
-      assert.equal(d.rows.length, d.size);
+      for (const a of d.alts || []) assert.deepEqual(lint({ ...d, ...a }, c.name), []);
+      assert.equal(d.rows.length, d.h || d.size);
       assert.equal(d.frames.length, Object.values(c.poses).reduce((n, p) => n + p.length, 0), `${c.name}: run node tools/art.mjs`);
       assert.equal((d.alts || []).length, (c.alts || []).length);
     }

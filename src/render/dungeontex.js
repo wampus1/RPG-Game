@@ -737,22 +737,6 @@ Object.assign(DSPRITES, {
     p.rect(3, 25, 11, 1, '#c8c0a8');
     return p;
   },
-  // A knight of old, worn by the damp.
-  statue() {
-    const p = spr(TALL);
-    p.rect(3, 34, 10, 6, STONE[1]);
-    p.hline(3, 12, 34, STONE[2]);
-    p.rect(5, 16, 6, 18, STONE[0]);
-    p.rect(4, 17, 8, 6, STONE[0]);
-    p.vline(5, 16, 33, STONE[2]);
-    p.ellipse(8, 11, 3, 4, STONE[0]);
-    p.rect(6, 10, 4, 1, STONE[1]);
-    // The sword it holds, point down.
-    p.vline(12, 12, 34, STONE[2]);
-    p.hline(10, 14, 16, STONE[2]);
-    for (let i = 0; i < 6; i++) p.set(4 + ((i * 5) % 8), 18 + i * 3, '#4a6a3a');
-    return p.outline(OUT);
-  },
   skull_pile() {
     const p = spr();
     const b = ['#d8d0b8', '#a8a088', '#f0ead8'];

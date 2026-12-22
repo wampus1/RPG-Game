@@ -149,7 +149,7 @@ export function lookOf(def) {
       // (Round 158: some have pictures of their own for each colour they come
       // in, a sow pink or tan: see art/kit.mjs.)
       const own = def.alts && variant % (def.alts.length + 1);
-      if (!p && own) cache.set(k, (p = frameOf({ ...def.alts[own - 1], w: def.size, h: def.size }, f)));
+      if (!p && own) cache.set(k, (p = frameOf({ ...def, ...def.alts[own - 1], w: def.size, h: def.size }, f)));
       if (!p) {
         const pal = !def.alts && variant && VARIANTS[variant] ? recolour(def.pal, VARIANTS[variant]) : def.pal;
         cache.set(k, (p = frameOf({ ...def, pal, w: def.size, h: def.size }, f)));

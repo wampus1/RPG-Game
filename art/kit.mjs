@@ -48,10 +48,11 @@ export const TIMES = { idle: 1.4, walk: 0.62, attack: 0.5, hurt: 0.2, rest: 2.6 
 
 // One frame's map: every part of `c` laid down in order, as `pose` has it.
 export function lay(c, pose) {
-  const N = c.size;
-  const g = Array.from({ length: N }, () => Array(N).fill('.'));
+  const W = c.w || c.size;
+  const H = c.h || c.size;
+  const g = Array.from({ length: H }, () => Array(W).fill('.'));
   const put = (x, y, ch) => {
-    if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = ch;
+    if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = ch;
   };
   const bob = pose.bob || 0;
   for (const name of c.order) {
@@ -72,3 +73,39 @@ export function lay(c, pose) {
   }
   return g.map((r) => r.join(''));
 }
+
+// ---------------------------------------------------------------- blocks
+// A thing that stands on a square: sixteen across, and twenty-eight high
+// (or `h: 40`, two blocks of the world high). Its pictures by how it's
+// turned (`r1` to `r3`, or `r` for any) and what state it's in (`s1`: lit,
+// open), or both (`r1s1`); each a map, or a few to go through. A map's set
+// in the middle, its foot on the ground (or `[x, y, map]`, just there).
+export function block(name, about, mats, pics, o = {}) {
+  const h = o.h || 28;
+  const parts = {};
+  const poses = {};
+  for (const [k, v] of Object.entries(pics)) {
+    const list = Array.isArray(v) && Array.isArray(v[0]) ? v : Array.isArray(v) && typeof v[0] === 'number' ? [v] : [v].flat();
+    poses[k] = list.map((m, i) => {
+      const id = `${k}_${i}`;
+      if (Array.isArray(m)) parts[id] = m;
+      else {
+        const rows = rowsOf(m);
+        parts[id] = [Math.floor((16 - Math.max(...rows.map((r) => r.length))) / 2), h - 1 - rows.length, rows];
+      }
+      return { swap: { all: id } };
+    });
+  }
+  return { name, about, w: 16, h, air: true, mats, parts, poses, order: ['all'], ...(o.crafts ? { alts: CRAFT_MATS.map((c) => Object.fromEntries(Object.entries(c).filter(([m]) => mats[m]))) } : {}), ...(o.outline ? { outline: o.outline } : {}), ...(o.alts ? { alts: o.alts } : {}) };
+}
+
+// Wood and fittings, the same letters in everything that's made of them:
+// `p` planks, `t` their tops, in the light, `q` a darker plank, `d` posts
+// and legs, `i` iron, `y` a clasp. And as each island's own craft has them
+// (see textures.js's CRAFTS: cinderwood, bogwood, driftwood).
+export const WOOD = { p: '#b08850:wood', t: '#c8a064:wood+1', q: '#93703f:wood', d: '#6a4a2a:wood', i: '#62626c:metal+1', y: '#f0d040!' };
+export const CRAFT_MATS = [
+  { p: '#6a4236:wood', t: '#824f40:wood+1', q: '#50302a:wood', d: '#38241f:wood', i: '#a87038:metal+1', y: '#ffb040!' },
+  { p: '#6e6654:wood', t: '#877d68:wood+1', q: '#565040:wood', d: '#403c30:wood', i: '#46544c:metal+1', y: '#b8f080!' },
+  { p: '#c4baa4:wood', t: '#dcd4c2:wood+1', q: '#a89e88:wood', d: '#86806c:wood', i: '#b89a64:metal+1', y: '#f4ece0!' },
+];
