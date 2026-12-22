@@ -7,7 +7,7 @@ import { ITEMS, GEMS } from '../world/items.js';
 import { BLOCKS } from '../world/blocks.js';
 import { mulberry32, hashString } from '../util/rng.js';
 import { DUNGEON_CREATURES, dungeonIcon, edgeOverlay } from './dungeonart.js';
-import { isleIcon, ISLE_CREATURES } from './isleart.js';
+import { isleIcon } from './isleart.js';
 import { cityIcon } from './cityart.js';
 import { barrowIcon } from './art/barrow_items.js';
 import { smithItemIcon } from './art/smith_items.js';
@@ -16,6 +16,7 @@ import { saltIcon } from './art/salt_items.js';
 import { BEASTS } from './art/beasts.js';
 import { FAR_BEASTS } from './art/farbeasts.js';
 import { DUNGEON_MOBS } from './art/dungeon_mobs.js';
+import { ISLAND_MOBS } from './art/island_mobs.js';
 import { BARROW_MOBS } from './art/barrow_mobs.js';
 import { MINE_MOBS } from './art/mine_mobs.js';
 import { CRYPT_MOBS } from './art/crypt_mobs.js';
@@ -120,8 +121,8 @@ export function headSprite(look) {
 // field too.)
 export const CREATURE_LOOKS = {};
 
-Object.assign(CREATURE_LOOKS, DUNGEON_CREATURES, ISLE_CREATURES, ANCIENT_CREATURES);
-for (const [k, def] of Object.entries({ ...BEASTS, ...FAR_BEASTS, ...DUNGEON_MOBS })) CREATURE_LOOKS[k] = lookOf(def);
+Object.assign(CREATURE_LOOKS, DUNGEON_CREATURES, ANCIENT_CREATURES);
+for (const [k, def] of Object.entries({ ...BEASTS, ...FAR_BEASTS, ...DUNGEON_MOBS, ...ISLAND_MOBS })) CREATURE_LOOKS[k] = lookOf(def);
 // (The Prime Golem: a golem, in its own colours.)
 CREATURE_LOOKS.prime = { ...CREATURE_LOOKS.golem, draw: (f) => CREATURE_LOOKS.golem.draw(f, 1) };
 // (Round 95) The old places' own, painted by hand (see render/art/).
