@@ -1,6 +1,6 @@
 // (Round 111) What's in the Hall of the Last Champion beside his squires,
 // sentinels and banner-wraiths (laid out by world/deeps/champion.js, drawn
-// in render/art/champion_mobs.js; the oath, the wards, the memorials, the
+// in render/art/small_folk.js and small_beasts.js; the oath, the wards, the memorials, the
 // fallen getting up again and the keeners' wail are in
 // game/championwork.js), each made to work with the others:
 //   the huntress's shade: the ghost of his huntress, or one like her, a

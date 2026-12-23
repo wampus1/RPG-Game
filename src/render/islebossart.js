@@ -98,13 +98,3 @@ export const ISLE_ROBES = {
   robe_rune: { robe: '#3a3a5a', trim: '#80e8ff' },
   robe_seal: { robe: '#5a6a7a', trim: '#e0f8ff' },
 };
-
-// --------------------------------------------------------------- registry
-// (Merged into sprites.js's CREATURE_LOOKS: those that share another's
-// picture. Their small helpers are drawn in art/islands.mjs.)
-export function isleBossArt(base) {
-  return {
-    slag_crab: base.magma_crab,
-    shroom_brute: base.shroom_crawler,
-  };
-}

@@ -1,6 +1,6 @@
 // (Round 104) What lives in the Terracotta Vault beside its clay soldiers,
 // crossbowmen and the court's jade dead (laid out by world/deeps/vault.js,
-// drawn in render/art/vault_mobs.js; the statues, the plates, the
+// drawn in render/art/small_folk.js and small_beasts.js; the statues, the plates, the
 // quicksilver and the discs are in game/vaultwork.js), each made to work
 // with the others:
 //   the drummer: a clay officer with a war drum at his hip and a bronze

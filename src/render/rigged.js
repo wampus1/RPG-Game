@@ -19,10 +19,10 @@ function bytesOf(A, n) {
 
 // Frame `n` of a master's, on a square of its `size` with its feet's middle
 // at (ax, ay); in other colours if it has some for how it is (`look`).
-export function wholePx(A, n, look = '') {
+export function wholePx(A, n, look = '', colours = null) {
   const p = new Px(A.size, A.size);
   const b = bytesOf(A, n);
-  const pal = ((look && A.looks && A.looks[look]) || A.pal).map((c) => (c ? hex(c) : null));
+  const pal = (colours || (look && A.looks && A.looks[look]) || A.pal).map((c) => (c ? hex(c) : null));
   const base = n * A.w * A.h;
   for (let y = 0; y < A.h; y++) {
     for (let x = 0; x < A.w; x++) {

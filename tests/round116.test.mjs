@@ -12,8 +12,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeGame, stubInput } from './helpers.mjs';
-import { alphaOf, grid } from '../src/render/pixart.js';
-import { LANTERN_JELLY, SHRIMPKIN } from '../src/render/art/grotto_mobs.js';
+import { alphaOf } from '../src/render/pixart.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { DungeonRun } from '../src/game/dungeon.js';
 import { FY } from '../src/world/dungeongen.js';
 import { GroundFx } from '../src/render/groundfx.js';
@@ -33,8 +33,8 @@ test('a colour see-through by a part (0.45) is as see-through as it says, not al
   assert.equal(alphaOf(0.9), 230);
   assert.equal(alphaOf(200), 200);
   // The jelly and the shrimpkin: there to be seen.
-  for (const def of [LANTERN_JELLY, SHRIMPKIN]) {
-    const p = grid(def);
+  for (const k of ['lantern_jelly', 'shrimpkin']) {
+    const p = CREATURE_LOOKS[k].draw(0);
     let seen = 0;
     for (let i = 3; i < p.d.length; i += 4) if (p.d[i] >= 100) seen++;
     assert.ok(seen > 40, `${seen} pixels to be seen`);

@@ -1,5 +1,5 @@
 // (Round 95) The barrow's own (laid out by world/deeps/barrow.js, drawn in
-// render/art/barrow_mobs.js), each made to fight alongside the others:
+// render/art/small_folk.js and small_beasts.js), each made to fight alongside the others:
 //   the hearthguard: the chief's sworn guard, shield and spear. Its shield
 //     turns most blows from the front; two of them shoulder to shoulder
 //     make a shield-wall that turns nearly all (go round them, or at them

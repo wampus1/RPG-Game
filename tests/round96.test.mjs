@@ -15,7 +15,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { MINE_SPECIES } from '../src/entities/minemobs.js';
-import { MINE_MOBS } from '../src/render/art/mine_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { artOf } from './masters.mjs';
 import '../src/render/bossbody.js';
 import { FORGE } from '../src/render/forge.js';
@@ -125,8 +125,7 @@ test('what\'s written in a mine is its own, and the same each time', () => {
 test('the mine\'s own creatures are all in the game and all drawn', () => {
   for (const sp of Object.keys(MINE_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(MINE_MOBS[sp], `${sp} is drawn`);
-    assert.ok(MINE_MOBS[sp].rows.length >= 16, `${sp} has rows`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

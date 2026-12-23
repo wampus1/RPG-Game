@@ -17,7 +17,7 @@ import { buildFloor, FY, DTYPES } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { GROVE_SPECIES } from '../src/entities/grovemobs.js';
-import { GROVE_MOBS } from '../src/render/art/grove_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { GROVE_SPRITES, groveTop, groveFront, groveFlat } from '../src/render/art/grove_tex.js';
 import { artOf } from './masters.mjs';
 import { wholePx } from '../src/render/rigged.js';
@@ -164,7 +164,7 @@ test('the Hollow\'s tiles and things are drawn; its new creatures are in the gam
   }
   for (const sp of Object.keys(GROVE_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(GROVE_MOBS[sp] && GROVE_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

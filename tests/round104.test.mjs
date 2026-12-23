@@ -19,7 +19,7 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { BRAINS } from '../src/entities/monsters.js';
 import { VAULT_SPECIES } from '../src/entities/vaultmobs.js';
-import { VAULT_MOBS } from '../src/render/art/vault_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { VAULT_SPRITES, vaultTop, vaultFront } from '../src/render/art/vault_tex.js';
 import { vaultLore, DIRECTIONS } from '../src/world/deeps/vaultlore.js';
 import { VAULT_OWN, DISCS } from '../src/world/deeps/vault.js';
@@ -175,7 +175,7 @@ test('the Terracotta Vault\'s tiles and things are drawn; its new creatures are 
   }
   for (const sp of Object.keys(VAULT_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(VAULT_MOBS[sp] && VAULT_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   // (Round 104: a bust's ancestor, a soldier's face: by its turn, never
   // the view's.)

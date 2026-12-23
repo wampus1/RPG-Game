@@ -18,7 +18,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { GULLET_SPECIES } from '../src/entities/gulletmobs.js';
-import { GULLET_MOBS } from '../src/render/art/gullet_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { GULLET_SPRITES, gulletTop, gulletFront } from '../src/render/art/gullet_tex.js';
 import { gulletLore } from '../src/world/deeps/gulletlore.js';
 import { GULLET_OWN } from '../src/world/deeps/gullet.js';
@@ -176,8 +176,8 @@ test("the Gullet's tiles and things are drawn; its new creatures are in the game
   }
   for (const k of Object.keys(GULLET_SPECIES)) assert.ok(SPECIES[k], k);
   for (const k of ['borer', 'clutch_mother', 'swallowed_one', 'gut_leech', 'acid_spitter', 'maw_larva']) {
-    const A = GULLET_MOBS[k];
-    assert.ok(A && A.size === 24 && A.groups.walk && A.groups.attack, k);
+    const A = CREATURE_LOOKS[k];
+    assert.ok(A && A.groups.walk && A.groups.attack, k);
   }
   assert.equal(SPECIES.swallowed_one.mode, 'passive');
 });

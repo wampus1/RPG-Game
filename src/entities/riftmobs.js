@@ -1,6 +1,6 @@
 // (Round 112) What's in the Sundered Reach beside its stalkers, motes and
 // echoes (laid out by world/deeps/rift.js, drawn in
-// render/art/rift_mobs.js; the threads snapping, the shardbacks turning
+// render/art/small_folk.js and small_beasts.js; the threads snapping, the shardbacks turning
 // and going up, the watchers remembering are in game/riftwork.js), each
 // made to work with the others:
 //   the rift weaver: a long-legged thing of the void the size of a dog,

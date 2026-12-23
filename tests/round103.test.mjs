@@ -16,7 +16,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { CATA_SPECIES } from '../src/entities/catamobs.js';
-import { CATA_MOBS } from '../src/render/art/cata_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { CATACOMB_SPRITES, catacombTop, catacombFront } from '../src/render/art/catacomb_tex.js';
 import { cataLore } from '../src/world/deeps/catalore.js';
 import { CATA_OWN } from '../src/world/deeps/catacomb.js';
@@ -162,9 +162,9 @@ test('the Imperial Catacomb\'s tiles and things are drawn; its new creatures are
   }
   for (const sp of Object.keys(CATA_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(CATA_MOBS[sp] && CATA_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
-  assert.ok(CATA_MOBS.loculus_hand.groups.rest, 'the hand up out of the bones');
+  assert.ok(CREATURE_LOOKS.loculus_hand.groups.rest, 'the hand up out of the bones');
 });
 
 // ------------------------------------------------------- in the catacomb itself

@@ -20,7 +20,7 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { ITEMS } from '../src/world/items.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { ATHANOR_SPECIES } from '../src/entities/athanormobs.js';
-import { ATHANOR_MOBS } from '../src/render/art/athanor_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { ATHANOR_SPRITES, athanorTop, athanorFront } from '../src/render/art/athanor_tex.js';
 import { athanorLore, STAGES } from '../src/world/deeps/athanorlore.js';
 import { ATHANOR_OWN, STAGE_FLOOR, mirrorTurn } from '../src/world/deeps/athanor.js';
@@ -185,10 +185,10 @@ test('the Athanor\'s tiles and things are drawn; its new creatures are in the ga
   }
   for (const k of Object.keys(ATHANOR_SPECIES)) assert.ok(SPECIES[k], k);
   for (const k of ['adept', 'leaden_sentinel', 'vat_tender', 'quicksilver_homunculus', 'quicksilver_bead', 'alembic_golem', 'sulphur_imp']) {
-    const A = ATHANOR_MOBS[k];
-    assert.ok(A && A.size === 24 && A.groups.walk && A.groups.attack, k);
+    const A = CREATURE_LOOKS[k];
+    assert.ok(A && A.groups.walk && A.groups.attack, k);
   }
-  assert.ok(ATHANOR_MOBS.leaden_sentinel.groups.gilt, 'gilded, its own frames');
+  assert.ok(CREATURE_LOOKS.leaden_sentinel.groups.gilt, 'gilded, its own frames');
   assert.ok(ITEMS.red_tincture && ITEMS.lead);
   assert.equal(SPECIES.vat_tender.mode, 'passive');
 });

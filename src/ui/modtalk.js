@@ -4,7 +4,7 @@
 import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { ROWS } from '../config.js';
-import { creatureSheet, humanoidSheet, CHAR_W, SHEET_H } from '../render/sprites.js';
+import { creatureSheet, creatureBox, humanoidSheet, CHAR_W, SHEET_H } from '../render/sprites.js';
 
 export class ModTalkWindow extends Window {
   constructor(ui, o) {
@@ -54,12 +54,13 @@ export class ModTalkWindow extends Window {
         const img = sp.look ? humanoidSheet(sp.look) : creatureSheet(sp.species, sp.variant || 0);
         if (img) {
           const c = document.createElement('canvas');
-          const big = !sp.look && img.height > 16;
-          const fw = sp.look ? CHAR_W : img.height;
-          const fh = sp.look ? SHEET_H : img.height;
+          const b = sp.look ? { x: 0, y: 0, s: 0 } : creatureBox(sp.species);
+          const big = !sp.look && b.s > 16;
+          const fw = sp.look ? CHAR_W : b.s;
+          const fh = sp.look ? SHEET_H : b.s;
           c.width = fw;
           c.height = fh;
-          c.getContext('2d').drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+          c.getContext('2d').drawImage(img, b.x, b.y, fw, fh, 0, 0, fw, fh);
           g.fill(2, 2, 12, 7, ' ', C.fg, 'rgba(40,32,52,0.9)');
           g.image(3 + (big ? 0 : 2), 2, c, 2, 4);
         }

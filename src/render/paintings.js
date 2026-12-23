@@ -2,7 +2,7 @@
 // what the painter saw, made once for its subject and size and kept. A
 // small one fills its frame's 10x9 canvas; a large one is a broad framed
 // canvas of its own, 30 across, hung over its spot.
-import { creatureSheet, headSprite, itemIcon } from './sprites.js';
+import { creatureSheet, creatureBox, headSprite, itemIcon } from './sprites.js';
 import { makeLook } from '../entities/npcgen.js';
 import { RNG } from '../util/rng.js';
 
@@ -35,11 +35,11 @@ function px(g, x, y, w, h, c) {
 // The picture itself, w x h, of `sub`.
 function paint(g, w, h, sub, seed) {
   const r = new RNG((sub.v * 2654435761 + seed) >>> 0);
-  const fit = (img, sw, sh, cx, cy, scale) => {
+  const fit = (img, sw, sh, cx, cy, scale, sx = 0, sy = 0) => {
     const k = Math.min(scale * w / sw, scale * h / sh);
     const dw = Math.max(1, Math.round(sw * k));
     const dh = Math.max(1, Math.round(sh * k));
-    g.drawImage(img, 0, 0, sw, sh, Math.round(cx - dw / 2), Math.round(cy - dh / 2), dw, dh);
+    g.drawImage(img, sx, sy, sw, sh, Math.round(cx - dw / 2), Math.round(cy - dh / 2), dw, dh);
   };
   switch (sub.kind) {
     case 'beast': {
@@ -51,7 +51,10 @@ function paint(g, w, h, sub, seed) {
       } catch {
         img = null;
       }
-      if (img) fit(img, img.height, img.height, w / 2, h * 0.58, 0.95);
+      if (img) {
+        const b = creatureBox(sub.beast);
+        fit(img, b.s, b.s, w / 2, h * 0.58, 0.95, b.x, b.y);
+      }
       break;
     }
     case 'face': {

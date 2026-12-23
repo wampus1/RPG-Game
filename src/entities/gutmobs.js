@@ -1,6 +1,6 @@
 // (Round 105) What lives in the Leviathan's Gut beside the bone crabs, the
 // bone whalers and the slimes (laid out by world/deeps/gut.js, drawn in
-// render/art/gut_mobs.js; the heartbeat, the valves, the ridged floor and
+// render/art/small_folk.js and small_beasts.js; the heartbeat, the valves, the ridged floor and
 // the bile are in game/gutwork.js), each made to work with the others:
 //   the gutworm: a pale parasite living in a hole in the gut wall, its
 //     mouth a ring of teeth. Pass its hole and it lunges and latches on:

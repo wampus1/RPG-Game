@@ -1,6 +1,6 @@
 // (Round 107) What lives in the Deep Warren beside the tunnelers, the
 // badgers, the rats and the cave moths (laid out by world/deeps/warren.js,
-// drawn in render/art/warren_mobs.js; the noise, the lantern pods, the
+// drawn in render/art/small_folk.js and small_beasts.js; the noise, the lantern pods, the
 // hollow floor, the pantry and the stopper are in game/warrenwork.js), each
 // made to work with the others:
 //   the gloom moth: a great dun moth come up out of the old tunnels, drawn

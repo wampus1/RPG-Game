@@ -1,5 +1,5 @@
 // (Round 96) The mine's own (laid out by world/deeps/mine.js, drawn in
-// render/art/mine_mobs.js; what they set off is in game/minework.js), each
+// render/art/small_folk.js and small_beasts.js; what they set off is in game/minework.js), each
 // made to fight alongside the others, and often enough against them:
 //   the lost miner: one of the shift that never came up, still at the
 //     face with pick and lamp. It knocks for the rest of its shift when it

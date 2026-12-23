@@ -1,5 +1,5 @@
 // (Round 97) The crypt's own (laid out by world/deeps/crypt.js, drawn in
-// render/art/crypt_mobs.js; the vigil they wake and sleep by is in
+// render/art/small_folk.js and small_beasts.js; the vigil they wake and sleep by is in
 // game/cryptwork.js), each made to fight alongside the others:
 //   the entombed: a knight or a benefactor out of their tomb, in the mail
 //     and surcoat they were laid out in, the sword from the effigy in their

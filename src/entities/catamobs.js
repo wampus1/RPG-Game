@@ -1,5 +1,5 @@
 // (Round 103) What lives in the Imperial Catacomb beside its legion shades
-// (laid out by world/deeps/catacomb.js, drawn in render/art/cata_mobs.js;
+// (laid out by world/deeps/catacomb.js, drawn in render/art/small_folk.js and small_beasts.js;
 // the lamps and the graves they live by are in game/catawork.js), each made
 // to work with the others:
 //   the aquilifer: the legion's skeleton standard-bearer, its eagle held

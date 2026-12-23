@@ -1,6 +1,6 @@
 // (Round 113) What's in the Gullet of the World beside its leeches,
 // spitters and larvae (laid out by world/deeps/gullet.js, drawn in
-// render/art/gullet_mobs.js; the tremors, the clutches, the Swallowed
+// render/art/small_folk.js and small_beasts.js; the tremors, the clutches, the Swallowed
 // leading you are in game/gulletwork.js), each made to work with the
 // others:
 //   the borer: a ringed, eyeless worm the length of a man, the worm's own

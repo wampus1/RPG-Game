@@ -16,7 +16,7 @@ import { buildFloor, FY, DTYPES } from '../src/world/dungeongen.js';
 import { BLOCKS, B, META_ROT } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { KAV_SPECIES } from '../src/entities/kavmobs.js';
-import { KAV_MOBS } from '../src/render/art/kav_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { KAV_SPRITES } from '../src/render/art/kav_tex.js';
 import { artOf } from './masters.mjs';
 import { wholePx } from '../src/render/rigged.js';
@@ -173,7 +173,7 @@ test('the Kavorent\'s tiles and things are drawn; its new constructs are in the 
   }
   for (const sp of Object.keys(KAV_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(KAV_MOBS[sp] && KAV_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   assert.ok(DTYPES.kavorent.arch, 'its own architect');
 });

@@ -138,6 +138,7 @@ function moves(c, mats, g) {
     const p = stillPose();
     for (const [k, v] of Object.entries(words)) {
       const [j, what = 'rot'] = k.split('.');
+      if (what === 'scale') continue;
       if (!M.model.joints.some((q) => q.name === j)) throw new Error(`${c.name} ${g}: no joint ${j}`);
       p[what][j] = [...v3(v), 0, 0].slice(0, 3);
     }
@@ -150,10 +151,29 @@ function moves(c, mats, g) {
   if (process.env.REVIEW > 1) console.log(`${c.name} ${g}: ${(r.advice || []).map((q) => q.text || q).join('\n  ')}`);
   return (M.anims[g] = JSON.parse([...M.s.doc.nodes.values()].find((n) => n.props?.sculpt).props.anims)[g]);
 }
+// How swollen each joint is in frame `f` (`joint.scale` in a pose, 1 where
+// it isn't said): ArtSystem has it for a pose, but not from key to key.
+function swell(A, f, now) {
+  const said = new Set(A.keys.flatMap(([, w]) => Object.keys(w).filter((k) => k.endsWith('.scale'))));
+  if (!said.size) return;
+  const v3 = (v) => (v === undefined ? [1, 1, 1] : typeof v === 'number' ? [v, v, v] : `${v}`.replace(/[()]/g, '').split(',').map(Number));
+  const i = Math.max(0, A.keys.findLastIndex(([at]) => at <= f));
+  const a = A.keys[i];
+  const b = A.keys[i + 1] || a;
+  const t = b === a ? 0 : (f - a[0]) / (b[0] - a[0]);
+  const q = t * t * (3 - 2 * t);
+  for (const k of said) {
+    const j = k.slice(0, -6);
+    const was = now.size?.[j] || [1, 1, 1];
+    const [u, v] = [v3(a[1][k]), v3(b[1][k])];
+    (now.size ??= {})[j] = was.map((z, n) => z * (u[n] + (v[n] - u[n]) * q));
+  }
+}
 // How it's posed in frame `f` of `g`.
 function poseIn(c, mats, g, f) {
   const { model, rest } = modelOf(c, mats);
   const now = structuredClone(sculptAt(model, moves(c, mats, g), f));
+  swell(c.anims[g], f, now);
   let at = solveJoints(model, now).at;
   const feet = c.anims[g].feet?.[f];
   if (feet) {
@@ -221,14 +241,16 @@ function rigged(c) {
   const imgs = [];
   // (All its frames cast at once, on every core there is.)
   const all = framesOf(c);
-  for (const [g] of all) moves(c, c.mats, g);
+  // (`dress`: other stuff it's made of in one of the things it does.)
+  const made = (g) => (c.dress?.[g] ? { ...c.mats, ...c.dress[g] } : c.mats);
+  for (const [g] of all) moves(c, made(g), g);
   const M = modelOf(c, c.mats);
   const fig = [...M.s.doc.nodes.values()].find((n) => n.props?.sculpt);
   prepare(M.s.doc, all.map(([g, f]) => ({ props: fig.props, model: readSculpt(fig.props), pose: poseIn(c, c.mats, g, f).now })));
   for (const [g, f, first] of framesOf(c)) {
     if (first) groups[g] = [imgs.length, 0];
     groups[g][1]++;
-    imgs.push(rigFrame(c, c.mats, g, f));
+    imgs.push(rigFrame(c, made(g), g, f));
   }
   fewer(imgs, c.colours || 63);
   // The window all of them fit in; and theirs on the square the game keeps
@@ -250,7 +272,7 @@ function rigged(c) {
   const sink = Math.max(0, b[3] - oy - 1);
   const Y = b[1] - oy - sink;
   const reach = Math.max(-X, X + w, (-Y + 2) / 2);
-  const size = c.size || [96, 128, 160, 192, 224, 256].find((q) => reach <= q / 2 - 1);
+  const size = c.size || (c.mob ? [16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 80] : [96, 128, 160, 192, 224, 256]).find((q) => reach <= q / 2 - 1);
   if (!size) throw new Error(`${c.name}: too big (${reach})`);
   const pal = [null];
   const seen = new Map();
@@ -284,11 +306,18 @@ function rigged(c) {
     }
     looks[k] = to;
   }
+  // (Runs of frames that are one thing to the game: a wind-up and its blow.)
+  for (const [k, [a, z]] of Object.entries(c.join || {})) if (groups[a] && groups[z]) {
+    groups[k] = [groups[a][0], groups[a][1] + groups[z][1]];
+    delete groups[a];
+    delete groups[z];
+  }
+  for (const [k, t] of Object.entries(c.times || {})) if (groups[k]) groups[k][2] = t;
   const marks = {};
   for (const k of Object.keys(c.marks || {})) marks[k] = imgs.map((p) => [p.marks[k][0] + cx, p.marks[k][1] - sink]);
   const j = (v) => JSON.stringify(v).replace(/"([a-zA-Z_]\w*)":/g, '$1:').replace(/"/g, "'").replace(/([,:])(?=\S)/g, '$1 ');
   const data = Buffer.from(packed(bytes, w, bitsFor(pal.length))).toString('base64');
-  const text = `  // ${c.about}\n  ${c.name}: {\n    size: ${size}, w: ${w}, h: ${h}, x: ${size / 2 + X}, y: ${size - 2 + Y}, n: ${imgs.length},${c.alpha ? ` alpha: ${c.alpha},` : ''}${c.span ? ` span: ${c.span},` : ''}\n    groups: ${j(groups)},\n    marks: ${j(marks)},${c.drop ? `\n    drop: ${j(c.drop)},` : ''}\n    pal: ${j(pal)},${c.looks ? `\n    looks: ${j(looks)},` : ''}\n    data: '${data}',\n  },`;
+  const text = `  // ${c.about}\n  ${c.name}: {\n    size: ${size}, w: ${w}, h: ${h}, x: ${size / 2 + X}, y: ${size - 2 + Y}, n: ${imgs.length},${c.alpha ? ` alpha: ${c.alpha},` : ''}${c.span ? ` span: ${c.span},` : ''}\n    groups: ${j(groups)},${c.mob ? '' : `\n    marks: ${j(marks)},`}${c.drop ? `\n    drop: ${j(c.drop)},` : ''}\n    pal: ${j(pal)},${c.looks ? `\n    looks: ${j(looks)},` : ''}\n    data: '${data}',\n  },`;
   return { text, view: imgs.map((p) => crop(p, b[0], b[1], w, h)) };
 }
 // No more than `most` colours in all its frames: the pairs that differ least,

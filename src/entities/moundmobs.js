@@ -1,6 +1,6 @@
 // (Round 108) What lives in the Hollow Hill beside the fey knights, the
 // wisps and the ravens (laid out by world/deeps/mound.js, drawn in
-// render/art/mound_mobs.js; the hill-doors, the feast, the ring, the
+// render/art/small_folk.js and small_beasts.js; the hill-doors, the feast, the ring, the
 // stones and the harp are in game/moundwork.js), each made to work with
 // the others:
 //   the changeling: one of theirs left in a cradle, old-eyed in a child's

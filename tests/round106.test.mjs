@@ -18,7 +18,7 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { ITEMS } from '../src/world/items.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { SALT_SPECIES } from '../src/entities/saltmobs.js';
-import { SALT_MOBS } from '../src/render/art/salt_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { SALT_SPRITES, saltTop, saltFront } from '../src/render/art/salt_tex.js';
 import { saltIcon } from '../src/render/art/salt_items.js';
 import { saltLore, FAULTS } from '../src/world/deeps/saltlore.js';
@@ -157,7 +157,7 @@ test('the Salt Cathedral\'s tiles and things are drawn; its new creatures are in
   }
   for (const sp of Object.keys(SALT_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(SALT_MOBS[sp] && SALT_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   assert.ok(ITEMS.mothers_tear && ITEMS.mothers_tear.value > 30 && saltIcon('mothers_tear'), 'a Mother\'s Tear');
 });

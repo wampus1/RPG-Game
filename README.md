@@ -12156,6 +12156,7 @@ and what a grown town looks like.
   will-o'-the-wisp; the beasts and birds of the far lands;
   the dungeons' vermin, hounds, spiders and mimics, and the Kavorent's drones and golems;
   the islands' crabs, toads, slugs, moths and wraiths;
+  all eighty of the old places' own (barrows, mines, crypts, holdouts and the rest);
   horses, flat from the side, front and back, with their saddles and cloths;
   people, and all they wear: round heads, arms with some thickness to them, legs that stride;
   a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues;
@@ -12173,12 +12174,18 @@ and what a grown town looks like.
   Tide-Mother draws into her shell as she spins, the Crucible goes red, then white, and
   frosts over when it's spent, the Slag Titan's lodestone wakes, the Ash Reaver reddens
   as it goes berserk, and the Hollow Oak's leaves turn with the year.
+- **The old places' creatures are made as the masters are**, at their own size: hounds with
+  a spine and haunches, a crab that lifts its claw before it snaps, a worm that rears up
+  over itself, a bruiser behind a barn door. Each winds up before its blow, so you can see
+  one coming. The leaden sentinel turns gold when it's gilded, and what sleeps lies down
+  to do it (the hermit draws in under its lump, the jelly sinks).
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
   them, and writes the rows the game reads into `src/render/art/`. The game itself needs
   neither. A master (`masters`, `birds`, `shells`, `wyrms`, `giants`, `courts`, `shores`,
-  `isles`, `oddities`) is joints and flesh in ArtSystem's `sculpt`, a few strong poses,
+  `isles`, `oddities`), or one of the old places' creatures (`smallfolk`, `smallbeasts`),
+  is joints and flesh in ArtSystem's `sculpt`, a few strong poses,
   and rules for the rest (`art/rig/`: `quad` four legs, `biped` two, `wardrobe` what
   people wear and carry, `wings`, `figure` anything else). ArtSystem does all the
   drawing; the tool poses it, crops it and packs some fifty frames small

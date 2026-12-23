@@ -10,6 +10,7 @@
 // that change from it (`{ 20: '..##..', ... }`), or a whole picture of its
 // own.
 import { Px, hex, shade, mix } from './pixel.js';
+import { wholePx } from './rigged.js';
 
 // Rows of `def.rows` (strings, all as long as the first) in `def.pal`'s
 // colours into a picture. `def.w`/`def.h` pad it (centred across, set on
@@ -137,6 +138,25 @@ export function selout(p, k = 0.45) {
 // (see sprites.lookFrame): `groups` { walk: [first, n, seconds], ... }.
 // `variant` (see VARIANTS) the same thing as another land makes it.
 export function lookOf(def) {
+  // (Round 158: off a skeleton, all its frames packed: see rigged.js.)
+  if (def.data) {
+    const made = new Map();
+    const pals = new Map();
+    return {
+      frames: def.n,
+      size: def.size,
+      groups: def.groups,
+      draw(f, variant = 0) {
+        const k = `${f}:${variant}`;
+        if (!made.has(k)) {
+          if (VARIANTS[variant] && !pals.has(variant)) pals.set(variant, Object.values(recolour({ ...def.pal.slice(1) }, VARIANTS[variant])));
+          const pal = pals.get(variant);
+          made.set(k, wholePx(def, f, '', pal ? [null, ...pal] : null));
+        }
+        return made.get(k).copy();
+      },
+    };
+  }
   const n = def.frames ? def.frames.length : 1;
   const cache = new Map();
   return {

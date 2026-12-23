@@ -17,30 +17,12 @@ import { BEASTS } from './art/beasts.js';
 import { FAR_BEASTS } from './art/farbeasts.js';
 import { DUNGEON_MOBS } from './art/dungeon_mobs.js';
 import { ISLAND_MOBS } from './art/island_mobs.js';
-import { BARROW_MOBS } from './art/barrow_mobs.js';
-import { MINE_MOBS } from './art/mine_mobs.js';
-import { CRYPT_MOBS } from './art/crypt_mobs.js';
-import { HOLD_MOBS } from './art/hold_mobs.js';
-import { KAV_MOBS } from './art/kav_mobs.js';
-import { GROVE_MOBS } from './art/grove_mobs.js';
-import { FORGE_MOBS } from './art/forge_mobs.js';
-import { GROTTO_MOBS } from './art/grotto_mobs.js';
-import { CATA_MOBS } from './art/cata_mobs.js';
-import { VAULT_MOBS } from './art/vault_mobs.js';
-import { GUT_MOBS } from './art/gut_mobs.js';
-import { SALT_MOBS } from './art/salt_mobs.js';
-import { WARREN_MOBS } from './art/warren_mobs.js';
-import { MOUND_MOBS } from './art/mound_mobs.js';
-import { BROCH_MOBS } from './art/broch_mobs.js';
-import { ATHANOR_MOBS } from './art/athanor_mobs.js';
-import { CHAMPION_MOBS } from './art/champion_mobs.js';
-import { RIFT_MOBS } from './art/rift_mobs.js';
-import { GULLET_MOBS } from './art/gullet_mobs.js';
+import { SMALL_FOLK } from './art/small_folk.js';
+import { SMALL_BEASTS } from './art/small_beasts.js';
 import { lookOf } from './pixart.js';
 import { farIcon } from './farart.js';
 import { ANCIENT_CREATURES } from './ancientart.js';
 import { shipIcon } from './shipart.js';
-import { isleBossArt } from './islebossart.js';
 import { drawHumanoid, CHAR_W, SHEET_H, FRAMES, SPR_PAD } from './people.js';
 import { MODS } from '../mod/state.js';
 import { keepPixels, pixelsIn } from './pixels.js';
@@ -125,28 +107,9 @@ Object.assign(CREATURE_LOOKS, DUNGEON_CREATURES, ANCIENT_CREATURES);
 for (const [k, def] of Object.entries({ ...BEASTS, ...FAR_BEASTS, ...DUNGEON_MOBS, ...ISLAND_MOBS })) CREATURE_LOOKS[k] = lookOf(def);
 // (The Prime Golem: a golem, in its own colours.)
 CREATURE_LOOKS.prime = { ...CREATURE_LOOKS.golem, draw: (f) => CREATURE_LOOKS.golem.draw(f, 1) };
-// (Round 95) The old places' own, painted by hand (see render/art/).
-for (const [k, def] of Object.entries(BARROW_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(MINE_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(CRYPT_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(HOLD_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(KAV_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(GROVE_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(FORGE_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(GROTTO_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(CATA_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(VAULT_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(GUT_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(SALT_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(WARREN_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(MOUND_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(BROCH_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(ATHANOR_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(CHAMPION_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(RIFT_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-for (const [k, def] of Object.entries(GULLET_MOBS)) CREATURE_LOOKS[k] = lookOf(def);
-// (And the islands' own masters, below ground: see islebossart.js.)
-Object.assign(CREATURE_LOOKS, isleBossArt(CREATURE_LOOKS));
+// The old places' own: modelled on skeletons, as their masters are (see
+// art/smallfolk.mjs and art/smallbeasts.mjs).
+for (const [k, def] of Object.entries({ ...SMALL_FOLK, ...SMALL_BEASTS })) CREATURE_LOOKS[k] = lookOf(def);
 
 // (Round 62) Which frame of a creature's whose look has groups of frames
 // (a mod's rigged creature: walking, standing, attacking, flinching), or
@@ -191,6 +154,29 @@ export function creatureSheet(kind, variant = 0) {
   c = toCanvas(sheet);
   sheetCache.set(key, c);
   return c;
+}
+
+// (Round 158) What of a creature's square there's any of it in as it stands
+// ({ x, y, s }, a square itself): for a picture of it with nothing round it.
+const boxes = new Map();
+export function creatureBox(kind) {
+  let b = boxes.get(kind);
+  if (b) return b;
+  const p = CREATURE_LOOKS[kind].draw(0, 0);
+  let [x0, y0, x1, y1] = [p.w, p.h, -1, -1];
+  for (let y = 0; y < p.h; y++) {
+    for (let x = 0; x < p.w; x++) {
+      if (!p.alpha(x, y)) continue;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+  }
+  const s = Math.min(p.h, Math.max(16, x1 - x0 + 1, y1 - y0 + 1));
+  b = { s, x: Math.max(0, Math.min(p.w - s, Math.round((x0 + x1 + 1 - s) / 2))), y: Math.max(0, Math.min(p.h - s, y1 + 1 - s)) };
+  boxes.set(kind, b);
+  return b;
 }
 
 // ---------------------------------------------------------------- tents

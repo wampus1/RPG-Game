@@ -17,7 +17,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { MOUND_SPECIES } from '../src/entities/moundmobs.js';
-import { MOUND_MOBS } from '../src/render/art/mound_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { MOUND_SPRITES, moundTop, moundFront } from '../src/render/art/mound_tex.js';
 import { moundLore, FAULTS, TREES } from '../src/world/deeps/moundlore.js';
 import { MOUND_OWN } from '../src/world/deeps/mound.js';
@@ -159,7 +159,7 @@ test('the Hollow Hill\'s tiles and things are drawn; its new creatures are in th
   }
   for (const sp of Object.keys(MOUND_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(MOUND_MOBS[sp] && MOUND_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

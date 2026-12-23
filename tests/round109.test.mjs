@@ -20,7 +20,7 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { ITEMS } from '../src/world/items.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { BROCH_SPECIES } from '../src/entities/brochmobs.js';
-import { BROCH_MOBS } from '../src/render/art/broch_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { BROCH_SPRITES, brochTop, brochFront } from '../src/render/art/broch_tex.js';
 import { brochLore, FAULTS } from '../src/world/deeps/brochlore.js';
 import { BROCH_OWN } from '../src/world/deeps/broch.js';
@@ -158,7 +158,7 @@ test('the Drowned Broch\'s tiles and things are drawn; its new creatures are in 
   }
   for (const sp of Object.keys(BROCH_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(BROCH_MOBS[sp] && BROCH_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   assert.ok(ITEMS.fish_oil && ITEMS.wreckers_key);
 });

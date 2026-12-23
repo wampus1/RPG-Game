@@ -12,7 +12,7 @@ import { SIGIL_BLOCKS } from '../src/world/deeps/barrow.js';
 import { interact as deepInteract } from '../src/game/deeps.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { BARROW_SPECIES } from '../src/entities/barrowmobs.js';
-import { BARROW_MOBS } from '../src/render/art/barrow_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { artOf } from './masters.mjs';
 import '../src/render/bossbody.js';
 import { FORGE } from '../src/render/forge.js';
@@ -132,7 +132,7 @@ test('the kerb ring: its name-stone is on the floor; set in the chief\'s name, i
 test('the barrow\'s own creatures are all in the game and all drawn', () => {
   for (const sp of Object.keys(BARROW_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(BARROW_MOBS[sp], `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

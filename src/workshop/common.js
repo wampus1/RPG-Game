@@ -164,9 +164,9 @@ export function vanillaIcon(type, k) {
     }
     if (type === 'creature') {
       const sh = creatureSheet(k, 0);
-      const s = sh.height;
+      const { x, y, s } = creatureBox(k);
       const c = canvas(s, s);
-      c.getContext('2d').drawImage(sh, 0, 0, s, s, 0, 0, s, s);
+      c.getContext('2d').drawImage(sh, x, y, s, s, 0, 0, s, s);
       return c;
     }
     const key = type === 'block' ? k : k;

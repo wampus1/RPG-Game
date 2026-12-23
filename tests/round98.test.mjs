@@ -16,7 +16,7 @@ import { buildFloor, FY, DTYPES } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { HOLD_SPECIES } from '../src/entities/holdmobs.js';
-import { HOLD_MOBS } from '../src/render/art/hold_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { HOLD_SPRITES } from '../src/render/art/hold_tex.js';
 import { holdLore, BRANDS } from '../src/world/deeps/holdoutlore.js';
 import { rollKeg } from '../src/game/holdwork.js';
@@ -159,7 +159,7 @@ test('what\'s written in a holdout is its own, and the same each time', () => {
 test('the holdout\'s own creatures are all in the game and all drawn; its props too', () => {
   for (const sp of Object.keys(HOLD_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(HOLD_MOBS[sp] && HOLD_MOBS[sp].rows.length >= 16, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   for (const k of ['war_hound', 'bruiser']) assert.ok(DTYPES.holdout.mobs.some(([s]) => s === k), `${k} wanders the holdout`);
   for (const k of ['hold_table', 'hold_bunk', 'hold_spit', 'crate_star', 'crate_wheel', 'crate_fish', 'crate_tree', 'crate_open', 'loot_throne', 'hold_lantern', 'wanted_post', 'plunder_ledger']) {

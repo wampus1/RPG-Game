@@ -1,5 +1,5 @@
 // (Round 98) The holdout's own (laid out by world/deeps/holdout.js, drawn in
-// render/art/hold_mobs.js; the alarm, the traps and the cells they work by
+// render/art/small_folk.js and small_beasts.js; the alarm, the traps and the cells they work by
 // are in game/holdwork.js), each made to fight alongside the rest of the
 // gang:
 //   the lookout: up on the scaffolds with a spyglass. It sees you far off

@@ -1,6 +1,6 @@
 // (Round 102) What lives in the Tide Grotto beside its reef crabs and bog
 // lurkers (laid out by world/deeps/grotto.js, drawn in render/art/
-// grotto_mobs.js; the tide and the rest they live by are in game/
+// small_folk.js and small_beasts.js; the tide and the rest they live by are in game/
 // grottowork.js), each made to work with the others:
 //   the drowned diver: one of the stilt folk's pearl divers, drowned in the
 //     grotto and diving still. At low water it lies face down in the sand

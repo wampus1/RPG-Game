@@ -16,7 +16,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { GROTTO_SPECIES } from '../src/entities/grottomobs.js';
-import { GROTTO_MOBS } from '../src/render/art/grotto_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { GROTTO_SPRITES, grottoTop, grottoFront } from '../src/render/art/grotto_tex.js';
 import { grottoLore } from '../src/world/deeps/grottolore.js';
 import { GROTTO_OWN } from '../src/world/deeps/grotto.js';
@@ -153,9 +153,9 @@ test('the Tide Grotto\'s tiles and things are drawn; its new creatures are in th
   }
   for (const sp of Object.keys(GROTTO_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(GROTTO_MOBS[sp] && GROTTO_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
-  assert.ok(GROTTO_MOBS.drowned_diver.groups.rest, 'the diver lying in the sand');
+  assert.ok(CREATURE_LOOKS.drowned_diver.groups.rest, 'the diver lying in the sand');
 });
 
 // ------------------------------------------------------- in the grotto itself

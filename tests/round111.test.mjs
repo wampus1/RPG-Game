@@ -16,7 +16,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { CHAMPION_SPECIES } from '../src/entities/championmobs.js';
-import { CHAMPION_MOBS } from '../src/render/art/champion_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { CHAMPION_SPRITES, championTop, championFront } from '../src/render/art/champion_tex.js';
 import { championLore, VIRTUES } from '../src/world/deeps/championlore.js';
 import { CHAMPION_OWN, STAGE_FLOOR } from '../src/world/deeps/champion.js';
@@ -173,8 +173,8 @@ test("the Hall's tiles and things are drawn; its new creatures are in the game a
   }
   for (const k of Object.keys(CHAMPION_SPECIES)) assert.ok(SPECIES[k], k);
   for (const k of ['shade_archer', 'curseling', 'keener', 'banner_wraith']) {
-    const A = CHAMPION_MOBS[k];
-    assert.ok(A && A.size === 24 && A.groups.walk && A.groups.attack, k);
+    const A = CREATURE_LOOKS[k];
+    assert.ok(A && A.groups.walk && A.groups.attack, k);
   }
   assert.equal(SPECIES.keener.mode, 'passive');
 });

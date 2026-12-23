@@ -17,7 +17,7 @@ import { BLOCKS, B } from '../src/world/blocks.js';
 import { ITEMS } from '../src/world/items.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { GUT_SPECIES } from '../src/entities/gutmobs.js';
-import { GUT_MOBS } from '../src/render/art/gut_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { GUT_SPRITES, gutTop, gutFront } from '../src/render/art/gut_tex.js';
 import { gutIcon } from '../src/render/art/gut_items.js';
 import { gutLore } from '../src/world/deeps/gutlore.js';
@@ -157,9 +157,9 @@ test('the Leviathan\'s Gut\'s tiles and things are drawn; its new creatures are 
   }
   for (const sp of Object.keys(GUT_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(GUT_MOBS[sp] && GUT_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
-  assert.ok(GUT_MOBS.ambergris_hermit.groups.rest, 'the hermit drawn in under its lump');
+  assert.ok(CREATURE_LOOKS.ambergris_hermit.groups.rest, 'the hermit drawn in under its lump');
   assert.ok(ITEMS.ambergris && ITEMS.ambergris.value > 30 && gutIcon('ambergris'), 'ambergris');
 });
 

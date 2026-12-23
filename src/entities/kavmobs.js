@@ -1,5 +1,5 @@
 // (Round 99) The Kavorent's new constructs (laid out by world/deeps/
-// kavorent.js, drawn in render/art/kav_mobs.js; the lenses, the live
+// kavorent.js, drawn in render/art/small_folk.js and small_beasts.js; the lenses, the live
 // cables, the well and the wrecks they work by are in game/kavwork.js),
 // each made to work with the old ones:
 //   the conductor: a floating pylon that draws an arc between itself and

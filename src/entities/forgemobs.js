@@ -1,6 +1,6 @@
 // (Round 101) What works in the Kiln-Deep beside its slag crabs, cinderlings,
 // magma slugs, glasshides and forge hounds (laid out by world/deeps/
-// forge.js, drawn in render/art/forge_mobs.js; the hammers, the steam, the
+// forge.js, drawn in render/art/small_folk.js and small_beasts.js; the hammers, the steam, the
 // grates and the rest they work by are in game/forgework.js), each made to
 // work with the others:
 //   the ash-smith: one of the sealed smiths, burnt to ash in the shape of a

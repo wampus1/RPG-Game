@@ -1,6 +1,6 @@
 // (Round 109) What lives in the Drowned Broch beside the drowned, the
 // wreckers, the crawlers and the grey seals (laid out by
-// world/deeps/broch.js, drawn in render/art/broch_mobs.js; the gusts, the
+// world/deeps/broch.js, drawn in render/art/small_folk.js and small_beasts.js; the gusts, the
 // lamps, the beacon, the false lights, the strongroom and the cells are in
 // game/brochwork.js), each made to work with the others:
 //   the trowie: a little grey trow up out of the wall-cells, all knees and

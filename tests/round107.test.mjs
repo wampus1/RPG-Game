@@ -17,7 +17,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { WARREN_SPECIES } from '../src/entities/warrenmobs.js';
-import { WARREN_MOBS } from '../src/render/art/warren_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { WARREN_SPRITES, warrenTop, warrenFront } from '../src/render/art/warren_tex.js';
 import { warrenLore, FAULTS } from '../src/world/deeps/warrenlore.js';
 import { WARREN_OWN } from '../src/world/deeps/warren.js';
@@ -160,7 +160,7 @@ test('the Deep Warren\'s tiles and things are drawn; its new creatures are in th
   }
   for (const sp of Object.keys(WARREN_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(WARREN_MOBS[sp] && WARREN_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

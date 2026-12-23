@@ -1,6 +1,6 @@
 // (Round 106) What lives in the Salt Cathedral beside the salt wights and
 // the brine scorpions (laid out by world/deeps/saltworks.js, drawn in
-// render/art/salt_mobs.js; the brine, the chandeliers, the singing
+// render/art/small_folk.js and small_beasts.js; the brine, the chandeliers, the singing
 // crystals and the sluice are in game/saltwork.js), each made to work with
 // the others:
 //   the salt raker: one of the dead rakers who drew the salt off the pans,

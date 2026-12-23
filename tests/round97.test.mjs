@@ -16,7 +16,7 @@ import { buildFloor, FY } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { CRYPT_SPECIES } from '../src/entities/cryptmobs.js';
-import { CRYPT_MOBS } from '../src/render/art/crypt_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { CRYPT_SPRITES } from '../src/render/art/crypt_tex.js';
 import { cryptLore, godOf, POSES } from '../src/world/deeps/cryptlore.js';
 import { snuff, relight } from '../src/game/cryptwork.js';
@@ -144,7 +144,7 @@ test('what\'s written in a crypt is its own, and the same each time', () => {
 test('the crypt\'s own creatures are all in the game and all drawn; its props too', () => {
   for (const sp of Object.keys(CRYPT_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(CRYPT_MOBS[sp] && CRYPT_MOBS[sp].rows.length >= 16, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
   for (const k of ['vigil_candle', 'vigil_out', 'effigy_tomb', 'effigy_book', 'effigy_prayer', 'effigy_crozier', 'tomb_open', 'crypt_altar', 'saint_statue', 'reliquary', 'light_shaft']) {
     const p = CRYPT_SPRITES[k](0, 0, 0);

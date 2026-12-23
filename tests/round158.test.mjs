@@ -28,10 +28,10 @@ test('every drawing in art/ is in the game, whole', async () => {
         // A master: every frame of all it does, whole (src/render/rigged.js).
         const n = Object.values(c.anims).reduce((k, l) => k + l.n, 0);
         assert.equal(d.n, n, `${c.name}: run node tools/art.mjs`);
-        for (const g of ['idle', 'strike', 'roar', 'hurt']) assert.ok(d.groups[g], `${c.name} has its ${g}`);
-        for (const [k, l] of Object.entries(d.marks)) assert.equal(l.length, n, `${c.name}: where its ${k} is, in every frame`);
+        for (const g of c.mob ? ['idle', 'walk', 'attack', 'hurt'] : ['idle', 'strike', 'roar', 'hurt']) assert.ok(d.groups[g], `${c.name} has its ${g}`);
+        for (const [k, l] of Object.entries(d.marks || {})) assert.equal(l.length, n, `${c.name}: where its ${k} is, in every frame`);
         assert.ok(d.x >= 0 && d.y >= 0 && d.x + d.w <= d.size && d.y + d.h <= d.size, `${c.name} fits its square`);
-        assert.equal(FORGE[c.name].whole, d, `${c.name} is the one the game draws`);
+        if (!c.mob) assert.equal(FORGE[c.name].whole, d, `${c.name} is the one the game draws`);
         const seen = new Set();
         for (let i = 0; i < n; i++) {
           const p = wholePx(d, i);
@@ -41,10 +41,10 @@ test('every drawing in art/ is in the game, whole', async () => {
             on++;
             h = (h * 31 + q + p.d[q]) >>> 0;
           }
-          assert.ok(on > 200, `${c.name}, frame ${i}: there's something there`);
+          assert.ok(on > (c.mob ? 40 : 200), `${c.name}, frame ${i}: there's something there`);
           seen.add(h);
         }
-        assert.ok(seen.size > n * 0.8, `${c.name}: its frames differ`);
+        assert.ok(seen.size > n * (c.mob ? 0.6 : 0.8), `${c.name}: its frames differ`);
         continue;
       }
       assert.deepEqual(lint(d, c.name), []);
@@ -62,7 +62,7 @@ test('each moves: other pictures as it stands and walks, none cut off at the gro
     for (const c of src.default) {
       const L = CREATURE_LOOKS[c.name];
       // (A master's drawn as itself: seen to above.)
-      if (!L || c.rig) continue;
+      if (!L || (c.rig && !c.mob)) continue;
       const seen = new Set();
       for (let t = 0; t < 1.5; t += 0.05) seen.add(lookFrame(c.name, { moving: true, id: 0 }, t));
       assert.ok(seen.size >= 2, `${c.name} walks`);

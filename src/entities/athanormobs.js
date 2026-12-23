@@ -1,6 +1,6 @@
 // (Round 110) What works in the Athanor beside its homunculi, golems and
 // imps (laid out by world/deeps/athanor.js, drawn in
-// render/art/athanor_mobs.js; the speculum, the table, the great furnace,
+// render/art/small_folk.js and small_beasts.js; the speculum, the table, the great furnace,
 // the vats and the quicksilver are game/athanorwork.js's), each made to
 // work with the others:
 //   the adept: one of the Work's own, still at it after a thousand

@@ -16,7 +16,7 @@ import { buildFloor, FY, DTYPES } from '../src/world/dungeongen.js';
 import { BLOCKS, B } from '../src/world/blocks.js';
 import { SPECIES } from '../src/entities/creature.js';
 import { FORGE_SPECIES } from '../src/entities/forgemobs.js';
-import { FORGE_MOBS } from '../src/render/art/forge_mobs.js';
+import { CREATURE_LOOKS } from '../src/render/sprites.js';
 import { FORGE_SPRITES, forgeTop, forgeFront } from '../src/render/art/forge_tex.js';
 import { forgeLore, NOTES } from '../src/world/deeps/forgelore.js';
 import { FORGE_OWN } from '../src/world/deeps/forge.js';
@@ -176,7 +176,7 @@ test('the Kiln-Deep\'s tiles and things are drawn; its new creatures are in the 
   assert.equal(notes.size, 3);
   for (const sp of Object.keys(FORGE_SPECIES)) {
     assert.ok(SPECIES[sp], `${sp} is a species`);
-    assert.ok(FORGE_MOBS[sp] && FORGE_MOBS[sp].rows.length === 24, `${sp} is drawn`);
+    assert.ok(CREATURE_LOOKS[sp]?.groups?.attack, `${sp} is drawn`);
   }
 });
 

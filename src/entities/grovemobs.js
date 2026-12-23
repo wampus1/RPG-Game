@@ -1,6 +1,6 @@
 // (Round 100) What lives in the Wildwood Hollow beside its thornlings,
 // wolves and moths (laid out by world/deeps/grove.js, drawn in
-// render/art/grove_mobs.js; the pollen, the hornets, the ring and the rest
+// render/art/small_folk.js and small_beasts.js; the pollen, the hornets, the ring and the rest
 // they work by are in game/grovework.js), each made to work with the
 // others:
 //   the woodwose: one of the Kept, woken: a hunched man-shape of bark and
