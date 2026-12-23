@@ -26,9 +26,7 @@ export const SPR_SIDE = 6;
 export const SHEET_W = PEOPLE_ART.w;
 export const SHEET_H = PEOPLE_ART.h;
 export const FRAMES = 5; // idle, walk A, walk B, action, sitting
-// How far up the picture the crown of a grown head comes, and how much of
-// it's under the ground.
-export const HEAD_TOP = 13;
+// (How much of it's under the ground.)
 export const SPR_FOOT = 2;
 
 // ---------------------------------------------------------------- light
@@ -45,9 +43,13 @@ export function dim(c, k = 1) {
 // The five a stuff's drawn in, dark to light, and one darker for a hand's
 // or a hem's shadow; brighter ends for metal.
 const TONES = [-3.4, -2.3, -1, 0, 0.95, 1.9];
-const METAL = [-3.8, -2.7, -1.2, 0.1, 1.6, 3.4];
+const SKIN = [-2.4, -1.5, -0.55, 0, 0.5, 1];
+const METAL = [-3.8, -2.9, -1.4, 0, 1.3, 2.8];
 function ramp(c, metal) {
-  const q = hex(c);
+  // (What's near white has no room over it: it's drawn a little under.)
+  const full = hex(c);
+  const l = full[0] * 0.3 + full[1] * 0.59 + full[2] * 0.11;
+  const q = l > 196 ? dim(full, Math.min(0.7, (l - 196) / 40)) : full;
   return (metal ? METAL : TONES).map((k) => (k < 0 ? dim(q, -k) : k ? lit(q, k) : q));
 }
 
@@ -65,9 +67,8 @@ export function outlineSel(p, base = OUT) {
   const b = hex(base);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      if (a(x, y)) continue;
+      if (a(x, y) || !(a(x, y - 1) || a(x - 1, y) || a(x + 1, y) || a(x, y + 1))) continue;
       const n = [[x, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]].filter(([u, v]) => a(u, v));
-      if (!n.length) continue;
       // (Below the figure: plain dark.)
       if (n.length === 1 && n[0][1] === y - 1 && !a(x, y + 1)) {
         p.set(x, y, b);
@@ -106,7 +107,7 @@ const OUTFIT_COLORS = {
   farmer: { overall: '#4a6a9a' },
   plaid: { check: '#5a1e1a' },
   miner: { vest: '#5a4a3a' },
-  hunter: { tunic: '#4a6a32', hood: '#6a4a2a' },
+  hunter: { tunic: '#4a6a32', hood: '#3c5628' },
   tunic: { belt: '#4a2e1a', buckle: '#d8b040' },
   traveller: { coat: '#5a4a32', collar: '#7a6a4a' },
   // (The islands' masters' robes: see islebossart.js.)
@@ -173,7 +174,41 @@ const ROBES = (o) => o.startsWith('robe');
 const SHINY = new Set(['plate', 'kav', 'kavsuit', 'greaves', 'helmet', 'galea', 'ashhelm', 'round', 'kite', 'pauldrons', 'miner', 'circlet', 'goggles']);
 const LONG_HAIR = new Set(['long', 'braids', 'wavy', 'afro', 'curly', 'pigtails']);
 const HOODS = new Set(['hood', 'cowl', 'ashhood', 'scarf']);
+const CLOSE = new Set(['helmet', 'galea', 'ashhelm', 'fur', 'lcap', 'clayhelm', 'shellhelm', 'souwester']);
 const isHex = (t) => t && /^#[0-9a-f]{6}$/i.test(t);
+
+const ARMS = new Set(['arms', 'rolled', 'bare', 'wide', 'puffed', 'bones']);
+
+// Patches of one tone smaller than `least` join what's round them, within
+// what's of one `kin`.
+const seen = new Uint8Array(W * H);
+function whole(tone, kin, least) {
+  seen.fill(0);
+  const set = [];
+  for (let i = 0; i < seen.length; i++) {
+    if (seen[i] || !kin[i]) continue;
+    set.length = 1;
+    set[0] = i;
+    seen[i] = 1;
+    const rim = [0, 0, 0, 0, 0, 0];
+    for (let k = 0; k < set.length; k++) {
+      const a = set[k];
+      const x = a % W;
+      for (let q = 0; q < 4; q++) {
+        const j = q === 0 ? (x ? a - 1 : -1) : q === 1 ? (x < W - 1 ? a + 1 : -1) : q === 2 ? a - W : a + W;
+        if (j < 0 || j >= seen.length || kin[j] !== kin[i]) continue;
+        if (tone[j] !== tone[i]) rim[tone[j]]++;
+        else if (!seen[j]) {
+          seen[j] = 1;
+          set.push(j);
+        }
+      }
+    }
+    if (set.length >= least) continue;
+    const most = Math.max(...rim);
+    if (most) for (const a of set) tone[a] = rim.indexOf(most);
+  }
+}
 
 // Where the hand that holds things is (or the other), from the place
 // they stand in: [across, down]. `frame` as it's drawn.
@@ -254,11 +289,11 @@ export function drawHumanoid(look, dir, frame, extra = null) {
   const mail = !skel && (gear.body === 'chain' || gear.body === 'tabard' || outfit === 'guard');
   const named = {
     s: skin, h: hair, a: robe ? hex(oc.robe) : shirt, b: pants, d: shoes, c: accent, e: dim(pants, 1.6), f: lit(shoes, 0.9),
-    '@accent': accent, '@belt': oc.belt || '#4a2e1a', '@buckle': oc.buckle || GOLD, '@robe': oc.robe, '@trim': oc.trim || '#e0b030',
+    '@accent': accent, '@edge': outfit === 'noble' ? oc.trim : shirt, '@belt': oc.belt || '#4a2e1a', '@buckle': oc.buckle || GOLD, '@robe': oc.robe, '@trim': oc.trim || '#e0b030',
     '@apron': oc.apron, '@vest': oc.vest, '@button': outfit === 'miner' ? '#c8a040' : lit(oc.vest || '#806040', 2.4),
     '@coat': oc.coat, '@collar': oc.collar, '@mantle': oc.mantle, '@fringe': oc.fringe, '@sash': oc.sash, '@hem': oc.hem,
     '@tabard': gear.body === 'tabard' ? tint.body || '#b03030' : accent, '@device': lit(gear.body === 'tabard' ? tint.body || '#b03030' : accent, 3),
-    '@neck': look.neck, '@cape': look.cape, '@body': shirt, '@legs': gear.legs === 'plate' ? tint.legs || '#a8aab8' : pants,
+    '@neck': look.neck, '@cape': look.cape, '@body': shirt, '@steel': dim(shirt, 1.7), '@legs': gear.legs === 'plate' ? tint.legs || '#a8aab8' : pants,
     '@shield': tint.shield || (gear.shield === 'iron' ? '#9a9aa8' : gear.shield === 'round' ? '#b83a32' : '#8a5a2a'),
     '@rim': gear.shield === 'iron' ? '#c8c8d4' : '#5a3a1a', '@shaved': mix(dim(skin, 0.6), hair, 0.3),
     '@hat': hatColor || (hat && PIECES[hat].hat) || '#6a4a2a', '@hattint': isHex(hatTint) ? hatTint : hat === 'lcap' ? '#7a5232' : '#a2a2b0',
@@ -276,7 +311,11 @@ export function drawHumanoid(look, dir, frame, extra = null) {
   } else {
     wear('head');
     // The legs, and what's on the feet.
-    if (outfit === 'tidewrap' && !gear.legs) wear('shins');
+    if (robe) {
+      wear('slippers');
+      if (sit) wear('legs', { b: oc.robe });
+    }
+    else if (outfit === 'tidewrap' && !gear.legs) wear('shins');
     else if (gear.legs === 'plate' || gear.legs === 'kav') wear('greaves');
     else if (gear.feet || ['traveller', 'hunter', 'fisher', 'guard', 'noble', 'tunic', 'miner'].includes(outfit)) wear('boots');
     else wear('legs');
@@ -303,7 +342,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     else if (outfit === 'traveller') wear('coat');
     if (outfit === 'hunter') wear('quiver');
     // Armour, over the top.
-    if (gear.body === 'plate') wear('plate', { t: lit(shirt, 2) });
+    if (gear.body === 'plate') wear('plate');
     else if (gear.body === 'tabard') wear('tabard');
     else if (gear.body === 'leather') wear('jerkin');
     else if (gear.body === 'coat') wear('gown');
@@ -321,7 +360,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     if (muts.includes('chitin')) wear('pauldrons');
     if (muts.includes('dense')) wear('broad', robe ? {} : { a: shirt });
     // The hair, what's grown on the chin, and the hat.
-    if (style && hat !== 'kav') wear(hat && HOODS.has(hat) && !['short', 'sidepart', 'long', 'wavy'].includes(style) ? 'short' : style);
+    if (style && !['kav', 'hood', 'cowl', 'ashhood'].includes(hat)) wear((HOODS.has(hat) && !['short', 'sidepart', 'long', 'wavy'].includes(style)) || (CLOSE.has(hat) && ['afro', 'curly'].includes(style)) ? 'short' : style);
     if (look.beard) {
       const b = { full: 'full', long: 'longbeard', goatee: 'goatee', chinstrap: 'chinstrap' }[look.beardStyle || 'full'];
       if (b) wear(b);
@@ -366,6 +405,8 @@ export function drawHumanoid(look, dir, frame, extra = null) {
         const g = hex(c);
         return [g, g, g, g, lit(g, 1.4), lit(g, 2)];
       }
+      // (A face is lit softly.)
+      if (l === 's' && o.name === 'head') return SKIN.map((d) => (d < 0 ? dim(hex(c), -d) : lit(hex(c), d)));
       return ramp(c, metal && !(l === 'e' || l === 's') && !(o.name === 'plate' && l === 'e'));
     });
     flats[k] = q.letters;
@@ -375,7 +416,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     const dz = q.head ? put[AT.head][2] - rest[2] : 0;
     const off = f * q.w * q.h;
     const isHair = q.head && (q.letters === 'h' || style === o.name);
-    const cut = hat && isHair && style === o.name && q.name === style && PIECES[hat].brim !== undefined && PIECES[hat].brim < 9 ? headY - PIECES[hat].brim : -99;
+    const cut = hat && isHair && (style === o.name || o.name === 'short') && PIECES[hat].brim !== undefined && PIECES[hat].brim < 9 ? headY - PIECES[hat].brim : -99;
     for (let y = 0; y < q.h; y++) {
       const Y = q.y + y + dy;
       if (Y < 0 || Y >= PEOPLE_ART.gy || Y < cut) continue;
@@ -404,20 +445,43 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     near[i] = near[i - W];
     tone[i] = Math.max(1, tone[i - W] - 1);
   }
-  // A little shade on what's behind, along the edge of what's in front.
-  const p = new Px(W, H);
+  // Put right as a person this small is by hand: the pieces of one cloth
+  // are one patch, however many they were drawn as (an arm's its own)...
   const at = (i) => flats[what[i] - 1][stuff[i]];
+  const kin = new Uint8Array(n);
+  const kins = [];
+  const hues = on.map((o, k) => ramps[k].map((r) => {
+    const key = (r[3][0] << 16) | (r[3][1] << 8) | r[3][2];
+    if (!kins.includes(key)) kins.push(key);
+    return kins.indexOf(key) * 2 + (ARMS.has(o.name) ? 2 : 1);
+  }));
+  for (let i = 0; i < n; i++) if (what[i]) kin[i] = hues[what[i] - 1][stuff[i]];
+  whole(tone, kin, 4);
+  // ...one dark line parts an arm from the body behind it, and what's
+  // behind something goes dark along its edge...
+  const over = (i, j, d) => what[j] && what[j] !== what[i] && near[j] - near[i] >= d;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
     if (!what[i]) continue;
-    const under = (j, d) => what[j] && what[j] !== what[i] && near[j] - near[i] >= d;
-    let t = tone[i];
-    if ((y > 0 && under(i - W, 2)) || (x > 0 && under(i - 1, 3))) t -= 1;
-    let c = ramps[what[i] - 1][stuff[i]][Math.max(0, t)];
-    const l = at(i);
-    const name = on[what[i] - 1].name;
-    if (l === 's' && gloves && ['arms', 'rolled', 'bare', 'wide', 'puffed'].includes(name)) c = ramp(gloves)[Math.max(0, t)];
-    p.set(x, y, c);
+    // (An arm's kin is even, and one more than the same cloth's elsewhere.)
+    const k = kin[i];
+    if (k & 1 && ((x && kin[i - 1] === k + 1 && near[i - 1] > near[i] - 2) || (x < W - 1 && kin[i + 1] === k + 1 && near[i + 1] > near[i] - 2))) {
+      tone[i] = 1;
+      continue;
+    }
+    // (Over it, either side, under it; if it's not too thin to lose any.)
+    const by = y && y < H - 1 && what[i + W] && over(i, i - W, 2) ? 2
+      : x && x < W - 1 && ((what[i + 1] && over(i, i - 1, 3)) || (what[i - 1] && over(i, i + 1, 3))) ? 1
+        : y && y < H - 1 && what[i - W] && over(i, i + W, 3) ? 1 : 0;
+    if (by) tone[i] = Math.max(1, tone[i] - by);
+  }
+  // ...and no tone's left a speck.
+  whole(tone, kin, 3);
+  const p = new Px(W, H);
+  const gloved = gloves && ramp(gloves);
+  for (let i = 0; i < n; i++) if (what[i]) {
+    const glove = gloved && at(i) === 's' && ARMS.has(on[what[i] - 1].name);
+    p.set(i % W, (i / W) | 0, (glove ? gloved : ramps[what[i] - 1][stuff[i]])[tone[i]]);
   }
 
   // ---------------------------------------------------------- by hand
@@ -480,6 +544,9 @@ export function drawHumanoid(look, dir, frame, extra = null) {
   if (gear.body === 'leather' && front) for (let y = 2; y < 8; y++) P(nx - (y % 2), ny + y, '#3a2414', (i) => at(i) === 'g');
   if (gear.body === 'linen' && front) for (let y = 1; y < 5; y++) P(nx, ny + y, dim(shirt, 1.2), cloth);
 
+  // (A skeleton's ribs.)
+  if (skel) for (const y of [2, 4, 6]) for (let x = side ? -2 : -3; x < (side ? 2 : 3); x++) if (y < 6 || Math.abs(x + 0.5) < 2) P(nx + x, ny + y, '#4a4450', (i) => on[what[i] - 1].name === 'ribs');
+
   // The face.
   const eye = hex(look.eyeColor || '#1e1a28');
   const brow = mix(skin, hair, 0.65);
@@ -493,19 +560,16 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     } else if (side) for (const [x, y] of [[-3, 0], [-2, 0], [-3, 1], [-2, 1], [-4, 3], [-2, 3]]) F(x, y, e);
   } else if (front) {
     for (const x of [-2, 1]) {
-      F(x, 0, dim(eye, 1));
-      F(x, 1, lit(eye, 0.6));
-      F(x, -1, brow);
+      F(x, 0, dim(eye, 3));
+      F(x, 1, dim(eye, 1));
     }
     if (look.stoop) for (const x of [-3, 2]) F(x, 2, dim(skin, 0.7));
     F(0, 2, dim(skin, 0.8));
     if (mouthed) for (const x of [-1, 0]) F(x, 3, mix(dim(skin, 1.2), [150, 50, 50], 0.35));
   } else if (side) {
-    F(-3, 0, dim(eye, 1));
-    F(-3, 1, lit(eye, 0.6));
-    F(-3, -1, brow);
-    F(-4, -1, brow);
-    if (mouthed) F(-4, 3, mix(dim(skin, 1.2), [150, 50, 50], 0.35));
+    F(-4, 0, dim(eye, 3));
+    F(-4, 1, dim(eye, 1));
+    if (mouthed) F(-5, 3, mix(dim(skin, 1.2), [150, 50, 50], 0.35));
   }
   // (An ear, where the hair's not over it.)
   if (!skel && !LONG_HAIR.has(look.hairStyle) && !back) {
@@ -540,7 +604,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     if (look.visor) {
       if (front) for (let x = -3; x < 3; x++) F(x, 1, x === -2 ? lit(ec, 2) : ec, any);
       else for (let x = -4; x < 0; x++) F(x, 1, ec, any);
-    } else for (const x of front ? [-2, 1] : [-3]) {
+    } else for (const x of front ? [-2, 1] : [-4]) {
       F(x, 0, lit(ec, 1.6), any);
       F(x, 1, ec, any);
     }
@@ -554,7 +618,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     const row = (a, b, y) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y]);
     if (acc === 'glasses') {
       if (front) A([[-4, 0], [-3, 0], [-1, 0], [0, 0], [2, 0], [3, 0], [-3, 2], [-2, 2], [1, 2], [2, 2]], '#d8d8e8');
-      else if (side) A([[-4, 0], [-2, 0], [-1, 0], [0, 0], [-3, 2]], '#d8d8e8');
+      else if (side) A([[-5, 0], [-3, 0], [-2, 0], [-1, 0], [-4, 2]], '#d8d8e8');
     } else if (acc === 'earring') {
       if (front) A([[-4, 3], [3, 3]], '#e8c030', null);
       else if (side) A([[0, 2]], '#e8c030', isWorn);
@@ -563,7 +627,7 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       else if (side) A([[-3, 2], [-2, 3]], shade(skin, 0.78));
     } else if (acc === 'scar') {
       if (front) A([[2, -1], [2, 2], [1, 2]], '#a0584a');
-      else if (side) A([[-2, -1], [-2, 2]], '#a0584a');
+      else if (side) A([[-4, -1], [-4, 2]], '#a0584a');
     } else if (acc === 'ashmask') {
       // (The Ashborn's mask against the ash: dark cloth, two red vents.)
       if (!back) {
@@ -575,16 +639,16 @@ export function drawHumanoid(look, dir, frame, extra = null) {
       if (!back) for (let x = front ? -4 : -3; x <= (front ? 3 : 1); x++) P(nx + x, ny + (Math.abs(x + 0.5) > 3 ? 0 : Math.abs(x + 0.5) > 1.6 ? 1 : 2), x % 2 ? '#f4ece0' : '#e8a8a0', isWorn);
     } else if (acc === 'eyepatch') {
       if (front) A([[-4, -2], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, 0], [2, 0], [1, 1], [2, 1], [0, 0], [1, -1], [2, -1], [3, -1]], '#1a1414', isFace);
-      else if (side) A([[-4, 0], [-3, 0], [-2, 0], [-4, 1], [-3, 1], [-2, 1], [-1, -1], [0, -2]], '#1a1414');
+      else if (side) A([[-5, 0], [-4, 0], [-3, 0], [-5, 1], [-4, 1], [-3, 1], [-2, -1], [-1, -2]], '#1a1414');
     } else if (acc === 'goggles') {
       if (front) {
         A([[-4, 0], [-1, 0], [0, 0], [3, 0]], '#c87a40', isWorn);
         A([[-3, 0], [-2, 0], [1, 0], [2, 0], [-3, 1], [-2, 1], [1, 1], [2, 1]], '#3a3a58', isWorn);
         A([[-3, 0], [1, 0]], '#a8c0e0', isWorn);
       } else if (side) {
-        A([[-4, 0], [-3, 0], [-4, 1], [-3, 1]], '#3a3a58', isWorn);
-        A([[-2, 0], [-2, 1]], '#c87a40', isWorn);
-        A([[-1, 0], [0, 0], [1, 0], [2, 0]], '#3a2a1e', isWorn);
+        A([[-5, 0], [-4, 0], [-5, 1], [-4, 1]], '#3a3a58', isWorn);
+        A([[-3, 0], [-3, 1]], '#c87a40', isWorn);
+        A([[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], '#3a2a1e', isWorn);
       }
     }
   }

@@ -12186,6 +12186,10 @@ and what a grown town looks like.
   arm, and what's held is in the hand wherever that step has it. Children are their own
   build, not a shorter grown-up. Gear art made in the Workshop for the smaller figure is
   stretched to fit; new gear art is 28×44, a new Person (NPC) 28×42.
+- **And drawn as small people should be.** Heads are bigger and faces plain to read, with
+  level eyes and a nose in profile. Cloth is lit in whole patches of three tones, one dark
+  line parts an arm from the body, shirts hang over trousers, robes have an even hem and a
+  shorter step, and hoods, helmets and breastplates have shapes of their own.
 - **The kings, queens, knights and witches were made again** on better bodies: turned a
   little toward you, knees bent and weight set, with folds, ribs of mail, faces and beards.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
@@ -12202,7 +12206,9 @@ and what a grown town looks like.
   of them takes some minutes: `ONLY=name QUICK="idle:0;strike:1,3" PREVIEW=dir` looks
   at a few frames of one, and `ART_CACHE=dir` keeps what hasn't changed. People's pieces
   are in `art/rig/people.mjs`, drawn by `node tools/people.mjs`, each with how near every
-  pixel is, so the game can lay any over any (`src/render/people.js`).
+  pixel is, so the game can lay any over any (`src/render/people.js`), and then puts the
+  whole right: patches joined, seams darkened, no tone left a speck. They want ArtSystem
+  0.23 or later, which draws anyone whose head's under thirteen pixels in its own way.
 
 ## Command console
 

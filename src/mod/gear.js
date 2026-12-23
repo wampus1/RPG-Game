@@ -25,7 +25,7 @@ export const OVER_H = SHEET_H;
 const WAS_W = 16;
 const WAS_H = 30;
 const ROWS_WAS = [0, 6, 14, 20, 30];
-const ROWS_NOW = [3, 13, 23, 31, 42];
+const ROWS_NOW = [3, 12, 23, 31, 42];
 function wasRow(y) {
   for (let i = 0; i < 4; i++) if (y >= ROWS_NOW[i] && y < ROWS_NOW[i + 1]) return Math.floor(ROWS_WAS[i] + ((y - ROWS_NOW[i] + 0.5) / (ROWS_NOW[i + 1] - ROWS_NOW[i])) * (ROWS_WAS[i + 1] - ROWS_WAS[i]));
   return -1;

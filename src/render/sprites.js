@@ -100,7 +100,7 @@ export function drawFigureGlow(ctx, sheet, frame, dir, x, top, color) {
 // Their face, as it's shown small: sixteen across and thirteen down, of a
 // sheet's first picture.
 export function drawFace(ctx, sheet, x, y, small = false) {
-  ctx.drawImage(sheet, SPR_SIDE, SPR_PAD + (small ? 1 : -6), 16, 13, x, y, 16, 13);
+  ctx.drawImage(sheet, SPR_SIDE, SPR_PAD + (small ? 0 : -6), 16, 13, x, y, 16, 13);
 }
 
 export function headSprite(look) {
