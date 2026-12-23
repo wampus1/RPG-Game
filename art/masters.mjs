@@ -367,7 +367,7 @@ export default [
       m coat (jaw,3,-5,0,5) on=c len=6 w=1.5 step=2 lift=0.4 dir=(-0.4,-1,0)
       t dot (jaw,5.6,0,3) size=1x2
     `,
-    over: feathers({ on: 'chest', x: -2, y: 32, near: 'w', far: 'q', tip: 'o', arm: 'c', armFar: 'q', elbow: [-6, 8], hand: [-7, 19], len: 27, from: 112, fan: 92, n: 10 }),
+    over: feathers({ on: 'chest', x: -2, y: 32, near: 'w', far: 'q', tip: 'o', arm: 'c', armFar: 'q', elbow: [-7, 9], hand: [-13, 21], len: 31, n: 10, w: 2.8, dir: [-1, 0.1, 0] }),
     ...beat,
     brow: [5, 1], mouth: [6, 0],
     marks: { wing: ['wing2'] },
@@ -497,7 +497,7 @@ export default [
     about: 'The white hart: slender, snow white, its antlers gold.',
     cx: 1,
     on: 'hooves',
-    toes: false,
+    hoof: 'o',
     mats: { ...FACE, a: '#d4dcf0', h: '#d4dcf0', c: '#f6f6fc', d: '#8c98c0', e: '#4ac0ff!', o: '#4c5478', n: '#3c4260!', b: '#e0ac3c', q: 'b-1', i: '#b8c4e4', g: '#f0c860!' },
     hip: [-13, 35], chest: [6, 34], z: 3.4, footY: 1.8, paw: 'o', sock: 'd', toe: 1.2, step: 11, lift: 6,
     spine: { neck: [13, 42], head: [18, 50], jaw: [20, 48] },
@@ -535,7 +535,7 @@ export default [
     about: 'The elder stag: grey as bark, moss on its back, its antlers in leaf.',
     cx: 1,
     on: 'hooves',
-    toes: false,
+    hoof: 'o',
     drop: ['front'],
     mats: { ...FACE, a: '#80705e', h: '#80705e', c: '#bca884', m: '#5a4a44', d: '#54443e', e: '#b0ff70!', b: '#98744c', q: 'b-1', g: '#5c9038', i: '#568834', o: '#2e262c', n: '#241c1e!', f: '#f0b0c0!', w: '#b0a08a' },
     hip: [-16, 35], chest: [6, 35], z: 4.6, footY: 2.2, paw: 'o', sock: 'd', toe: 1.6, step: 10, lift: 5,
@@ -630,71 +630,74 @@ export default [
   // body one long run from the jaw to the end of the tail.
   quad({
     name: 'chained_drake',
-    about: 'The chained drake: red, ridged, a broken chain still hung from its collar.',
+    about: 'The chained drake: red, plated, in the raiders\' iron, a broken chain hung from its collar.',
     cx: -4,
     breathes: true,
-    mats: { ...FACE, a: '#b8402e', h: '#b8402e', c: '#dcac6c', d: '#5e2440', m: '#6c2444', w: '#dc7c40', q: '#94402c', b: '#7a3450', i: '#545e74', j: '#aab4c8', e: '#ffe040!', o: '#f0e8d0', n: '#4a141c!', y: '#d8a83c' },
-    hip: [-15, 26], chest: [5, 28], z: 4.8, paw: 'a', claw: 'o', clawLen: 2.4, toe: 2.8, footY: 2.3, ajar: 9,
-    spine: { neck: [12, 36], neck2: [16, 44], head: [21, 49], jaw: [23, 46.4] },
-    tail: [[-23, 25], [-32, 18], [-41, 15], [-50, 19]],
-    thick: { front: [5, 3.4, 2.8, 2.1, 2.4, 2.2], back: [7, 4.4, 2.9, 2, 2.4, 2.2] },
-    step: 10, lift: 4.4, lash: 1.4, nod: 0.7,
-    legArt: (s) => (s === 'l' ? `
-      h coat (th_l,-1,-1,0,9.6) (sh_l,-2,1,0,7.6) on=a len=4 w=2 step=3.2 form=plate lift=0.14 dir=(-0.7,-1,0)
-      i limb (wr_l,0,2.4,0.4,3.3) (wr_l,0,-0.4,0.4,3.1) blend=0
-      j limb (wr_l,-2,2.6,3,0.7) (wr_l,3,2.8,2,0.7) blend=0
-      j dot (wr_l,0.4,1,5) size=1x1
-      i dot (wr_l,-3.4,0,3) size=2x3 loose
-      j dot (wr_l,-3.6,-2,3) size=1x2 loose` : `
-      i limb (wr_r,0,2.4,0,3.1) (wr_r,0,-0.4,0,2.9) blend=0`),
+    mats: { ...FACE, a: '#9c2c24', h: '#b43a2c:shine2', c: '#d8a868:shine1', d: '#64284a:shine1', m: '#7c2c40:shine1', w: '#d06c34:shine1', q: '#84281c:shine0', b: '#6c2c48', i: '#66789c:metal', j: '#e0b048:metal', l: '#a8b0c0:metal', e: '#ffe040!', o: '#e8dcbc', n: '#3c1018!', p: '#5c2440:shine0', f: 'i-1.2', g: 'h-1.6', s: 'd-1' },
+    hip: [-15, 25], chest: [6, 27], z: 5, paw: 'a', claw: 'o', toe: 3, footY: 2.8, ajar: 22, toeLen: 2.8,
+    spine: { neck: [13, 35], neck2: [15, 43], head: [20, 49], jaw: [21, 46.4] },
+    tail: [[-23, 24], [-31, 18], [-40, 14], [-49, 16], [-56, 21]],
+    thick: { front: [5.4, 3.8, 3.3, 2.7, 2.6, 2.6], back: [8, 5.2, 3.5, 2.5, 2.6, 2.6] },
+    stance: { fl: -2, fr: 9, bl: 5, br: -8 }, gape: 1.15,
+    step: 10, lift: 4.4, lash: 0.7, nod: 0.7, crouch: 3,
+    legArt: (s) => `
+      ${s === 'l' ? 'h' : 'g'} coat on=${s === 'l' ? 'a' : 'x'} len=4 w=2.8 step=3.8 form=plate lift=0.14 dir=(-0.6,-1,0)
+      ${s === 'l' ? 'i' : 'f'} limb (wr_${s},0.2,-0.6,0,3.7) (wr_${s},-0.2,1.6,0,3.8) blend=0
+      j limb (wr_${s},0.3,-3.8,0,3.4) (wr_${s},0.3,-3.6,0,3.4) blend=0
+      j limb (wr_${s},-0.3,4.8,0,3.7) (wr_${s},-0.3,5,0,3.7) blend=0
+      ${s === 'l' ? 'd' : 's'} spikes (kn_${s},-3,1,0,3) (hk_${s},-2,1,0,2.6) step=3 dir=(-1,0.4,0)`,
+    joints: ['chain link (20,28,5) (20.4,20,5) (20.6,12,5) n=6 parent=neck'],
+    hangs: ['link'],
     body: `
-      a limb (hip,-3,0,0,6.6) (hip,2,1,0,7.8) (-4,27,0,7.4) (chest,-3,0.4,0,8.6) (chest,2,1,0,8.6) (chest,5,2.6,0,6.6) blend=4
-      h coat on=a len=4.2 w=2 step=3.3 form=plate lift=0.14 dir=(-1,-0.35,0)
-      m coat (hip,-1,9.6,0,6) (-5,36,0,6) (chest,-3,11,0,6) on=a len=5 w=2 step=3 form=plate lift=0.4 dir=(-1,0.1,0)
-      c limb (-10,21,0,3) (chest,-3,-6.4,0,4) (chest,5,-3.4,0,5) blend=1
-      ${[-11, -7.6, -4.2, -0.8].map((x) => `u line (${x},24,5) (${x + 1},19,5) w=1`).join('\n')}
-      ${[[-15, 35], [-10, 35.4], [-5, 36], [0, 38.4], [4, 40]].map(([x, y]) => `d limb (${x},${y - 1.6},0,1.9) (${x - 3.6},${y + 4},0,0.5) blend=0`).join('\n')}
+      a limb (hip,-3,0,0,7.4) (hip,2,1,0,8.6) (-4,26,0,8.4) (chest,-3,0.4,0,9.4) (chest,2,1,0,9.6) (chest,5,2.6,0,7.6) blend=4
+      h coat on=a len=5 w=3.4 step=4.6 form=plate lift=0.14 dir=(-1,-0.5,0) bare=[c]
+      c limb (-10,19.4,0,3.4) (chest,-3,-7,0,4.4) (chest,4,-5,0,5) blend=1
+      d spikes (chest,-1,10.4,0,4.6) (-6,35,0,4.6) (hip,2,9.6,0,4.4) (hip,-5,7.4,0,4) step=4 dir=(-0.8,1,0)
     `,
     tailArt: `
-      a limb (tail,2,0.6,0,5.8) (tail1,3.8) (tail2,2.5) (tail3,1.3) blend=2
-      h coat on=a len=3.8 w=1.8 step=3 form=plate lift=0.14 dir=(-1,-0.1,0)
-      c limb (tail,1,-3.6,0,3) (tail1,0,-2,0,2.2) (tail2,0,-1.4,0,1.4) blend=1
-      ${[['tail', 0, 5], ['tail', -5, 2.6], ['tail1', -1, 3.4], ['tail1', -5.6, 2], ['tail2', -1, 2.4]].map(([j, x, y]) => `d limb (${j},${x},${y - 1.4},0,1.6) (${j},${x - 3},${y + 3},0,0.5) blend=0`).join('\n')}
-      d sheet (tail3,2,-1,0) (tail3,-2,6,0) (tail3,-9,9,0) (tail3,-7,1,0) (tail3,-8,-4,0)
-      b line (tail3,1,0,2) (tail3,-7,6,2) w=1
+      a limb (hip,-3,0,0,7) (tail,5.8) (tail1,4.4) (tail2,3.2) (tail3,2.3) (tail4,1.4) blend=2
+      h coat on=a len=4.4 w=3 step=4 form=plate lift=0.14 dir=(-1,-0.2,0)
+      d spikes (tail,0,5.6,0,4) (tail1,0,4,0,3.6) (tail2,0,3,0,3) (tail3,0.6,2.2,0,2.4) step=4 dir=(-0.8,1,0)
+      p blade (tail4,0.6,-1,0) (tail4,-3.4,6,0) (tail4,-5,14,0) w=5 form=leaf dir=(1,0.4,0)
+      d line (tail4,0,0,3) (tail4,-3.4,6,3) (tail4,-4.6,12,3) w=1
     `,
     head: `
-      a limb (chest,4,4,0,7) (neck,-0.6,-1,0,5.2) (neck2,-0.4,-1,0,4.1) (head,-2,-0.6,0,3.8) blend=3
-      h coat on=a len=3.8 w=1.8 step=3 form=plate lift=0.14 dir=(-0.8,-0.7,0)
-      c limb (chest,8,1,0,4.4) (neck,3,-2,0,3.4) (neck2,2.8,-2,0,2.6) blend=1
-      ${[['chest', 7, 1.4, 12.4, 0], ['chest', 6, 4.6, 12, 3.6], ['neck', 1, -1.6, 6.4, -2.6], ['neck', 2, 1.4, 6.8, 0.8], ['neck', 3, 4.4, 7, 4], ['neck2', 0.6, -1.6, 5.4, -2]].map(([j, x, y, x2, y2]) => `u line (${j},${x},${y},4) (${j},${x2},${y2},2) w=1`).join('\n')}
-      ${[['neck', -5, 1], ['neck', -3.6, 6], ['neck2', -4, 2]].map(([j, x, y]) => `d limb (${j},${x + 1.4},${y - 1},0,1.9) (${j},${x - 3.6},${y + 3},0,0.5) blend=0`).join('\n')}
-      i limb (neck,-5.4,3,2,2.3) (neck,0,0.8,5,2.4) (neck,5.6,-1.6,2,2.3) blend=0
-      j limb (neck,-5,4.6,3,0.7) (neck,0,2.8,6.6,0.7) (neck,6,0.6,3,0.7) blend=0
-      y dot (neck,-2,1.6,9) (neck,2.4,0,9) size=1x1
-      ${[[3.4, -5], [3.8, -8], [3.4, -11], [3.8, -14], [3.2, -17]].map(([x, y], i) => `${i % 2 ? 'j' : 'i'} dot (neck,${x},${y},9) size=${i % 2 ? '1x3' : '3x3'} loose`).join('\n')}
-      b limb (head,0.6,3,-3,2) (head,-6,8,-4,1.5) (head,-12,14,-4,0.5) blend=0
-      a ball (head,0,0.4,0,5,4.4,4.4) blend=1.5
-      a limb (head,3,0.8,0,3.2) (head,9,-0.4,0,2.4) (head,14,-1,0,2) blend=1.5
-      d limb (head,0,4,1.6,1.7) (head,5,2.6,2,1.4) (head,10,1.6,1,0.9) blend=0
-      n dot (head,14.4,0.4,3) size=1x1
-      o limb (head,-1.6,3.6,2.8,2.1) (head,-8.4,6.4,3.6,1.7) (head,-15,12,4,0.5) blend=0
-      o limb (head,-3,-0.6,3.6,1.6) (head,-9,-1.6,4.4,0.5) blend=0
-      d limb (head,-2,-3,3.6,1.3) (head,-6.6,-5.6,4.4,0.5) blend=0
-      k dot (head,4,1.4,5) size=4x3
-      e dot (head,4.6,1.4,6) size=2x2
-      t limb (head,13,-2.6,1.6,0.8) (head,12.8,-5.6,1.6,0.4) blend=0
-      t dot (head,10.4,-3.4,3) (head,8.4,-3.2,3) (head,6.4,-3,3) size=1x2
+      a limb (chest,5,4,0,8) (neck,0,-1,0,6.2) (neck2,0,-1,0,5) (head,-2,-0.4,0,4.4) blend=3
+      h coat on=a len=4 w=2.8 step=3.8 form=plate lift=0.14 dir=(-0.7,-0.8,0) bare=[c,(head,0,0,0,5)]
+      d spikes (chest,1,11.4,0,4) (neck,-5.4,1.4,0,4.4) (neck2,-4.4,0,0,4.4) (head,-5,3,0,4) step=3.4 dir=(-1,0.7,0)
+      c limb (chest,10,1,0,4.6) (neck,4,-2,0,3.8) (neck2,3.4,-2,0,3.2) (head,0,-3,0,2.6) blend=0.8
+      ${[['neck', 4.4, -4.4, 7.6, -5], ['neck', 4.6, -1.4, 7.6, -2], ['neck', 4.6, 1.8, 7.4, 1.4], ['neck2', 3, -3.2, 6.4, -3.4], ['neck2', 3, -0.2, 6.4, -0.4], ['neck2', 3.4, 2.6, 6, 2.4]].map(([j, x, y, x2, y2]) => `u line (${j},${x},${y},5) (${j},${x2},${y2},3) w=1`).join('\n')}
+      o limb (head,-0.6,4,-3,2.4) (head,-5,8,-5,2) (head,-10,10,-6,1.5) (head,-14,15,-6,0.5) blend=0
+      a ball (head,0,0.4,0,5.6,4.8,4.8) blend=1.5
+      a limb (head,3,0.8,0,3.6) (head,9,-0.4,0,2.7) (head,14,-1,0,2.2) blend=1.5
+      a ball (head,14,0.6,1.2,1.7,1.4,1.2) blend=1
+      d limb (head,-1,4.4,1.8,2) (head,5,3,2.2,1.7) (head,9,1.8,1.4,1) blend=0.5
+      n dot (head,14.8,0.6,4) size=1x1
+      o limb (head,-1.6,3.8,3.4,2.5) (head,-7,6.4,4.4,2.1) (head,-12,7.4,5,1.5) (head,-17,11.4,5,0.5) blend=0
+      o limb (head,-3,-1,4,1.7) (head,-8,-2,4.8,1.2) (head,-11.4,-0.6,5,0.4) blend=0
+      n dot (head,3.8,1.4,6) size=4x2
+      e dot (head,3.8,0.8,7) size=3x2
+      ${[13.4, 10.6, 8, 5.6].map((x, i) => `t limb (head,${x},-2.6,2,0.8) (head,${x - 0.2},${[-5.6, -4.8, -5, -4.4][i]},2,0.35) blend=0`).join('\n')}
     `,
     jaw: `
-      r limb (jaw,0,0.6,0,1.8) (jaw,9,-0.6,0,1) blend=0
-      c limb (jaw,-1,-0.4,0,2.4) (jaw,5.6,-2,0,1.8) (jaw,11,-2,0,1.2) blend=0
-      t dot (jaw,9.4,-0.4,2) (jaw,6.4,-0.2,2) size=1x2
-      d limb (jaw,2,-2.6,0,1.2) (jaw,-0.6,-6,0,0.5) blend=0
+      r limb (jaw,0,0.8,0,2) (jaw,9,-0.4,0,1.2) blend=0
+      c limb (jaw,-1,-0.6,0,3) (jaw,5.6,-2,0,2.3) (jaw,11,-1.8,0,1.6) blend=0
+      t limb (jaw,10.6,-1,1.4,0.7) (jaw,10.8,1.8,1.4,0.35) blend=0
+      t limb (jaw,7.4,-0.8,1.6,0.7) (jaw,7.4,1.4,1.6,0.35) blend=0
+      d spikes (jaw,4,-3.4,0,2.4) (jaw,-1,-3,0,3) step=3 dir=(-0.8,-0.8,0)
     `,
-    over: skins({ on: 'chest', x: -1, y: 33, near: 'w', far: 'q', bone: 'a', boneFar: 'd', vein: 'b', hook: 'o', k: 1.12, elbow: [-4, 15], hand: [-19, 27] }),
+    over: `
+      i shell (chest,8,-2,0,7,9,12) on=ahc thick=1.2 trim=j bands=3 dir=(0.3,-1,0)
+      i limb (neck,-6,4,0,3) (neck,-4.6,1.4,5.6,3.2) (neck,1,-3,7.4,3.2) (neck,6.4,-5.6,4.6,2.8) (neck,8.4,-6,0,2.6) blend=0
+      j limb (neck,-6.4,0.6,4.6,1) (neck,-3.6,-1.8,8,1) (neck,1.4,-6,9,1) (neck,6.6,-8,6,1) (neck,9,-8.2,0,1) blend=0
+      j ball (chest,-2.6,-1.2,8,6.2,5.6,2.4) blend=0
+      i ball (chest,-2.6,-1,9,4.9,4.3,3) blend=0
+      ${[1, 2, 3, 4, 5].map((i) => `l ${i % 2 ? `ball (link${i},0,-1,0,1.5,1.7,0.8)` : `limb (link${i},0,0.6,0,0.7) (link${i},0,-2.4,0,0.7)`} blend=0`).join('\n')}
+      l limb (link6,0,0,0,1.6) (link6,1,-2,0,0.5) blend=0
+      ${skins({ on: 'chest', x: -3, y: 34, z: 5, near: 'w', far: 'q', bone: 'a', boneFar: 'x', vein: 'b', hook: 'o', len: 34, n: 4, r: 3.2, elbow: [-5, 11], hand: [-9, 22], ahead: [6, 2], lean: 6, dir: [-1, 0.12, 0], dirFar: [-0.8, 0.5, 0], to: [-0.35, -1, 0] })}
+    `,
     ...beat,
-    brow: [4, 2], mouth: [10, 0],
+    brow: [4, 2], mouth: [12, -2],
     marks: { wing: ['wing2'] },
   }),
 ];

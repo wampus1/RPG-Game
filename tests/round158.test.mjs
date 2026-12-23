@@ -26,7 +26,7 @@ test('every drawing in art/ is in the game, whole', async () => {
       const d = made[c.name];
       if (c.rig) {
         // A master: every frame of all it does, whole (src/render/rigged.js).
-        const n = Object.values(c.anims).reduce((k, l) => k + l.length, 0);
+        const n = Object.values(c.anims).reduce((k, l) => k + l.n, 0);
         assert.equal(d.n, n, `${c.name}: run node tools/art.mjs`);
         for (const g of ['idle', 'strike', 'roar', 'hurt']) assert.ok(d.groups[g], `${c.name} has its ${g}`);
         for (const [k, l] of Object.entries(d.marks)) assert.equal(l.length, n, `${c.name}: where its ${k} is, in every frame`);

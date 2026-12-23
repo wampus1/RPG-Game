@@ -1,8 +1,7 @@
-// (Not in the game yet: to go in art/, be drawn, and be put in forge_pix.js.)
 // The great birds among the masters (see art/rig/bird.mjs), each off
 // pictures of the bird it is or comes nearest: how it holds its neck, what
 // its beak's shaped for, how long it is in the leg.
-import { bird } from '../rig/bird.mjs';
+import { bird } from './rig/bird.mjs';
 
 export const file = 'great_birds';
 export const key = 'GREAT_BIRD_ART';
@@ -112,7 +111,7 @@ export default [
     cx: -3,
     webbed: true,
     mats: { ...FACE, a: '#59657c', h: '#617089', b: '#dce4ee', c: '#3c465a', d: '#46526a', p: '#3a3e4c', w: '#1c1e28', f: '#46526a', g: 'f-1.2', q: '#7c8ca4', o: '#1e2430', y: '#5c5e6c', e: '#f0ffff!', n: '#2a2c38', i: '#eef4fa' },
-    hip: [-3, 17], chest: [7, 22], tailLen: 14, tailDip: 14, step: 7, lift: 3,
+    hip: [-3, 17], chest: [7, 22], tailLen: 19, tailDip: 14, step: 7, lift: 3,
     spine: { neck: [13, 27], head: [18, 31], jaw: [21, 29.4] },
     wing: { elbow: [-5, 9], hand: [-10, 22], len: 33, from: 124, fan: 80 },
     body: `
@@ -142,7 +141,7 @@ export default [
     mats: { ...FACE, a: '#ec80a8', h: '#f088b0', b: '#f8b4c8', c: '#f090b4', p: '#cc5c80', w: '#7c3454', f: '#ec6c9c', g: 'f-1.1', q: '#f8b0c8', o: '#2e1c30', y: '#ecdcc8', e: '#ffffff!', n: '#2a1c28', l: '#fff0a0!', i: '#f8a8c4' },
     hip: [-3, 34], chest: [5, 37], talon: 0.8, legs: [4.6, 2.4, 1.4, 1.1, 1.1, 0.9], z: 3,
     back: { knee: [0.12, 0.66], hock: [-0.1, 0.44], foot: [0.06, 0] },
-    step: 12, lift: 8, tailLen: 12, tailDip: 34,
+    step: 12, lift: 8, tailLen: 15, tailDip: 34,
     spine: { neck: [12, 41], neck2: [10, 49], head: [15, 56], jaw: [18, 54] },
     nod: 0.7,
     wing: { elbow: [-5, 8], hand: [-6, 17], len: 25, from: 104, fan: 84, n: 9 },

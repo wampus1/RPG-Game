@@ -367,7 +367,8 @@ test('the holdout\'s chiefs are all painted by hand, every part in place', () =>
   // heads on their necks.)
   for (const k of ['warlord', 'twins', 'twin_b', 'poisoner', 'bombard_queen', 'the_wrecker', 'sharktooth']) assert.equal(HOLD_BOSS_ART[k].parts.blade.parent, 'armN', `${k}'s weapon is in its hand`);
   for (let i = 0; i < 3; i++) assert.equal(HOLD_BOSS_ART.lagoon_hydra.parts[`head${i}`].parent, `neck${i}`);
-  for (const k of ['war_eagle', 'thunderbird', 'storm_petrel']) assert.ok(HOLD_BOSS_ART[k].parts.wingN && HOLD_BOSS_ART[k].parts.wingF, `${k} has its wings`);
+  // (Round 158: the birds are drawn whole now, wings and all.)
+  for (const k of ['war_eagle', 'thunderbird', 'storm_petrel']) assert.ok(FORGE[k].whole && FORGE[k].whole.marks.wing, `${k} has its wings`);
 });
 
 test('the version and its step', () => {

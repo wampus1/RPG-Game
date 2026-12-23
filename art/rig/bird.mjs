@@ -12,7 +12,7 @@ export function bird(o) {
   const [hx, hy] = o.hip || [-3, 21];
   const [cx, cy] = o.chest || [6, 27];
   const up = o.wing || {};
-  const tl = o.tailLen || 17;
+  const tl = o.tailLen || 23;
   const fan = [-2, -1, 0, 1, 2].map((i) => {
     const a = (180 + (o.tailDip ?? 28) + i * (o.tailFan ?? 6)) * Math.PI / 180;
     const at = (k) => `${n1(Math.cos(a) * tl * k)},${n1(Math.sin(a) * tl * k)},${n1(i * 0.8)}`;

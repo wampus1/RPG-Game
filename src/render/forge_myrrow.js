@@ -282,7 +282,8 @@ forge({
           dot(ctx, R.ox + 14 + ((i * 0.618) % 1) * 36 + Math.sin(k * 6 + i) * 3, R.oy + 34 + k * 26, k < 0.3 ? '#ffffff' : '#d8c8f0', 0.8 * (1 - k));
         }
         if (R.st.eyes) {
-          for (const [x, y] of [[14, 12], [42, 12]]) glowAt(ctx, R.ox + x, R.oy + y, 5, '#ffe070', 0.35);
+          const w = partAt(R, 'wing', 12, 11);
+          glowAt(ctx, w.x, w.y, 6, '#ffe070', 0.4);
         }
         // Her shadow on the floor, as she hangs over it.
         ctx.globalAlpha = 0.25;

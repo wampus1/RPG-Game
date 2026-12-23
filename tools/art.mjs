@@ -12,7 +12,8 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { paint as colour, isFlat, TONES, BASE } from './paint.mjs';
+import { materials, drawnOn } from './paint.mjs';
+import { packed, bitsFor } from '../src/render/pixcode.js';
 import { legsAt } from '../art/rig/legs.mjs';
 import { lay, TIMES } from '../art/kit.mjs';
 
@@ -21,7 +22,10 @@ const ROOT = path.join(HERE, '..');
 const AS = [process.env.ARTSYSTEM, path.join(ROOT, '..', 'ArtSystem'), path.join(ROOT, '..', 'wampus1', 'artsystem')].find((d) => d && fs.existsSync(path.join(d, 'dist/src/session.js')));
 if (!AS) throw new Error('Where is ArtSystem? Clone it, `npm install && npm run build` in it, and set ARTSYSTEM= to its folder.');
 const { Session } = await import(pathToFileURL(path.join(AS, 'dist/src/session.js')));
-const { readSculpt, solveJoints, stillPose, renderSculpt } = await import(pathToFileURL(path.join(AS, 'dist/src/core/sculpt.js')));
+const { readSculpt, solveJoints, stillPose, sculptAt } = await import(pathToFileURL(path.join(AS, 'dist/src/core/sculpt.js')));
+const { sculptProps, prepare } = await import(pathToFileURL(path.join(AS, 'dist/src/core/sculptnode.js')));
+const { setFx, followJoints, breathe, fxNodes } = await import(pathToFileURL(path.join(AS, 'dist/src/core/fxnode.js')));
+const { render } = await import(pathToFileURL(path.join(AS, 'dist/src/core/render.js')));
 const png = await import(pathToFileURL(path.join(AS, 'dist/src/render/png.js')));
 export const OUT = '#1c1622';
 const AB = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$%&*+-/<=>?@^~';
@@ -93,54 +97,107 @@ function sculpted(c, mats, pose) {
 // thing it does (`anims`: each pose as ArtSystem writes it, or as a list of
 // joints), and every frame lit whole. `mats`: see tools/paint.mjs. `marks`: joints
 // whose places the game wants (`[joint, x, y]`, moved off by that much).
-const ROOM = 192;
+const ROOM = 224;
 // (How big a master is to how it's written: `scale` its own.)
 const SCALE = 1.4;
 const VIEW_YAW = { side: 0, front: 90, back: -90 };
 const models = new Map();
 function modelOf(c, mats) {
-  const key = JSON.stringify([c.name, Object.entries(mats).map(([k, v]) => [k, isFlat(v)])]);
+  const key = c.name + JSON.stringify(mats);
   if (models.has(key)) return models.get(key);
-  const m = Object.entries(mats).map(([k, v]) => `${k}=#808080${isFlat(v) ? '!' : ''}`).join(' ');
+  const { out, over } = materials(mats);
+  const m = Object.entries(out).map(([k, v]) => `${k}=${v}`).join(' ');
   const text = [`canvas pixel ${ROOM}x${ROOM}`, `sculpt fig size=${ROOM}x${ROOM} yaw=${VIEW_YAW[c.view || 'side']} pitch=0 scale=${c.scale || SCALE} ${m}`,
-    ...c.model.trim().split('\n').map((l) => l.trim()).filter(Boolean), 'end'].join('\n');
+    ...c.model.trim().split('\n').map((l) => l.trim()).filter(Boolean), 'end', ...(c.fx || [])].join('\n');
   const s = new Session();
   const r = s.apply(text, {});
   if (r.failed) throw new Error(`${c.name}:\n${r.text.split('\n').filter((l) => !/^(ramp|color)/.test(l)).join('\n')}`);
+  // (REVIEW=1: what ArtSystem finds unfinished about it.)
+  if (process.env.REVIEW) console.log(`${c.name}:\n${(r.advice || []).map((q) => `  - ${q.text || q}`).join('\n') || r.text.slice(-1500)}`);
   const node = [...s.doc.nodes.values()].find((n) => n.props?.sculpt);
   const model = readSculpt(node.props);
-  const got = { s, model, rest: solveJoints(model, stillPose()).at };
+  const got = { s, model, over, rest: solveJoints(model, stillPose()).at };
   models.set(key, got);
   return got;
 }
-function rigFrame(c, mats, pose) {
-  const yaw = VIEW_YAW[c.view || 'side'];
-  const { s, model, rest } = modelOf(c, mats);
-  const { feet, ...body } = pose;
-  const words = Object.entries(body).map(([k, v]) => `${k}=${v}`).join(' ');
-  let now = stillPose();
-  if (words) {
-    const r = s.apply(`pose fig p ${words}`, {});
-    if (r.failed) throw new Error(`${c.name}: ${words}\n${r.text}`);
-    now = JSON.parse([...s.doc.nodes.values()].find((n) => n.props?.sculpt).props.poses).p;
-  }
+// What it does (`anims`), each { n frames, once, keys, rules, feet }: `keys`
+// [frame, pose, ease], a pose in ArtSystem's words; `rules` its motion rules
+// (help motion: springs, waves, delays); `feet` where each foot is in each
+// frame. ArtSystem works out the body from them, art/rig/legs.mjs the legs.
+const EASE = (e) => (e ? ` ease=${e}` : '');
+function moves(c, mats, g) {
+  const M = modelOf(c, mats);
+  M.anims ||= {};
+  if (M.anims[g]) return M.anims[g];
+  const A = c.anims[g];
+  const node = [...M.s.doc.nodes.values()].find((n) => n.props?.sculpt);
+  // (Its key poses put in as they are: said as `pose` lines, each would be
+  // drawn whole as it's said.)
+  const poses = node.props.poses ? JSON.parse(node.props.poses) : {};
+  const v3 = (v) => (typeof v === 'number' ? [v, 0, 0] : `${v}`.replace(/[()]/g, '').split(',').map(Number));
+  const keys = A.keys.map(([f, words, ease], i) => {
+    const p = stillPose();
+    for (const [k, v] of Object.entries(words)) {
+      const [j, what = 'rot'] = k.split('.');
+      if (!M.model.joints.some((q) => q.name === j)) throw new Error(`${c.name} ${g}: no joint ${j}`);
+      p[what][j] = [...v3(v), 0, 0].slice(0, 3);
+    }
+    poses[`${g}${i}`] = p;
+    return `  ${f} ${g}${i}${EASE(ease)}`;
+  });
+  node.props.poses = JSON.stringify(poses);
+  const r = M.s.apply([`anim fig ${g} frames=${A.n} fps=12${A.once ? ' mode=once' : ''}`, ...keys, ...(A.rules || []).map((l) => `  ${l}`), 'end'].join('\n'), {});
+  if (r.failed) throw new Error(`${c.name} ${g}:\n${r.text}`);
+  if (process.env.REVIEW > 1) console.log(`${c.name} ${g}: ${(r.advice || []).map((q) => q.text || q).join('\n  ')}`);
+  return (M.anims[g] = JSON.parse([...M.s.doc.nodes.values()].find((n) => n.props?.sculpt).props.anims)[g]);
+}
+// How it's posed in frame `f` of `g`.
+function poseIn(c, mats, g, f) {
+  const { model, rest } = modelOf(c, mats);
+  const now = structuredClone(sculptAt(model, moves(c, mats, g), f));
   let at = solveJoints(model, now).at;
+  const feet = c.anims[g].feet?.[f];
   if (feet) {
-    const go = legsAt(c.legs, feet, (n) => at.get(n).p);
-    for (const [n, p] of Object.entries(go)) now.move[n] = p.map((v, i) => v - rest.get(n).p[i]);
+    for (const [n, p] of Object.entries(legsAt(c.legs, feet, (q) => at.get(q).p))) now.move[n] = p.map((v, i) => v - rest.get(n).p[i]);
     at = solveJoints(model, now).at;
   }
-  // (Which light is which tone, found in the first frame and kept to.)
-  const r = renderSculpt(model, now, 'top_left', (k) => ({ n: isFlat(mats[k]) ? 1 : TONES, base: BASE, finish: /:metal$/.test(mats[k]) ? 'metal' : 'matte', fixed: isFlat(mats[k]), relief: c.planes?.includes(k) ? 'planes' : undefined, group: k }));
-  model.levels = { ...r.levels, ...model.levels };
+  return { now, at };
+}
+// That frame: drawn, coloured and edged by ArtSystem, all of it.
+function rigFrame(c, mats, g, f) {
+  const yaw = VIEW_YAW[c.view || 'side'];
+  const { s, over } = modelOf(c, mats);
+  const anim = moves(c, mats, g);
+  const { now, at } = poseIn(c, mats, g, f);
+  const doc = s.doc.clone();
+  const node = [...doc.nodes.values()].find((n) => n.props?.sculpt);
+  node.props = sculptProps(doc, node.props, now, readSculpt(node.props)).props;
+  // (What burns on it, once round in every run of frames.)
+  const fx = fxNodes(doc);
+  const times = new Map();
+  for (const n of fx) {
+    const t = f / anim.frames;
+    setFx(doc.nodes.get(n.id), t, 0, 1);
+    times.set(n.name, [t, 1]);
+  }
+  followJoints(doc);
+  if (fx.length) breathe(doc, times);
+  doc.touch();
+  const px = render(doc).canvas.data;
+  const lut = doc.palette.lut();
+  const raw = new Uint8Array(ROOM * ROOM * 4);
+  px.forEach((v, i) => {
+    if (v) raw.set([lut[v * 4], lut[v * 4 + 1], lut[v * 4 + 2], 255], i * 4);
+  });
+  const d = drawnOn(raw, ROOM, ROOM, over);
   const S = c.scale || SCALE;
+  const m = JSON.parse(node.props.sculpt);
   const flat = (q) => (yaw === 0 ? [-q[0], -q[1]] : [yaw > 0 ? q[2] : -q[2], -q[1]]);
-  const d = colour({ rows: r.rows, tones: r.tones, w: ROOM, h: ROOM, mats });
   const marks = Object.fromEntries(Object.entries(c.marks || {}).map(([k, [j, dx = 0, dy = 0]]) => {
     const [x, y] = flat(at.get(j).p);
     return [k, [Math.round((x - dx) * S), Math.round((y - dy) * S)]];
   }));
-  return { w: ROOM, h: ROOM, d, ox: model.ox, oy: model.oy, marks };
+  return { w: ROOM, h: ROOM, d, ox: m.ox, oy: m.oy, marks };
 }
 // (Drawn once for each way a master's written, and kept: ART_CACHE.)
 const STORE = process.env.ART_CACHE || path.join(os.tmpdir(), 'tessera-art');
@@ -156,13 +213,23 @@ function kept(c) {
   const m = JSON.parse(fs.readFileSync(f, 'utf8'));
   return { text: m.text, view: m.view.map((p) => ({ ...p, d: new Uint8Array(zlib.inflateRawSync(Buffer.from(p.d, 'base64'))) })) };
 }
+// ([what, which frame, the first of it?] for all of them; c.few: only those.)
+const framesOf = (c) => Object.entries(c.anims).flatMap(([g, A]) => (c.few ? c.few[g] || [] : Array.from({ length: A.n }, (_, f) => f)).map((f, i) => [g, f, i === 0]));
 function rigged(c) {
   const groups = {};
   const imgs = [];
-  for (const [g, list] of Object.entries(c.anims)) {
-    groups[g] = [imgs.length, list.length];
-    for (const p of list) imgs.push(rigFrame(c, c.mats, p));
+  // (All its frames cast at once, on every core there is.)
+  const all = framesOf(c);
+  for (const [g] of all) moves(c, c.mats, g);
+  const M = modelOf(c, c.mats);
+  const fig = [...M.s.doc.nodes.values()].find((n) => n.props?.sculpt);
+  prepare(M.s.doc, all.map(([g, f]) => ({ props: fig.props, model: readSculpt(fig.props), pose: poseIn(c, c.mats, g, f).now })));
+  for (const [g, f, first] of framesOf(c)) {
+    if (first) groups[g] = [imgs.length, 0];
+    groups[g][1]++;
+    imgs.push(rigFrame(c, c.mats, g, f));
   }
+  fewer(imgs, c.colours || 63);
   // The window all of them fit in; and theirs on the square the game keeps
   // (its feet's middle, x = `cx`, halfway along, two up from the bottom).
   const b = [ROOM, ROOM, 0, 0];
@@ -198,15 +265,14 @@ function rigged(c) {
       bytes[(n * h + y) * w + x] = seen.get(k);
     }
   });
-  if (pal.length > 255) throw new Error(`${c.name}: too many colours`);
   // (The same figure in other colours, for a state of its: every pixel of
   // every frame, so the colours can be matched one to one.)
   const looks = {};
   for (const [k, m] of Object.entries(c.looks || {})) {
     const to = new Array(pal.length).fill(null);
     let n = 0;
-    for (const list of Object.values(c.anims)) for (const p of list) {
-      const q = rigFrame(c, { ...c.mats, ...m }, p);
+    for (const [g, f] of framesOf(c)) {
+      const q = rigFrame(c, { ...c.mats, ...m }, g, f);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const v = bytes[(n * h + y) * w + x];
         const i = ((y + b[1]) * q.w + x + b[0]) * 4;
@@ -219,9 +285,38 @@ function rigged(c) {
   const marks = {};
   for (const k of Object.keys(c.marks || {})) marks[k] = imgs.map((p) => [p.marks[k][0] + cx, p.marks[k][1] - sink]);
   const j = (v) => JSON.stringify(v).replace(/"([a-zA-Z_]\w*)":/g, '$1:').replace(/"/g, "'").replace(/([,:])(?=\S)/g, '$1 ');
-  const data = zlib.deflateRawSync(bytes, { level: 9 }).toString('base64');
+  const data = Buffer.from(packed(bytes, w, bitsFor(pal.length))).toString('base64');
   const text = `  // ${c.about}\n  ${c.name}: {\n    size: ${size}, w: ${w}, h: ${h}, x: ${size / 2 + X}, y: ${size - 2 + Y}, n: ${imgs.length},${c.alpha ? ` alpha: ${c.alpha},` : ''}${c.span ? ` span: ${c.span},` : ''}\n    groups: ${j(groups)},\n    marks: ${j(marks)},${c.drop ? `\n    drop: ${j(c.drop)},` : ''}\n    pal: ${j(pal)},${c.looks ? `\n    looks: ${j(looks)},` : ''}\n    data: '${data}',\n  },`;
   return { text, view: imgs.map((p) => crop(p, b[0], b[1], w, h)) };
+}
+// No more than `most` colours in all its frames: the pairs that differ least,
+// for how little there is of them, made one.
+function fewer(imgs, most) {
+  const n = new Map();
+  for (const { d } of imgs) for (let i = 0; i < d.length; i += 4) if (d[i + 3]) {
+    const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+    n.set(k, (n.get(k) || 0) + 1);
+  }
+  const L = [...n].map(([k, c]) => ({ k, c, v: [k >> 16, (k >> 8) & 255, k & 255], into: null }));
+  const cost = (a, b) => (2 * (a.v[0] - b.v[0]) ** 2 + 4 * (a.v[1] - b.v[1]) ** 2 + 3 * (a.v[2] - b.v[2]) ** 2) * Math.sqrt(Math.min(a.c, b.c));
+  let live = [...L];
+  while (live.length > most) {
+    let best = [Infinity];
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const q = cost(live[i], live[j]);
+      if (q < best[0]) best = [q, live[i], live[j]];
+    }
+    const [a, b] = best[1].c < best[2].c ? [best[1], best[2]] : [best[2], best[1]];
+    a.into = b;
+    b.c += a.c;
+    live = live.filter((q) => q !== a);
+  }
+  const to = new Map(L.map((q) => {
+    let r = q;
+    while (r.into) r = r.into;
+    return [q.k, r.v];
+  }));
+  for (const { d } of imgs) for (let i = 0; i < d.length; i += 4) if (d[i + 3]) d.set(to.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]), i);
 }
 function crop(p, x0, y0, w, h) {
   const d = new Uint8Array(w * h * 4);
@@ -299,20 +394,7 @@ export async function drawSheet(name) {
   // (QUICK=1: four of its poses, to look at while a master's being made.)
   if (process.env.QUICK) {
     only.push(...(only.length ? [] : mod.default.map((c) => c.name)));
-    for (const c of mod.default) if (c.rig) c.anims = { idle: [c.anims.idle[0]], walk: [c.anims.walk ? c.anims.walk[1] : c.anims.idle[1]], strike: [c.anims.strike[1]], roar: [c.anims.roar[1]] };
-  }
-  // (Four at a time, each drawing its share for the store.)
-  const due = mod.default.filter((c) => c.rig && (!only.length || only.includes(c.name)) && !fs.existsSync(storeOf(c)));
-  if (process.env.SHARE) {
-    for (const c of due) kept(c);
-    return;
-  }
-  if (due.length > 1) {
-    const hands = Math.min(4, due.length);
-    await Promise.all(Array.from({ length: hands }, (_, i) => new Promise((ok) => {
-      const names = due.filter((_c, k) => k % hands === i).map((c) => c.name).join(',');
-      spawn(process.execPath, [fileURLToPath(import.meta.url), name], { stdio: 'inherit', env: { ...process.env, ONLY: names, SHARE: '1' } }).on('close', ok);
-    })));
+    for (const c of mod.default) if (c.rig) c.few = process.env.QUICK === 'all' ? null : process.env.QUICK.includes(':') ? Object.fromEntries(process.env.QUICK.split(';').map((q) => [q.split(':')[0], q.split(':')[1].split(',').map(Number)])) : { idle: [0], walk: [2], strike: [2], roar: [3] };
   }
   for (const c of mod.default) {
     if (only.length && !only.includes(c.name)) continue;
