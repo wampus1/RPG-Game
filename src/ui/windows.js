@@ -17,6 +17,7 @@ import { TechWindow } from './research.js';
 import { RelicAnvilWindow } from './relicanvil.js';
 import { AncientWindow } from './ancient.js';
 import { humanoidSheet, drawFigure } from '../render/sprites.js';
+import { PW, PH, portraitCanvas, faceSeed, mienOf, mouthAt, blinkAt, lightAt, backdropCanvas } from '../render/portrait/show.js';
 import { STOCK, WANTS, st, mayorOf, stockOf, freshRumours, rumourAge } from '../sim/econ.js';
 import { recipeOf } from '../game/cooking.js';
 import { dishTrigger } from '../game/dishacts.js';
@@ -612,9 +613,14 @@ export class CraftWindow extends Window {
 }
 
 // ---------------------------------------------------------------- dialogue
+// (Round 159) The portrait's columns (PW wide: see render/portrait/), and
+// where the words start, past it and its frame.
+const PCOLS = Math.ceil(PW / CHAR_W);
+const TX = PCOLS + 3;
 export class DialogueWindow extends Window {
   constructor(ui, npc, game, reply = null) {
-    super(ui, 76, 21, { kind: 'dialogue', y: ROWS - 22 });
+    super(ui, COLS, 21, { kind: 'dialogue', x: 0, y: ROWS - 22 });
+    this.faceId = faceSeed(npc);
     this.npc = npc;
     this.queue = reply ? [...reply] : null;
     this.line = '';
@@ -684,7 +690,7 @@ export class DialogueWindow extends Window {
   }
   // Long option labels get the full width (one column).
   isWide(all) {
-    return all.some((o) => o.label.length > Math.floor((this.w - 4) / 2) - 2);
+    return all.some((o) => o.label.length > Math.floor((this.w - TX - 2) / 2) - 2);
   }
   // (Round 77) The topics in their kinds, a tab each (see
   // dialogue.TOPIC_CATS); an answer's own follow-ups as they come.
@@ -701,7 +707,7 @@ export class DialogueWindow extends Window {
       this.bye = all.find((o) => o.id === 'bye') || null;
     } else this.bye = null;
     const wide = this.isWide(list);
-    const per = wide ? 5 : 10;
+    const per = wide ? 6 : 12;
     const pages = Math.max(1, Math.ceil(list.length / per));
     if (this.page >= pages) this.page = 0;
     this.pages = pages;
@@ -749,33 +755,48 @@ export class DialogueWindow extends Window {
   }
   draw(g, game) {
     if (this.queue === null) this.say([this.opening(game)]);
-    g.box(0, 0, this.w, this.h, { bg: C.bg, double: true });
-    g.box(1, 1, 5, 5, { fg: C.faint });
-    this.portraitPos = { x: (this.x + 2) * CHAR_W + 1, y: (this.y + 2) * CHAR_H - 4 };
+    // (Round 159: their portrait beside what they say, and under it how
+    // they are with you; see render/portrait/.)
+    g.box(0, 0, TX - 1, this.h, { bg: C.bg, double: true });
+    g.box(TX - 2, 0, this.w - TX + 2, this.h, { bg: C.bg, double: true });
+    this.portraitPos = { x: (this.x + 1) * CHAR_W, y: (this.y + 1) * CHAR_H };
+    g.text(1, 14, '─'.repeat(PCOLS), C.faint);
+    this.aside(g, game);
     this.header(g, game);
     this.body(g, game);
   }
-  // Who they are: name, trade, traits, what they think of you, now.
-  header(g, game) {
+  // Under the portrait: what they think of you, and how they seem.
+  aside(g, game) {
     const n = this.npc;
     const rec = n.rec;
-    g.text(7, 1, n.name, C.hi);
-    const title = `${n.title}${rec.age === 'child' && n.title !== 'Child' ? ' · child' : rec.age === 'elder' && n.title !== 'Retiree' ? ' · elder' : ''} of ${n.homeName}`;
-    g.text(7, 2, title.slice(0, 62), C.cyan);
-    g.text(7, 3, rec.traits.join(', ').slice(0, 62), C.purple);
     const op = game.sim.opinion(n);
     const lvl = repLevel(op);
     const bars = Math.round((op + 100) / 20);
-    g.text(7, 4, 'Opinion', C.dim);
-    g.text(15, 4, '■'.repeat(bars) + '□'.repeat(10 - bars), lvl.color);
-    g.text(26, 4, `${lvl.label} (${op > 0 ? '+' : ''}${op})`, lvl.color);
+    g.text(1, 15, 'Opinion', C.dim);
+    const num = `${op > 0 ? '+' : ''}${op}`;
+    g.text(1 + PCOLS - num.length, 15, num, lvl.color);
+    g.text(1, 16, `${'■'.repeat(bars)}${'□'.repeat(10 - bars)}`, lvl.color);
+    g.text(1, 17, lvl.label.slice(0, PCOLS), lvl.color);
     const mood = rec.mood ?? 0.5;
     // (Round 135) How they seem just now, if it shows.
     const fe = dominant(rec, game.sim.abs, 0.35);
-    if (fe && FEEL_WORDS[fe.kind]) g.text(46, 4, `Seems: ${FEEL_WORDS[fe.kind][rec.idx % FEEL_WORDS[fe.kind].length]}`.slice(0, 28), FEEL_COLOR[fe.kind]);
-    else g.text(46, 4, mood > 0.7 ? 'Mood: cheerful' : mood < 0.3 ? 'Mood: miserable' : mood < 0.45 ? 'Mood: low' : 'Mood: fine', C.faint);
-    if (n.activity) g.text(7, 5, `Now: ${describeActivity(n.activity.entry)}`.slice(0, 40), C.faint);
-    if (rec.hungry >= 1) g.text(46, 5, rec.hungry >= 2 ? 'Starving' : 'Hungry', C.orange);
+    if (fe && FEEL_WORDS[fe.kind]) wrap(`Seems ${FEEL_WORDS[fe.kind][rec.idx % FEEL_WORDS[fe.kind].length]}`, PCOLS).slice(0, 2).forEach((l, i) => g.text(1, 18 + i, l, FEEL_COLOR[fe.kind]));
+    else {
+      g.text(1, 18, mood > 0.7 ? 'Cheerful' : mood < 0.3 ? 'Miserable' : mood < 0.45 ? 'Low' : 'In fair mood', C.faint);
+      if (rec.hungry >= 1) g.text(1, 19, rec.hungry >= 2 ? 'Starving' : 'Hungry', C.orange);
+    }
+  }
+  // Who they are: name, trade, traits, and what they're about now.
+  header(g, game) {
+    void game;
+    const n = this.npc;
+    const rec = n.rec;
+    const W = this.w - TX - 2;
+    g.text(TX, 1, n.name.slice(0, W), C.hi);
+    const title = `${n.title}${rec.age === 'child' && n.title !== 'Child' ? ' · child' : rec.age === 'elder' && n.title !== 'Retiree' ? ' · elder' : ''} of ${n.homeName}`;
+    g.text(TX, 2, title.slice(0, W), C.cyan);
+    g.text(TX, 3, rec.traits.join(', ').slice(0, W), C.purple);
+    if (n.activity) g.text(TX, 4, `Now: ${describeActivity(n.activity.entry)}`.slice(0, W), C.faint);
   }
   // What they're saying, and what you can say back.
   body(g, game) {
@@ -784,30 +805,30 @@ export class DialogueWindow extends Window {
     const said = this.read || parseFx(this.line || '...');
     const line = said.text || '...';
     const n = Math.floor(this.chars);
-    const rows = wrapAt(line, this.w - 6);
+    const rows = wrapAt(line, this.w - TX - 4);
     let k = 0;
     for (const [a, b] of rows) {
-      if (k >= 3 || a >= n) break;
+      if (k >= 4 || a >= n) break;
       const end = Math.min(b, n);
       const part = line.slice(a, end);
-      g.put(3, 7 + k, k === 0 ? '"' : ' ', C.white);
-      g.textFx(4, 7 + k, part, C.white, said.fx, a);
-      if (end === b && b >= line.length && this.chars >= line.length) g.put(4 + part.length, 7 + k, '"', C.white);
+      g.put(TX, 6 + k, k === 0 ? '"' : ' ', C.white);
+      g.textFx(TX + 1, 6 + k, part, C.white, said.fx, a);
+      if (end === b && b >= line.length && this.chars >= line.length) g.put(TX + 1 + part.length, 6 + k, '"', C.white);
       k++;
     }
+    g.text(TX, 10, '─'.repeat(this.w - TX - 2), C.faint);
     if (this.queue && this.queue.length && this.chars >= line.length) g.text(this.w - 4, 10, '►', Math.floor(this.ui.time * 3) % 2 ? C.hi : C.dim);
-    g.text(2, 11, '─'.repeat(this.w - 4), C.faint);
-    const opts = this.options(game);
+        const opts = this.options(game);
     // (Round 77) The kinds of thing to say, as tabs.
     if (!this.choices) {
-      let x = 2;
+      let x = TX;
       for (const c of this.cats(this.allOptions(game))) {
         const w = c.label.length + 2;
         const on = c.id === this.cat;
-        const hov = this.hovering(x, 12, w, 1);
-        g.fill(x, 12, w, 1, ' ', C.fg, on ? C.bgHi : hov ? '#3a3250' : '#1c1626');
-        g.text(x + 1, 12, c.label, on ? C.hi : hov ? C.white : C.dim);
-        this.hit(x, 12, w, 1, () => {
+        const hov = this.hovering(x, 11, w, 1);
+        g.fill(x, 11, w, 1, ' ', C.fg, on ? C.bgHi : hov ? '#3a3250' : '#1c1626');
+        g.text(x + 1, 11, c.label, on ? C.hi : hov ? C.white : C.dim);
+        this.hit(x, 11, w, 1, () => {
           this.cat = c.id;
           this.page = 0;
           this.ui.audio?.play('select');
@@ -817,12 +838,12 @@ export class DialogueWindow extends Window {
     }
     this.opts = opts;
     const wide = this.isWide(opts);
-    const colW = wide ? this.w - 4 : Math.floor((this.w - 4) / 2);
-    const top = this.choices ? 12 : 13;
+    const colW = wide ? this.w - TX - 2 : Math.floor((this.w - TX - 2) / 2);
+    const top = this.choices ? 11 : 12;
     opts.forEach((o, i) => {
-      const col = wide ? 0 : i < 5 ? 0 : 1;
-      const row = wide ? i : i % 5;
-      const x = 2 + col * colW;
+      const col = wide ? 0 : i < 6 ? 0 : 1;
+      const row = wide ? i : i % 6;
+      const x = TX + col * colW;
       const y = top + row;
       const hov = this.hovering(x, y, colW - 1, 1);
       g.fill(x, y, colW - 1, 1, ' ', C.fg, hov ? C.bgHi : undefined);
@@ -832,9 +853,9 @@ export class DialogueWindow extends Window {
     // More of this kind, and Goodbye, along the bottom.
     if (this.pages > 1) {
       const lbl = ` More (${this.page + 1}/${this.pages}) `;
-      const hov = this.hovering(2, 19, lbl.length, 1);
-      g.text(2, 19, lbl, hov ? C.white : C.cyan, hov ? C.bgHi : undefined);
-      this.hit(2, 19, lbl.length, 1, () => this.choose({ id: 'more' }, game));
+      const hov = this.hovering(TX, 19, lbl.length, 1);
+      g.text(TX, 19, lbl, hov ? C.white : C.cyan, hov ? C.bgHi : undefined);
+      this.hit(TX, 19, lbl.length, 1, () => this.choose({ id: 'more' }, game));
     }
     if (this.bye) {
       const lbl = ` ${this.bye.label} `;
@@ -851,8 +872,15 @@ export class DialogueWindow extends Window {
     if (cf && this.npc.settlement && cf.arrived && cf.idx === this.npc.rec.idx && cf.sid === this.npc.settlement.id) game.sim.settleConfront(this.npc, cf.stage === 'expel' ? 'expel' : 'defy');
   }
   drawPixels(ctx) {
-    const sheet = humanoidSheet(this.npc.look);
-    drawFigure(ctx, sheet, 0, 0, this.portraitPos.x, this.portraitPos.y);
+    if (!this.portraitPos) return;
+    const { x, y } = this.portraitPos;
+    const said = this.read || { text: '', fx: null };
+    const at = Math.floor(this.chars);
+    const time = this.ui.time || 0;
+    // (Behind them: the light of the hour, or of the room.)
+    ctx.drawImage(backdropCanvas(lightAt(this.game, this.npc), PW, PH), x, y);
+    const talk = mouthAt(said.text, at, time);
+    ctx.drawImage(portraitCanvas(this.npc.look, mienOf(this.npc, this.game, said, at), { seed: this.faceId, talk, blink: blinkAt(this.faceId, time) }), x, y);
   }
   update(dt, game) {
     this.chars += dt * this.typeRate();
@@ -3604,19 +3632,25 @@ export class SailorDialogueWindow extends DialogueWindow {
   header(g, game) {
     const c = this.npc;
     const S = shipOf(game, c);
-    g.text(7, 1, c.name, c.angry ? C.red : C.hi);
+    const W = this.w - TX - 2;
+    g.text(TX, 1, c.name, c.angry ? C.red : C.hi);
     const own = isOwnCrew(game, c);
-    g.text(7, 2, `${roleName(c)}${S ? ` of ${S.name}` : ''}${own ? ' · your crew' : ''}`.slice(0, 62), C.cyan);
+    g.text(TX, 2, `${roleName(c)}${S ? ` of ${S.name}` : ''}${own ? ' · your crew' : ''}`.slice(0, W), C.cyan);
     const b = background(c);
-    g.text(7, 3, (c.role === 'merchant' || c.role === 'passenger' ? 'aboard as a passenger' : b.years ? `${b.years} years at sea` : 'new to the sea').slice(0, 62), C.purple);
+    g.text(TX, 3, (c.role === 'merchant' || c.role === 'passenger' ? 'aboard as a passenger' : b.years ? `${b.years} years at sea` : 'new to the sea').slice(0, W), C.purple);
+    g.text(TX, 4, `Now: ${doing(c)}`.slice(0, W), C.faint);
+  }
+  aside(g) {
+    const c = this.npc;
     const f = Math.max(0, Math.min(1, c.hp / Math.max(1, c.maxHp)));
     const bars = Math.round(f * 10);
-    g.text(7, 4, 'Health', C.dim);
-    g.text(15, 4, '■'.repeat(bars) + '□'.repeat(10 - bars), f > 0.6 ? C.green : f > 0.3 ? C.orange : C.red);
-    g.text(26, 4, `${Math.ceil(c.hp)}/${c.maxHp}`, C.dim);
+    const col = f > 0.6 ? C.green : f > 0.3 ? C.orange : C.red;
+    g.text(1, 15, 'Health', C.dim);
+    const num = `${Math.ceil(c.hp)}/${c.maxHp}`;
+    g.text(1 + PCOLS - num.length, 15, num, C.dim);
+    g.text(1, 16, `${'■'.repeat(bars)}${'□'.repeat(10 - bars)}`, col);
     const mood = c.rec.mood ?? 0.6;
-    g.text(46, 4, mood > 0.75 ? 'Mood: merry' : mood < 0.35 ? 'Mood: sour' : 'Mood: fine', C.faint);
-    g.text(7, 5, `Now: ${doing(c)}`.slice(0, 40), C.faint);
+    g.text(1, 18, mood > 0.75 ? 'Merry' : mood < 0.35 ? 'Sour' : 'In fair mood', C.faint);
   }
   onClose(game) {
     if (game && game.talkingTo === this.npc) game.talkingTo = null;

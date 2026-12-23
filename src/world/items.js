@@ -629,6 +629,27 @@ wear('fine_coat', 'Fine Coat', 'body', 0.03, 45, 'coat');
 wear('leather_trousers', 'Leather Trousers', 'legs', 0.06, 16, 'leather');
 wear('iron_greaves', 'Iron Greaves', 'legs', 0.12, 60, 'plate');
 wear('wool_trousers', 'Wool Trousers', 'legs', 0.01, 8, 'cloth');
+// (Round 159) Skirts, gowns and the rest, each put on over what you're in.
+wear('wool_skirt', 'Wool Skirt', 'legs', 0.01, 8, 'skirt');
+wear('long_skirt', 'Long Skirt', 'legs', 0.01, 10, 'longskirt');
+wear('kilt', 'Kilt', 'legs', 0.01, 10, 'kilt');
+wear('short_trousers', 'Short Trousers', 'legs', 0, 6, 'shorts');
+wear('baggy_trousers', 'Baggy Trousers', 'legs', 0.01, 9, 'baggy');
+wear('linen_dress', 'Linen Dress', 'body', 0, 14, 'dress');
+wear('ball_gown', 'Ball Gown', 'body', 0, 60, 'ballgown', { stats: { cha: 1 } });
+wear('poncho', 'Poncho', 'body', 0.02, 14, 'poncho');
+wear('knitted_shawl', 'Knitted Shawl', 'body', 0.01, 10, 'shawl');
+wear('leather_jerkin', 'Leather Jerkin', 'body', 0.07, 18, 'jerkin');
+wear('quilted_doublet', 'Quilted Doublet', 'body', 0.06, 28, 'doublet');
+wear('silk_kaftan', 'Kaftan', 'body', 0.02, 32, 'kaftan');
+wear('tailcoat', 'Tailcoat', 'body', 0.02, 48, 'tailcoat', { stats: { cha: 1 } });
+wear('top_hat', 'Top Hat', 'head', 0, 26, 'tophat:#2a2632');
+wear('turban', 'Turban', 'head', 0.02, 12, 'turban:#d8c8a0');
+wear('head_wrap', 'Head Wrap', 'head', 0.01, 7, 'headwrap:#a8432f');
+wear('bonnet', 'Bonnet', 'head', 0, 8, 'bonnet:#e4dcc8');
+wear('forester_hat', 'Forester\'s Hat', 'head', 0.02, 14, 'bycocket:#3a6a3a');
+wear('feathered_hat', 'Feathered Hat', 'head', 0, 24, 'feather:#5a3a7a');
+wear('laurel_crown', 'Gold Laurel', 'head', 0, 58, 'laurel');
 wear('leather_boots', 'Leather Boots', 'feet', 0.03, 12, 'leather');
 wear('iron_boots', 'Iron Boots', 'feet', 0.06, 35, 'iron');
 // Shields go on the other arm: nothing off a blow you don't see coming,
@@ -702,7 +723,7 @@ export function tabardFor(s) {
 // people warm to you (each piece adds to your charisma while worn).
 export const DYES = { red: '#c83a32', blue: '#2f5fc0', yellow: '#d8a828', green: '#3c8a40', purple: '#7a3aa8', black: '#2e2a34', white: '#ece8dc' };
 export const DYE_FROM = { red: 'flower_red', blue: 'flower_blue', yellow: 'flower_yellow', green: 'herb', purple: 'flower_purple', black: 'coal', white: 'flower_white' };
-export const DYEABLE = { linen_shirt: 1, wool_trousers: 1, wool_hood: 1, fine_coat: 3 };
+export const DYEABLE = { linen_shirt: 1, wool_trousers: 1, wool_hood: 1, fine_coat: 3, wool_skirt: 1, long_skirt: 1, kilt: 1, linen_dress: 2, ball_gown: 4 };
 for (const [g, cha] of Object.entries(DYEABLE)) {
   const base = ITEMS[g];
   const kind = String(base.look).split(':')[0];

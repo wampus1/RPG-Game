@@ -30,7 +30,8 @@ export const STOCK = {
   baker: ['bread', 'pie', 'wheat', 'apple', 'berries'],
   inn: ['stew', 'feast', 'gruel', 'cooked_meat', 'bread', 'cooked_fish', 'dice', 'ale'],
   cook: ['stew', 'feast', 'gruel', 'cooked_meat', 'cooked_fish', 'bread'],
-  tailor: ['cloth', 'string', 'leather', 'rug_red', 'rug_blue', 'rug_green', 'bed', 'linen_shirt', 'wool_trousers', 'wool_hood', 'straw_hat', 'fine_coat', 'leather_tunic', 'leather_boots', 'linen_shirt_red', 'linen_shirt_blue', 'wool_hood_green', 'wool_trousers_black', 'fine_coat_purple'],
+  tailor: ['cloth', 'string', 'leather', 'rug_red', 'rug_blue', 'rug_green', 'bed', 'linen_shirt', 'wool_trousers', 'wool_hood', 'straw_hat', 'fine_coat', 'leather_tunic', 'leather_boots', 'linen_shirt_red', 'linen_shirt_blue', 'wool_hood_green', 'wool_trousers_black', 'fine_coat_purple',
+    'wool_skirt', 'long_skirt', 'kilt', 'short_trousers', 'baggy_trousers', 'linen_dress', 'linen_dress_blue', 'long_skirt_red', 'kilt_green', 'poncho', 'knitted_shawl', 'leather_jerkin', 'quilted_doublet', 'silk_kaftan', 'tailcoat', 'ball_gown', 'top_hat', 'turban', 'head_wrap', 'bonnet', 'forester_hat', 'feathered_hat'],
   carpenter: ['planks', 'planks_dark', 'chest', 'door', 'table', 'chair', 'stool', 'bench', 'bookshelf', 'fence', 'workbench', 'barrel', 'crate', 'hanging_sign', 'bucket', 'raft', 'wooden_shield', 'round_shield', 'quarterstaff', 'lyre', 'fiddle', 'hand_drum'],
   herbalist: ['herb', 'mushroom', 'berries', 'seeds', 'sapling', 'flower_red', 'flower_blue', 'healing_salve', 'potion_vigor', 'potion_might', 'potion_swiftness', 'potion_breath', 'potion_wind', 'potion_fury', 'potion_haste'],
   fisher: ['fish', 'cooked_fish', 'fishing_rod', 'reeds', 'string', 'raft'],
@@ -89,7 +90,7 @@ export const WANTS = {
   // (And what the islands grow and catch: a kitchen there takes those too.)
   inn: ['raw_meat', 'fish', 'carrot', 'cabbage', 'mushroom', 'wheat', 'berries', 'cooked_meat', 'cooked_fish', 'coconut', 'kelp', 'crab_meat', 'cooked_crab', 'smoked_fish', 'ember_pod', 'mangrove_pod', 'glowcap', 'ale', 'bread'],
   cook: ['raw_meat', 'fish', 'carrot', 'cabbage', 'mushroom', 'wheat', 'berries', 'pumpkin', 'apple', 'coconut', 'kelp', 'crab_meat', 'smoked_fish', 'ember_pod', 'mangrove_pod', 'glowcap', 'flour'],
-  tailor: ['string', 'leather', 'cloth', 'feather', 'wheat', ...['linen_shirt', 'wool_trousers', 'wool_hood', 'fine_coat'].flatMap((g) => ['red', 'blue', 'yellow', 'green', 'purple', 'black', 'white'].map((c) => `${g}_${c}`)), 'linen_shirt', 'wool_trousers', 'wool_hood', 'straw_hat', 'fine_coat', 'leather_tunic', 'leather_trousers', 'leather_boots', 'leather_cap'],
+  tailor: ['string', 'leather', 'cloth', 'feather', 'wheat', ...['linen_shirt', 'wool_trousers', 'wool_hood', 'fine_coat', 'wool_skirt', 'long_skirt', 'kilt', 'linen_dress', 'ball_gown'].flatMap((g) => ['red', 'blue', 'yellow', 'green', 'purple', 'black', 'white'].map((c) => `${g}_${c}`)), 'linen_shirt', 'wool_trousers', 'wool_hood', 'straw_hat', 'fine_coat', 'leather_tunic', 'leather_trousers', 'leather_boots', 'leather_cap', 'wool_skirt', 'long_skirt', 'kilt', 'linen_dress', 'ball_gown', 'poncho', 'knitted_shawl', 'leather_jerkin', 'quilted_doublet', 'silk_kaftan', 'tailcoat', 'top_hat', 'feathered_hat'],
   carpenter: ['log_oak', 'log_birch', 'log_pine', 'log_palm', 'log_jungle', 'log_acacia', 'log_willow', 'planks', 'stick'],
   herbalist: ['herb', 'mushroom', 'berries', 'flower_red', 'flower_blue', 'flower_yellow', 'flower_white', 'flower_purple', 'sapling', 'slime_gel', 'potion_vigor', 'potion_might', 'potion_swiftness', 'potion_fortitude', 'potion_charm', 'healing_salve', 'potion_breath', 'potion_wind', 'potion_fury', 'potion_haste'],
   fisher: ['string', 'reeds', 'fish', 'kelp', 'crab_meat', 'fishing_rod'],

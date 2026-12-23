@@ -12,6 +12,7 @@
 //     its people.
 // What can't be brought in is what's made only with a new world: its
 // land, its places.
+import { newerDress } from '../entities/npcgen.js';
 import { shortName } from '../world/dungeonnames.js';
 import { stairFor, BLOCKS } from '../world/blocks.js';
 import { NO_PAINTINGS } from '../world/settlement.js';
@@ -1295,6 +1296,21 @@ export const STEPS = [
     game(game, log) {
       void game;
       log.push('Beasts and monsters are being drawn again, and move more: they breathe, walk in four steps, lunge and flinch.');
+    },
+  },
+  {
+    // (Round 159. The people already about get something new to wear, in the
+    // cut their own people favour; their hair and faces are as they were.)
+    to: '1.59.0',
+    game(game, log) {
+      void game;
+      log.push('There are skirts, kilts and gowns to wear, and many more clothes, hats, hair and faces. Talk to someone and you\'ll see them close to, and how they take it.');
+    },
+    town(L) {
+      for (const r of L.npcs || []) {
+        if (!r.look || !r.look.skin || !r.look.shirt || r.away) continue;
+        r.look = newerDress({ ...r.look }, L.settlement.style, r.age, r.job);
+      }
     },
   },
 ];

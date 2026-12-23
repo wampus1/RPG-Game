@@ -6411,10 +6411,13 @@ export class Game {
   }
 
   buildingAtPlayer() {
+    return this.roomOf(this.player);
+  }
+  // (Round 159) The building someone's in here, if any.
+  roomOf(e) {
     const s = this.currentSettlement;
-    if (!s) return null;
-    const L = this.world.layouts.get(s.id);
-    return L ? buildingAt(L, this.player.x, this.player.z) : null;
+    const L = s && this.world.layouts.get(s.id);
+    return L ? buildingAt(L, e.x, e.z) : null;
   }
 
   executePlayer(cause) {

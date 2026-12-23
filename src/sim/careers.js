@@ -58,7 +58,7 @@ export const PROFESSIONS = {
     pitch: 'A licensed smith sells tools, blades and armour to our guards, builders, miners and farmers at a fair premium.',
   },
   tailor: {
-    title: 'Tailor', tier: 'town', importance: 3, workshop: 'tailor', minOp: 0, kit: [['string', 4], ['cloth', 3]], goods: ['cloth', 'linen_shirt', 'wool_trousers', 'wool_hood', 'leather_tunic', 'leather_boots', 'leather_cap', 'fine_coat'],
+    title: 'Tailor', tier: 'town', importance: 3, workshop: 'tailor', minOp: 0, kit: [['string', 4], ['cloth', 3]], goods: ['cloth', 'linen_shirt', 'wool_trousers', 'wool_hood', 'leather_tunic', 'leather_boots', 'leather_cap', 'fine_coat', 'long_skirt', 'linen_dress', 'quilted_doublet', 'top_hat'],
     pitch: 'Licensed tailors sell clothes to the town: our better-off folk always want something new.',
   },
   // Only a city supports these.

@@ -37,7 +37,7 @@ export const KINDS = ['pick', 'many', 'points', 'text'];
 // The game tabs' own rows, by tab (what a change can take away).
 export const GAME_ROWS = {
   basics: [['nameStyle', 'Names from'], ['origin', 'Origin'], ['kit', 'Starting gear']],
-  looks: [['skin', 'Skin'], ['eyeColor', 'Eyes'], ['hair', 'Hair colour'], ['hairStyle', 'Hair style'], ['beard', 'Beard'], ['acc', 'Face'], ['mark', 'Marks'], ['hat', 'Hat'], ['outfit', 'Clothes'], ['shirt', 'Shirt colour'], ['pattern', 'Pattern'], ['neck', 'Kerchief'], ['cape', 'Cloak'], ['gloves', 'Gloves'], ['pants', 'Trousers'], ['shoes', 'Shoes'], ['accent', 'Accent'], ['stoop', 'Stance']],
+  looks: [['skin', 'Skin'], ['eyeColor', 'Eyes'], ['hair', 'Hair colour'], ['hairStyle', 'Hair style'], ['beard', 'Beard'], ['jaw', 'Face'], ['eyeShape', 'Eye shape'], ['brows', 'Brows'], ['nose', 'Nose'], ['lips', 'Mouth'], ['acc', 'Details'], ['mark', 'Marks'], ['hat', 'Hat'], ['outfit', 'Clothes'], ['shirt', 'Shirt colour'], ['pattern', 'Pattern'], ['neck', 'Kerchief'], ['cape', 'Cloak'], ['gloves', 'Gloves'], ['bottom', 'Below'], ['pants', 'Colour below'], ['shoes', 'Shoes'], ['accent', 'Accent'], ['stoop', 'Stance']],
   stats: [],
   traits: [],
 };

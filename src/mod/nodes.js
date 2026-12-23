@@ -25,9 +25,9 @@ export const MOD_LIST = [['venom', 'Venomous (blades)'], ['keen', 'Keen (blades,
   ['fortune', 'Fortunate (tools)'], ['long', 'Long-hafted (tools)'], ['prospect', 'Prospecting (picks)'], ['lumber', 'Woodsman\'s (axes)'], ['clean', 'Clean-cutting (picks, shovels)']];
 export const STYLE_LIST = ['sword', 'dagger', 'axe', 'club', 'spear', 'flail', 'staff', 'great', 'maul', 'halberd'];
 export const ATTACKS = ['bite', 'snap', 'slam', 'gore', 'rake', 'pounce', 'sting', 'bash', 'sword', 'club', 'spear', 'great', 'maul'];
-export const ARMOR_LOOKS = { head: ['helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles'], body: ['plate', 'chain', 'leather', 'linen', 'coat'], legs: ['plate', 'leather', 'cloth'], feet: ['iron', 'leather'], shield: ['wood', 'iron', 'round'] };
+export const ARMOR_LOOKS = { head: ['helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles', 'tophat', 'turban', 'headwrap', 'bonnet', 'bycocket', 'laurel', 'feather'], body: ['plate', 'chain', 'leather', 'linen', 'coat', 'dress', 'ballgown', 'poncho', 'shawl', 'jerkin', 'doublet', 'kaftan', 'tailcoat'], legs: ['plate', 'leather', 'cloth', 'skirt', 'longskirt', 'kilt', 'shorts', 'baggy'], feet: ['iron', 'leather'], shield: ['wood', 'iron', 'round'] };
 export const STATIONS = ['hand', 'workbench', 'furnace', 'anvil'];
-export const HAIR_STYLES = ['short', 'long', 'bald', 'spiky', 'bun', 'braid', 'mohawk', 'ponytail', 'curly'];
+export const HAIR_STYLES = ['short', 'long', 'bald', 'spiky', 'bun', 'braids', 'mohawk', 'ponytail', 'curly', 'topknot', 'afro', 'pigtails', 'wavy', 'undercut', 'bob', 'pixie', 'shaggy', 'slick', 'sidebraid', 'crownbraid', 'twinbuns', 'halfup', 'locs', 'ringlets', 'hime', 'swept', 'cornrows', 'tonsure', 'receding', 'buzz'];
 
 const C = {
   town: '#6a5a24', info: '#2a4a5a', tpl: '#7a5a2a', event: '#2a5a3a', flow: '#4a4a5a', act: '#2a4a6a', boss: '#6a2a2a', dlg: '#5a3a6a', data: '#3a3a46', ref: '#5a3a4a', math: '#2a4a4a', q: '#3a4a2a', var: '#4a3a2a', beh: '#6a4a24',
@@ -125,7 +125,7 @@ def('tpl.armor', {
   cat: 'Templates', title: 'Armour', root: true, kind: 'item', color: C.tpl,
   help: 'Something worn (a helm, a shirt of mail, boots, a shield). It shows on you in the Look you pick, in its Tint. While worn ticks every second.',
   in: [txt('name', 'Name', 'New Armour'), ref('icon', T.asset, 'Icon'), n('armor', 'Armour %', 10, { min: 0, max: 50 }), col('tint', 'Tint', '#a8b0c0'), n('block', 'Shield block %', 75, { min: 0, max: 95, show: { slot: ['shield'] } }), n('value', 'Value', 30, { min: 0, max: 9999, adv: true }), txt('about', 'Description', '', { adv: true })],
-  props: [pick('slot', 'Worn on', ['head', 'body', 'legs', 'feet', 'shield']), pick('look', 'Look', ['auto', 'helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles', 'plate', 'chain', 'leather', 'linen', 'coat', 'cloth', 'iron', 'wood', 'round'])],
+  props: [pick('slot', 'Worn on', ['head', 'body', 'legs', 'feet', 'shield']), pick('look', 'Look', ['auto', 'helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles', 'plate', 'chain', 'leather', 'linen', 'coat', 'cloth', 'skirt', 'longskirt', 'kilt', 'shorts', 'baggy', 'dress', 'ballgown', 'poncho', 'shawl', 'jerkin', 'doublet', 'kaftan', 'tailcoat', 'tophat', 'turban', 'headwrap', 'bonnet', 'bycocket', 'laurel', 'feather', 'iron', 'wood', 'round'])],
   out: [F('onEquip', 'On put on'), F('onUnequip', 'On taken off'), F('onWorn', 'While worn (each second)'), F('onHurt', 'On wearer hurt'), { ...F('onBlock', 'On a blow blocked'), show: { slot: ['shield'] } }, out('user', T.ent, 'Wearer'), out('foe', T.ent, 'Attacker')],
   eval: (x, nn, port) => (port === 'foe' ? x.target : x.self),
 });

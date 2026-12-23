@@ -65,6 +65,21 @@ r('hand', 'straw_hat', 1, { wheat: 4 });
 r('hand', 'wool_hood', 1, { cloth: 2, string: 1 });
 r('hand', 'linen_shirt', 1, { cloth: 3, string: 1 });
 r('hand', 'wool_trousers', 1, { cloth: 3, string: 1 });
+// (Round 159)
+r('hand', 'wool_skirt', 1, { cloth: 3, string: 1 });
+r('hand', 'long_skirt', 1, { cloth: 4, string: 1 });
+r('hand', 'kilt', 1, { cloth: 4, string: 1 });
+r('hand', 'short_trousers', 1, { cloth: 2, string: 1 });
+r('hand', 'baggy_trousers', 1, { cloth: 4, string: 1 });
+r('hand', 'linen_dress', 1, { cloth: 5, string: 1 });
+r('hand', 'poncho', 1, { cloth: 5, string: 1 });
+r('hand', 'knitted_shawl', 1, { string: 6 });
+r('hand', 'leather_jerkin', 1, { leather: 3, string: 2 });
+r('hand', 'head_wrap', 1, { cloth: 1, string: 1 });
+r('hand', 'bonnet', 1, { cloth: 2, string: 2 });
+r('hand', 'turban', 1, { cloth: 3 });
+r('hand', 'forester_hat', 1, { cloth: 2, feather: 1 });
+r('workbench', 'quilted_doublet', 1, { cloth: 5, string: 4 });
 r('workbench', 'fine_coat', 1, { cloth: 5, string: 2, gold_ingot: 1 });
 
 // --- workbench ------------------------------------------------------------------
@@ -237,6 +252,12 @@ r('workbench', 'rock_crusher', 1, { cobblestone: 8, stick: 2, iron_ingot: 1 });
 for (const g of Object.keys(DYEABLE)) for (const c of Object.keys(DYES)) r('tailor', `${g}_${c}`, 1, { [g]: 1, [DYE_FROM[c]]: 2 });
 r('tailor', 'cloth', 2, { string: 3 });
 r('tailor', 'linen_shirt', 1, { cloth: 2 });
+r('tailor', 'ball_gown', 1, { cloth: 7, string: 3, gold_ingot: 1 });
+r('tailor', 'tailcoat', 1, { cloth: 5, string: 2, gold_ingot: 1 });
+r('tailor', 'silk_kaftan', 1, { cloth: 5, string: 3 });
+r('tailor', 'top_hat', 1, { cloth: 3, leather: 1 });
+r('anvil', 'laurel_crown', 1, { gold_ingot: 2 });
+r('tailor', 'feathered_hat', 1, { cloth: 2, feather: 2 });
 r('tailor', 'fine_coat', 1, { cloth: 4, string: 2, gold_ingot: 1 });
 // Herbalists: potions for vigour and for a few hours' extra strength, speed,
 // endurance or charm; and salves.

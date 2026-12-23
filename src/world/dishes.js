@@ -183,7 +183,7 @@ const WORDS = [
   [/stone|cobble|brick|marble|granite|basalt|slate|tile|rock|ore/, ['stony', 'hard']],
   [/log|plank|wood|stick|bow|staff|chair|table|stool|bench|barrel|crate|door|fence|shield/, ['woody', 'hard']],
   [/leather|hide|boots|cap\b/, ['leathery', 'chewy']],
-  [/cloth|wool|linen|silk|shirt|trousers|hood|coat|rug|bed|hat/, ['soft', 'dry']],
+  [/cloth|wool|linen|silk|shirt|trousers|hood|coat|skirt|kilt|dress|gown|poncho|shawl|doublet|kaftan|turban|bonnet|rug|bed|hat/, ['soft', 'dry']],
   [/leaf|leaves|grass|herb|fern|moss|vine/, ['herbal', 'bitter']],
   [/flower|petal|rose/, ['sweet', 'herbal']],
   [/ice|snow|frost|rime/, ['cold', 'hard']],

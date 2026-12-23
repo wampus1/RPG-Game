@@ -12210,6 +12210,53 @@ and what a grown town looks like.
   whole right: patches joined, seams darkened, no tone left a speck. They want ArtSystem
   0.23 or later, which draws anyone whose head's under thirteen pixels in its own way.
 
+## Round 159: Skirts, and faces
+
+Skirts work, there's far more to wear and more ways to wear your hair, and
+when you talk to someone you see them close to.
+
+**Skirts and the rest.** `look.bottom` is what's worn below: trousers (null),
+`skirt`, `longskirt`, `kilt`, `shorts` or `baggy`. They're drawn for every way
+of standing, walking and sitting (pieces in `art/rig/people.mjs`, put together
+in `src/render/people.js`: `wornBy` settles what shows). A robe, a gown or
+trousers of leather or iron cover them.
+
+**To wear.** Twenty new things to put on, sewn by hand, at a workbench or at a
+tailor's bench, and sold by tailors: skirts, kilts, short and baggy trousers,
+a linen dress, a ball gown, a poncho, a shawl, a jerkin, a doublet, a kaftan,
+a tailcoat, and seven hats. Skirts, kilts and dresses take dye. An outfit put
+on (`WORN_OUTFITS`) goes over whatever you made yourself in.
+
+**To look like.** On the character screen: 17 new ways to wear your hair, five
+beards, 13 outfits, ten hats, patterns, marks and details, and your face
+itself (its shape, eyes, brows, nose and mouth), shown close to as you choose.
+
+**Townsfolk.** `newerHair` and `newerDress` (`src/entities/npcgen.js`) dress
+them by trade, age and people. It's all settled from what they already look
+like, so no town's dice change. In an older world, those already about get
+new clothes and keep their hair and faces.
+
+**Portraits** (`src/render/portrait/`). Whoever you talk to is drawn front on,
+head and shoulders, beside what they say. Everything they've on shows. A face
+is made of a jaw, nose, eyes, brows and lips of its own (`face.js`), settled
+from who they are, so it stays theirs. It has eighteen expressions, and
+`show.js` picks one sentence by sentence: how the line's marked, then its
+words, then what they feel, what hurts, what they think of you and how their
+days have been. Their mouth moves as the words come, they blink, and behind
+them is the light of the room or the hour. Portraits are drawn once and kept.
+
+| File | What's in it |
+| --- | --- |
+| `board.js` | shapes, light and tone: the drawing surface |
+| `face.js` | features and expressions |
+| `hair.js` | hair, beards and moustaches |
+| `wear.js` | clothes, armour and hats |
+| `index.js` | one portrait, all of it (`drawPortrait`) |
+| `show.js` | kept pictures, and which face goes with what's said |
+
+Mods can use the new looks for their gear, and hide the new rows of the
+character screen by name (`jaw`, `eyeShape`, `brows`, `nose`, `lips`, `bottom`).
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

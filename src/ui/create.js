@@ -16,12 +16,13 @@ import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { CULTURES } from '../world/names.js';
 import { humanoidSheet, drawFigure, toCanvas } from '../render/sprites.js';
+import { portraitCanvas, blinkAt, backdropCanvas, PW } from '../render/portrait/show.js';
 import { drawWing, wingInFront } from '../render/wing.js';
 import { Px } from '../render/pixel.js';
 import {
   STATS, STAT_BASE, STAT_MAX, TRAITS, traitPicks, goodTraits, ORIGINS, KITS, SKINS, HAIRS, HAIR_STYLES, CLOTHES, PANTS, SHOES,
   DETAILS, HATS, PATTERNS, OUTFITS, pointsLeft, randomHero, heroName, hpBonus, COMMON_KIT,
-  EYES, BEARD_STYLES, MARKS, NECKS, GLOVES, CAPES,
+  BOTTOMS, JAWS, NOSES, EYE_SHAPES, BROWS, LIPS, EYES, BEARD_STYLES, MARKS, NECKS, GLOVES, CAPES,
   LEAD_SCOPES, LEAD_TOWN_STYLES, LEAD_REALM_STYLES, leadOf, MUTATIONS, MUTATION_IDS, MUTATION_MAX, mutationsOf, ALIEN_SKINS,
 } from '../game/hero.js';
 import { CHARTERS } from '../sim/charters.js';
@@ -33,10 +34,16 @@ const cycle = (list, v, d) => list[(list.indexOf(v) + d + list.length) % list.le
 // (Origins and gear: the game's and the mods', each known by its key.)
 const keyOf = (o) => (o ? o.mod || o.game : null);
 const cycleOf = (list, v, d) => list[(list.findIndex((o) => keyOf(o) === keyOf(v)) + d + list.length) % list.length];
-const DETAIL_NAMES = { null: 'none', mustache: 'moustache', freckles: 'freckles', glasses: 'glasses', earring: 'earrings', scar: 'a scar', eyepatch: 'an eyepatch' };
-const OUTFIT_NAMES = { plain: 'plain shirt', vest: 'waistcoat', hunter: 'hunter\'s tunic', plaid: 'plaid shirt', noble: 'fine doublet', apron: 'apron', fisher: 'fisher\'s vest', farmer: 'overalls', tunic: 'belted tunic', traveller: 'travelling coat', robe_blue: 'blue robe', robe_green: 'green robe', robe_white: 'white robe' };
-const MARK_NAMES = { null: 'none', warpaint: 'war paint', tattoo: 'inked teardrop', blush: 'rosy cheeks', mole: 'a mole', stripes: 'red stripes' };
-const HAT_NAMES = { null: 'none', straw: 'straw hat', cap: 'cap', beret: 'beret', bandana: 'bandana', wide: 'wide brim', feather: 'feathered hat', scarf: 'head scarf', flower: 'a flower', hood: 'hood', fur: 'fur hat', tricorn: 'tricorn', wreath: 'leaf wreath' };
+const DETAIL_NAMES = { null: 'none', mustache: 'moustache', handlebar: 'waxed moustache', monocle: 'a monocle', nosering: 'a nose ring', bandage: 'a bandage', burn: 'a burn', freckles: 'freckles', glasses: 'glasses', earring: 'earrings', scar: 'a scar', eyepatch: 'an eyepatch' };
+const OUTFIT_NAMES = { plain: 'plain shirt', vest: 'waistcoat', hunter: 'hunter\'s tunic', plaid: 'plaid shirt', noble: 'fine doublet', apron: 'apron', fisher: 'fisher\'s vest', farmer: 'overalls', tunic: 'belted tunic', traveller: 'travelling coat', dress: 'dress', ballgown: 'ball gown', bodice: 'laced bodice', pinafore: 'pinafore', shawl: 'shawl', poncho: 'poncho', jerkin: 'leather jerkin', doublet: 'quilted doublet', braces: 'shirt and braces', cardigan: 'knitted cardigan', tailcoat: 'tailcoat', kaftan: 'kaftan', toga: 'toga', robe_blue: 'blue robe', robe_green: 'green robe', robe_white: 'white robe' };
+const MARK_NAMES = { null: 'none', warpaint: 'war paint', tattoo: 'inked teardrop', blush: 'rosy cheeks', mole: 'a mole', stripes: 'red stripes', lips: 'painted lips', kohl: 'kohl', spots: 'painted spots', runes: 'runes', crescent: 'a crescent', chinlines: 'chin lines' };
+const HAT_NAMES = { null: 'none', straw: 'straw hat', cap: 'cap', beret: 'beret', bandana: 'bandana', wide: 'wide brim', feather: 'feathered hat', scarf: 'head scarf', flower: 'a flower', hood: 'hood', fur: 'fur hat', tricorn: 'tricorn', wreath: 'leaf wreath', headband: 'headband', headwrap: 'head wrap', turban: 'turban', veil: 'veil', bonnet: 'bonnet', coif: 'linen coif', tophat: 'top hat', pointed: 'pointed hat', bycocket: 'forester\'s hat', laurel: 'laurel crown' };
+// (Round 159) What's worn below, and the names of hair and beards that
+// aren't what they're called in the code.
+const BOTTOM_NAMES = { null: 'trousers', skirt: 'skirt', longskirt: 'long skirt', kilt: 'kilt', shorts: 'short trousers', baggy: 'baggy trousers' };
+const HAIR_NAMES = { sidebraid: 'side braid', crownbraid: 'crown of braids', twinbuns: 'two buns', halfup: 'half up', hime: 'straight, fringed', swept: 'swept over', slick: 'slicked back', receding: 'thin on top', buzz: 'close-cropped', locs: 'locs' };
+const BEARD_NAMES = { mutton: 'mutton chops', vandyke: 'pointed, waxed', chinstrap: 'chin strap' };
+const LIP_NAMES = { wide: 'broad' };
 const EYE_NAMES = { '#1e1a28': 'dark', '#4a2e1a': 'brown', '#6a5a2a': 'hazel', '#3a6a3a': 'green', '#3a5a9a': 'blue', '#7a8090': 'grey', '#a87a2a': 'amber' };
 export const TABS = [
   { id: 'basics', name: 'BASICS' },
@@ -206,7 +213,7 @@ export class CharacterWindow extends Window {
     const h = () => this.hero;
     const cg = this.cg;
     const look = (k, list) => ({ get: () => h().look[k], set: (d) => { h().look[k] = cycle(list, h().look[k], d); } });
-    const pickOf = (k, list, names) => ({ show: () => (names ? names[h().look[k]] : h().look[k]) || 'none', set: (d) => { h().look[k] = cycle(list, h().look[k] ?? null, d); } });
+    const pickOf = (k, list, names) => ({ show: () => (names && names[h().look[k]]) || h().look[k] || 'none', set: (d) => { h().look[k] = cycle(list, h().look[k] ?? null, d); } });
     // (A colour, or none at all.)
     const orNone = (k, list) => ({ get: () => h().look[k] || null, set: (d) => { h().look[k] = cycle(list, h().look[k] ?? null, d); } });
     const beards = [null, ...BEARD_STYLES];
@@ -219,10 +226,15 @@ export class CharacterWindow extends Window {
       { tab: 'basics', id: 'kit', label: 'Starting gear', type: 'cycle', show: () => this.kitNow().name, set: (d) => { this.setKit(cycleOf(this.kits(), this.kitNow(), d)); }, about: () => this.kitText(), art: () => this.kitNow().art },
       { tab: 'looks', id: 'skin', label: 'Skin', type: 'swatch', get: () => h().look.skin, set: (d) => { h().look.skin = cycle(h().origin === 'outworlder' ? [...SKINS, ...ALIEN_SKINS] : SKINS, h().look.skin, d); }, about: () => (h().origin === 'outworlder' ? 'Outworlders come in colours no one born here does.' : '') },
       { tab: 'looks', id: 'eyeColor', label: 'Eyes', type: 'swatch', ...look('eyeColor', EYES), name: (c) => EYE_NAMES[c] || c },
+      { tab: 'looks', id: 'jaw', label: 'Face', type: 'cycle', ...pickOf('jaw', JAWS) },
+      { tab: 'looks', id: 'eyeShape', label: 'Eye shape', type: 'cycle', ...pickOf('eyeShape', EYE_SHAPES) },
+      { tab: 'looks', id: 'brows', label: 'Brows', type: 'cycle', ...pickOf('brows', BROWS) },
+      { tab: 'looks', id: 'nose', label: 'Nose', type: 'cycle', ...pickOf('nose', NOSES) },
+      { tab: 'looks', id: 'lips', label: 'Mouth', type: 'cycle', ...pickOf('lips', LIPS, LIP_NAMES) },
       { tab: 'looks', id: 'hair', label: 'Hair colour', type: 'swatch', ...look('hair', HAIRS) },
-      { tab: 'looks', id: 'hairStyle', label: 'Hair style', type: 'cycle', ...pickOf('hairStyle', HAIR_STYLES) },
-      { tab: 'looks', id: 'beard', label: 'Beard', type: 'cycle', show: () => (h().look.beard ? h().look.beardStyle || 'full' : 'none'), set: (d) => { const n = cycle(beards, h().look.beard ? h().look.beardStyle || 'full' : null, d); h().look.beard = !!n; if (n) h().look.beardStyle = n; } },
-      { tab: 'looks', id: 'acc', label: 'Face', type: 'cycle', ...pickOf('acc', DETAILS, DETAIL_NAMES) },
+      { tab: 'looks', id: 'hairStyle', label: 'Hair style', type: 'cycle', ...pickOf('hairStyle', HAIR_STYLES, HAIR_NAMES) },
+      { tab: 'looks', id: 'beard', label: 'Beard', type: 'cycle', show: () => (h().look.beard ? BEARD_NAMES[h().look.beardStyle] || h().look.beardStyle || 'full' : 'none'), set: (d) => { const n = cycle(beards, h().look.beard ? h().look.beardStyle || 'full' : null, d); h().look.beard = !!n; if (n) h().look.beardStyle = n; } },
+      { tab: 'looks', id: 'acc', label: 'Details', type: 'cycle', ...pickOf('acc', DETAILS, DETAIL_NAMES) },
       { tab: 'looks', id: 'mark', label: 'Marks', type: 'cycle', ...pickOf('mark', MARKS, MARK_NAMES), about: 'Paint, ink or a mark of your own on your face.' },
       { tab: 'looks', id: 'hat', label: 'Hat', type: 'cycle', ...pickOf('hat', HATS, HAT_NAMES) },
       { tab: 'looks', id: 'outfit', label: 'Clothes', type: 'cycle', ...pickOf('outfit', OUTFITS, OUTFIT_NAMES) },
@@ -231,7 +243,8 @@ export class CharacterWindow extends Window {
       { tab: 'looks', id: 'neck', label: 'Kerchief', type: 'swatch', ...orNone('neck', NECKS), about: 'A kerchief knotted at your neck.' },
       { tab: 'looks', id: 'cape', label: 'Cloak', type: 'swatch', ...orNone('cape', CAPES), about: 'A cloak over your shoulders (best seen from behind).' },
       { tab: 'looks', id: 'gloves', label: 'Gloves', type: 'swatch', ...orNone('gloves', GLOVES) },
-      { tab: 'looks', id: 'pants', label: 'Trousers', type: 'swatch', ...look('pants', PANTS) },
+      { tab: 'looks', id: 'bottom', label: 'Below', type: 'cycle', ...pickOf('bottom', BOTTOMS, BOTTOM_NAMES), about: 'Trousers, a skirt or a kilt. (Robes and long gowns cover it.)' },
+      { tab: 'looks', id: 'pants', label: 'Colour below', type: 'swatch', ...look('pants', PANTS) },
       { tab: 'looks', id: 'shoes', label: 'Shoes', type: 'swatch', ...look('shoes', SHOES) },
       { tab: 'looks', id: 'accent', label: 'Accent', type: 'swatch', ...look('accent', CLOTHES), about: 'The colour of trims, sashes and some hats.' },
       { tab: 'looks', id: 'stoop', label: 'Stance', type: 'cycle', show: () => (h().look.stoop ? 'stooped' : 'upright'), set: () => { h().look.stoop = !h().look.stoop; } },
@@ -704,7 +717,9 @@ export class CharacterWindow extends Window {
     const art = cur && cur.art ? cur.art() : null;
     const pic = art && art[0] && art[1] ? artCanvas(art[0], art[1]) : null;
     if (pic) g.image(px + 18, 6, pic, 0, 0);
-    this.previewAt.x = pic ? px + 4 : px + 9;
+    this.previewAt.x = pic ? px + 4 : px + 17;
+    // (Round 159: your face, close to.)
+    this.faceAt = pic ? null : { x: px, y: 5 };
     const about = cur && (typeof cur.about === 'function' ? cur.about() : cur.about);
     g.box(px - 1, 19, 29, 8, { fg: C.faint, bg: '#0b0912' });
     if (about) wrap(about, 25).slice(0, 6).forEach((l, i) => g.text(px + 1, 20 + i, l, C.dim));
@@ -833,6 +848,14 @@ export class CharacterWindow extends Window {
 
   drawPixels(ctx) {
     if (!this.previewAt) return;
+    if (this.faceAt) {
+      const fx = (this.x + this.faceAt.x) * 6;
+      const fy = (this.y + this.faceAt.y) * 8;
+      const H = 95;
+      const face = portraitCanvas(this.hero.look, 'calm', { blink: blinkAt(7, this.ui.time) });
+      ctx.drawImage(backdropCanvas('room', PW, H), fx, fy);
+      ctx.drawImage(face, 0, 0, PW, H, fx, fy, PW, H);
+    }
     const sheet = humanoidSheet(this.hero.look);
     const dir = Math.floor(this.ui.time * 0.8) % 4;
     const row = [0, 3, 2, 1][dir];

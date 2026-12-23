@@ -21,8 +21,8 @@ const CLOTHES = {
   farmer: ['straw_hat', 'wool_trousers', 'linen_shirt'], trapper: ['leather_tunic', 'leather_boots', 'leather_cap'], fisher: ['wool_hood', 'leather_boots'],
   miner: ['leather_cap', 'leather_boots'], lumberjack: ['leather_boots', 'wool_trousers'],
 };
-const PLAIN_CLOTHES = ['linen_shirt', 'wool_trousers', 'leather_boots', 'wool_hood', 'linen_shirt_blue', 'linen_shirt_red'];
-const FINE_CLOTHES = ['fine_coat', 'fine_coat_purple', 'fine_coat_black', 'gold_circlet', 'linen_shirt_white'];
+const PLAIN_CLOTHES = ['linen_shirt', 'wool_trousers', 'leather_boots', 'wool_hood', 'linen_shirt_blue', 'linen_shirt_red', 'wool_skirt', 'long_skirt', 'linen_dress', 'leather_jerkin', 'head_wrap'];
+const FINE_CLOTHES = ['fine_coat', 'fine_coat_purple', 'fine_coat_black', 'gold_circlet', 'linen_shirt_white', 'ball_gown', 'tailcoat', 'silk_kaftan', 'top_hat', 'feathered_hat'];
 const HOUSE = ['lantern', 'torch', 'bucket', 'chair', 'table', 'barrel', 'chest', 'rug_red', 'rug_blue', 'stool'];
 const REMEDY = ['healing_salve', 'herb', 'potion_vigor'];
 const READING = ['book', 'scroll', 'paper', 'ink'];

@@ -2,6 +2,8 @@
 // what you start with, four stats, your traits (good ones and flaws), and
 // where you come from: washed up on the shore after a shipwreck, or born
 // and raised in one of the island's towns (where everyone knows you).
+import { BOTTOMS } from '../render/people.js';
+import { JAWS, NOSES, EYE_SHAPES, BROWS, LIPS, featuresOf } from '../render/portrait/face.js';
 import { RNG, hash4 } from '../util/rng.js';
 import { personName, familyName, CULTURES, HOME_STYLES } from '../world/names.js';
 
@@ -138,22 +140,26 @@ export const COMMON_KIT = [['torch', 4], ['bread', 1]];
 
 export const SKINS = ['#fbe0c8', '#f4d0b0', '#e8b48c', '#d8a47c', '#d49a6a', '#c0845a', '#b07a4a', '#9a6a40', '#8a5a34', '#6e4628', '#5a3a22', '#40281a'];
 export const HAIRS = ['#1e1612', '#3a2418', '#6e4424', '#8a5a30', '#a0642e', '#c87a3a', '#d8a048', '#e8d8a0', '#f0ecd8', '#c8c8c8', '#8a8a92', '#a83a2a', '#3a4a8a', '#6a3a7a', '#3a7a4a'];
-export const HAIR_STYLES = ['short', 'long', 'ponytail', 'bun', 'curly', 'spiky', 'mohawk', 'afro', 'braids', 'sidepart', 'topknot', 'pigtails', 'wavy', 'undercut', 'bald'];
+export const HAIR_STYLES = ['short', 'long', 'ponytail', 'bun', 'curly', 'spiky', 'mohawk', 'afro', 'braids', 'sidepart', 'topknot', 'pigtails', 'wavy', 'undercut', 'bob', 'pixie', 'shaggy', 'slick', 'sidebraid', 'crownbraid', 'twinbuns', 'halfup', 'locs', 'ringlets', 'hime', 'swept', 'cornrows', 'tonsure', 'receding', 'buzz', 'bald'];
 export const CLOTHES = ['#2f6f8f', '#8f2f3a', '#3a7a3a', '#7a5a2a', '#5a3a7a', '#c8a030', '#3a3a4a', '#e0dccc', '#a04a2a', '#2a4a3a', '#8a3a6a', '#4a6aa8', '#c86a3a', '#6a6a6a', '#1e1e28'];
 export const PANTS = ['#3a3a4a', '#4a3a2a', '#2a3a5a', '#5a5a5a', '#6a4a2e', '#2a2a2a', '#3a4a2a', '#6a2a2a', '#c8b88a', '#4a2a4a'];
 export const SHOES = ['#2a1a10', '#4a2e1a', '#1a1a1e', '#6a4a2e', '#5a5a62', '#7a2a2a'];
 export const FACES = [null, 'beard', 'mustache', 'freckles', 'glasses', 'earring', 'scar', 'eyepatch'];
 // Facial hair and a detail can be combined.
 export const BEARDS = [false, true];
-export const DETAILS = [null, 'mustache', 'freckles', 'glasses', 'earring', 'scar', 'eyepatch'];
-export const HATS = [null, 'straw', 'cap', 'beret', 'bandana', 'wide', 'feather', 'scarf', 'flower', 'hood', 'fur', 'tricorn', 'wreath'];
-export const PATTERNS = [null, 'stripes', 'collar', 'sash', 'buttons', 'patches'];
-export const OUTFITS = ['plain', 'vest', 'hunter', 'plaid', 'noble', 'apron', 'fisher', 'farmer', 'tunic', 'traveller', 'robe_blue', 'robe_green', 'robe_white'];
+export const DETAILS = [null, 'mustache', 'handlebar', 'freckles', 'glasses', 'monocle', 'earring', 'nosering', 'scar', 'bandage', 'burn', 'eyepatch'];
+export const HATS = [null, 'straw', 'cap', 'beret', 'bandana', 'wide', 'feather', 'scarf', 'flower', 'hood', 'fur', 'tricorn', 'wreath', 'headband', 'headwrap', 'turban', 'veil', 'bonnet', 'coif', 'tophat', 'pointed', 'bycocket', 'laurel'];
+export const PATTERNS = [null, 'stripes', 'checks', 'dots', 'collar', 'sash', 'buttons', 'lace', 'trim', 'embroidered', 'patches'];
+export const OUTFITS = ['plain', 'vest', 'hunter', 'plaid', 'noble', 'apron', 'fisher', 'farmer', 'tunic', 'traveller', 'dress', 'ballgown', 'bodice', 'pinafore', 'shawl', 'poncho', 'jerkin', 'doublet', 'braces', 'cardigan', 'tailcoat', 'kaftan', 'toga', 'robe_blue', 'robe_green', 'robe_white'];
+// (Round 159) What's worn below (null: trousers): see render/people.js.
+export { BOTTOMS };
+// ...and a face's own shape (see render/portrait/face.js).
+export { JAWS, NOSES, EYE_SHAPES, BROWS, LIPS };
 // The finer things (see the character screen's LOOKS): eyes, how a beard's
 // worn, marks on the face, a kerchief at the neck, gloves, a cloak.
 export const EYES = ['#1e1a28', '#4a2e1a', '#6a5a2a', '#3a6a3a', '#3a5a9a', '#7a8090', '#a87a2a'];
-export const BEARD_STYLES = ['full', 'goatee', 'stubble', 'long', 'chinstrap'];
-export const MARKS = [null, 'warpaint', 'tattoo', 'blush', 'mole', 'stripes'];
+export const BEARD_STYLES = ['full', 'goatee', 'stubble', 'long', 'chinstrap', 'mutton', 'vandyke', 'forked', 'braided', 'bushy'];
+export const MARKS = [null, 'warpaint', 'tattoo', 'blush', 'mole', 'lips', 'kohl', 'stripes', 'spots', 'runes', 'crescent', 'chinlines'];
 export const NECKS = [null, '#c83a32', '#2f6f8f', '#e0d0b0', '#3a7a3a', '#c8a030', '#5a3a7a', '#1e1e28'];
 export const GLOVES = [null, '#4a2e1a', '#2a2a2a', '#7a5232', '#e0dccc', '#8f2f3a'];
 export const CAPES = [null, '#8f2f3a', '#2f4a6f', '#3a5a2a', '#4a3a2a', '#5a3a7a', '#2a2a32', '#c8a030'];
@@ -214,6 +220,14 @@ export function randomHero(seed) {
   L.neck = rng.chance(0.2) ? rng.pick(NECKS.filter(Boolean)) : null;
   L.gloves = rng.chance(0.15) ? rng.pick(GLOVES.filter(Boolean)) : null;
   L.cape = rng.chance(0.15) ? rng.pick(CAPES.filter(Boolean)) : null;
+  // (Round 159: what's worn below, now and then an outfit, and the face.)
+  L.bottom = rng.chance(0.45) ? rng.pick(BOTTOMS.filter(Boolean)) : null;
+  if (rng.chance(0.4)) L.outfit = rng.pick(OUTFITS);
+  L.jaw = rng.pick(JAWS);
+  L.nose = rng.pick(NOSES);
+  L.eyeShape = rng.pick(EYE_SHAPES);
+  L.brows = rng.pick(BROWS);
+  L.lips = rng.pick(LIPS);
   return h;
 }
 
@@ -222,6 +236,14 @@ export function normalizeHero(h) {
   const base = randomHero(1);
   const out = { ...base, ...h, look: { ...base.look, ...(h.look || {}) }, stats: { ...base.stats, ...(h.stats || {}) } };
   out.look.hatColor = out.look.accent;
+  // (Round 159: someone made before there were skirts goes on in trousers,
+  // and their face is settled from the rest of them.)
+  if (h.look) {
+    if (h.look.outfit === undefined) out.look.outfit = 'plain';
+    out.look.bottom = BOTTOMS.includes(h.look.bottom) ? h.look.bottom : null;
+    const F = featuresOf({ ...h.look, small: false });
+    Object.assign(out.look, { jaw: F.jaw, nose: F.nose, eyeShape: F.eyes, brows: F.brows, lips: F.lips });
+  }
   // (Skills were kept apart once: they're traits now. Flaws that are gone
   // are dropped.)
   // (Those a mod's character screen gave, over and above the picks: kept.)

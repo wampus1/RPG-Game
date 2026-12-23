@@ -33,9 +33,9 @@ function wasRow(y) {
 const wasCol = (x) => Math.floor(8 + (x + 0.5 - 14) / 1.2);
 // The game's looks a piece can be worn as, by where it's worn.
 export const WORN_LOOKS = {
-  head: ['helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles', 'cap', 'feather', 'scarf', 'fur'],
-  body: ['plate', 'chain', 'leather', 'linen', 'coat'],
-  legs: ['plate', 'leather', 'cloth'],
+  head: ['helmet', 'lcap', 'hood', 'straw', 'circlet', 'goggles', 'cap', 'feather', 'scarf', 'fur', 'tophat', 'turban', 'headwrap', 'bonnet', 'bycocket', 'laurel'],
+  body: ['plate', 'chain', 'leather', 'linen', 'coat', 'dress', 'ballgown', 'poncho', 'shawl', 'jerkin', 'doublet', 'kaftan', 'tailcoat'],
+  legs: ['plate', 'leather', 'cloth', 'skirt', 'longskirt', 'kilt', 'shorts', 'baggy'],
   feet: ['iron', 'leather'],
   shield: ['wood', 'iron', 'round'],
 };

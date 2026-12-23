@@ -14,7 +14,7 @@
 // a glint where something shiny catches the light, and the same outline.
 import { Px, hex, mix, shade } from './pixel.js';
 import { ramp, hash2 } from './paint.js';
-import { outlineSel } from './people.js';
+import { outlineSel, WORN_OUTFITS, GEAR } from './people.js';
 
 const N = 16;
 const norm = (x, y, z) => {
@@ -525,15 +525,142 @@ function tool(S, kind, tier) {
 }
 
 // ------------------------------------------------------------ armour
-const LOOK_COL = { lcap: '#7a5232', helmet: '#9a9eac', straw: '#e2c062', hood: '#6a4a2a', circlet: '#e0b830', goggles: '#3a2a1e', leather: '#7a5232', chain: '#8a8e9c', plate: '#a8acbc', linen: '#e4dcc8', coat: '#3a2a4a', cloth: '#4a4a6a', iron: '#8e92a2' };
+const LOOK_COL = { lcap: '#7a5232', helmet: '#9a9eac', straw: '#e2c062', hood: '#6a4a2a', circlet: '#e0b830', goggles: '#3a2a1e', leather: '#7a5232', chain: '#8a8e9c', plate: '#a8acbc', linen: '#e4dcc8', coat: '#3a2a4a', cloth: '#4a4a6a', iron: '#8e92a2', laurel: '#d8b040' };
 const KAV = '#4a5468';
 const KGLOW = '#7af0ff';
 
+// (Round 159) Skirts, gowns, coats and hats of the newer cuts.
+const pleats = (S, col, x0, x1, X0, X1, y0, y1, n) => {
+  const p = S.add('cloth', shade(col, 0.66), 0.6);
+  for (let i = 1; i < n; i++) for (let y = y0; y < y1; y++) {
+    const t = (y - y0) / (y1 - y0);
+    S.dot(p, x0 + ((x1 - x0) * i) / n + (X0 + ((X1 - X0) * i) / n - x0 - ((x1 - x0) * i) / n) * t, y);
+  }
+};
+const band = (S, col, pts, mat = 'cloth', z = 1) => S.poly(S.add(mat, col, z), pts, 0.7, 'flat');
+const skirtIcon = (hem, w) => (S, col) => {
+  S.poly(S.add('cloth', col, 0), [[4.8, 2], [11.2, 2], [8 + w, hem], [8, hem + 1], [8 - w, hem]], 2.6);
+  pleats(S, col, 4.8, 11.2, 8 - w, 8 + w, 4, hem, 5);
+  band(S, shade(col, 0.7), [[4.6, 1.6], [11.4, 1.6], [11.6, 3.4], [4.4, 3.4]]);
+};
+const topIcon = (more, hem = 14.6, flare = 0) => (S, col, mat) => {
+  S.poly(S.add(mat, col, 0), [[4.4, 1.6], [11.6, 1.6], [12.2, 4], [11.4, 8], [12.2 + flare, hem], [3.8 - flare, hem], [4.6, 8], [3.8, 4]], 3);
+  const sl = S.add(mat, col, -0.2);
+  S.poly(sl, [[4.4, 1.6], [3.8, 4], [1.2, 10.4], [3.4, 11], [4.8, 6]], 1.3);
+  S.poly(sl, [[11.6, 1.6], [12.2, 4], [14.8, 10.4], [12.6, 11], [11.2, 6]], 1.3);
+  S.ellipse(S.add('cloth', shade(col, 0.35), 0.9), 8, 1.8, 2, 1.3, 'flat');
+  more(S, col);
+};
+const gownIcon = (grand) => (S, col) => {
+  const w = grand ? 7 : 5.4;
+  S.poly(S.add('cloth', col, 0), [[5.4, 1.4], [10.6, 1.4], [10, 6.4], [8 + w, 14.6], [8 - w, 14.6], [6, 6.4]], 2.8);
+  const sl = S.add('cloth', shade(col, 1.12), 0.4);
+  S.ellipse(sl, 4.2, 3.2, 1.9, 1.7);
+  S.ellipse(sl, 11.8, 3.2, 1.9, 1.7);
+  pleats(S, col, 6, 10, 8 - w, 8 + w, 7, 14, 5);
+  band(S, grand ? '#e0b848' : shade(col, 0.6), [[5.8, 5.8], [10.2, 5.8], [10.2, 7.2], [5.8, 7.2]], grand ? 'gold' : 'cloth', 1.2);
+  if (grand) band(S, '#e0b848', [[1.4, 13.4], [14.6, 13.4], [14.8, 14.6], [1.2, 14.6]], 'gold', 1.2);
+};
+const buttons = (S, col, ys, x = 8) => ys.forEach((y) => S.dot(S.add('gold', col, 1.6), x, y));
+const hatIcon = (crown, brim) => (S, col) => {
+  if (brim) S.ellipse(S.add('cloth', shade(col, 0.9), 0), 8, brim[0], brim[1], brim[2]);
+  crown(S, col);
+};
+const NEW_ICONS = {
+  skirt: skirtIcon(12, 5.6),
+  longskirt: skirtIcon(14.4, 5.4),
+  kilt(S, col) {
+    skirtIcon(11.6, 5.2)(S, col);
+    const t = S.add('cloth', shade(col, 1.5), 0.9);
+    for (const y of [5.6, 8.6]) for (let x = 4; x <= 12; x += 1) S.dot(t, x, y);
+    S.ellipse(S.add('leather', '#5a3a22', 1.4), 8, 6.4, 1.5, 1.8);
+  },
+  shorts(S, col, mat) {
+    S.poly(S.add(mat, col, 0), [[3.6, 2.6], [12.4, 2.6], [13.2, 11], [8.8, 11], [8, 7], [7.2, 11], [2.8, 11]], 2.4);
+    band(S, shade(col, 0.7), [[3.4, 2.2], [12.6, 2.2], [12.6, 4], [3.4, 4]]);
+  },
+  baggy(S, col, mat) {
+    S.poly(S.add(mat, col, 0), [[4.4, 1.6], [11.6, 1.6], [14.6, 9], [12.8, 13.4], [10, 13.4], [8, 9.4], [6, 13.4], [3.2, 13.4], [1.4, 9]], 3);
+    band(S, shade(col, 0.6), [[4.2, 1.4], [11.8, 1.4], [11.8, 3.2], [4.2, 3.2]]);
+    band(S, shade(col, 0.6), [[3, 13], [6.2, 13], [6.2, 14.8], [3, 14.8]]);
+    band(S, shade(col, 0.6), [[9.8, 13], [13, 13], [13, 14.8], [9.8, 14.8]]);
+  },
+  dress: gownIcon(false),
+  ballgown: gownIcon(true),
+  poncho(S, col) {
+    S.poly(S.add('cloth', col, 0), [[6, 2], [10, 2], [15, 9.4], [8, 14.8], [1, 9.4]], 3);
+    S.ellipse(S.add('cloth', shade(col, 0.35), 0.9), 8, 2.6, 2, 1.2, 'flat');
+    const z = S.add('cloth', shade(col, 1.6), 0.9);
+    for (let i = -5; i <= 5; i++) S.dot(z, 8 + i, 10 - Math.abs(i) * 0.7);
+    for (let i = -6; i <= 6; i++) S.dot(z, 8 + i, 12.6 - Math.abs(i) * 0.7);
+  },
+  shawl(S, col) {
+    S.poly(S.add('cloth', col, 0), [[4.6, 2], [8, 4.4], [11.4, 2], [15, 7], [8, 14.4], [1, 7]], 2.6);
+    const f = S.add('string', shade(col, 1.4), 0.8);
+    for (let i = -6; i <= 6; i += 2) S.dot(f, 8 + i, 14.6 - Math.abs(i) * 1.02);
+  },
+  jerkin(S, col, mat) {
+    S.poly(S.add(mat, col, 0), [[3.6, 1.6], [6, 1.6], [8, 5], [10, 1.6], [12.4, 1.6], [12.2, 14.4], [3.8, 14.4]], 2.6);
+    const l = S.add('string', '#e0c890', 1.2);
+    for (let y = 6; y < 12; y += 2) S.dot(l, 7.4, y), S.dot(l, 8.6, y + 1);
+    band(S, '#3a2414', [[3.8, 11.4], [12.2, 11.4], [12.2, 13], [3.8, 13]], 'leather');
+  },
+  doublet: topIcon((S, col) => {
+    const q = S.add('cloth', shade(col, 0.68), 0.6);
+    for (let y = 3; y < 14; y++) for (let x = 4; x <= 12; x++) if ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0) S.dot(q, x, y);
+    buttons(S, '#e0c060', [4, 7, 10, 13]);
+  }, 13.4, 0.6),
+  kaftan: topIcon((S, col) => {
+    band(S, '#d8b050', [[7, 2.6], [9, 2.6], [9, 15], [7, 15]], 'gold');
+    band(S, shade(col, 0.6), [[4.2, 8], [11.8, 8], [11.8, 9.6], [4.2, 9.6]]);
+  }, 15, 1),
+  tailcoat: topIcon((S, col) => {
+    S.poly(S.add('cloth', '#e8e0d0', 0.8), [[6.6, 1.8], [9.4, 1.8], [8.8, 8], [7.2, 8]], 0.8, 'flat');
+    S.poly(S.add('cloth', shade(col, 0.4), 0.9), [[7, 9], [9, 9], [9.6, 15], [6.4, 15]], 0.8, 'flat');
+    buttons(S, '#e0c060', [6, 8.6], 6);
+    buttons(S, '#e0c060', [6, 8.6], 10);
+  }, 15, 0.4),
+  tophat: hatIcon((S, col) => {
+    S.poly(S.add('cloth', col, 1), [[4.4, 12], [4, 2], [12, 2], [11.6, 12]], 3);
+    band(S, '#8a2a3a', [[4.3, 9.4], [11.7, 9.4], [11.7, 11.4], [4.3, 11.4]]);
+  }, [12.2, 7, 1.9]),
+  turban(S, col) {
+    S.ellipse(S.add('cloth', col, 0), 8, 8.4, 6.6, 5);
+    const f = S.add('cloth', shade(col, 0.68), 0.7);
+    for (let i = 0; i < 12; i++) S.dot(f, 2.6 + i, 11 - i * 0.55), S.dot(f, 3 + i, 6 + i * 0.4);
+    S.ellipse(S.add('glass', '#c83a4a', 1.6), 8, 7.4, 1.2, 1.5);
+  },
+  headwrap(S, col) {
+    S.poly(S.add('cloth', col, 0), [[2.6, 11.6], [3, 6.4], [6, 3], [10, 3], [13, 6.4], [13.4, 11.6]], 3.6);
+    band(S, shade(col, 0.72), [[2.4, 9.4], [13.6, 9.4], [13.6, 11.8], [2.4, 11.8]]);
+    S.poly(S.add('cloth', shade(col, 1.1), 1.2), [[12, 9.4], [15.4, 12], [13.6, 14.6], [11.4, 11.6]], 1);
+  },
+  bonnet(S, col) {
+    S.ellipse(S.add('cloth', col, 0), 8, 7, 6.6, 5.6);
+    S.ellipse(S.add('cloth', shade(col, 0.4), 0.8), 8, 8.8, 4, 4.2, 'flat');
+    band(S, '#b04a5a', [[5, 13], [11, 13], [9.6, 15.2], [8, 13.8], [6.4, 15.2]]);
+  },
+  bycocket(S, col) {
+    S.poly(S.add('cloth', col, 0), [[1, 11.4], [4, 6.4], [7, 3.4], [11, 4.4], [12.4, 10], [15.4, 11.4], [12, 12.8], [4, 12.8]], 3);
+    band(S, shade(col, 0.66), [[1.4, 11], [15, 11], [12.6, 13.2], [3.8, 13.2]]);
+    S.poly(S.add('string', '#c83a32', 1.4), [[10.6, 10.6], [12.8, 1.6], [13.8, 2], [12.2, 10.6]], 0.8);
+  },
+  laurel(S, col) {
+    const l = S.add('gold', col, 0.6);
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) S.ellipse(l, 8 + s * (6 - i * i * 0.13), 12.4 - i * 1.7, 1.5, 1.1);
+  },
+  feather(S, col) {
+    hatIcon((T, c) => T.poly(T.add('cloth', c, 1), [[4.4, 11], [5, 5.4], [8, 4], [11, 5.4], [11.6, 11]], 3), [11.2, 7.2, 2.4])(S, col);
+    band(S, '#e0b848', [[4.6, 8.8], [11.4, 8.8], [11.5, 10.2], [4.5, 10.2]], 'gold');
+    S.poly(S.add('string', '#f0e8dc', 1.6), [[10, 9.4], [14.8, 1.6], [15.2, 5], [11.4, 10]], 1);
+  },
+};
 function armour(S, it) {
   const [lk, tint] = String(it.look).split(':');
-  const col = tint || (lk === 'leather' && it.slot === 'feet' ? '#5a3820' : LOOK_COL[lk]) || '#888888';
+  const col = tint || (lk === 'leather' && it.slot === 'feet' ? '#5a3820' : LOOK_COL[lk] || WORN_OUTFITS[lk] || GEAR[lk]?.pants) || '#888888';
   const slot = it.slot;
-  const mat = { plate: 'iron', iron: 'iron', helmet: 'iron', chain: 'iron', circlet: 'gold', leather: 'leather', lcap: 'leather', kav: 'steel' }[lk] || 'cloth';
+  const mat = { plate: 'iron', iron: 'iron', helmet: 'iron', chain: 'iron', circlet: 'gold', leather: 'leather', lcap: 'leather', jerkin: 'leather', kav: 'steel' }[lk] || 'cloth';
+  if (NEW_ICONS[lk]) return NEW_ICONS[lk](S, col, mat);
   if (slot === 'head') {
     if (lk === 'straw') {
       const brim = S.add('wood', col, 0, { axis: [1, 0] });

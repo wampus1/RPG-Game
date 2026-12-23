@@ -332,6 +332,8 @@ export function makeLook(rng, style, age, job, civ) {
   }
   finerThings(look, age, job);
   islandDress(look, style, age, job);
+  newerHair(look, age, job);
+  newerDress(look, style, age, job);
   return look;
 }
 
@@ -390,6 +392,72 @@ function finerThings(look, age, job) {
   if (roll(3) < (job === 'fisher' || job === 'trapper' || job === 'farmer' ? 0.22 : 0.07)) look.neck = pick(4, KERCHIEFS);
   if (roll(5) < (job === 'smith' || job === 'trapper' || job === 'guard' || job === 'builder' ? 0.4 : 0.03)) look.gloves = pick(6, ['#4a2e1a', '#2a2a2a', '#7a5232']);
   if (roll(7) < (job === 'noble' || job === 'mayor' ? 0.5 : job === 'priest' ? 0.2 : 0.02)) look.cape = pick(8, [look.accent, '#2f4a6f', '#8f2f3a', '#4a3a2a']);
+}
+
+// (Round 159) What else people wear, below and above, and how they do their
+// hair and beards: settled like the finer things, from what doesn't change
+// about them, so nobody else's dice are touched.
+const rollsOf = (look) => {
+  let h = 2166136261;
+  for (const c of `${look.skin}/${look.hair}/${look.shirt}/${look.pants}/${look.shoes}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const roll = (k) => {
+    let q = Math.imul(h ^ Math.imul(k + 1, 0x9e3779b1), 2654435761) >>> 0;
+    q = Math.imul(q ^ (q >>> 15), 2246822519) >>> 0;
+    return ((q ^ (q >>> 13)) >>> 0) / 4294967296;
+  };
+  return [roll, (k, list) => list[Math.floor(roll(k) * list.length)]];
+};
+const NEW_HAIR = {
+  child: ['bob', 'pixie', 'shaggy', 'sidebraid', 'twinbuns', 'ringlets', 'buzz', 'swept', 'cornrows', 'halfup'],
+  adult: ['bob', 'pixie', 'shaggy', 'slick', 'sidebraid', 'crownbraid', 'twinbuns', 'halfup', 'locs', 'ringlets', 'hime', 'swept', 'cornrows', 'buzz', 'receding'],
+  elder: ['receding', 'receding', 'bob', 'crownbraid', 'halfup', 'swept', 'buzz', 'slick', 'shaggy', 'tonsure'],
+};
+const HOLY = new Set(['priest', 'monk', 'cleric']);
+const GRAND = new Set(['noble', 'mayor', 'guildmaster', 'lanista', 'manager', 'auctioneer', 'showman']);
+const ROUGH = new Set(['guard', 'commander', 'drillmaster', 'quartermaster', 'smith', 'blacksmith', 'founder', 'miner', 'mason', 'gladiator', 'sellsword']);
+function newerHair(look, age, job) {
+  const [roll, pick] = rollsOf(look);
+  if (HOLY.has(job) && age !== 'child' && roll(1) < 0.25) look.hairStyle = 'tonsure';
+  else if (look.hairStyle === 'bald' ? age === 'child' : roll(1) < 0.55) look.hairStyle = pick(2, NEW_HAIR[age] || NEW_HAIR.adult);
+  if (look.beard && roll(3) < 0.4) look.beardStyle = pick(4, ['mutton', 'vandyke', 'forked', 'braided', 'bushy']);
+  if (age === 'child') return;
+  if (!look.mark && roll(5) < 0.07) look.mark = pick(6, look.beard ? ['runes', 'chinlines', 'spots'] : ['lips', 'lips', 'kohl', 'kohl', 'crescent', 'spots', 'chinlines']);
+  if (!look.mark && job === 'fortuneteller') look.mark = pick(6, ['kohl', 'crescent', 'runes']);
+  if (!look.acc && roll(7) < 0.09) look.acc = GRAND.has(job) || job === 'scholar' ? 'monocle' : ROUGH.has(job) ? pick(8, ['burn', 'bandage', 'nosering']) : pick(8, ['nosering', 'nosering', 'bandage', look.beard ? 'nosering' : 'handlebar']);
+}
+// What they've on: `job` and `style` (their people's) say what's likely.
+export function newerDress(look, style, age, job) {
+  const [roll, pick] = rollsOf(look);
+  const o = look.outfit || 'plain';
+  delete look.bottom;
+  if (o.startsWith('robe') || o === 'rags' || o === 'guard' || o === 'skeleton') return look;
+  const beardy = look.beard || look.acc === 'mustache' || look.acc === 'handlebar';
+  const grand = GRAND.has(job);
+  const child = age === 'child';
+  // (Skirts for some, kilts for some, and most in trousers as they were.)
+  const r = roll(11);
+  const kilts = style === 'north' ? 0.16 : 0.05;
+  const gown = !beardy && r < (ROUGH.has(job) ? 0.18 : 0.42);
+  if (gown) look.bottom = child || roll(12) < 0.45 ? 'skirt' : 'longskirt';
+  else if (r > 1 - kilts) look.bottom = 'kilt';
+  else if (style === 'sun' && roll(12) < 0.45) look.bottom = 'baggy';
+  else if (roll(12) < (child ? 0.35 : 0.07)) look.bottom = roll(13) < 0.7 ? 'shorts' : 'baggy';
+  // The rest of it, for those not in the clothes of a trade.
+  const q = roll(14);
+  if (grand && !child) {
+    if (gown && q < 0.6) look.outfit = roll(15) < 0.6 ? 'ballgown' : 'dress';
+    else if (q < 0.55) look.outfit = pick(15, style === 'sun' ? ['kaftan', 'toga', 'doublet'] : ['tailcoat', 'doublet', 'doublet', 'noble']);
+  } else if (o === 'plain') {
+    if (gown && q < 0.62) look.outfit = pick(15, child ? ['dress', 'pinafore', 'pinafore'] : ['dress', 'dress', 'bodice', 'bodice', 'pinafore', 'shawl']);
+    else if (!gown && q < 0.5) look.outfit = pick(15, child ? ['braces', 'cardigan'] : style === 'sun' ? ['kaftan', 'kaftan', 'toga', 'jerkin'] : style === 'north' ? ['cardigan', 'jerkin', 'poncho', 'shawl'] : ['braces', 'jerkin', 'cardigan', 'poncho', 'doublet']);
+  } else if (o === 'vest' && q < 0.45) look.outfit = gown ? pick(15, ['bodice', 'dress', 'shawl']) : pick(15, style === 'sun' ? ['kaftan', 'vest'] : ['doublet', 'braces', 'tailcoat', 'cardigan']);
+  else if (o === 'farmer' && gown && q < 0.7) look.outfit = roll(15) < 0.6 ? 'pinafore' : 'bodice';
+  if (look.pattern && roll(16) < 0.45) look.pattern = pick(17, grand ? ['embroidered', 'trim', 'lace'] : ['checks', 'dots', 'trim', 'embroidered', gown ? 'lace' : 'checks']);
+  if (!look.hat && !child && roll(18) < 0.16) {
+    look.hat = pick(19, grand ? ['tophat', 'pointed', 'tophat', 'laurel'] : style === 'sun' ? ['turban', 'turban', 'headwrap', 'veil'] : gown ? ['bonnet', 'headwrap', 'coif', 'veil', 'headband'] : ['bycocket', 'coif', 'headband', 'bycocket', 'turban']);
+    look.hatColor = look.hat === 'tophat' ? '#2a2632' : look.hat === 'coif' || look.hat === 'veil' ? '#e4dcc8' : pick(20, HAT_COLORS);
+  }
+  return look;
 }
 
 // ---------------------------------------------------------------- personality
@@ -738,6 +806,7 @@ export function retrain(layout, rec, job, rng) {
   }
   // (Still dressed the way their island dresses.)
   islandDress(look, layout.settlement.style, rec.age, job);
+  newerDress(look, layout.settlement.style, rec.age, job);
   rec.look = look;
   rec.schedule = makeSchedules(rec, rng, availOf(layout));
   rec.retrained = true;
