@@ -839,7 +839,7 @@ export class CharacterWindow extends Window {
     const f = Math.floor(this.ui.time * 4) % 3;
     const s = 3;
     const x = (this.x + this.previewAt.x) * 6;
-    const y = (this.y + this.previewAt.y) * 8 + 14;
+    const y = (this.y + this.previewAt.y) * 8 + 10;
     ctx.imageSmoothingEnabled = false;
     // (A fallen star: the wing too, behind, or in front seen from behind.)
     const wing = this.hero.origin === 'star';

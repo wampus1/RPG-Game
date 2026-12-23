@@ -3060,7 +3060,9 @@ export class Renderer {
           // (Round 77) Swimming: in to the shoulders, bobbing, the water
           // breaking white round them.
           const bob = Math.round(Math.sin(this.time * 4 + (e.id || 0)) * 1);
-          drawFigure(ctx, sheet, frame, dir, sx, top + 12 + bob, { rows: SPR_PAD + 9 });
+          // (Round 158: a child held up, being shorter, so the face is out.)
+          const up = e.look?.small ? 8 : 0;
+          drawFigure(ctx, sheet, frame, dir, sx, top + 12 - up + bob, { rows: SPR_PAD + 9 + up });
           ctx.fillStyle = 'rgba(70,140,210,0.6)';
           ctx.fillRect(sx + 1, top + CHAR_H - 4 + bob, 14, 2);
           ctx.fillStyle = 'rgba(235,245,255,0.85)';
