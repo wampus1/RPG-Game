@@ -324,5 +324,5 @@ test('the Leviathan\'s Gut\'s masters are painted by hand, every part in place',
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  assert.ok(GUT_BOSS_ART.leviathan_heart.idle, 'the heart beats');
+  assert.ok(GUT_BOSS_ART.leviathan_heart.groups.idle, 'the heart beats');
 });

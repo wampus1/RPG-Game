@@ -27,6 +27,10 @@ import { GULLET_BOSS_ART } from './art/gullet_bosses.js';
 import { GREAT_BEAST_ART } from './art/great_beasts.js';
 import { GREAT_BIRD_ART } from './art/great_birds.js';
 import { GREAT_SHELL_ART } from './art/great_shells.js';
+import { GREAT_WYRM_ART } from './art/great_wyrms.js';
+import { GREAT_GIANT_ART } from './art/great_giants.js';
+import { GREAT_COURT_ART } from './art/great_courts.js';
+import { GREAT_SHORE_ART } from './art/great_shores.js';
 
 // (Every master's picture as the game has it: the last put in.)
 export const MASTER_ART = {};
@@ -114,3 +118,7 @@ export function installWhole(art) {
 installWhole(GREAT_BEAST_ART);
 installWhole(GREAT_BIRD_ART);
 installWhole(GREAT_SHELL_ART);
+installWhole(GREAT_WYRM_ART);
+installWhole(GREAT_GIANT_ART);
+installWhole(GREAT_COURT_ART);
+installWhole(GREAT_SHORE_ART);

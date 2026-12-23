@@ -394,17 +394,8 @@ test('the crypt\'s masters are all painted by hand, every part in place', () => 
       if (q.parent) assert.ok(A.parts[q.parent], `${k}.${n} hangs on ${q.parent}`);
     }
   }
-  // (What their effects hang on: the censers and staves in their hands,
-  // the lantern on its crook, the choir's singing faces.)
-  for (const k of ['priest', 'kiln_priest', 'whale_priest', 'pale_vestal', 'rune_witch', 'lantern_lord', 'hollow_saint']) assert.equal(CRYPT_BOSS_ART[k].parts.blade.parent, 'armN', `${k}'s weapon is in its hand`);
-  assert.ok(CRYPT_BOSS_ART.lantern_lord.parts.lantern, 'the lantern hangs from its crook');
-  for (let i = 0; i < 3; i++) assert.ok(CRYPT_BOSS_ART.drowned_choir.parts[`head${i}`].pixVariants.song, 'each voice opens its mouth to sing');
-  // (The panes and shards still orbit as the forged ones did; the
-  // horror's heart beats.)
-  assert.equal(typeof FORGE.obsidian_abbess.parts.pane0front.at, 'function');
-  assert.ok(FORGE.obsidian_abbess.parts.pane0front.show, 'a pane shows in front only as it comes round');
-  assert.deepEqual(CRYPT_BOSS_ART.horror.idle, [0, 4]);
-  assert.ok(FORGE.horror.legs, 'the horror keeps its legs of bone');
+  // (What their effects hang on: the censers and staves in their hands.)
+  for (const k of ['priest', 'kiln_priest', 'whale_priest', 'pale_vestal', 'rune_witch', 'lantern_lord', 'hollow_saint']) assert.ok(CRYPT_BOSS_ART[k].marks.blade, `${k}'s weapon is in its hand`);
 });
 
 test('the version and its step', () => {

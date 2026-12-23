@@ -54,6 +54,7 @@ export function figure(o) {
     alpha: o.alpha,
     cx: o.cx || 0,
     drop: o.drop,
+    soil: o.soil,
     looks: o.looks,
     colours: o.colours,
     fx: o.fx,

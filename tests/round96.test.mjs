@@ -361,8 +361,8 @@ test('the mine\'s masters are all painted by hand, every part in place', () => {
   }
   // (What their effects hang on: the overseers' weapons in their hands,
   // the golems' heads.)
-  for (const k of ['foreman', 'iron_legate']) assert.equal(MINE_BOSS_ART[k].parts.blade.parent, 'armN', `${k}'s weapon is in its hand`);
-  for (const k of ['deep_golem', 'turquoise_golem', 'rune_golem', 'storm_giant']) assert.ok(MINE_BOSS_ART[k].parts.head, `${k} has a head`);
+  for (const k of ['foreman', 'iron_legate']) assert.ok(MINE_BOSS_ART[k].marks.blade, `${k}'s weapon is in its hand`);
+  for (const k of ['deep_golem', 'turquoise_golem', 'rune_golem', 'storm_giant']) assert.ok(MINE_BOSS_ART[k].marks.head, `${k} has a head`);
 });
 
 test('the version and its step', () => {

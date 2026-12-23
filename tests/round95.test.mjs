@@ -153,9 +153,9 @@ test('the barrow\'s masters are all painted by hand, every part in place', () =>
   // (What their effects hang on: a figure's weapon arm and its blade, a
   // head where there's a breath or a glow from it.)
   for (const k of ['frost_jarl', 'bone_thane', 'trow_king', 'antlered_one', 'finnman', 'root_witch']) {
-    assert.equal(BARROW_BOSS_ART[k].parts.blade.parent, 'armN', `${k}'s weapon is in its hand`);
+    assert.ok(BARROW_BOSS_ART[k].marks.blade, `${k}'s weapon is in its hand`);
   }
-  for (const k of ['frost_jarl', 'jade_corpse_lord', 'raven_queen', 'salt_mummy']) assert.ok(BARROW_BOSS_ART[k].parts.head, `${k} has a head`);
+  for (const k of ['frost_jarl', 'jade_corpse_lord', 'raven_queen', 'salt_mummy']) assert.ok(BARROW_BOSS_ART[k].marks.head, `${k} has a head`);
 });
 
 test('the version and its step', () => {

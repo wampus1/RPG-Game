@@ -12161,12 +12161,30 @@ and what a grown town looks like.
   a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues;
   beds and trades' benches, and dungeons' coffins, braziers, urns, bones and blight;
   the islands' lamps and stones, ships' guns, the havens' plunder, and the quarters' statues, benches and casks;
-  the great beasts among the masters (bear, mammoth, wolf, fox, lion, stags, moles, walrus, drake), modelled whole and seen from the side.
+  and the masters (below).
+- **The masters are new**, a hundred and more of them: beasts, birds, crabs and moths,
+  wyrms and dragons, golems and giants, the kings, queens, knights and witches, and the
+  strange ones (krakens, the clam, the bell, the hearts, the Kavorent's engines). Each is
+  modelled in space on a skeleton and seen dead level, from its side, half as big again
+  as it was and with far more to it. A sword's drawn back over the shoulder, swung and
+  carried through; feet stay where they're put; tails, capes, hair and chains hang and
+  swing by their own weight; no two arms of a kraken curl together.
+- **How they are still shows.** The clam lies shut till it's prised open, the
+  Tide-Mother draws into her shell as she spins, the Crucible goes red, then white, and
+  frosts over when it's spent, the Slag Titan's lodestone wakes, the Ash Reaver reddens
+  as it goes berserk, and the Hollow Oak's leaves turn with the year.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
   them, and writes the rows the game reads into `src/render/art/`. The game itself needs
-  neither.
+  neither. A master (`masters`, `birds`, `shells`, `wyrms`, `giants`, `courts`, `shores`,
+  `isles`, `oddities`) is joints and flesh in ArtSystem's `sculpt`, a few strong poses,
+  and rules for the rest (`art/rig/`: `quad` four legs, `biped` two, `wardrobe` what
+  people wear and carry, `wings`, `figure` anything else). ArtSystem does all the
+  drawing; the tool poses it, crops it and packs some fifty frames small
+  (`src/render/pixcode.js`), which the game unpacks as they're wanted. Drawing a sheet
+  of them takes some minutes: `ONLY=name QUICK="idle:0;strike:1,3" PREVIEW=dir` looks
+  at a few frames of one, and `ART_CACHE=dir` keeps what hasn't changed.
 
 ## Command console
 

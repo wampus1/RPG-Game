@@ -182,7 +182,7 @@ test('the masters of the old places are each forged: 64 pixels, 128 for the Kavo
   for (const k of bosses) {
     const big = SPECIES[k].evolved || ['overseer', 'crucible', 'condenser', 'prime'].includes(k);
     // (Round 158: one drawn whole is as big as its frames need.)
-    if (FORGE[k].whole) assert.ok(FORGE[k].size >= 96 && FORGE[k].size <= 224, k);
+    if (FORGE[k].whole) assert.ok(FORGE[k].size >= 96 && FORGE[k].size <= 256, k);
     else if (big) assert.equal(FORGE[k].size, 128, k);
     else assert.equal(FORGE[k].size, 64, k);
   }

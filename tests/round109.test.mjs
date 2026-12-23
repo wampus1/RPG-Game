@@ -440,6 +440,6 @@ test('the Drowned Broch\'s masters are painted by hand, every part in place', ()
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  assert.ok(BROCH_BOSS_ART.beacon_keeper.parts.blade, 'his lantern on its pole');
-  assert.ok(BROCH_BOSS_ART.sea_trow.parts.blade, 'its anchor');
+  assert.ok(BROCH_BOSS_ART.beacon_keeper.marks.blade, 'his lantern on its pole');
+  assert.ok(BROCH_BOSS_ART.sea_trow.marks.blade, 'its anchor');
 });

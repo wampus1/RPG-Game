@@ -1187,5 +1187,5 @@ forge({
 
 // (Those that share another's looks: the Hollow Saint's shade, the
 // Hollow King's echo.)
-FORGE.saint_shade = FORGE.hollow_saint;
+FORGE.saint_shade = { ...FORGE.hollow_saint };
 FORGE.hollow_echo = FORGE.hollow_king;

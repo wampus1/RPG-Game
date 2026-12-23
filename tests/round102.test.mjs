@@ -25,7 +25,8 @@ import { gtT, TIDE, levelAt, tideLevel } from '../src/game/grottowork.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
 import { artOf } from './masters.mjs';
-import { FORGE, forgePaint } from '../src/render/forge.js';
+import { wholeFrame } from '../src/render/rigged.js';
+import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 
 const GROTTO_BOSS_ART = artOf('GROTTO');
@@ -403,23 +404,16 @@ test('the Tide Grotto\'s masters are painted by hand, every part in place', () =
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  // (The Mother's head and flipper; drawn into her shell as she spins.)
-  const tm = FORGE.tide_mother;
-  assert.ok(tm.parts.head && tm.parts.flipper);
+  // (The Mother, drawn into her shell as she spins; the clam prised open:
+  // each a way of standing of its own, that the game shows by its state.)
   const st = {};
   SPECIES.tide_mother.artSt({ spinT: 2 }, st);
   assert.equal(st.shell, 1);
-  assert.equal(tm.parts.head.show({ st }), false);
-  assert.equal(tm.parts.head.show({ st: {} }), true);
-  assert.notEqual(forgePaint('tide_mother', 0, { shell: 1 }).d.join(','), forgePaint('tide_mother', 0, {}).d.join(','));
-  // (The clam's upper valve lifts on its hinge, clockwise, as it's prised
-  // open, and its mantle and pearl show.)
-  const sh = FORGE.abyssal_clam.parts.shell;
-  assert.ok(sh.extra({ st: { open: 1 }, t: 0 }) > 0.4);
-  assert.ok(Math.abs(sh.extra({ st: {}, t: 0 })) < 0.15);
-  assert.notEqual(forgePaint('abyssal_clam', 0, { open: 1 }).d.join(','), forgePaint('abyssal_clam', 0, {}).d.join(','));
-  // (The colossus's arms; it strides; its eyes go white as it winds up.)
-  const cc = FORGE.coral_colossus;
-  assert.ok(cc.parts.armN && cc.parts.armF && cc.walk);
-  assert.notEqual(forgePaint('coral_colossus', 0, { wind: 1 }).d.join(','), forgePaint('coral_colossus', 0, {}).d.join(','));
+  const { tide_mother: tm, abyssal_clam: clam } = GROTTO_BOSS_ART;
+  const [a] = tm.groups.shell;
+  assert.ok(wholeFrame(tm, { moving: true }, null, 0, { shell: 1 }) === a && wholeFrame(tm, {}, null, 0, {}) !== a);
+  const [o, n] = clam.groups.open;
+  const f = wholeFrame(clam, {}, null, 0.5, { open: 1 });
+  assert.ok(f >= o && f < o + n);
+  assert.ok(GROTTO_BOSS_ART.coral_colossus.groups.walk, 'the colossus strides');
 });

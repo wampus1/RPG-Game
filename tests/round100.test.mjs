@@ -20,7 +20,8 @@ import { GROVE_SPECIES } from '../src/entities/grovemobs.js';
 import { GROVE_MOBS } from '../src/render/art/grove_mobs.js';
 import { GROVE_SPRITES, groveTop, groveFront, groveFlat } from '../src/render/art/grove_tex.js';
 import { artOf } from './masters.mjs';
-import { FORGE, forgePaint, forgePartPx } from '../src/render/forge.js';
+import { wholePx } from '../src/render/rigged.js';
+import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 import { groveLore, RULES } from '../src/world/deeps/grovelore.js';
 import { GROVE_OWN } from '../src/world/deeps/grove.js';
@@ -389,17 +390,9 @@ test('the Hollow\'s masters are painted by hand, every part in place', () => {
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  // (The oak by its season: its winter, its eyes lit as it winds up, its
-  // crown in each season's leaves; its crown hung where the forged one was.)
-  const px = (st) => forgePaint('hollow_oak', 0, st).d.join(',');
-  const summer = px({});
-  assert.notEqual(px({ season: 3 }), summer);
-  assert.notEqual(px({ wind: 1 }), summer);
-  assert.equal(typeof FORGE.hollow_oak.parts.crown.at, 'function');
-  assert.equal(typeof FORGE.hollow_oak.parts.crown.variant, 'function');
-  const crown = (v) => forgePartPx('hollow_oak', 'crown', v).d.join(',');
-  const seen = new Set(['0', '1', '2', '3'].map(crown));
-  assert.equal(seen.size, 4, 'four crowns');
+  // (The oak by its season: summer's leaves its own, and the other three's.)
+  const px = (look) => wholePx(GROVE_BOSS_ART.hollow_oak, 0, look).d.join(',');
+  assert.equal(new Set(['', 'season0', 'season2', 'season3'].map(px)).size, 4, 'four crowns');
   // (The queen's staff in her hand.)
-  assert.equal(GROVE_BOSS_ART.thorn_queen.parts.blade.parent, 'armN');
+  assert.ok(GROVE_BOSS_ART.thorn_queen.marks.blade);
 });

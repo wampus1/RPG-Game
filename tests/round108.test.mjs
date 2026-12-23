@@ -398,6 +398,6 @@ test('the Hollow Hill\'s masters are painted by hand, every part in place', () =
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  assert.ok(MOUND_BOSS_ART.fair_king.parts.blade, 'the moonlight blade');
-  assert.ok(MOUND_BOSS_ART.hill_sleeper.walk, 'the hill walks');
+  assert.ok(MOUND_BOSS_ART.fair_king.marks.blade, 'the moonlight blade');
+  assert.ok(MOUND_BOSS_ART.hill_sleeper.groups.walk, 'the hill walks');
 });

@@ -339,5 +339,5 @@ test('the Deep Warren\'s masters are painted by hand, every part in place', () =
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  assert.ok(WARREN_BOSS_ART.thing_below.idle, 'the thing breathes');
+  assert.ok(WARREN_BOSS_ART.thing_below.groups.idle, 'the thing breathes');
 });

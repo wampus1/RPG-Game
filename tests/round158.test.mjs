@@ -61,7 +61,8 @@ test('each moves: other pictures as it stands and walks, none cut off at the gro
     const src = await import(new URL(f, dir));
     for (const c of src.default) {
       const L = CREATURE_LOOKS[c.name];
-      if (!L) continue;
+      // (A master's drawn as itself: seen to above.)
+      if (!L || c.rig) continue;
       const seen = new Set();
       for (let t = 0; t < 1.5; t += 0.05) seen.add(lookFrame(c.name, { moving: true, id: 0 }, t));
       assert.ok(seen.size >= 2, `${c.name} walks`);

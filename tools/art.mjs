@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { materials, drawnOn } from './paint.mjs';
@@ -197,12 +196,14 @@ function rigFrame(c, mats, g, f) {
     const [x, y] = flat(at.get(j).p);
     return [k, [Math.round((x - dx) * S), Math.round((y - dy) * S)]];
   }));
+  // (`soil`: what's under the ground of it isn't seen.)
+  if (c.soil) d.fill(0, (m.oy + 1) * ROOM * 4);
   return { w: ROOM, h: ROOM, d, ox: m.ox, oy: m.oy, marks };
 }
 // (Drawn once for each way a master's written, and kept: ART_CACHE.)
 const STORE = process.env.ART_CACHE || path.join(os.tmpdir(), 'tessera-art');
 const MADE_BY = createHash('sha1').update(['art.mjs', 'paint.mjs', '../art/rig/legs.mjs'].map((f) => fs.readFileSync(path.join(HERE, f), 'utf8')).join('') + JSON.parse(fs.readFileSync(path.join(AS, 'package.json'), 'utf8')).version).digest('hex');
-const storeOf = (c) => path.join(STORE, `${c.name}-${createHash('sha1').update(MADE_BY + JSON.stringify(c)).digest('hex').slice(0, 16)}.json`);
+export const storeOf = (c) => path.join(STORE, `${c.name}-${createHash('sha1').update(MADE_BY + JSON.stringify(c)).digest('hex').slice(0, 16)}.json`);
 function kept(c) {
   const f = storeOf(c);
   if (!fs.existsSync(f)) {
@@ -249,7 +250,8 @@ function rigged(c) {
   const sink = Math.max(0, b[3] - oy - 1);
   const Y = b[1] - oy - sink;
   const reach = Math.max(-X, X + w, (-Y + 2) / 2);
-  const size = c.size || [96, 128, 160, 192, 224].find((q) => reach <= q / 2 - 1);
+  const size = c.size || [96, 128, 160, 192, 224, 256].find((q) => reach <= q / 2 - 1);
+  if (!size) throw new Error(`${c.name}: too big (${reach})`);
   const pal = [null];
   const seen = new Map();
   const bytes = new Uint8Array(w * h * imgs.length);

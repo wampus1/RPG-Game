@@ -264,7 +264,7 @@ function drawForged(r, ctx, e, sx, feetY) {
   const A = animOf(r, e);
   // (Drawn whole: the very frame of what it's doing.)
   const n = D.whole ? wholeFrame(D.whole, e, A, e.artPhase % 1, st) : 0;
-  const look = D.whole && D.whole.looks ? Object.keys(D.whole.looks).find((k) => st[k]) : null;
+  const look = D.whole && D.whole.looks ? Object.keys(D.whole.looks).find((k) => st[k] || (/\d$/.test(k) && `${st[k.slice(0, -1)]}` === k.slice(-1))) : null;
   const img = D.whole ? forgeFrame(e.species, 0, look ? { n, look } : { n }) : forgeFrame(e.species, f, st, r.time);
   const lu = r.bodyLunge(e, vd);
   const x = Math.round(sx + 8 + lu.x);

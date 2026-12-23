@@ -344,5 +344,5 @@ test('the Imperial Catacomb\'s masters are painted by hand, every part in place'
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  for (const n of ['head', 'armN', 'armF', 'blade', 'cape']) assert.ok(CATA_BOSS_ART.last_emperor.parts[n], `the emperor's ${n}`);
+  for (const n of ['head', 'blade']) assert.ok(CATA_BOSS_ART.last_emperor.marks[n], `the emperor's ${n}`);
 });

@@ -25,7 +25,8 @@ import { fgT, HAMMER, VENT, GRATE } from '../src/game/forgework.js';
 import { GAME_VERSION, compareVersions } from '../src/version.js';
 import { stepsFor } from '../src/game/migrate.js';
 import { artOf } from './masters.mjs';
-import { FORGE, forgePaint } from '../src/render/forge.js';
+import { wholePx } from '../src/render/rigged.js';
+import { FORGE } from '../src/render/forge.js';
 import '../src/render/bossbody.js';
 
 const FORGE_BOSS_ART = artOf('FORGE');
@@ -449,16 +450,15 @@ test('the Kiln-Deep\'s masters are painted by hand, every part in place', () => 
     assert.equal(A.body.rows.length, 64, `${k} has a body`);
     for (const [n, q] of Object.entries(A.parts)) assert.ok(q.pix && q.pix.rows.length, `${k}.${n} has a picture`);
   }
-  // (The king with his hammer in hand; the titan's arms; both stride.)
-  assert.ok(FORGE.kiln_king.parts.blade && FORGE.kiln_king.walk);
-  assert.ok(FORGE.slag_titan.parts.armN && FORGE.slag_titan.parts.armF && FORGE.slag_titan.walk);
+  // (The king's hammer in his hand; both stride.)
+  assert.ok(FORGE_BOSS_ART.kiln_king.marks.blade && FORGE_BOSS_ART.kiln_king.groups.walk && FORGE_BOSS_ART.slag_titan.groups.walk);
   // (The titan's lodestone wakes as it draws.)
   const st = {};
   SPECIES.slag_titan.artSt({ charge: { t: 1 } }, st);
   assert.equal(st.lode, 1);
-  assert.notEqual(forgePaint('slag_titan', 0, { lode: 1 }).d.join(','), forgePaint('slag_titan', 0, {}).d.join(','));
-  // (The heart beats: its frames swell and flare and rest.)
+  assert.notEqual(wholePx(FORGE_BOSS_ART.slag_titan, 0, 'lode').d.join(','), wholePx(FORGE_BOSS_ART.slag_titan, 0).d.join(','));
+  // (The heart beats: its frames swell and rest.)
   const seen = new Set();
-  for (let f = 0; f < 24; f += 3) seen.add(forgePaint('molten_heart', f, {}).d.join(','));
+  for (let f = 0; f < 8; f++) seen.add(wholePx(FORGE_BOSS_ART.molten_heart, f).d.join(','));
   assert.ok(seen.size >= 3, 'it beats');
 });
