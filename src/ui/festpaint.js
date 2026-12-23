@@ -7,7 +7,7 @@
 // the crowd as the openings' little figures; and over it all, in the
 // view's own pixels, the words and the boards, in the game's own letters.
 import { drawText, drawGlyph } from '../render/font.js';
-import { humanoidSheet, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure, CHAR_H, SHEET_W, SHEET_H, SPR_PAD, SPR_SIDE } from '../render/sprites.js';
 import { drawPerson } from '../render/scenekit.js';
 import { Bmp, sky as skyBands, stars as starField, rgb, hex, mixC, ramp, hash2, rngOf } from '../render/brush.js';
 
@@ -325,12 +325,12 @@ export function sprite(g, look, x, yb, dir = 0, frame = 0, { tint = null, alpha 
   g.save();
   g.imageSmoothingEnabled = false;
   g.globalAlpha = alpha;
-  g.drawImage(sheet, frame * 16, dir * SHEET_H, 16, SHEET_H, Math.round(x - 8), Math.round(yb - SHEET_H), 16, SHEET_H);
+  drawFigure(g, sheet, frame, dir, Math.round(x - 8), Math.round(yb - CHAR_H));
   g.restore();
   if (tint) {
     // (Flushed, or in the dark: the same shape, coloured over.)
     const c = spriteTint(sheet, frame, dir, tint);
-    if (c) g.drawImage(c, Math.round(x - 8), Math.round(yb - SHEET_H));
+    if (c) g.drawImage(c, Math.round(x - 8) - SPR_SIDE, Math.round(yb - CHAR_H) - SPR_PAD);
   }
 }
 const TINTS = new Map();
@@ -339,13 +339,13 @@ function spriteTint(sheet, frame, dir, tint) {
   let m = TINTS.get(sheet);
   if (!m) TINTS.set(sheet, (m = new Map()));
   if (m.has(k)) return m.get(k);
-  const c = makeBuf(16, SHEET_H);
+  const c = makeBuf(SHEET_W, SHEET_H);
   if (!c) return null;
   const g = c.getContext('2d');
-  g.drawImage(sheet, frame * 16, dir * SHEET_H, 16, SHEET_H, 0, 0, 16, SHEET_H);
+  g.drawImage(sheet, frame * SHEET_W, dir * SHEET_H, SHEET_W, SHEET_H, 0, 0, SHEET_W, SHEET_H);
   g.globalCompositeOperation = 'source-atop';
   g.fillStyle = tint;
-  g.fillRect(0, 0, 16, SHEET_H);
+  g.fillRect(0, 0, SHEET_W, SHEET_H);
   m.set(k, c);
   return c;
 }

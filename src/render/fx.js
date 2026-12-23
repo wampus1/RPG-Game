@@ -4,7 +4,7 @@
 // Positions are in view pixels (like particles), so they sit on the world
 // as the camera moves.
 import { TILE, LH } from '../config.js';
-import { humanoidSheet, frameGlow, CHAR_W, CHAR_H, SHEET_H, SPR_PAD } from './sprites.js';
+import { humanoidSheet, drawFigure, drawFigureGlow, CHAR_H } from './sprites.js';
 import { drawWingBurst } from './wing.js';
 import { drawAbilityFx, setCam } from './abilityfx.js';
 import { drawSpecialFx } from './specialfx.js';
@@ -295,10 +295,10 @@ function drawGhost(r, ctx, f, k, ox, oy) {
   ctx.globalAlpha = (f.strike ? 0.65 : 0.5) * (1 - k);
   // (Shadow-purple by default; a blink's after-image is cold blue.)
   ctx.filter = f.filter || 'brightness(0.35) sepia(1) hue-rotate(220deg) saturate(2.5)';
-  ctx.drawImage(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, x, y - SPR_PAD, CHAR_W, SHEET_H);
+  drawFigure(ctx, sheet, frame, dir, x, y);
   ctx.filter = 'none';
   ctx.globalAlpha = (1 - k) * 0.8;
-  ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, f.glow || '#9a6ad8'), x - 1, y - SPR_PAD - 1);
+  drawFigureGlow(ctx, sheet, frame, dir, x, y, f.glow || '#9a6ad8');
   ctx.globalAlpha = a;
 }
 

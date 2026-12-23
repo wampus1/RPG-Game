@@ -11,7 +11,7 @@ import { encodeCel, decodeCel, hexToRgba, rgbaToHex, newAsset, LIMITS, freeId } 
 import { PALETTES, quantize, titleBar, menuButton, pickRef, vanillaIcon } from './common.js';
 import { TEX } from '../render/textures.js';
 import { B, BLOCKS } from '../world/blocks.js';
-import { drawHumanoid } from '../render/people.js';
+import { drawHumanoid, SPR_FOOT } from '../render/people.js';
 import { JOBS, makeLook } from '../entities/npcgen.js';
 import { RNG } from '../util/rng.js';
 
@@ -28,7 +28,7 @@ const SIZES = [
   ['Item icon', 16, 16, 'icon', 1, 'What an item looks like in your pack and in your hand.'],
   ['Creature', 16, 16, 'creature', 2, 'Facing right; frame 2 is a step (tagged "walk").'],
   ['Big creature / boss', 32, 32, 'creature', 4, 'A great beast or a master, four frames of walking.'],
-  ['Person (NPC)', 16, 30, 'person', 3, 'Someone to talk to, as tall as the game\'s people (room above for a hat); frames 2 and 3 are steps.'],
+  ['Person (NPC)', 28, 42, 'person', 3, 'Someone to talk to, as tall as the game\'s people (room above for a hat); frames 2 and 3 are steps.'],
   ['Tall prop', 16, 32, 'prop', 1, 'Something that stands two blocks tall.'],
   ['Effect sprite', 16, 16, 'fx', 6, 'A few frames of fire, sparkle or smoke for the VFX tool.'],
   ['Portrait', 32, 32, 'sprite', 1, 'A face, a sign, a picture.'],
@@ -2427,7 +2427,8 @@ function gamePicture(type, key, frame = 0) {
     // (Facing right, as art here does: frame 0 standing, 1 and 2 steps.)
     const look = makeLook(new RNG(7 + key.length * 131), 'vale', 'adult', key, null);
     const px = drawHumanoid(look, 1, Math.min(2, frame % 3));
-    const c = canvas(px.w, px.h);
+    // (Stood on its bottom row: what's under their soles left off.)
+    const c = canvas(px.w, px.h - SPR_FOOT);
     c.getContext('2d').putImageData(px.toImageData(), 0, 0);
     return c;
   }

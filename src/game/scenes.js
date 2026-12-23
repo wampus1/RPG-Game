@@ -11,7 +11,7 @@ import { drawText, textWidth } from '../render/font.js';
 import { FY } from '../world/dungeongen.js';
 import { BLOCKS } from '../world/blocks.js';
 import { bossTint } from '../render/bossart.js';
-import { humanoidSheet, frameGlow, CHAR_W, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure, drawFigureGlow, CHAR_W, CHAR_H } from '../render/sprites.js';
 import { GLYPHS, glyph } from '../render/oldplaces.js';
 
 export { bossTint };
@@ -790,12 +790,12 @@ export function deathRitual(game, cause, below = null) {
       ctx.fillRect(-14, -2, 20, 4);
       ctx.globalAlpha = 1;
       ctx.rotate(-tilt);
-      ctx.drawImage(sheet, 0, 0, CHAR_W, SHEET_H, -CHAR_W / 2, -SHEET_H + 1, CHAR_W, SHEET_H);
+      drawFigure(ctx, sheet, 0, 0, -CHAR_W / 2, 1 - CHAR_H);
       // (Lifted: the rite's light round the edge of you, brighter as you
       // rise.)
       if (rise > 0) {
         ctx.globalAlpha = Math.min(1, 0.4 + 0.6 * rise) * (0.75 + 0.25 * Math.sin(T * 14));
-        ctx.drawImage(frameGlow(sheet, 0, 0, CHAR_W, SHEET_H, rise > 0.7 ? '#ffffff' : '#5ad8f0'), -CHAR_W / 2 - 1, -SHEET_H);
+        drawFigureGlow(ctx, sheet, 0, 0, -CHAR_W / 2, 1 - CHAR_H, rise > 0.7 ? '#ffffff' : '#5ad8f0');
         ctx.globalAlpha = 1;
       }
       ctx.restore();

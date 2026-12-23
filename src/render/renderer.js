@@ -14,7 +14,7 @@ import { pieceFrame, PIECE_NAMES, PIECE_W, PIECE_FRAMES, PIECE_FPS, drawWards } 
 import './farpieces.js';
 import './citypieces.js';
 import { CITY_VARIANTS } from './cityart.js';
-import { humanoidSheet, humanoidPose, creatureSheet, lookFrame, itemIcon, bittenIcon, drawJewelled, frameGlow, CHAR_W, CHAR_H, SPR_PAD, SHEET_H, headSprite, WAGON_SEAT, catapultSprite, CATAPULT_W, CATAPULT_H, ramSprite, RAM_W, RAM_H, shipSprite, SHIP_W, SHIP_H, SHIP_DECK, tentSprite } from './sprites.js';
+import { humanoidSheet, humanoidPose, creatureSheet, lookFrame, itemIcon, bittenIcon, drawJewelled, frameGlow, drawFigure, drawFigureGlow, handAt, CHAR_W, CHAR_H, SPR_PAD, headSprite, WAGON_SEAT, catapultSprite, CATAPULT_W, CATAPULT_H, ramSprite, RAM_W, RAM_H, shipSprite, SHIP_W, SHIP_H, SHIP_DECK, tentSprite } from './sprites.js';
 import { drawText, textWidth } from './font.js';
 import { parseFx, fxOffset, fxColor } from '../ui/textfx.js';
 import { hash4 } from '../util/rng.js';
@@ -1035,14 +1035,14 @@ export class Renderer {
     const trail = (e.rollTrail ||= []);
     trail.push({ x: sx, y: top });
     while (trail.length > (e.wingDash > 0 && e.wing ? 9 : 5)) trail.shift();
-    const cy = SHEET_H * 0.62;
+    const cy = SPR_PAD + 12;
     const draw = (x, y, ang, alpha, sc) => {
       ctx.save();
       ctx.globalAlpha *= alpha;
       ctx.translate(x + CHAR_W / 2, y - SPR_PAD + cy + 2);
       ctx.rotate(ang);
       ctx.scale(sc, sc);
-      ctx.drawImage(sheet, 4 * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, -CHAR_W / 2, -cy, CHAR_W, SHEET_H);
+      drawFigure(ctx, sheet, 4, dir, -CHAR_W / 2, SPR_PAD - cy);
       ctx.restore();
     };
     // (Spun fast at first, settling as it slows.)
@@ -1058,11 +1058,11 @@ export class Renderer {
       for (let i = 0; i < trail.length - 1; i++) {
         const k = (i + 1) / trail.length;
         ctx.globalAlpha = a0 * k * 0.55;
-        ctx.drawImage(frameGlow(sheet, 4 * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, i % 2 ? '#78b8ff' : '#a8dcff'), trail[i].x - 1, trail[i].y - SPR_PAD - 1);
+        drawFigureGlow(ctx, sheet, 4, dir, trail[i].x, trail[i].y, i % 2 ? '#78b8ff' : '#a8dcff');
       }
       ctx.restore();
       ctx.globalAlpha = a0;
-      drawWingBurst(ctx, sx + CHAR_W / 2, top + 6, Math.min(1, e.wingDash / 0.55) * 0.7, 1.3);
+      drawWingBurst(ctx, sx + CHAR_W / 2, top + 4, Math.min(1, e.wingDash / 0.55) * 0.7, 1.3);
       if (!this.spin) {
         const rp = e.renderPos();
         this.emit(rp.x + (Math.random() - 0.5) * 0.6, rp.y + 0.6 + Math.random(), rp.z, { n: 2, color: ['#e0f4ff', '#a8dcff', '#ffffff'], up: 4, speed: 10, life: 0.6, gravity: -6, glow: true });
@@ -2293,8 +2293,7 @@ export class Renderer {
         const x = Math.round(cx + q.p.x);
         const y = Math.round(feetY + q.p.y);
         // (Sitting, the seat's 18 rows down the sprite, under its padding.)
-        const hgt = q.crop ? SPR_PAD + 17 : SHEET_H;
-        ctx.drawImage(sheet, 4 * CHAR_W, dir * SHEET_H, CHAR_W, hgt, x - 8, y - 18 - SPR_PAD, CHAR_W, hgt);
+        drawFigure(ctx, sheet, 4, dir, x - 8, y - 18, q.crop ? { rows: SPR_PAD + 17 } : {});
       }
     };
     const away = Math.cos(a) < -0.2;
@@ -2486,7 +2485,7 @@ export class Renderer {
       const sheet = humanoidSheet(look);
       const px = x + (left ? 24 + i * 7 : SHIP_W - 24 - i * 7);
       const top = y + SHIP_DECK - 9;
-      ctx.drawImage(sheet, 4 * CHAR_W, (left ? 1 : 3) * SHEET_H, CHAR_W, 12, px - 8, top - SPR_PAD, CHAR_W, 12);
+      drawFigure(ctx, sheet, 4, left ? 1 : 3, px - 8, top - 5, { rows: SPR_PAD + 11 });
     });
     if (e.moving) {
       ctx.fillStyle = 'rgba(240,248,255,0.8)';
@@ -2961,7 +2960,7 @@ export class Renderer {
     } else {
       if (e.sleeping) {
         const head = this.headFor(e);
-        ctx.drawImage(head, sx + 2, floorY - 1);
+        ctx.drawImage(head, sx, floorY - 2);
         if (!e.down && Math.floor(this.time * 1.5 + e.id) % 3 === 0) drawText(ctx, 'z', sx + 12, floorY - 8 - (this.time * 4 % 4), '#c8d8ff');
       } else {
         // (A master stands half as tall again, breathing.)
@@ -2996,6 +2995,7 @@ export class Renderer {
         const lu = mount || e.sitting || kneel ? { x: 0, y: 0 } : this.bodyLunge(e, dir);
         const sx0 = sx;
         sx += lu.x;
+        e.drawnAs = frame; // (what drawHeld goes by)
         const top = feetY - CHAR_H + 1 + (e.raft ? 1 + bob : 0) - lift + lu.y + (kneel ? 3 : 0);
         // (A second blade, on the far side of them, goes behind.)
         const offKey = e.offhandItem ? e.offhandItem() : null;
@@ -3011,14 +3011,14 @@ export class Renderer {
         if (stone && !inWater) {
           const a = ctx.globalAlpha;
           ctx.globalAlpha = a * (0.3 + 0.25 * (0.5 + 0.5 * Math.sin(this.time * 2.4 + e.id)));
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, GEMS[stone].color), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, GEMS[stone].color);
           ctx.globalAlpha = a;
         }
         // (Round 73) A parry coming: their blade up, flashing yellow.
         if (e.parryUpT > 0 && !inWater) {
           const a = ctx.globalAlpha;
           ctx.globalAlpha = a * (Math.floor(this.time * 12) % 2 ? 0.95 : 0.45);
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, '#ffe040'), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, '#ffe040');
           ctx.globalAlpha = a;
         }
         // Gone into shadow (onyx): you're half there, dusk-violet.
@@ -3033,13 +3033,13 @@ export class Renderer {
         const rage = e.kind === 'player' && !shade && e.hp < e.maxHp * 0.6 && worn.some((k) => k && ITEMS[k] && ITEMS[k].socket === 'bloodstone');
         if (rage) {
           ctx.globalAlpha = a0 * (0.35 + 0.4 * (1 - e.hp / e.maxHp)) * (0.6 + 0.4 * Math.sin(this.time * 7));
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, '#ff3040'), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, '#ff3040');
           ctx.globalAlpha = a0;
         }
         // A fallen star's wing (see wing.js): behind them, unless they've
         // their back to you.
         const wing = e.wing && !inWater && !e.submerged && !rolling && !mount ? e.wing : null;
-        if (wing && !wingInFront(dir)) drawWing(ctx, dir, sx, top, wing.k, this.time + (e.id || 0));
+        if (wing && !wingInFront(dir)) drawWing(ctx, dir, sx, top - 3, wing.k, this.time + (e.id || 0));
         // (Kept: it sheds a little light of its own, so the dark doesn't
         // dim it: see Lighting.draw. Not drawn again over everything: round
         // 50, it showed through whatever stood in front of it.)
@@ -3060,7 +3060,7 @@ export class Renderer {
           // (Round 77) Swimming: in to the shoulders, bobbing, the water
           // breaking white round them.
           const bob = Math.round(Math.sin(this.time * 4 + (e.id || 0)) * 1);
-          ctx.drawImage(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H - 11, sx, top + 8 + bob - SPR_PAD, CHAR_W, SHEET_H - 11);
+          drawFigure(ctx, sheet, frame, dir, sx, top + 12 + bob, { rows: SPR_PAD + 9 });
           ctx.fillStyle = 'rgba(70,140,210,0.6)';
           ctx.fillRect(sx + 1, top + CHAR_H - 4 + bob, 14, 2);
           ctx.fillStyle = 'rgba(235,245,255,0.85)';
@@ -3068,13 +3068,13 @@ export class Renderer {
           ctx.fillRect(sx + 2 + k, top + CHAR_H - 4 + bob, 3, 1);
           ctx.fillRect(sx + 10 - k, top + CHAR_H - 4 + bob, 3, 1);
         } else if (inWater) {
-          ctx.drawImage(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H - 6, sx, top + 3 - SPR_PAD, CHAR_W, SHEET_H - 6);
+          drawFigure(ctx, sheet, frame, dir, sx, top + 4, { rows: SPR_PAD + 17 });
           ctx.fillStyle = 'rgba(80,150,220,0.55)';
           ctx.fillRect(sx + 2, top + CHAR_H - 5, 12, 2);
         } else if (e.wading && !rolling && !e.S?.floats) {
           // (Round 73) Down in acid or quicksilver to the shins: the liquid's
           // own colour lapping round them, rippling.
-          ctx.drawImage(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H - 3, sx, top + 2 - SPR_PAD, CHAR_W, SHEET_H - 3);
+          drawFigure(ctx, sheet, frame, dir, sx, top + 2, { rows: SPR_PAD + 21 });
           const acid = e.wading === 'acid_pool';
           const k = Math.sin(this.time * 6 + e.id) > 0 ? 1 : 0;
           ctx.fillStyle = acid ? 'rgba(130,210,60,0.75)' : 'rgba(200,208,224,0.85)';
@@ -3097,8 +3097,8 @@ export class Renderer {
           // (Round 128) A stretch, or a hand raised as they talk: their own
           // figure with its arms so, not a hand painted on over it.
           const pose = ia && !mount && e.look ? this.poseOf(ia, dir) : null;
-          if (pose) ctx.drawImage(humanoidPose(e.look, pose), 0, dir * SHEET_H, CHAR_W, SHEET_H, sx, top - SPR_PAD, CHAR_W, SHEET_H);
-          else ctx.drawImage(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, sx, top - SPR_PAD, CHAR_W, SHEET_H);
+          if (pose) drawFigure(ctx, humanoidPose(e.look, pose), 0, dir, sx, top);
+          else drawFigure(ctx, sheet, frame, dir, sx, top);
           if (lean) ctx.restore();
           // (Round 82) The broom only once what was in the hand's away, and
           // away again a moment before it's taken back out: see
@@ -3107,7 +3107,7 @@ export class Renderer {
           if (ia && (ia.kind === 'gesture' || ia.kind === 'stretch') && !mount && !e.look) this.drawIdleHands(ctx, e, ia, sx, top, dir);
         }
         if (this.steedHead) ctx.drawImage(this.steedHead.img, this.steedHead.x, this.steedHead.y);
-        if (wing && wingInFront(dir)) drawWing(ctx, dir, sx, top, wing.k, this.time + (e.id || 0));
+        if (wing && wingInFront(dir)) drawWing(ctx, dir, sx, top - 3, wing.k, this.time + (e.id || 0));
         // ...and now and then a mote of its light drifting off it.
         if (wing && wing.k >= 0.999 && !this.spin) {
           e._wingT = (e._wingT || 0) - (this.frameDt || 0.016);
@@ -3120,20 +3120,20 @@ export class Renderer {
         // (The blight in it: a faint violet edge.)
         if (e.infected && !rolling && !inWater) {
           ctx.globalAlpha = a0 * (0.35 + 0.2 * Math.sin(this.time * 3 + (e.id || 0)));
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, '#c070ff'), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, '#c070ff');
           ctx.globalAlpha = a0;
         }
         // (Round 111: risen again with the curse in it, a sick green edge.)
         if (e.cursed && !rolling && !inWater) {
           ctx.globalAlpha = a0 * (0.45 + 0.25 * Math.sin(this.time * 5 + (e.id || 0)));
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, '#8ad040'), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, '#8ad040');
           ctx.globalAlpha = a0;
         }
         // (A master's edge lit in its colour; white as a blow comes.)
         if (bk && !rolling && !inWater) {
           const wind = e.windup ? Math.min(1, e.windup.t / Math.max(0.05, e.windup.dur)) : 0;
           ctx.globalAlpha = a0 * Math.min(1, 0.35 + 0.2 * Math.sin(this.time * 3 + (e.id || 0)) + wind * 0.5);
-          ctx.drawImage(frameGlow(sheet, frame * CHAR_W, dir * SHEET_H, CHAR_W, SHEET_H, wind > 0.6 && Math.floor(this.time * 12) % 2 ? '#ffffff' : bossTint(e)[0]), sx - 1, top - SPR_PAD - 1);
+          drawFigureGlow(ctx, sheet, frame, dir, sx, top, wind > 0.6 && Math.floor(this.time * 12) % 2 ? '#ffffff' : bossTint(e)[0]);
           ctx.globalAlpha = a0;
         }
         if (shade) ctx.filter = 'none';
@@ -3192,7 +3192,7 @@ export class Renderer {
       // (A master's a little more than it's drawn: easier to put a blow on.)
       // (And some, broader, more again: see footprint.padOf.)
       const pad = master && e.S && e.S.pad ? Math.round((e.S.pad - 0.85) * 16) : 0;
-      const h = (big ? 28 : e.kind === 'creature' ? 14 : e.sleeping ? 8 : 24) * (master ? BOSS_SCALE : 1) + (master && !big ? 6 : 0) + pad;
+      const h = (big ? 28 : e.kind === 'creature' ? 14 : e.sleeping ? 8 : 28) * (master ? BOSS_SCALE : 1) + (master && !big ? 6 : 0) + pad;
       const w = (big ? 12 : 0) + (master ? (big ? 6 : 10) : 0) + pad;
       if (m.x >= sx + 2 - w && m.x < sx + 14 + w && m.y >= feetY - h && m.y < feetY + 2) this.pickEnt = { e, seq: ++this.pickSeq, up: (feetY - m.y) / h };
     }
@@ -3201,7 +3201,7 @@ export class Renderer {
       const w = 12;
       const f = Math.min(1, e.strain);
       const big = e.kind !== 'creature' || e.species === 'horse';
-      const by = feetY - (big ? (e.hp < e.maxHp ? 33 : 29) : 17);
+      const by = feetY - (big ? (e.kind === 'creature' ? (e.hp < e.maxHp ? 33 : 29) : e.hp < e.maxHp ? 38 : 34) : 17);
       ctx.fillStyle = '#2a1e14';
       ctx.fillRect(sx + 2, by, w + 2, 3);
       ctx.fillStyle = f > 0.75 && Math.floor(this.time * 8) % 2 ? '#ff5040' : f > 0.5 ? '#f08a30' : '#e8c060';
@@ -3217,7 +3217,7 @@ export class Renderer {
         const ch = mk === 'ready' || mk === 'busy' ? '?' : '!';
         const col = mk === 'ready' ? '#80f070' : mk === 'busy' ? '#a8a090' : mk === 'talk' ? '#80c8ff' : '#ffd040';
         const bob = Math.round(Math.sin(this.time * 4 + (e.id || 0)) * 1.2);
-        drawText(ctx, ch, sx + 6, feetY - 36 + bob, col, '#000');
+        drawText(ctx, ch, sx + 6, feetY - 41 + bob, col, '#000');
       }
     }
     // Winding up to strike: a red "!" over them, louder as it comes.
@@ -3225,7 +3225,7 @@ export class Renderer {
       const f = Math.min(1, e.windup.t / Math.max(0.05, e.windup.dur));
       const big = e.kind !== 'creature' || e.species === 'horse';
       const col = f > 0.7 ? (Math.floor(this.time * 14) % 2 ? '#ffffff' : '#ff3030') : '#ff6040';
-      drawText(ctx, '!', sx + 6, feetY - Math.round((big ? 40 : 26) * (master ? BOSS_SCALE : 1)) - Math.round(f * 2), col, '#000');
+      drawText(ctx, '!', sx + 6, feetY - Math.round((big ? 44 : 26) * (master ? BOSS_SCALE : 1)) - Math.round(f * 2), col, '#000');
     }
     // Your guard up: a pale arc on the side you face (gold while a blow
     // met now would be parried).
@@ -3242,21 +3242,22 @@ export class Renderer {
     // A heavy blow ready to let fly.
     if (e.kind === 'player' && game && game.charging && game.charging.ready && Math.floor(this.time * 10) % 2) {
       ctx.fillStyle = 'rgba(255,220,120,0.7)';
-      ctx.fillRect(sx + 3, feetY - 30, 10, 1);
+      ctx.fillRect(sx + 3, feetY - 34, 10, 1);
     }
     // Health bar when hurt.
     if (e.hp !== undefined && e.hp < e.maxHp && e.kind !== 'player' && !e.sleeping) {
       const w = 12;
       const f = Math.max(0, e.hp / e.maxHp);
+      const by = feetY - (e.kind === 'creature' ? 29 : 34);
       ctx.fillStyle = '#1a1018';
-      ctx.fillRect(sx + 2, feetY - 29, w + 2, 3);
+      ctx.fillRect(sx + 2, by, w + 2, 3);
       ctx.fillStyle = f > 0.5 ? '#58c048' : f > 0.25 ? '#e8c030' : '#e04040';
-      ctx.fillRect(sx + 3, feetY - 28, Math.round(w * f), 1);
+      ctx.fillRect(sx + 3, by + 1, Math.round(w * f), 1);
     }
     // Someone you're playing with: their name over them, and how they are.
     if (other && !this.spin) {
       const name = e.account.name || 'Player';
-      const ty = feetY - (e.mount ? 46 : 38);
+      const ty = feetY - (e.mount ? 50 : 43);
       // (Drawn last, over everyone: see render.)
       (this.tags ||= []).push({ name, x: Math.round(sx + 8 - textWidth(name) / 2), y: ty, sx, color: e.dead ? '#8a8098' : '#a0e0ff', f: !e.dead && e.hp < e.maxHp ? Math.max(0, e.hp / e.maxHp) : null });
     }
@@ -3265,8 +3266,8 @@ export class Renderer {
     if ((e.bubble && e.bubble.t > 0) || (e.emote && e.emote.t > 0)) {
       if (game && game.speechAudible && !game.speechAudible(e)) return;
     }
-    if (e.bubble && e.bubble.t > 0) bubbles.push({ text: e.bubble.text, x: sx + 8, y: feetY - (e.kind === 'creature' ? 20 : 28), color: e.bubble.color });
-    if (e.emote && e.emote.t > 0) bubbles.push({ emote: true, text: e.emote.ch, x: sx + 5, y: feetY - 34 + Math.sin(this.time * 5) * 1.5, color: e.emote.color || '#ffe070' });
+    if (e.bubble && e.bubble.t > 0) bubbles.push({ text: e.bubble.text, x: sx + 8, y: feetY - (e.kind === 'creature' ? 20 : 33), color: e.bubble.color });
+    if (e.emote && e.emote.t > 0) bubbles.push({ emote: true, text: e.emote.ch, x: sx + 5, y: feetY - (e.kind === 'creature' ? 34 : 39) + Math.sin(this.time * 5) * 1.5, color: e.emote.color || '#ffe070' });
   }
 
   // Is their guard up? (Yours while you hold it; theirs a moment after a
@@ -3322,7 +3323,7 @@ export class Renderer {
     const jolt = e.shieldJolt > 0 ? Math.round(e.shieldJolt * 10) : 0;
     if (e.shieldJolt > 0) e.shieldJolt -= this.frameDt || 0.016;
     const small = e.look && e.look.small ? 5 : 0;
-    const y = top + 7 + small;
+    const y = top + 5 + small;
     const parryT = e.kind === 'player' && this.game && this.game.parryWindow ? this.game.parryWindow() : 0;
     const shine = e.kind === 'player' && e.blockT < parryT;
     const draw = (x, w, h) => {
@@ -3343,7 +3344,7 @@ export class Renderer {
     const lk = String((it && it.look) || 'wood').split(':')[0];
     const rim = lk === 'iron' ? '#c8c8d4' : '#5a3a1a';
     const face = lk === 'round' ? '#b83a32' : lk === 'iron' ? '#9a9aa8' : '#8a5a2a';
-    const x = dir === 3 ? sx + 11 - jolt : sx + 2 + jolt;
+    const x = dir === 3 ? sx + 13 - jolt : sx + jolt;
     const out = dir === 3 ? 1 : -1;
     ctx.fillStyle = '#1c1622';
     ctx.fillRect(x - 1, y - 1, 5, 15);
@@ -3418,12 +3419,12 @@ export class Renderer {
     const icon = hl && hl.img ? hl.img : itemIcon(rodOut ? 'fishing_rod_out' : key);
     const dir = this.viewDir(e.dir);
     const act = e.actionTimer > 0 ? e.actionTimer / e.actionDur : 0;
-    const look = e.look || {};
-    const small = look.small;
-    const bob = e.moving ? (Math.floor(this.time * 7) % 2 ? -1 : 0) : 0;
-    const hy = top + (small ? 6 : 0) + (look.stoop ? 1 : 0) + (e.sitting || e.raft ? 4 : 0) + 8 + (small ? 4 : 6) - 1 + bob;
-    // The off hand is the other side of them (the far side, side on).
-    const hx = sx + (off ? (dir === 0 ? 3 : dir === 1 ? 9 : dir === 3 ? 6 : 12) : dir === 0 ? 12 : dir === 1 ? 7 : dir === 3 ? 8 : 3);
+    // (Round 158) In the hand itself, wherever this step or blow has it;
+    // the off hand is the other side of them (the far side, side on).
+    const [ax, ay] = handAt(e.look, dir, e.drawnAs || 0, off);
+    const reach = e.drawnAs === 3 ? 0.5 : 1;
+    const hx = sx + ax;
+    const hy = top + ay;
     // (The grip is the bottom-left of the picture; held things are drawn at
     // four fifths size, in proportion to the hand holding them. A light is
     // held upright by the foot of its stem, which is the middle of the
@@ -3437,7 +3438,7 @@ export class Renderer {
     if (!pose && act <= 0 && dir === 2) return; // behind them
     if (off && !pose && dir === 2) return;
     ctx.save();
-    ctx.translate(hx + (pose ? pose.dx : 0), hy + (pose ? pose.dy : 0));
+    ctx.translate(hx + (pose ? pose.dx * reach : 0), hy + (pose ? pose.dy * reach : 0));
     let ang = 0;
     if (pose) ang = pose.ang;
     else if (act > 0 && !off) {

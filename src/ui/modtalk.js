@@ -4,7 +4,7 @@
 import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { ROWS } from '../config.js';
-import { creatureSheet, creatureBox, humanoidSheet, CHAR_W, SHEET_H } from '../render/sprites.js';
+import { creatureSheet, creatureBox, humanoidSheet, SHEET_W } from '../render/sprites.js';
 
 export class ModTalkWindow extends Window {
   constructor(ui, o) {
@@ -56,13 +56,15 @@ export class ModTalkWindow extends Window {
           const c = document.createElement('canvas');
           const b = sp.look ? { x: 0, y: 0, s: 0 } : creatureBox(sp.species);
           const big = !sp.look && b.s > 16;
-          const fw = sp.look ? CHAR_W : b.s;
-          const fh = sp.look ? SHEET_H : b.s;
+          const fw = sp.look ? SHEET_W : b.s;
+          // (Someone: from the crown to the knee, which is what there's room for.)
+          const from = sp.look ? 12 : b.y;
+          const fh = sp.look ? 28 : b.s;
           c.width = fw;
           c.height = fh;
-          c.getContext('2d').drawImage(img, b.x, b.y, fw, fh, 0, 0, fw, fh);
+          c.getContext('2d').drawImage(img, b.x, from, fw, fh, 0, 0, fw, fh);
           g.fill(2, 2, 12, 7, ' ', C.fg, 'rgba(40,32,52,0.9)');
-          g.image(3 + (big ? 0 : 2), 2, c, 2, 4);
+          g.image(3 + (big || sp.look ? 0 : 2), 2, c, 2, 4);
         }
       } catch {
         // (No picture to be had: the words alone.)

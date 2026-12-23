@@ -6,7 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lint } from '../src/render/pixart.js';
 import { CREATURE_LOOKS, lookFrame } from '../src/render/sprites.js';
-import { drawHumanoid, OUTFIT_COLORS } from '../src/render/people.js';
+import { drawHumanoid, handAt, OUTFIT_COLORS, GEAR, SHEET_W, SHEET_H, SPR_FOOT, SPR_PAD, SPR_SIDE } from '../src/render/people.js';
+import { overlayFrames, OVER_W } from '../src/mod/gear.js';
+import { newAsset, encodeCel } from '../src/mod/format.js';
+import { PIECES as DRAWN } from '../src/render/art/people_parts.js';
+import { PIECES } from '../art/rig/people.mjs';
 import { steedPixels } from '../src/render/steeds.js';
 import { FORGE } from '../src/render/forge.js';
 import { wholePx } from '../src/render/rigged.js';
@@ -97,6 +101,79 @@ test('people: legs apart that stride, whatever they wear', () => {
   for (const outfit of Object.keys(OUTFIT_COLORS)) {
     for (let d = 0; d < 4; d++) for (let f = 0; f < 5; f++) assert.ok(drawHumanoid({ ...look, outfit }, d, f).d.some(Boolean), outfit);
   }
+});
+
+const WHO = { skin: '#d8a070', hair: '#5a3420', shirt: '#4a7a5a', pants: '#4a4458', shoes: '#3a2418', hairStyle: 'short' };
+// How far down it goes, and up, and how much of it there is.
+const spanOf = (p) => {
+  let top = 99;
+  let low = -1;
+  let n = 0;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.alpha(x, y)) {
+    top = Math.min(top, y);
+    low = Math.max(low, y);
+    n++;
+  }
+  return { top, low, n };
+};
+const differs = (a, b) => a.d.some((v, i) => v !== b.d[i]);
+
+test('people: every piece is drawn, and none twice under one name', () => {
+  assert.deepEqual(Object.keys(DRAWN).sort(), Object.keys(PIECES).sort(), 'run node tools/people.mjs');
+  const names = [...fs.readFileSync(new URL('rig/people.mjs', dir), 'utf8').split('export const PIECES')[1].matchAll(/^ {2}(\w+): \{/gm)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, 'a name used again hides the first');
+});
+
+test('people: whatever they wear shows, every way round, soles on the ground', () => {
+  const plain = [0, 1, 2, 3].map((d) => drawHumanoid(WHO, d, 0));
+  const all = [
+    ...['straw', 'helmet', 'chef', 'miner', 'cap', 'feather', 'scarf', 'fur', 'beret', 'bandana', 'wide', 'circlet', 'goggles', 'lcap', 'kav', 'hood', 'cowl', 'tricorn', 'ashhood', 'ashhelm', 'mushcap', 'conehat', 'shellhelm', 'galea', 'guanmao', 'antlers', 'souwester', 'clayhelm', 'wreath'].map((hat) => ({ hat })),
+    ...Object.keys(OUTFIT_COLORS).map((outfit) => ({ outfit })),
+    ...['chain', 'tabard', 'plate', 'leather', 'coat', 'linen', 'kav'].map((body) => ({ gear: { body } })),
+    ...Object.keys(GEAR).filter((k) => GEAR[k].pants).map((legs) => ({ gear: { legs } })),
+    ...['long', 'braids', 'ponytail', 'bun', 'afro', 'pigtails', 'curly', 'mohawk', 'sidepart', 'spiky', 'topknot', 'wavy', 'undercut', 'bald'].map((hairStyle) => ({ hairStyle })),
+    { cape: '#803040' }, { gear: { shield: 'round' } }, { gear: { shield: 'iron' } },
+  ];
+  for (const on of all) for (let d = 0; d < 4; d++) {
+    const p = drawHumanoid({ ...WHO, ...on }, d, 0);
+    assert.ok(differs(p, plain[d]), `${JSON.stringify(on)} from ${d}`);
+    assert.deepEqual([p.w, p.h, spanOf(p).low], [SHEET_W, SHEET_H, SHEET_H - SPR_FOOT], `${JSON.stringify(on)}: on the ground`);
+  }
+});
+
+test('people: a child is smaller, an elder bent; one way is the other turned about', () => {
+  const grown = spanOf(drawHumanoid(WHO, 0, 0));
+  const child = spanOf(drawHumanoid({ ...WHO, small: true }, 0, 0));
+  assert.ok(child.top > grown.top + 4 && child.low === grown.low);
+  assert.ok(spanOf(drawHumanoid({ ...WHO, stoop: true }, 0, 0)).top > grown.top);
+  const l = drawHumanoid(WHO, 1, 1);
+  const r = drawHumanoid(WHO, 3, 1);
+  for (let y = 0; y < SHEET_H; y++) for (let x = 0; x < SHEET_W; x++) assert.deepEqual([...l.get(x, y)], [...r.get(SHEET_W - 1 - x, y)]);
+});
+
+test('people: what is held is where the hand is', () => {
+  for (const small of [false, true]) for (let d = 0; d < 4; d++) for (let f = 0; f < 5; f++) {
+    const p = drawHumanoid({ ...WHO, small, gloves: '#ff00ff' }, d, f);
+    const [x, y] = handAt({ small }, d, f);
+    let by = 0;
+    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) by += p.alpha(x + u + SPR_SIDE, y + v + SPR_PAD) ? 1 : 0;
+    assert.ok(by > 5, `facing ${d}, frame ${f}${small ? ', a child' : ''}`);
+  }
+});
+
+test('people: gear art made for the old, smaller figure still sits on the head and the feet', () => {
+  const a = newAsset({ name: 'old', w: 16, h: 30, use: 'gear' });
+  const idx = new Uint8Array(16 * 30);
+  for (let x = 4; x < 12; x++) for (const y of [6, 29]) idx[y * 16 + x] = 1;
+  a.frames = [{ dur: 100, cels: { [a.layers[0].id]: encodeCel(idx) } }];
+  const [f] = overlayFrames(a);
+  const rows = new Set();
+  f.forEach((v, i) => {
+    if (i % 4 === 3 && v) rows.add(Math.floor(i / 4 / OVER_W));
+  });
+  const { top, low } = spanOf(drawHumanoid(WHO, 0, 0));
+  assert.ok(Math.abs(Math.min(...rows) - top) <= 1, 'at the crown');
+  assert.ok(Math.abs(Math.max(...rows) - low) <= 1, 'at the soles');
 });
 
 test('a horse is flat: one of three pictures, whichever way it heads', () => {

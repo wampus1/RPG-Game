@@ -15,7 +15,7 @@ import { Window, cap } from './window.js';
 import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { CULTURES } from '../world/names.js';
-import { humanoidSheet, SHEET_H, SPR_PAD, toCanvas } from '../render/sprites.js';
+import { humanoidSheet, drawFigure, toCanvas } from '../render/sprites.js';
 import { drawWing, wingInFront } from '../render/wing.js';
 import { Px } from '../render/pixel.js';
 import {
@@ -839,7 +839,7 @@ export class CharacterWindow extends Window {
     const f = Math.floor(this.ui.time * 4) % 3;
     const s = 3;
     const x = (this.x + this.previewAt.x) * 6;
-    const y = (this.y + this.previewAt.y) * 8 - SPR_PAD;
+    const y = (this.y + this.previewAt.y) * 8 + 14;
     ctx.imageSmoothingEnabled = false;
     // (A fallen star: the wing too, behind, or in front seen from behind.)
     const wing = this.hero.origin === 'star';
@@ -847,11 +847,11 @@ export class CharacterWindow extends Window {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(s, s);
-      drawWing(ctx, row, 0, SPR_PAD, 1, this.ui.time);
+      drawWing(ctx, row, 0, -3, 1, this.ui.time);
       ctx.restore();
     };
     if (wing && !wingInFront(row)) wingAt();
-    ctx.drawImage(sheet, f * 16, row * SHEET_H, 16, SHEET_H, x, y, 16 * s, SHEET_H * s);
+    drawFigure(ctx, sheet, f, row, x, y, { scale: s });
     if (wing && wingInFront(row)) wingAt();
   }
 

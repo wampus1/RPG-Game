@@ -16,7 +16,7 @@
 // blur; moving a frame at a time, as the people and beasts do.
 //   All of it plain data going in (it goes over the wire to the others
 // playing as it is: see net/host.js), worked out each frame here.
-import { humanoidSheet, CHAR_W, CHAR_H, SHEET_H, SPR_PAD } from './sprites.js';
+import { humanoidSheet, drawFigure, CHAR_H } from './sprites.js';
 import { flameFrame } from './fx.js';
 
 const TAU = Math.PI * 2;
@@ -1045,7 +1045,7 @@ export function drawAuras(r, ctx, e, sx, feetY, tall, dt) {
         for (let i = 2; i >= 1; i--) {
           ctx.globalAlpha = i === 1 ? 0.35 : 0.18;
           ctx.filter = 'brightness(1.5) sepia(1) saturate(3) hue-rotate(5deg)';
-          ctx.drawImage(sheet, 0, dir * SHEET_H, CHAR_W, SHEET_H, R(sx - back[0] * 3 * i), R(feetY - CHAR_H + 1 - SPR_PAD - back[1] * 2 * i), CHAR_W, SHEET_H);
+          drawFigure(ctx, sheet, 0, dir, R(sx - back[0] * 3 * i), R(feetY - CHAR_H + 1 - back[1] * 2 * i));
         }
         ctx.filter = 'none';
         ctx.globalAlpha = 1;

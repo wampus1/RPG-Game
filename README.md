@@ -4928,7 +4928,7 @@ next opened.
   Now items are grouped by kind (weapons, tools, armour, food and potions,
   materials and gems, other things), with blocks last. This applies to
   every item picker in the Workshop, and "A game item" leaves blocks out.
-- **NPC textures.** The Pixel tool has a **Person (NPC)** size (16×30, the
+- **NPC textures.** The Pixel tool has a **Person (NPC)** size (28×42, the
   height of the game's people, with three frames tagged "walk"). You can
   start one from **A game person** of any trade. In the game, art that
   size is drawn at its real size, feet on the ground, instead of being
@@ -12158,7 +12158,7 @@ and what a grown town looks like.
   the islands' crabs, toads, slugs, moths and wraiths;
   all eighty of the old places' own (barrows, mines, crypts, holdouts and the rest);
   horses, flat from the side, front and back, with their saddles and cloths;
-  people, and all they wear: round heads, arms with some thickness to them, legs that stride;
+  people, and all they wear (below);
   a town's furniture and fittings: chests, barrels, tables, chairs, ovens, wells, signs, statues;
   beds and trades' benches, and dungeons' coffins, braziers, urns, bones and blight;
   the islands' lamps and stones, ships' guns, the havens' plunder, and the quarters' statues, benches and casks;
@@ -12179,6 +12179,15 @@ and what a grown town looks like.
   over itself, a bruiser behind a barn door. Each winds up before its blow, so you can see
   one coming. The leaden sentinel turns gold when it's gilded, and what sleeps lies down
   to do it (the hermit draws in under its lump, the jelly sinks).
+- **People are new**, you among them, and near a head taller. Everyone's put together from
+  some ninety pieces modelled on one skeleton: bodies, sleeves and skirts, armour, capes,
+  thirty hats, fourteen heads of hair, beards. A coat's tails swing with the stride, a
+  hood goes up round the face, a cape hangs from the shoulders, a shield's strapped to the
+  arm, and what's held is in the hand wherever that step has it. Children are their own
+  build, not a shorter grown-up. Gear art made in the Workshop for the smaller figure is
+  stretched to fit; new gear art is 28×44, a new Person (NPC) 28×42.
+- **The kings, queens, knights and witches were made again** on better bodies: turned a
+  little toward you, knees bent and weight set, with folds, ribs of mail, faces and beards.
 - **How they're made.** `art/` holds the drawings: each creature a few parts (a head, a
   body, a tail, legs) as maps of letters, and how they're placed in each frame. `node
   tools/art.mjs` poses them, has [ArtSystem](https://github.com/wampus1/ArtSystem) light
@@ -12191,7 +12200,9 @@ and what a grown town looks like.
   drawing; the tool poses it, crops it and packs some fifty frames small
   (`src/render/pixcode.js`), which the game unpacks as they're wanted. Drawing a sheet
   of them takes some minutes: `ONLY=name QUICK="idle:0;strike:1,3" PREVIEW=dir` looks
-  at a few frames of one, and `ART_CACHE=dir` keeps what hasn't changed.
+  at a few frames of one, and `ART_CACHE=dir` keeps what hasn't changed. People's pieces
+  are in `art/rig/people.mjs`, drawn by `node tools/people.mjs`, each with how near every
+  pixel is, so the game can lay any over any (`src/render/people.js`).
 
 ## Command console
 

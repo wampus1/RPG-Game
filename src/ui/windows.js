@@ -16,7 +16,7 @@ import { sailorTopics, sailorRespond, sailorOpening, shipOf, isOwnCrew, roleName
 import { TechWindow } from './research.js';
 import { RelicAnvilWindow } from './relicanvil.js';
 import { AncientWindow } from './ancient.js';
-import { humanoidSheet, SPR_PAD, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure } from '../render/sprites.js';
 import { STOCK, WANTS, st, mayorOf, stockOf, freshRumours, rumourAge } from '../sim/econ.js';
 import { recipeOf } from '../game/cooking.js';
 import { dishTrigger } from '../game/dishacts.js';
@@ -852,7 +852,7 @@ export class DialogueWindow extends Window {
   }
   drawPixels(ctx) {
     const sheet = humanoidSheet(this.npc.look);
-    ctx.drawImage(sheet, 0, 0, 16, SHEET_H, this.portraitPos.x, this.portraitPos.y - SPR_PAD, 16, SHEET_H);
+    drawFigure(ctx, sheet, 0, 0, this.portraitPos.x, this.portraitPos.y);
   }
   update(dt, game) {
     this.chars += dt * this.typeRate();

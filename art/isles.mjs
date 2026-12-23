@@ -78,7 +78,7 @@ export default [
   person({
     name: 'salt_bride',
     about: 'The salt bride: white all through, her veil, her bouquet of salt flowers.',
-    body: 'gown', face: 'lady', hair: 'long', way: 'cast', hat: HAT.veil('c'), stand: { sh_l: 30, el_l: 50, wp: -70 },
+    body: 'gown', face: 'lady', hair: 'long', way: 'cast', hat: HAT.veil('c'), stand: { sh_l: 14, el_l: 34, wp: -50 },
     mats: { a: '#dce0ec', f: '#fafaff', c: '#eef0fa', s: '#e8e4ec', w: '#f8f8fc', j: '#a8ccf4', d: '#a8ccf4', e: '#80c0ff!', g: '#b0e0ff!', i: '#d8ecff:glass', l: '#b8a0c0', m: '#a0b8c8' },
     held: `m limb (wp,0,-4,0,0.9) (wp,0,2,0,1.2) blend=0\n${[[-2.4, 4], [0.4, 5.6], [3, 4], [-0.6, 3]].map(([x, y]) => `f ball (wp,${x},${y},1,2.2,2,1.8) blend=0\ng dot (wp,${x},${y},6) size=1x1`).join('\n')}\n${salt('wp', [[-2, 5, -4, 5, 0], [1, 6, 1, 6, 0], [3, 5, 5, 4, 0]])}`,
     extra: { head: 'g line (head,3,-1,9) (head,3.4,-3,9) w=1', chest: salt('rb2', [[-7, -3, -4, 7, 6], [-4, -4, -2, 6, 8], [6, -4, 2, 6, 7]]) },

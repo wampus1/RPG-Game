@@ -10,7 +10,7 @@ import { titleBar, menuButton, refPicker, quantize, vanillaIcon } from './common
 import { WORN_LOOKS, OVER_W, OVER_H, wornLook } from '../mod/gear.js';
 import { newAsset, encodeCel, freeId, LIMITS } from '../mod/format.js';
 import { NODES } from '../mod/graph.js';
-import { drawHumanoid, SPR_PAD } from '../render/people.js';
+import { drawHumanoid, handAt, SPR_PAD, SPR_SIDE, SPR_FOOT, SHEET_W, SHEET_H } from '../render/people.js';
 import { JOBS, makeLook } from '../entities/npcgen.js';
 import { RNG } from '../util/rng.js';
 import { ITEMS } from '../world/items.js';
@@ -229,41 +229,42 @@ export default class GearTool {
     x.fillStyle = '#121a3e';
     x.fillRect(0, 0, W, H);
     const S = this.sheets();
-    const z = clamp(Math.floor(Math.min(W / 4 / 26, H / 40)), 2, 10);
+    const z = clamp(Math.floor(Math.min(W / 4 / (SHEET_W + 4), H / (SHEET_H + 8))), 2, 10);
     const names = ['Front', 'Side', 'Back', 'Other side'];
     const walking = this.anim === 'walk';
     const frame = walking ? 1 + (Math.floor(this.t * 5) % 2) : this.anim === 'swing' ? 3 : 0;
     const act = this.anim === 'swing' ? 1 - ((this.t * 1.3) % 1) : 0;
     for (let d = 0; d < 4; d++) {
-      const ox = Math.floor((W / 4) * d + (W / 4 - 16 * z) / 2);
-      const oy = Math.floor((H - 30 * z) / 2);
+      const ox = Math.floor((W / 4) * d + (W / 4 - SHEET_W * z) / 2);
+      const oy = Math.floor((H - SHEET_H * z) / 2);
+      const ground = oy + (SHEET_H - SPR_FOOT) * z;
       // (The ground under them.)
       x.fillStyle = '#1b2452';
-      x.fillRect(ox - z * 3, oy + 30 * z, 22 * z, z * 2);
+      x.fillRect(ox + z * 3, ground, 22 * z, z * 2);
       x.save();
       x.translate(ox, oy);
       x.scale(z, z);
       const top = SPR_PAD;
-      const bob = walking && frame === 1 ? -1 : 0;
       const sheet = S.out[d][Math.min(3, frame)];
       // (Facing away, what's in the hand is behind them.)
-      if (S.img && d === 2) this.drawHeld(x, S, d, top, bob, act);
+      if (S.img && d === 2) this.drawHeld(x, S, d, top, frame, act);
       x.drawImage(sheet, 0, 0);
-      if (S.img && d !== 2) this.drawHeld(x, S, d, top, bob, act);
+      if (S.img && d !== 2) this.drawHeld(x, S, d, top, frame, act);
       x.restore();
       x.fillStyle = '#a4addb';
       x.font = '12px monospace';
       x.textAlign = 'center';
-      x.fillText(names[d], ox + 8 * z, oy + 30 * z + 22);
+      x.fillText(names[d], ox + (SHEET_W / 2) * z, ground + 22);
     }
   }
 
   // The piece in the hand, as the game holds it (see renderer.drawHeld).
-  drawHeld(x, S, dir, top, bob, act) {
+  drawHeld(x, S, dir, top, frame, act) {
     const hd = S.held || {};
     const img = S.img;
-    const hy = top + 8 + 6 - 1 + bob;
-    const hx = dir === 0 ? 12 : dir === 1 ? 7 : dir === 3 ? 8 : 3;
+    const [ax, ay] = handAt(this.look(), dir, frame);
+    const hx = SPR_SIDE + ax;
+    const hy = top + ay;
     const mir = dir === 1;
     const gx = -(hd.x ?? 3);
     const gy = -(hd.y ?? 13);

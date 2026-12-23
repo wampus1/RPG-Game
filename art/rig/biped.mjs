@@ -31,7 +31,7 @@ const WAYS = {
   },
   // A staff, or bare hands: gathered in, and thrown out open.
   cast: {
-    back: { chest: 8, neck: -4, sh_l: 28, el_l: 64, sh_r: 40, el_r: 74, wp: -85 },
+    back: { chest: 8, neck: -4, sh_l: 6, el_l: 70, sh_r: 40, el_r: 74, wp: -58 },
     mid: { chest: -3, sh_l: 62, el_l: 34, sh_r: 72, el_r: 30, wp: -93 },
     hit: { chest: -14, neck: 8, sh_l: 92, el_l: 2, sh_r: 86, el_r: 4, wp: -115 },
     past: { chest: -16, neck: 10, sh_l: 96, el_l: 0, sh_r: 90, el_r: 0, wp: -118 },
@@ -54,9 +54,9 @@ const WAYS = {
 // And how it stands between them: a blade held low before it, a staff planted
 // a little ahead; never across its face.
 const STANDS = {
-  slash: { sh_l: 12, el_l: 14, wp: -78 },
-  thrust: { sh_l: 36, el_l: 26, wp: -70 },
-  cast: { sh_l: 36, el_l: 28, wp: -62 },
+  slash: { sh_l: 2, el_l: 24, wp: -92, sh_r: 16, el_r: 24 },
+  thrust: { sh_l: 30, el_l: 24, wp: -68, sh_r: 20, el_r: 30 },
+  cast: { sh_l: 48, el_l: 14, wp: -62, sh_r: -16, el_r: 26 },
   pound: {},
 };
 
@@ -83,20 +83,23 @@ export function biped(o) {
   const [armF, armN] = both(o.armArt);
   const w = WAYS[o.way || 'slash'];
   const f = o.force ?? 1;
-  const some = (q) => Object.fromEntries(Object.entries(q).map(([j, v]) => [j, typeof v === 'number' ? n1(v * (/^(chest|neck|head)$/.test(j) ? f : 1)) : v]));
+  // (Round 158) `twist`: its chest turned a little to you, its face still
+  // where it goes: both shoulders seen, though it's drawn flat from the side.
+  const turned = (j, v) => (typeof v !== 'number' || !o.twist ? v : j === 'chest' ? `(${v},0,${o.twist})` : j === 'neck' ? `(${v},0,${n1(-o.twist * 0.7)})` : v);
+  const some = (q) => Object.fromEntries(Object.entries(q).map(([j, v]) => [j, turned(j, typeof v === 'number' ? n1(v * (/^(chest|neck|head)$/.test(j) ? f : 1)) : v)]));
   const by = o.lunge ?? 6;
-  const go = (x, y, q) => ({ 'hip.move': P(x, y), ...some(q) });
+  const go = (x, y, q) => ({ 'hip.move': P(x, y - (o.sink || 0)), ...(o.twist ? some({ chest: 0, neck: 0 }) : {}), ...some(q) });
   const jaw = (v) => (o.jaws ? { jaw: -v } : {});
   const chains = [...(o.cape ? ['cp1,cp2,cp3,cp4'] : []), ...(o.springs || [])];
   if (o.cape) {
     const [kx, ky] = o.cape.at || [cx - 3, cy + 4];
-    const h = o.cape.len || ky - 3;
+    const h = o.cape.len || ky - (o.twist ? 7 : 3);
     for (let i = 0; i < 5; i++) joints.push(`cp${i} ${P(kx - 1 - i * (o.cape.flare ?? 1.6), ky - h * i / 4)} parent=${i ? `cp${i - 1}` : 'chest'}`);
   }
   return figure({
     chain: 'hip,chest,neck,head',
     marks: { head: ['head', 1, 1], mouth: ['head', 5, -1], blade: ['wp', ...(o.tip || [0, 18])], ...o.marks },
-    rest: { ...STANDS[o.way || 'slash'], ...(o.short ? { sh_l: 18, el_l: 24, wp: -124 } : {}), ...o.stand },
+    rest: { ...(o.twist ? some({ chest: 0, neck: 0 }) : {}), ...(o.sink ? { 'hip.move': P(0, -o.sink) } : {}), ...STANDS[o.way || 'slash'], ...(o.short ? { sh_l: -4, el_l: 36, wp: -118, sh_r: 34, el_r: 40 } : {}), ...o.stand },
     ...o,
     joints,
     feet: o.floats ? {} : feet,

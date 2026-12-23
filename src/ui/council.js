@@ -26,7 +26,7 @@
 import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { drawText } from '../render/font.js';
-import { humanoidSheet, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure } from '../render/sprites.js';
 import { CHAR_W, CHAR_H } from '../config.js';
 import { FACTIONS, FACTION_IDS, BUDGET, BUDGET_IDS, members, factionStances, townState, wish } from '../sim/factions.js';
 import { CHARTERS, CHARTER_IDS, headTitle, charterFits } from '../sim/charters.js';
@@ -589,7 +589,7 @@ export class CouncilWindow extends Window {
       if (st.look) {
         try {
           const sheet = humanoidSheet(st.look);
-          ctx.drawImage(sheet, 4 * 16, 0, 16, SHEET_H, px - 8, tableY - 26, 16, SHEET_H);
+          drawFigure(ctx, sheet, 4, 0, px - 8, tableY - 20);
         } catch {
           // (No look to draw: an empty chair.)
         }

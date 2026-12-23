@@ -22,7 +22,7 @@
 import { VIEW_W, VIEW_H, CHAR_W } from '../config.js';
 import { RNG, hash4 } from '../util/rng.js';
 import { drawText } from '../render/font.js';
-import { humanoidSheet, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure, CHAR_H } from '../render/sprites.js';
 import { present, caption, bigText, darkWords } from './intros.js';
 import { paintLeader, drawSquare, drawDoorway } from '../render/art_leader.js';
 import { paintBrigand, drawChase, drawCove, drawJetty } from '../render/art_brigand.js';
@@ -60,7 +60,7 @@ function sprite(g, look, dir, frame, x, yb, scale = 1, alpha = 1) {
   g.save();
   g.imageSmoothingEnabled = false;
   g.globalAlpha = alpha;
-  g.drawImage(sheet, frame * 16, dir * SHEET_H, 16, SHEET_H, Math.round(x - 8 * scale), Math.round(yb - SHEET_H * scale), Math.round(16 * scale), Math.round(SHEET_H * scale));
+  drawFigure(g, sheet, frame, dir, Math.round(x - 8 * scale), Math.round(yb - CHAR_H * scale), { scale });
   g.restore();
 }
 

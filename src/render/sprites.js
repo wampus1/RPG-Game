@@ -23,13 +23,13 @@ import { lookOf } from './pixart.js';
 import { farIcon } from './farart.js';
 import { ANCIENT_CREATURES } from './ancientart.js';
 import { shipIcon } from './shipart.js';
-import { drawHumanoid, CHAR_W, SHEET_H, FRAMES, SPR_PAD } from './people.js';
+import { drawHumanoid, SHEET_W, SHEET_H, FRAMES, SPR_PAD, SPR_SIDE } from './people.js';
 import { MODS } from '../mod/state.js';
 import { keepPixels, pixelsIn } from './pixels.js';
 
 const OUT = '#1c1622';
 // (People are drawn in people.js.)
-export { CHAR_W, CHAR_H, SPR_PAD, SHEET_H, FRAMES } from './people.js';
+export { CHAR_W, CHAR_H, SPR_PAD, SPR_SIDE, SHEET_W, SHEET_H, FRAMES, handAt } from './people.js';
 
 function toCanvas(px) {
   const c = document.createElement('canvas');
@@ -64,8 +64,8 @@ function sheetFor(look) {
   if (key.includes('modgear')) key += `|${MODS.serialGear || 0}`;
   let c = sheetCache.get(key);
   if (c) return c;
-  const sheet = new Px(CHAR_W * FRAMES, SHEET_H * 4);
-  for (let d = 0; d < 4; d++) for (let f = 0; f < FRAMES; f++) sheet.blit(drawHumanoid(look, d, f), f * CHAR_W, d * SHEET_H);
+  const sheet = new Px(SHEET_W * FRAMES, SHEET_H * 4);
+  for (let d = 0; d < 4; d++) for (let f = 0; f < FRAMES; f++) sheet.blit(drawHumanoid(look, d, f), f * SHEET_W, d * SHEET_H);
   c = toCanvas(sheet);
   sheetCache.set(key, c);
   return c;
@@ -78,7 +78,7 @@ export function humanoidPose(look, pose) {
   const key = `${pose}|${JSON.stringify(look)}`;
   let c = poseCache.get(key);
   if (c) return c;
-  const sheet = new Px(CHAR_W, SHEET_H * 4);
+  const sheet = new Px(SHEET_W, SHEET_H * 4);
   for (let d = 0; d < 4; d++) sheet.blit(drawHumanoid(look, d, 0, { pose }), 0, d * SHEET_H);
   c = toCanvas(sheet);
   if (poseCache.size > 400) poseCache.clear();
@@ -86,12 +86,29 @@ export function humanoidPose(look, pose) {
   return c;
 }
 
+// (Round 158) One of a sheet's pictures, put where they stand: `x`, `top`
+// the corner of the place sixteen by twenty-four they take up, and the
+// picture bigger than it all round. `from` and `rows`: only so much of it
+// (someone in the water, or behind a rail); `scale`: that many times over.
+export function drawFigure(ctx, sheet, frame, dir, x, top, { from = 0, rows = SHEET_H - from, scale = 1 } = {}) {
+  ctx.drawImage(sheet, frame * SHEET_W, dir * SHEET_H + from, SHEET_W, rows, x - SPR_SIDE * scale, top - (SPR_PAD - from) * scale, SHEET_W * scale, rows * scale);
+}
+// ...and an edge of light round it, in `color`.
+export function drawFigureGlow(ctx, sheet, frame, dir, x, top, color) {
+  ctx.drawImage(frameGlow(sheet, frame * SHEET_W, dir * SHEET_H, SHEET_W, SHEET_H, color), x - SPR_SIDE - 1, top - SPR_PAD - 1);
+}
+// Their face, as it's shown small: sixteen across and thirteen down, of a
+// sheet's first picture.
+export function drawFace(ctx, sheet, x, y, small = false) {
+  ctx.drawImage(sheet, SPR_SIDE, SPR_PAD + (small ? 1 : -6), 16, 13, x, y, 16, 13);
+}
+
 export function headSprite(look) {
   const full = drawHumanoid(look, 0, 0);
-  const p = new Px(12, 10);
-  const top = look.small ? 6 : 0;
-  for (let y = 0; y < 10; y++) for (let x = 0; x < 12; x++) {
-    const c = full.get(x + 2, y + top - 1 + SPR_PAD);
+  const p = new Px(16, 12);
+  const top = look.small ? 7 : 0;
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
+    const c = full.get(x + SPR_SIDE, y + top - 6 + SPR_PAD);
     if (c[3]) p.set(x, y, c);
   }
   return toCanvas(p);

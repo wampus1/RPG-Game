@@ -17,7 +17,7 @@ import { STAR_MAX, modOf, modLine } from '../world/quality.js';
 import { combatBuffText } from '../game/combat.js';
 import { BLOCKS, B } from '../world/blocks.js';
 import { TEX } from '../render/textures.js';
-import { itemIcon, drawJewelled, humanoidSheet, SPR_PAD } from '../render/sprites.js';
+import { itemIcon, drawJewelled, humanoidSheet, drawFace } from '../render/sprites.js';
 import { drawText, textWidth } from '../render/font.js';
 import { addItem, countItem } from '../game/inventory.js';
 import { BIOMES } from '../world/biomes.js';
@@ -1658,7 +1658,7 @@ export class UI {
           const sheet = humanoidSheet(m.look);
           ctx.save();
           if (m.dead) ctx.globalAlpha = 0.45;
-          ctx.drawImage(sheet, 0, SPR_PAD - 2, 16, 13, x0 + 2, y + 1, 16, 13);
+          drawFace(ctx, sheet, x0 + 2, y + 1, m.look.small);
           ctx.restore();
         } catch {
           // (No look to draw: the colour's enough.)

@@ -17,7 +17,7 @@
 import { Window } from './window.js';
 import { C, wrap } from './ascii.js';
 import { drawText } from '../render/font.js';
-import { humanoidSheet, SHEET_H } from '../render/sprites.js';
+import { humanoidSheet, drawFigure } from '../render/sprites.js';
 import { CHAR_W, CHAR_H } from '../config.js';
 import { REALM_FORMS, FORM_IDS } from '../sim/realmforms.js';
 import { CONDUCTS } from '../sim/conduct.js';
@@ -914,7 +914,7 @@ export class CrownWindow extends Window {
     // You, on it.
     const look = this.game.player.look;
     try {
-      ctx.drawImage(humanoidSheet(look), 4 * 16, 0, 16, SHEET_H, cx - 8, tY - 26, 16, SHEET_H);
+      drawFigure(ctx, humanoidSheet(look), 4, 0, cx - 8, tY - 20);
     } catch {
       // (No look to draw.)
     }
@@ -940,7 +940,7 @@ export class CrownWindow extends Window {
       ctx.fillRect(px - 7, py - 16, 14, 16);
       if (vt.look) {
         try {
-          ctx.drawImage(humanoidSheet(vt.look), 4 * 16, 0, 16, SHEET_H, px - 8, py - 24, 16, SHEET_H);
+          drawFigure(ctx, humanoidSheet(vt.look), 4, 0, px - 8, py - 18);
         } catch {
           // (No look to draw.)
         }

@@ -388,7 +388,7 @@ test('gear looks: worn (the game\'s look under it, tinted, art over the person);
     assert.match(look, /^modgear\d+$/);
     const G = MODS.gearLooks[+look.slice(7)];
     assert.deepEqual([G.base, G.tint, G.slot, G.frames.length], ['helmet', '#c03030', 'head', 1]);
-    assert.equal(G.frames[0].filter((v, i) => i % 4 === 3 && v).length, 8 * 3, 'its art, pixel for pixel');
+    assert.ok(G.frames[0].filter((v, i) => i % 4 === 3 && v).length >= 8 * 3, 'its art, all of it, stretched over the figure as it is now');
     const who = { skin: '#d8a880', hair: '#5a3a22', hairStyle: 'short', shirt: '#7a5a8a', pants: '#4a4a6a', shoes: '#3a2a1a' };
     const plain = drawHumanoid({ ...who, hat: 'helmet' }, 0, 0);
     const worn = drawHumanoid({ ...who, hat: look }, 0, 0);
