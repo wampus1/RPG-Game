@@ -392,6 +392,12 @@ export function inPose(R, ctx, pose, fn) {
   fn();
   ctx.restore();
 }
+// Where a place on a master's old picture, sixty-four across, is now on it:
+// one drawn whole stands `R.k` times as tall. What it gives off (sparks,
+// drips, mist) is put by these, or comes off its waist instead of its brow.
+export const atX = (R, x) => R.ox + 32 + (x - 32) * (R.k || 1);
+export const atY = (R, y) => R.oy + 62 + (y - 62) * (R.k || 1);
+export const upY = (R, up) => R.y - up * (R.k || 1);
 // Where a point on a part's own picture (lx, ly) is now, on the master's
 // (as drawn in `front`/`behind`, or `inPose`).
 export function partAt(R, name, lx, ly) {

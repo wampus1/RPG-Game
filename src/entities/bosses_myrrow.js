@@ -202,7 +202,7 @@ export const MYRROW_BOSSES = {
   tide_mother: boss({
     name: 'The Tide-Mother', hp: 160, dmg: 6, step: 0.32, big: true, swims: true, brain: 'tideMother', tint: ['#60c8c0', '#e0fff8'], style: 'bite',
     ward: (game, c, src, n) => (c.spinT > 0 ? Math.max(1, Math.round(n * 0.3)) : n),
-    // (Drawn into her shell as she spins: see render/art/grotto_bosses.js.)
+    // (Drawn into her shell as she spins: see art/oddities.mjs.)
     artSt: (e, st) => {
       if (e.spinT > 0) st.shell = 1;
     },

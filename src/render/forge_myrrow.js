@@ -5,7 +5,7 @@
 // King, the Drowned Choir, Sharktooth, the Pearl Queen, the Smugglers'
 // Kraken, the Tide Mother, the Abyssal Clam and the Coral Colossus; the
 // Elder Stag and the Hollow Oak.
-import { FORGE, forge, inPose, partAt, forgePart } from './forge.js';
+import { FORGE, forge, inPose, partAt, forgePart, atX, atY } from './forge.js';
 import { eyes, glow, along, dk, HG, figure, quadruped, beastHead, strands as kitStrands } from './forgekit.js';
 const strands = (P) => kitStrands(P, 'hair', { dir: [0.2, 1], len: 3, density: 0.25 });
 import { smoke, puff, drops, glowAt, motes, dot } from './forgefx.js';
@@ -142,7 +142,7 @@ const HOLLOW_KING = figure({
       // it.
       const J = R.J;
       for (const [x, y, i] of [[J.shF.x, J.shF.y + 2, 0], [J.shN.x, J.shN.y + 2, 1], [J.waist.x - 6, J.waist.y, 2], [J.knF.x, J.knF.y, 3], [J.waist.x + 6, J.pelvis.y + 4, 4]]) {
-        smoke(ctx, R.ox + x, R.oy + y, t + i * 0.3, { n: 2, rise: 7, col: '#d0e0e8', dark: '#a0b0c0', a: 0.4, r0: 0.6, grow: 1.6 });
+        smoke(ctx, atX(R, x), atY(R, y), t + i * 0.3, { n: 2, rise: 7, col: '#d0e0e8', dark: '#a0b0c0', a: 0.4, r0: 0.6, grow: 1.6 });
       }
       const n = onHead(R, -2, 4);
       smoke(ctx, n.x, n.y, t, { n: 3, rise: 10, col: '#e0f0ff', dark: '#a0b8c8', a: 0.35, r0: 0.8, grow: 2 });
@@ -188,7 +188,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        drops(ctx, R.ox + 20, R.oy + 42, t, [0, 6, 13, 19, 24], { col: '#5a4a30', len: 16, speed: 0.6 });
+        drops(ctx, atX(R, 20), atY(R, 42), t, [0, 6, 13, 19, 24], { col: '#5a4a30', len: 16, speed: 0.6 });
         // Flies round his head.
         const h = onHead(R, 0, -2);
         for (let i = 0; i < 4; i++) {
@@ -279,7 +279,7 @@ forge({
         // Dust of her wings sifting down, glittering.
         for (let i = 0; i < 8; i++) {
           const k = (t * 0.4 + i / 8) % 1;
-          dot(ctx, R.ox + 14 + ((i * 0.618) % 1) * 36 + Math.sin(k * 6 + i) * 3, R.oy + 34 + k * 26, k < 0.3 ? '#ffffff' : '#d8c8f0', 0.8 * (1 - k));
+          dot(ctx, atX(R, 14 + ((i * 0.618) % 1) * 36 + Math.sin(k * 6 + i) * 3), atY(R, 34 + k * 26), k < 0.3 ? '#ffffff' : '#d8c8f0', 0.8 * (1 - k));
         }
         if (R.st.eyes) {
           const w = partAt(R, 'wing', 12, 11);
@@ -342,7 +342,7 @@ forge({
         const e = onHead(R, -3.5, 0.5 + k * 6);
         dot(ctx, e.x, e.y, '#a0e8ff', 1 - k * 0.6);
         // Water dripping off her, rings where it falls.
-        drops(ctx, R.ox + 22, R.oy + 40, t, [0, 9, 17], { col: '#a0d8e8', len: 20, speed: 0.5 });
+        drops(ctx, atX(R, 22), atY(R, 40), t, [0, 9, 17], { col: '#a0d8e8', len: 20, speed: 0.5 });
       });
     },
   }),
@@ -428,8 +428,8 @@ forge({
         const n = cough ? 22 : 9;
         for (let i = 0; i < n; i++) {
           const k = (t * (cough ? 0.9 : 0.35) + i / n) % 1;
-          const x = R.ox + 8 + hash2(i, 4, 5) * 48 + Math.sin(k * 6 + i) * 2 - (cough ? k * 14 : 0);
-          dot(ctx, x, R.oy + 28 + k * 32, i % 2 ? '#e8e0a0' : '#c0d880', 0.85 * (1 - k));
+          const x = atX(R, 8 + hash2(i, 4, 5) * 48 + Math.sin(k * 6 + i) * 2 - (cough ? k * 14 : 0));
+          dot(ctx, x, atY(R, 28 + k * 32), i % 2 ? '#e8e0a0' : '#c0d880', 0.85 * (1 - k));
         }
       });
     },
@@ -543,8 +543,8 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        smoke(ctx, R.ox + 26, R.oy + 9, t, { n: 4, rise: 12, col: '#b0c070', dark: '#8a9a50', a: 0.4, drift: -4 });
-        smoke(ctx, R.ox + 42, R.oy + 14, t + 0.4, { n: 3, rise: 10, col: '#b0c070', dark: '#8a9a50', a: 0.35, drift: 4 });
+        smoke(ctx, atX(R, 26), atY(R, 9), t, { n: 4, rise: 12, col: '#b0c070', dark: '#8a9a50', a: 0.4, drift: -4 });
+        smoke(ctx, atX(R, 42), atY(R, 14), t + 0.4, { n: 3, rise: 10, col: '#b0c070', dark: '#8a9a50', a: 0.35, drift: 4 });
         ctx.globalAlpha = 0.25;
         ctx.fillStyle = '#000000';
         ctx.fillRect(Math.round(R.x - 10), Math.round(R.y - 1), 20, 2);
@@ -582,7 +582,7 @@ forge({
         // Mist at his feet.
         for (let i = 0; i < 6; i++) {
           const k = (t * 0.25 + i / 6) % 1;
-          puff(ctx, R.ox + 8 + i * 9 + k * 4, R.oy + 59 - k * 3, 3, '#c0d8d0', 0.3 * Math.sin(k * Math.PI));
+          puff(ctx, atX(R, 8 + i * 9 + k * 4), atY(R, 59 - k * 3), 3, '#c0d8d0', 0.3 * Math.sin(k * Math.PI));
         }
       });
     },
@@ -663,12 +663,12 @@ forge({
         // Ripples on the water round them; the notes rising as they sing.
         for (let i = 0; i < 5; i++) {
           const k = (t * 0.5 + i / 5) % 1;
-          dot(ctx, R.ox + 4 + ((i * 17) % 56) + k * 4, R.oy + 56, '#a0d0e0', 0.5 * (1 - k), 2, 1);
+          dot(ctx, atX(R, 4 + ((i * 17) % 56) + k * 4), atY(R, 56), '#a0d0e0', 0.5 * (1 - k), 2, 1);
         }
         if (R.st.song) for (let i = 0; i < 9; i++) {
           const k = (t + i / 9) % 1;
-          const x = R.ox + 16 + (i % 3) * 16 + Math.sin(k * 6 + i) * 3;
-          const y = R.oy + 22 - k * 22;
+          const x = atX(R, 16 + (i % 3) * 16 + Math.sin(k * 6 + i) * 3);
+          const y = atY(R, 22 - k * 22);
           dot(ctx, x, y, '#a0f0ff', 1 - k, 2, 1);
           dot(ctx, x + 1, y - 2, '#a0f0ff', 1 - k, 1, 2);
         }
@@ -720,7 +720,7 @@ forge({
       if (!R.st.loot) return;
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        for (let i = 0; i < 3; i++) if ((Math.floor(t * 12) + i * 3) % 8 === 0) dot(ctx, R.ox + 26 + i * 3, R.oy + 38, '#ffe070', 1);
+        for (let i = 0; i < 3; i++) if ((Math.floor(t * 12) + i * 3) % 8 === 0) dot(ctx, atX(R, 26 + i * 3), atY(R, 38), '#ffe070', 1);
       });
     },
   }),
@@ -779,13 +779,13 @@ forge({
         // Her shield: a shell of light round her, shimmering.
         for (let i = 0; i < 64; i++) {
           const a = (i / 64) * TAU;
-          const x = R.ox + 32 + Math.cos(a) * 21;
-          const y = R.oy + 36 + Math.sin(a) * 26;
+          const x = atX(R, 32 + Math.cos(a) * 21);
+          const y = atY(R, 36 + Math.sin(a) * 26);
           const hue = Math.sin(a * 3 + t * 4) * 0.5 + 0.5;
           dot(ctx, x, y, hue > 0.5 ? '#f0d8ff' : '#d0f0ff', 0.8);
         }
-        glowAt(ctx, R.ox + 32, R.oy + 36, 20, '#c0f0ff', 0.12);
-        motes(ctx, R.ox + 32, R.oy + 36, t * 2, { n: 4, rx: 20, ry: 25, col: '#ffffff' });
+        glowAt(ctx, atX(R, 32), atY(R, 36), 20, '#c0f0ff', 0.12);
+        motes(ctx, atX(R, 32), atY(R, 36), t * 2, { n: 4, rx: 20, ry: 25, col: '#ffffff' });
       });
     },
   }),
@@ -831,9 +831,9 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 4; i++) {
           const k = (t * 0.5 + i / 4) % 1;
-          puff(ctx, R.ox + 46 + i * 4, R.oy + 52 + k * 8, 2 + k * 3, '#1a1420', 0.45 * (1 - k));
+          puff(ctx, atX(R, 46 + i * 4), atY(R, 52 + k * 8), 2 + k * 3, '#1a1420', 0.45 * (1 - k));
         }
-        if (Math.floor(t * 12) % 3 === 0) dot(ctx, R.ox + 14 + (Math.floor(t * 12) % 12), R.oy + 44, '#ffffff', 1);
+        if (Math.floor(t * 12) % 3 === 0) dot(ctx, atX(R, 14 + (Math.floor(t * 12) % 12)), atY(R, 44), '#ffffff', 1);
       });
     },
   },
@@ -911,7 +911,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 5; i++) {
           const k = (t * 0.6 + i / 5) % 1;
-          dot(ctx, R.ox + 12 + i * 10, R.oy + 52 - k * 6, '#a0d8e0', 0.6 * Math.sin(k * Math.PI));
+          dot(ctx, atX(R, 12 + i * 10), atY(R, 52 - k * 6), '#a0d8e0', 0.6 * Math.sin(k * Math.PI));
         }
       });
     },
@@ -967,9 +967,9 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 5; i++) {
           const k = (t * 0.5 + i / 5) % 1;
-          dot(ctx, R.ox + 14 + i * 9 + Math.sin(k * 6 + i) * 2, R.oy + 42 - k * 26, '#c0e8f8', 0.8 * (1 - k));
+          dot(ctx, atX(R, 14 + i * 9 + Math.sin(k * 6 + i) * 2), atY(R, 42 - k * 26), '#c0e8f8', 0.8 * (1 - k));
         }
-        if (R.st.open) glowAt(ctx, R.ox + 30, R.oy + 39, 10, '#c0f0ff', 0.3 + 0.1 * Math.sin(t * 4));
+        if (R.st.open) glowAt(ctx, atX(R, 30), atY(R, 39), 10, '#c0f0ff', 0.3 + 0.1 * Math.sin(t * 4));
       });
     },
   },
@@ -1178,7 +1178,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 7; i++) {
           const k = (t * 0.3 + i / 7) % 1;
-          dot(ctx, R.ox + 8 + i * 8 + Math.sin(k * 6 + i) * 4, R.oy + 10 + k * 50, col, 0.9 * (1 - k * 0.6));
+          dot(ctx, atX(R, 8 + i * 8 + Math.sin(k * 6 + i) * 4), atY(R, 10 + k * 50), col, 0.9 * (1 - k * 0.6));
         }
       });
     },

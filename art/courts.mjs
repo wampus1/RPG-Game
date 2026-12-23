@@ -66,7 +66,7 @@ export default [
     extra: { chest: 'm coat (chest,-4,3,4,4) (rb1,-3,2,5,4) (chest,3,-3,4,3) on=af len=7 w=1.4 step=2.2 lift=0.3 dir=(0.1,-1,0)\nj limb (chest,1,4,5,0.8) (chest,3,-3,6,0.8) (chest,4,3,4,0.8) blend=0' },
   }),
   person({
-    name: 'hollow_saint',
+    name: 'hollow_saint', drop: ['fx'],
     about: 'The hollow saint: white and violet, and where her face was, light.',
     body: 'gown', way: 'cast', tip: [0, 20], hat: HAT.veil('c'),
     face: 'g ball (head,0.6,0.4,0,4,4.6,3.8) blend=0\nl ball (head,1.4,0.4,2,2.6,3.4,2.6) blend=0',

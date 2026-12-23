@@ -5,21 +5,6 @@
 // off (its `fx`) and how it walks on its own legs, if it does, are kept.
 // Each part above the body's breath-line rises and falls with it.
 import { FORGE, breathOf } from './forge.js';
-import { BARROW_BOSS_ART } from './art/barrow_bosses.js';
-import { MINE_BOSS_ART } from './art/mine_bosses.js';
-import { CRYPT_BOSS_ART } from './art/crypt_bosses.js';
-import { HOLD_BOSS_ART } from './art/hold_bosses.js';
-import { KAV_BOSS_ART } from './art/kav_bosses.js';
-import { GROVE_BOSS_ART } from './art/grove_bosses.js';
-import { FORGE_BOSS_ART } from './art/forge_bosses.js';
-import { GROTTO_BOSS_ART } from './art/grotto_bosses.js';
-import { CATA_BOSS_ART } from './art/cata_bosses.js';
-import { VAULT_BOSS_ART } from './art/vault_bosses.js';
-import { GUT_BOSS_ART } from './art/gut_bosses.js';
-import { SALT_BOSS_ART } from './art/salt_bosses.js';
-import { WARREN_BOSS_ART } from './art/warren_bosses.js';
-import { MOUND_BOSS_ART } from './art/mound_bosses.js';
-import { BROCH_BOSS_ART } from './art/broch_bosses.js';
 import { ATHANOR_BOSS_ART } from './art/athanor_bosses.js';
 import { CHAMPION_BOSS_ART } from './art/champion_bosses.js';
 import { RIFT_BOSS_ART } from './art/rift_bosses.js';
@@ -31,6 +16,8 @@ import { GREAT_WYRM_ART } from './art/great_wyrms.js';
 import { GREAT_GIANT_ART } from './art/great_giants.js';
 import { GREAT_COURT_ART } from './art/great_courts.js';
 import { GREAT_SHORE_ART } from './art/great_shores.js';
+import { GREAT_ISLE_ART } from './art/great_isles.js';
+import { GREAT_ODDITY_ART } from './art/great_oddities.js';
 
 // (Every master's picture as the game has it: the last put in.)
 export const MASTER_ART = {};
@@ -76,21 +63,6 @@ export function installPix(art) {
   }
 }
 
-installPix(BARROW_BOSS_ART);
-installPix(MINE_BOSS_ART);
-installPix(CRYPT_BOSS_ART);
-installPix(HOLD_BOSS_ART);
-installPix(KAV_BOSS_ART);
-installPix(GROVE_BOSS_ART);
-installPix(FORGE_BOSS_ART);
-installPix(GROTTO_BOSS_ART);
-installPix(CATA_BOSS_ART);
-installPix(VAULT_BOSS_ART);
-installPix(GUT_BOSS_ART);
-installPix(SALT_BOSS_ART);
-installPix(WARREN_BOSS_ART);
-installPix(MOUND_BOSS_ART);
-installPix(BROCH_BOSS_ART);
 installPix(ATHANOR_BOSS_ART);
 installPix(CHAMPION_BOSS_ART);
 installPix(RIFT_BOSS_ART);
@@ -111,6 +83,7 @@ export function installWhole(art) {
     D.ax = A.size / 2;
     D.ay = A.size - 2;
     D.legs = null;
+    D.walk = !!(A.groups && A.groups.walk);
     for (const n of A.drop || []) delete D[n];
   }
 }
@@ -122,3 +95,5 @@ installWhole(GREAT_WYRM_ART);
 installWhole(GREAT_GIANT_ART);
 installWhole(GREAT_COURT_ART);
 installWhole(GREAT_SHORE_ART);
+installWhole(GREAT_ISLE_ART);
+installWhole(GREAT_ODDITY_ART);

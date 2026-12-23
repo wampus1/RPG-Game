@@ -2,7 +2,7 @@
 // (see forge.js, forgekit.js figure): each in what it wears and carries,
 // its hat or helm, its weapon swinging in its hand, its head turning and
 // roaring, its cape, and what it gives off.
-import { forge, inPose, partAt } from './forge.js';
+import { forge, inPose, partAt, atX, atY } from './forge.js';
 import { eyes, glow, glowLine, along, HG, figure, hat } from './forgekit.js';
 import { flame, embers, smoke, puff, drops, glowAt, motes, dot } from './forgefx.js';
 import { hex, shade } from './pixel.js';
@@ -76,7 +76,7 @@ forge({
         smoke(ctx, m.x, m.y, t, { n: 3, rise: 4, drift: -8, col: '#ffffff', dark: '#d0e8f8', a: 0.4, r0: 1, grow: 2 });
         for (let i = 0; i < 6; i++) {
           const k = (t * 0.3 + i / 6) % 1;
-          dot(ctx, R.ox + 10 + ((i * 0.618) % 1) * 44 + Math.sin(k * 5 + i) * 3, R.oy + 6 + k * 54, '#ffffff', 0.8 * (1 - k));
+          dot(ctx, atX(R, 10 + ((i * 0.618) % 1) * 44 + Math.sin(k * 5 + i) * 3), atY(R, 6 + k * 54), '#ffffff', 0.8 * (1 - k));
         }
       });
     },
@@ -123,7 +123,7 @@ forge({
       inPose(R, ctx, pose, () => {
         const m = onHead(R, 0, -2);
         glowAt(ctx, m.x, m.y, 6, '#c8e8ff', 0.15 + 0.08 * Math.sin(t * 3));
-        smoke(ctx, R.ox + 32, R.oy + 60, t, { n: 4, rise: 6, spread: 10, col: '#c8e8ff', dark: '#a0c0d8', a: 0.25 });
+        smoke(ctx, atX(R, 32), atY(R, 60), t, { n: 4, rise: 6, spread: 10, col: '#c8e8ff', dark: '#a0c0d8', a: 0.25 });
       });
     },
   }),
@@ -223,7 +223,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        embers(ctx, R.ox + 12, R.oy + 50, 40, t, { n: 6, rise: 44, speed: 0.25, cols: ['#ffffff', '#ffe080', '#e0c050', '#a08020'] });
+        embers(ctx, atX(R, 12), atY(R, 50), 40, t, { n: 6, rise: 44, speed: 0.25, cols: ['#ffffff', '#ffe080', '#e0c050', '#a08020'] });
         const s = onBlade(R, 30);
         glowAt(ctx, s.x, s.y, 4, '#ffe080', 0.35);
       });
@@ -346,7 +346,7 @@ forge({
         // Clay dust shaken off him as he moves.
         for (let i = 0; i < 5; i++) {
           const k = (t * 1.2 + i / 5) % 1;
-          dot(ctx, R.ox + 20 + i * 5, R.oy + 30 + k * 28, '#c87a50', 0.7 * (1 - k));
+          dot(ctx, atX(R, 20 + i * 5), atY(R, 30 + k * 28), '#c87a50', 0.7 * (1 - k));
         }
       });
     },
@@ -417,7 +417,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        drops(ctx, R.ox + 18, R.oy + 46, t, [0, 7, 13, 22], { col: '#80c8e8', len: 14, speed: 0.7 });
+        drops(ctx, atX(R, 18), atY(R, 46), t, [0, 7, 13, 22], { col: '#80c8e8', len: 14, speed: 0.7 });
         const m = onBlade(R, 11.5);
         smoke(ctx, m.x, m.y - 2, t, { n: 4, rise: 14, col: '#a0c0d0', dark: '#7090a0', a: 0.4 });
       });
@@ -490,7 +490,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 7; i++) {
           const k = (t * 0.5 + i / 7) % 1;
-          dot(ctx, R.ox + 16 + ((i * 0.618) % 1) * 32, R.oy + 22 + k * 38, '#ffffff', 0.8 * (1 - k));
+          dot(ctx, atX(R, 16 + ((i * 0.618) % 1) * 32), atY(R, 22 + k * 38), '#ffffff', 0.8 * (1 - k));
         }
       });
     },
@@ -529,7 +529,7 @@ forge({
         // Salt-mist off her hem; her shadow, as she drifts.
         for (let i = 0; i < 6; i++) {
           const q = (t * 0.3 + i / 6) % 1;
-          puff(ctx, R.ox + 12 + i * 8 + q * 3, R.oy + 59 - q * 4, 2.6, '#ffffff', 0.25 * Math.sin(q * Math.PI));
+          puff(ctx, atX(R, 12 + i * 8 + q * 3), atY(R, 59 - q * 4), 2.6, '#ffffff', 0.25 * Math.sin(q * Math.PI));
         }
       });
     },
@@ -561,7 +561,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        for (let i = 0; i < 3; i++) if ((Math.floor(t * 10) + i * 4) % 9 === 0) dot(ctx, R.ox + 24 + i * 6, R.oy + 30 + i * 6, '#ffffff', 1);
+        for (let i = 0; i < 3; i++) if ((Math.floor(t * 10) + i * 4) % 9 === 0) dot(ctx, atX(R, 24 + i * 6), atY(R, 30 + i * 6), '#ffffff', 1);
       });
     },
   }),
@@ -594,7 +594,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        motes(ctx, R.ox + 32, R.oy + 34, t * 1.4, { n: 6, rx: 22, ry: 7, col: '#f8c8dc' });
+        motes(ctx, atX(R, 32), atY(R, 34), t * 1.4, { n: 6, rx: 22, ry: 7, col: '#f8c8dc' });
       });
     },
   }),
@@ -726,8 +726,8 @@ forge({
         // Her ravens wheeling round her, wings beating.
         for (let i = 0; i < 3; i++) {
           const a = t * 1.2 + (i / 3) * TAU;
-          const x = R.ox + 32 + Math.cos(a) * 24;
-          const y = R.oy + 10 + Math.sin(a) * 5 + Math.sin(t * 3 + i) * 2;
+          const x = atX(R, 32 + Math.cos(a) * 24);
+          const y = atY(R, 10 + Math.sin(a) * 5 + Math.sin(t * 3 + i) * 2);
           const f = Math.sin(t * 14 + i * 2) > 0;
           ctx.globalAlpha = Math.sin(a) < 0 ? 0.7 : 1;
           ctx.fillStyle = '#14141e';
@@ -796,8 +796,8 @@ forge({
         glowAt(ctx, p.x, p.y, 5, '#80e8ff', 0.3);
         for (let i = 0; i < 5; i++) {
           const a = t * 1.2 + (i / 5) * TAU;
-          const x = R.ox + 32 + Math.cos(a) * 22;
-          const y = R.oy + 40 + Math.sin(a) * 6;
+          const x = atX(R, 32 + Math.cos(a) * 22);
+          const y = atY(R, 40 + Math.sin(a) * 6);
           const back = Math.sin(a) < 0;
           const c = back ? '#3a8aa0' : '#80e8ff';
           dot(ctx, x, y - 1, c, 1, 1, 3);
@@ -842,7 +842,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 6; i++) {
           const k = (t * 0.5 + i / 6) % 1;
-          dot(ctx, R.ox + 16 + ((i * 0.618) % 1) * 32 + Math.sin(k * 6 + i) * 3, R.oy + 50 - k * 44, i % 2 ? '#c8a0ff' : '#80ffd0', 0.9 * (1 - k));
+          dot(ctx, atX(R, 16 + ((i * 0.618) % 1) * 32 + Math.sin(k * 6 + i) * 3), atY(R, 50 - k * 44), i % 2 ? '#c8a0ff' : '#80ffd0', 0.9 * (1 - k));
         }
       });
     },
@@ -882,8 +882,8 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        motes(ctx, R.ox + 32, R.oy + 32, t * 0.9, { n: 6, rx: 24, ry: 22, col: '#c8a0ff' });
-        motes(ctx, R.ox + 32, R.oy + 32, -t * 0.7, { n: 4, rx: 20, ry: 18, col: '#ffe080' });
+        motes(ctx, atX(R, 32), atY(R, 32), t * 0.9, { n: 6, rx: 24, ry: 22, col: '#c8a0ff' });
+        motes(ctx, atX(R, 32), atY(R, 32), -t * 0.7, { n: 4, rx: 20, ry: 18, col: '#ffe080' });
       });
     },
   }),
@@ -942,7 +942,7 @@ forge({
     fx(R, ctx, pose) {
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
-        drops(ctx, R.ox + 20, R.oy + 40, t, [0, 6, 11, 19, 24], { col: '#80c8e8', len: 18, speed: 0.6 });
+        drops(ctx, atX(R, 20), atY(R, 40), t, [0, 6, 11, 19, 24], { col: '#80c8e8', len: 18, speed: 0.6 });
       });
     },
   }),

@@ -13,7 +13,7 @@
 //     snap (their pincers parts of their own);
 //   wraiths (fwraith): drifting, rags of mist for a body, reaching arms;
 //   and the shapeless, each its own.
-import { forge, inPose, partAt } from './forge.js';
+import { forge, inPose, partAt, atX, atY } from './forge.js';
 import { eyes, glow, glowLine, dk, lt, quadruped, beastHead, jawPart, tailPart, wingPart, crown } from './forgekit.js';
 import { flame, embers, smoke, puff, drops, glowAt, motes, bolt, dot } from './forgefx.js';
 import { hex, mix, shade, toHex } from './pixel.js';
@@ -703,7 +703,7 @@ function fwraith(o) {
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 6; i++) {
           const k = (t * 0.6 + i / 6) % 1;
-          puff(ctx, R.ox + 18 + i * 5 + Math.sin(k * 6 + i) * 2, R.oy + 60 - k * 14, 1.5 + k * 2, o.mist || '#e0f0ff', 0.4 * (1 - k));
+          puff(ctx, atX(R, 18 + i * 5 + Math.sin(k * 6 + i) * 2), atY(R, 60 - k * 14), 1.5 + k * 2, o.mist || '#e0f0ff', 0.4 * (1 - k));
         }
         if (o.fx) o.fx(R, ctx, t);
       });
@@ -716,10 +716,10 @@ function fwraith(o) {
 const snowFx = (R, ctx, t) => {
   for (let i = 0; i < 6; i++) {
     const k = (t * 0.35 + i / 6) % 1;
-    dot(ctx, R.ox + 8 + ((i * 0.618) % 1) * 48 + Math.sin(k * 5 + i) * 3, R.oy + 8 + k * 50, '#ffffff', 0.8 * (1 - k));
+    dot(ctx, atX(R, 8 + ((i * 0.618) % 1) * 48 + Math.sin(k * 5 + i) * 3), atY(R, 8 + k * 50), '#ffffff', 0.8 * (1 - k));
   }
 };
-const glowFx = (col, rx = 24, ry = 8, cy = 36) => (R, ctx, t) => motes(ctx, R.ox + 32, R.oy + cy, t, { n: 6, rx, ry, col });
+const glowFx = (col, rx = 24, ry = 8, cy = 36) => (R, ctx, t) => motes(ctx, atX(R, 32), atY(R, cy), t, { n: 6, rx, ry, col });
 
 forge({
   // ---- Velmarch.
@@ -796,8 +796,8 @@ forge({
     fx(R, ctx, t) {
       for (let i = 0; i < 4; i++) {
         const a = t * 1.3 + (i / 4) * TAU;
-        const x = R.ox + 32 + Math.cos(a) * 26;
-        const y = R.oy + 34 + Math.sin(a) * 8;
+        const x = atX(R, 32 + Math.cos(a) * 26);
+        const y = atY(R, 34 + Math.sin(a) * 8);
         flame(ctx, x, y, 4, t, { ph: i, w: 2, cols: ['#ffffff', '#c8f0ff', '#80c0ff', '#4060c0', '#203080'], a: 0.85 });
       }
     },
@@ -814,7 +814,7 @@ forge({
         const a = partAt(R, 'wingN', 20, 6);
         bolt(ctx, a.x, a.y, a.x - 6, a.y + 14, t, { col: '#c8e0ff' });
       }
-      glowAt(ctx, R.ox + 33, R.oy + 30, 12, '#8090ff', 0.1 + 0.08 * Math.sin(t * 9));
+      glowAt(ctx, atX(R, 33), atY(R, 30), 12, '#8090ff', 0.1 + 0.08 * Math.sin(t * 9));
     },
   }),
   // The Jade Dragon: a dragon of the eastern kind, long and jade-green,
@@ -870,7 +870,7 @@ forge({
     fx(R, ctx, t) {
       for (let i = 0; i < 8; i++) {
         const k = (t * 0.8 + i / 8) % 1;
-        dot(ctx, R.ox + 10 + i * 6, R.oy + 56 - k * 26, '#fff8e0', 0.35 * (1 - k), 2, 1);
+        dot(ctx, atX(R, 10 + i * 6), atY(R, 56 - k * 26), '#fff8e0', 0.35 * (1 - k), 2, 1);
       }
     },
   }),
@@ -900,7 +900,7 @@ forge({
   // The Deep Golem: a golem of the deep stone, dark, fire in its seams.
   deep_golem: fgolem({ stone: '#4a4048', mat: 'rock', eyes: '#ffb040', glow: '#ff8020', seams: true,
     fx(R, ctx, t) {
-      embers(ctx, R.ox + 20, R.oy + 40, 24, t, { n: 5, rise: 24 });
+      embers(ctx, atX(R, 20), atY(R, 40), 24, t, { n: 5, rise: 24 });
     },
   }),
   // The Moth Queen: a moth of gold and amber, eyes on her wings, dust of
@@ -909,7 +909,7 @@ forge({
     fx(R, ctx, t) {
       for (let i = 0; i < 7; i++) {
         const k = (t * 0.4 + i / 7) % 1;
-        dot(ctx, R.ox + 18 + i * 5 + Math.sin(k * 6 + i) * 2, R.oy + 40 + k * 20, '#ffd070', 0.8 * (1 - k));
+        dot(ctx, atX(R, 18 + i * 5 + Math.sin(k * 6 + i) * 2), atY(R, 40 + k * 20), '#ffd070', 0.8 * (1 - k));
       }
     },
   }),
@@ -926,7 +926,7 @@ forge({
     fx(R, ctx, t) {
       for (let i = 0; i < 5; i++) {
         const k = (t * 0.8 + i / 5) % 1;
-        dot(ctx, R.ox + 12 + i * 8, R.oy + 40 + k * k * 20, '#7a5a3a', 0.9 * (1 - k), 2, 2);
+        dot(ctx, atX(R, 12 + i * 8), atY(R, 40 + k * k * 20), '#7a5a3a', 0.9 * (1 - k), 2, 2);
       }
     },
   }),
@@ -966,8 +966,8 @@ forge({
   // spray, clouds round his head and lightning in them.
   storm_giant: fgolem({ stone: '#7a8a9a', mat: 'skin', headCol: '#8a9aa8', beard: '#c8d8e8', eyes: '#e0e8ff', glow: '#c8d8ff', seams: true,
     fx(R, ctx, t) {
-      for (let i = 0; i < 5; i++) puff(ctx, R.ox + 14 + i * 8, R.oy + 6 + Math.sin(t * 2 + i) * 2, 4.5, '#6a7a8a', 0.4);
-      if (Math.floor(t * 10) % 7 === 0) bolt(ctx, R.ox + 30, R.oy + 6, R.ox + 24, R.oy + 22, t);
+      for (let i = 0; i < 5; i++) puff(ctx, atX(R, 14 + i * 8), atY(R, 6 + Math.sin(t * 2 + i) * 2), 4.5, '#6a7a8a', 0.4);
+      if (Math.floor(t * 10) % 7 === 0) bolt(ctx, atX(R, 30), atY(R, 6), atX(R, 24), atY(R, 22), t);
     },
   }),
   // The Stack Crab: a crab old as the skerries, a sea-stack grown on its
@@ -979,7 +979,7 @@ forge({
     fx(R, ctx, t) {
       for (let i = 0; i < 5; i++) {
         const k = (t * 1.4 + i / 5) % 1;
-        dot(ctx, R.ox + 60 - k * 56, R.oy + 14 + i * 7, '#c8e0f0', 0.6 * (1 - k), 3, 1);
+        dot(ctx, atX(R, 60 - k * 56), atY(R, 14 + i * 7), '#c8e0f0', 0.6 * (1 - k), 3, 1);
       }
     },
   }),
@@ -987,7 +987,7 @@ forge({
   // beard, dripping.
   sea_trow: fgolem({ stone: '#5a8a6a', mat: 'skin', headCol: '#6a9a7a', eyes: '#e0f0ff', moss: '#2a5a3a', mossMat: 'moss', beard: '#3a6a4a',
     fx(R, ctx, t) {
-      drops(ctx, R.ox + 18, R.oy + 40, t, [0, 7, 14, 22, 28], { col: '#80c8e8', len: 18, speed: 0.6 });
+      drops(ctx, atX(R, 18), atY(R, 40), t, [0, 7, 14, 22, 28], { col: '#80c8e8', len: 18, speed: 0.6 });
     },
   }),
 });
@@ -1025,8 +1025,8 @@ forge({
       const t = R.r.time;
       const beat = beatOf((R.e.artPhase || 0) % 1);
       inPose(R, ctx, pose, () => {
-        glowAt(ctx, R.ox + 31, R.oy + 36, 14, '#ff8090', beat * 0.25);
-        drops(ctx, R.ox + 20, R.oy + 52, t, [0, 6, 14, 22], { col: '#a8c040', len: 9, speed: 0.8 });
+        glowAt(ctx, atX(R, 31), atY(R, 36), 14, '#ff8090', beat * 0.25);
+        drops(ctx, atX(R, 20), atY(R, 52), t, [0, 6, 14, 22], { col: '#a8c040', len: 9, speed: 0.8 });
       });
     },
   },
@@ -1055,7 +1055,7 @@ forge({
     },
     fx(R, ctx, pose) {
       const t = R.r.time;
-      inPose(R, ctx, pose, () => drops(ctx, R.ox + 24, R.oy + 46, t, [0, 9, 17], { col: '#2a2418', len: 14, speed: 0.6 }));
+      inPose(R, ctx, pose, () => drops(ctx, atX(R, 24), atY(R, 46), t, [0, 9, 17], { col: '#2a2418', len: 14, speed: 0.6 }));
       shadow(R, ctx, 22);
     },
   },
@@ -1083,7 +1083,7 @@ forge({
       for (let i = 0; i < 8; i++) {
         const near = i % 2 === 0;
         const a0 = Math.PI * 0.5 + (i - 3.5) * 0.32;
-        const pts = beastCurl(R.ox + 30 + (i - 3.5) * 2.6, R.oy + 42, a0, 9, 2.4, R.t, i * 0.9, R.st.wind ? 0.6 : 0.42);
+        const pts = beastCurl(atX(R, 30 + (i - 3.5) * 2.6), atY(R, 42), a0, 9, 2.4, R.t, i * 0.9, R.st.wind ? 0.6 : 0.42);
         drawStrand(R.ctx, pts, near ? '#c05080' : '#8a3060', 4, 1, { alpha: near ? 1 : 0.85 });
       }
     },
@@ -1133,7 +1133,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 4; i++) {
           const k = (t * 0.6 + i / 4) % 1;
-          dot(ctx, R.ox + 14 + i * 12, R.oy + 56 - k * 10, '#a060c0', 0.6 * (1 - k));
+          dot(ctx, atX(R, 14 + i * 12), atY(R, 56 - k * 10), '#a060c0', 0.6 * (1 - k));
         }
       });
     },
@@ -1238,11 +1238,11 @@ forge({
           ctx.globalAlpha = 0.6 * (1 - k);
           ctx.strokeStyle = '#fff0b0';
           ctx.beginPath();
-          ctx.ellipse(R.ox + 32, R.oy + 30, 10 + k * 26, (10 + k * 26) * 0.6, 0, 0, TAU);
+          ctx.ellipse(atX(R, 32), atY(R, 30), 10 + k * 26, (10 + k * 26) * 0.6, 0, 0, TAU);
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
-        drops(ctx, R.ox + 16, R.oy + 50, t, [0, 8, 16, 24, 32], { col: '#80c8e8', len: 10, speed: 0.6 });
+        drops(ctx, atX(R, 16), atY(R, 50), t, [0, 8, 16, 24, 32], { col: '#80c8e8', len: 10, speed: 0.6 });
       });
       shadow(R, ctx, 24);
     },

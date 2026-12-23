@@ -4,7 +4,7 @@
 // on legs, the Abbess in her panes of black glass, the Horror of fused
 // glass and bone, the Reaver, the Bombard Queen, the chained Drake, the
 // Slag Titan and the Molten Heart in its chains.
-import { forge, inPose, partAt } from './forge.js';
+import { forge, inPose, partAt, atX, atY } from './forge.js';
 import { eyes, glow, glowLine, rivets, along, dk, lt, mx, HG, figure, crease, quadruped, beastHead, jawPart, tailPart, wingPart, orbit } from './forgekit.js';
 import { flame, embers, smoke, puff, drops, glowAt, sparks, dot } from './forgefx.js';
 import { hex, mix, shade, toHex } from './pixel.js';
@@ -171,7 +171,7 @@ forge({
           const p = onBlade(R, 12 + i * 7, -2);
           flame(ctx, p.x, p.y, hot ? 5 : 3, t, { ph: i * 2.1, w: 1.5, a: 0.8 });
         }
-        embers(ctx, R.ox + 14, R.oy + 56, 36, t, { n: 7, rise: 40 });
+        embers(ctx, atX(R, 14), atY(R, 56), 36, t, { n: 7, rise: 40 });
       });
     },
   },
@@ -270,8 +270,8 @@ forge({
       // embers in the ash; up and grasping as she works.
       const up = R.st.wind || R.st.inhale || (R.A && R.A.k) ? 1 : 0;
       for (const s of [-1, 1]) {
-        const bx = R.ox + 32 + s * 15;
-        const by = R.oy + 30;
+        const bx = atX(R, 32 + s * 15);
+        const by = atY(R, 30);
         const pts = beastCurl(bx, by, -Math.PI / 2 + s * (0.9 - up * 0.35), 9, 2.8, R.t, s * 1.7, 0.22, 1.8);
         const cv = (R.e.rig.ashCv ||= [{}, {}])[s > 0 ? 1 : 0];
         const arm = bodyOf([...pts].reverse(), { rad: (k) => 1.2 + 2 * k, skin: ashSkin(R.t), gloss: 0 }, cv);
@@ -291,11 +291,11 @@ forge({
           for (let i = 0; i < 8; i++) {
             const k = (t * 1.2 + i / 8) % 1;
             const a = i * 0.8;
-            puff(ctx, R.ox + 32 + Math.cos(a) * (1 - k) * 26, R.oy + 16 + Math.sin(a) * (1 - k) * 12, 1.5, '#9a908a', 0.6 * k);
+            puff(ctx, atX(R, 32 + Math.cos(a) * (1 - k) * 26), atY(R, 16 + Math.sin(a) * (1 - k) * 12), 1.5, '#9a908a', 0.6 * k);
           }
-        } else smoke(ctx, R.ox + 32, R.oy + 12, t, { n: 6, rise: 22, col: '#8a8280', dark: '#5a5250', a: 0.45 });
-        for (const [x, y] of [[46, 33], [18, 46]]) dot(ctx, R.ox + x, R.oy + y, CORE, 0.5 + 0.5 * Math.sin(t * 5 + x));
-        embers(ctx, R.ox + 14, R.oy + 40, 36, t, { n: 4, rise: 30, speed: 0.3 });
+        } else smoke(ctx, atX(R, 32), atY(R, 12), t, { n: 6, rise: 22, col: '#8a8280', dark: '#5a5250', a: 0.45 });
+        for (const [x, y] of [[46, 33], [18, 46]]) dot(ctx, atX(R, x), atY(R, y), CORE, 0.5 + 0.5 * Math.sin(t * 5 + x));
+        embers(ctx, atX(R, 14), atY(R, 40), 36, t, { n: 4, rise: 30, speed: 0.3 });
       });
     },
   },
@@ -346,7 +346,7 @@ forge({
       const blow = R.A && (R.A.k === 'cast' || R.A.k === 'summon' || R.A.k === 'roar');
       inPose(R, ctx, pose, () => {
         // Smoke off his hem, both sides; out of the horn as he blows it.
-        for (const s of [-1, 1]) smoke(ctx, R.ox + 32 + s * 14, R.oy + 58, t + (s > 0 ? 0.5 : 0), { n: 5, rise: 26, spread: 4, drift: s * 6, col: '#8a8484', dark: '#5a5454', a: 0.45, grow: 4 });
+        for (const s of [-1, 1]) smoke(ctx, atX(R, 32 + s * 14), atY(R, 58), t + (s > 0 ? 0.5 : 0), { n: 5, rise: 26, spread: 4, drift: s * 6, col: '#8a8484', dark: '#5a5454', a: 0.45, grow: 4 });
         const m = onBlade(R, 15);
         smoke(ctx, m.x, m.y, t * (blow ? 3 : 1), { n: blow ? 8 : 3, rise: blow ? 26 : 10, drift: blow ? -14 : 0, col: '#a09a96', a: blow ? 0.7 : 0.3, grow: blow ? 5 : 2 });
       });
@@ -502,9 +502,9 @@ forge({
       const t = R.r.time;
       inPose(R, ctx, pose, () => {
         // Steam off its back, embers off its foot, fire left where it goes.
-        smoke(ctx, R.ox + 38, R.oy + 32, t, { n: 4, rise: 18, col: '#9a8a88', dark: '#6a5a58', a: 0.35 });
-        embers(ctx, R.ox + 8, R.oy + 58, 50, t, { n: 6, rise: 14 });
-        if (R.e.moving) for (let i = 0; i < 4; i++) flame(ctx, R.ox + 50 + i * 4, R.oy + 59, 3 + (i % 2) * 2, t, { ph: i * 1.7, w: 2, a: 0.8 });
+        smoke(ctx, atX(R, 38), atY(R, 32), t, { n: 4, rise: 18, col: '#9a8a88', dark: '#6a5a58', a: 0.35 });
+        embers(ctx, atX(R, 8), atY(R, 58), 50, t, { n: 6, rise: 14 });
+        if (R.e.moving) for (let i = 0; i < 4; i++) flame(ctx, atX(R, 50 + i * 4), atY(R, 59), 3 + (i % 2) * 2, t, { ph: i * 1.7, w: 2, a: 0.8 });
       });
     },
   },
@@ -591,11 +591,11 @@ forge({
       const t = R.r.time;
       const heat = R.st.heat || 0;
       inPose(R, ctx, pose, () => {
-        for (const x of [19, 47]) smoke(ctx, R.ox + x, R.oy + 7, t * (1 + heat * 0.5) + x * 0.01, { n: 5, rise: 20, col: '#6a6466', dark: '#3a3436', a: 0.55, grow: 3.5 });
-        if (heat >= 1) sparks(ctx, R.ox + 33, R.oy + 35, t, { n: heat * 3, col: '#ffb040', v: 10 });
+        for (const x of [19, 47]) smoke(ctx, atX(R, x), atY(R, 7), t * (1 + heat * 0.5) + x * 0.01, { n: 5, rise: 20, col: '#6a6466', dark: '#3a3436', a: 0.55, grow: 3.5 });
+        if (heat >= 1) sparks(ctx, atX(R, 33), atY(R, 35), t, { n: heat * 3, col: '#ffb040', v: 10 });
         if (R.st.vent) {
           // Steam bursting from its seams.
-          for (const [x, y, d] of [[14, 30, -1], [52, 30, 1], [33, 16, 0]]) smoke(ctx, R.ox + x, R.oy + y, t * 3, { n: 7, rise: d ? 6 : 22, drift: d * 16, col: '#f0f0f0', dark: '#d0d0d8', a: 0.75, grow: 5 });
+          for (const [x, y, d] of [[14, 30, -1], [52, 30, 1], [33, 16, 0]]) smoke(ctx, atX(R, x), atY(R, y), t * 3, { n: 7, rise: d ? 6 : 22, drift: d * 16, col: '#f0f0f0', dark: '#d0d0d8', a: 0.75, grow: 5 });
         }
       });
     },
@@ -630,9 +630,9 @@ forge({
         const cast = R.A && (R.A.k === 'cast' || R.A.k === 'summon' || R.A.k === 'beam');
         for (let i = 0; i < 6; i++) {
           const k = (t * 0.3 + i / 6) % 1;
-          dot(ctx, R.ox + 14 + ((i * 0.618) % 1) * 36, R.oy + 14 + k * 46, i % 2 ? '#c8b8f0' : '#8a78c8', 0.7 * (1 - k));
+          dot(ctx, atX(R, 14 + ((i * 0.618) % 1) * 36), atY(R, 14 + k * 46), i % 2 ? '#c8b8f0' : '#8a78c8', 0.7 * (1 - k));
         }
-        if (cast) glowAt(ctx, R.ox + 28, R.oy + 26, 6, '#c8b8f0', 0.5);
+        if (cast) glowAt(ctx, atX(R, 28), atY(R, 26), 6, '#c8b8f0', 0.5);
       });
     },
   },
@@ -743,7 +743,7 @@ forge({
       inPose(R, ctx, pose, () => {
         for (let i = 0; i < 5; i++) {
           const k = (t * 0.8 + i / 5) % 1;
-          dot(ctx, R.ox + 20 + i * 6 + Math.sin(k * 6 + i), R.oy + 30 - k * 18, '#e0f0ff', 0.8 * (1 - k));
+          dot(ctx, atX(R, 20 + i * 6 + Math.sin(k * 6 + i)), atY(R, 30 - k * 18), '#e0f0ff', 0.8 * (1 - k));
         }
       });
     },
@@ -803,7 +803,7 @@ forge({
       if (!R.st.berserk) return;
       inPose(R, ctx, pose, () => {
         // Berserk: red steam off him, his eyes flaring.
-        smoke(ctx, R.ox + 32, R.oy + 22, t * 2, { n: 8, rise: 26, spread: 10, col: '#ff3020', dark: '#a01810', a: 0.45 });
+        smoke(ctx, atX(R, 32), atY(R, 22), t * 2, { n: 8, rise: 26, spread: 10, col: '#ff3020', dark: '#a01810', a: 0.45 });
         const e = onHead(R, -4, 0);
         glowAt(ctx, e.x, e.y, 4, '#ff3020', 0.6);
       });
@@ -855,8 +855,8 @@ forge({
         for (let i = 0; i < 5; i++) {
           const k = 0.12 + i * 0.19;
           if ((Math.floor(t * 10) + i) % 3) continue;
-          const x = R.ox + a.x + (b.x - a.x) * k;
-          const y = R.oy + a.y + (b.y - a.y) * k - 2;
+          const x = atX(R, a.x + (b.x - a.x) * k);
+          const y = atY(R, a.y + (b.y - a.y) * k - 2);
           dot(ctx, x, y, '#ffe070', 1);
           dot(ctx, x + Math.sin(t * 30 + i), y - 1, '#ffffff', 0.8);
         }
@@ -1052,12 +1052,12 @@ forge({
           for (let i = 0; i < 10; i++) {
             const a = (i / 10) * TAU + t * 2;
             const k = (t * 1.5 + i / 10) % 1;
-            dot(ctx, R.ox + 40 + Math.cos(a) * (22 - k * 18), R.oy + 31 + Math.sin(a) * (14 - k * 10), '#a0e8ff', 0.9);
+            dot(ctx, atX(R, 40 + Math.cos(a) * (22 - k * 18)), atY(R, 31 + Math.sin(a) * (14 - k * 10)), '#a0e8ff', 0.9);
           }
         }
-        embers(ctx, R.ox + 30, R.oy + 40, 24, t, { n: 4, rise: 30, speed: 0.35 });
+        embers(ctx, atX(R, 30), atY(R, 40), 24, t, { n: 4, rise: 30, speed: 0.35 });
         // (The smoke of the chimney of clinker on its shoulders.)
-        smoke(ctx, R.ox + 35, R.oy + 5, t, { n: 3, rise: 14, a: 0.3 });
+        smoke(ctx, atX(R, 35), atY(R, 5), t, { n: 3, rise: 14, a: 0.3 });
       });
     },
   },
@@ -1115,10 +1115,10 @@ forge({
       const t = R.r.time;
       const beat = beatOf((R.e.artPhase || 0) % 1);
       inPose(R, ctx, pose, () => {
-        glowAt(ctx, R.ox + 32, R.oy + 28, 18, '#ff6020', 0.12 + beat * 0.25);
+        glowAt(ctx, atX(R, 32), atY(R, 28), 18, '#ff6020', 0.12 + beat * 0.25);
         // It bleeds fire: drops falling off it, splashing below.
-        drops(ctx, R.ox + 28, R.oy + 48, t, [0, 3, 7], { col: '#ffb040', len: 12, speed: 0.8 });
-        embers(ctx, R.ox + 18, R.oy + 44, 28, t, { n: 5, rise: 30 });
+        drops(ctx, atX(R, 28), atY(R, 48), t, [0, 3, 7], { col: '#ffb040', len: 12, speed: 0.8 });
+        embers(ctx, atX(R, 18), atY(R, 44), 28, t, { n: 5, rise: 30 });
       });
     },
   },

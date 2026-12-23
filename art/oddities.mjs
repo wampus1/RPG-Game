@@ -264,7 +264,7 @@ const all = [
         g limb (body,8,-19,3,1.1) (body,8,-22,3,0.6) blend=0
       `,
     },
-    idle: ['pulse [body] amp=0.03 cycles=2'],
+    idle: ['pulse [body] amp=0.03 cycles=2', 'pulse [body] amp=0.025 phase=0.1'],
   }),
   odd({
     name: 'molten_heart', drop: ['under', 'over'],
@@ -662,7 +662,7 @@ const all = [
     fx: ['fx fl fire size=34x26 color=#ff8024 n=4 follow=fig.body offset=(-12,-46) behind=fig', 'fx smk smoke size=20x28 color=#7c7480 n=5 follow=fig.body offset=(14,-56) behind=fig'],
     gait: null,
     idle: ['wave [pa0,pb0] amp=4 lag=0.3', 'wave [pa1,pb1] amp=-6 lag=0.3 phase=0.3'],
-    walk: ['step [lga,lgd] stride=8 lift=4 duty=0.55 lag=0', 'step [lgb,lgc] stride=8 lift=4 duty=0.55 lag=0 phase=0.5', 'wave [pa0,pb0] amp=6 lag=0.5'],
+    walk: ['wave [lga,lgd] amp=0 move=(4,0,0)', 'wave [lga,lgd] amp=0 move=(0,1.6,0) phase=0.25', 'wave [lgb,lgc] amp=0 move=(4,0,0) phase=0.5', 'wave [lgb,lgc] amp=0 move=(0,1.6,0) phase=0.75', 'wave [pa0,pb0] amp=6 lag=0.5'],
     lean: 0.6,
     more: { back: { pa0: 40, pa1: 20 }, mid: { pa0: 20, pa1: 40 }, hit: { pa0: -20, pa1: 30 }, past: { pa0: -34, pa1: 30 }, top: { pa0: 60, pa1: 30, pb0: 56, pb1: 30 }, down: { pa0: -34, pa1: 10, pb0: -34, pb1: 10 }, loud: { pa0: 40, pb0: 40 } },
     marks: { head: ['body', 4, 10], mouth: ['body', 6, 26], blade: ['pa2', 3, -6] },

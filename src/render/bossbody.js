@@ -245,6 +245,17 @@ export function rimTex(ctx, e, tex, x, y, pose, time) {
 }
 export { FIG_W, FIG_H };
 
+// How many times as tall as its old picture one drawn whole stands, by where
+// its head is as it rests.
+const talls = new WeakMap();
+function tallOf(A) {
+  if (!talls.has(A)) {
+    const m = A.marks && A.marks.head;
+    talls.set(A, Math.max(1, Math.min(A.h / 62, ((m ? -m[A.groups.idle[0]][1] : A.h) + 8) / 58)));
+  }
+  return talls.get(A);
+}
+
 // ------------------------------------------------------------ forged
 // (Round 71) A master forged anew (see forge.js): its body, a frame of its
 // breath (or of its stride, going), and its parts each turned about its
@@ -290,6 +301,7 @@ function drawForged(r, ctx, e, sx, feetY) {
   if (D.whole) {
     R.ox = x - 32;
     R.oy = y - 62;
+    R.k = tallOf(D.whole);
   }
   mapWorld(x, y, 1);
   if (D.under) D.under(R);

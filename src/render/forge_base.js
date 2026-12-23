@@ -1,6 +1,6 @@
 // (Round 71) The masters of the Dagoni Islands' old places, forged anew
 // (see forge.js, forgekit.js).
-import { forge, tone } from './forge.js';
+import { forge, tone, upY } from './forge.js';
 import { stance, legs, torso, breastplate, belt, pauldron, head, eyes, glow, glowLine, rivets, armPart, farArmPart, capePart, weaponPart, along, HG, figure, crease } from './forgekit.js';
 import { hex, mix, shade } from './pixel.js';
 import { strands } from './forgekit.js';
@@ -198,7 +198,7 @@ forge({
     armF: { col: '#8a9878', mat: 'flesh', r: 2.6, sleeve: '#2e2c24', claw: '#e0d8c0', L1: 8, L2: 7.5 },
     holds: { kind: 'orb', col: '#a0ff70', r: 2.6 },
     fx(R, ctx) {
-      wisps(ctx, R.x, R.y - 26, R.r.time, 3, 20, 7, '#a0ff70', 0.9);
+      wisps(ctx, R.x, upY(R, 26), R.r.time, 3, 20, 7, '#a0ff70', 0.9);
     },
   }),
 
@@ -241,7 +241,7 @@ forge({
       const k = (t * 0.6) % 1;
       ctx.globalAlpha = 0.4 * (1 - k);
       ctx.fillStyle = '#e8f8ff';
-      ctx.fillRect(Math.round(R.x + (R.flip ? 1 : -1) * (6 + k * 8)), Math.round(R.y - 50 - k * 3), 2, 1);
+      ctx.fillRect(Math.round(R.x + (R.flip ? 1 : -1) * (6 + k * 8)), Math.round(upY(R, 50) - k * 3), 2, 1);
       ctx.globalAlpha = 1;
     },
   }),
@@ -301,7 +301,7 @@ forge({
         const k = (t * 0.5 + i * 0.2) % 1;
         ctx.globalAlpha = 0.5 * (1 - k);
         ctx.fillStyle = '#a89878';
-        ctx.fillRect(Math.round(R.x - 10 + i * 5), Math.round(R.y - 40 + k * 38), 1, 1);
+        ctx.fillRect(Math.round(R.x - 10 + i * 5), Math.round(upY(R, 40 - k * 38)), 1, 1);
       }
       ctx.globalAlpha = 1;
     },
@@ -342,7 +342,7 @@ forge({
     armF: { col: '#7aa098', mat: 'flesh', r: 3.2, sleeve: '#24404e' },
     holds: { kind: 'book', col: '#2a4a3a' },
     fx(R, ctx) {
-      drips(ctx, R.x, R.y - 26, R.r.time, [-10, -4, 3, 9], '#80c8e0', 26);
+      drips(ctx, R.x, upY(R, 26), R.r.time, [-10, -4, 3, 9], '#80c8e0', 26);
     },
   }),
 
@@ -384,7 +384,7 @@ forge({
       // Her halo, turning.
       const { x, y, r } = R;
       const hx = x + (R.flip ? 1 : -1) * 1.5;
-      const hy = y - 52;
+      const hy = upY(R, 60);
       for (let i = 0; i < 48; i++) {
         const a = (i / 48) * TAU + r.time * 0.8;
         if (i % 6 === 0) continue;
@@ -528,7 +528,7 @@ forge({
     armF: { col: '#b8a07a', r: 2.6, sleeve: '#3a4a2a' },
     holds: { kind: 'dagger', col: '#a8c040' },
     fx(R, ctx) {
-      drips(ctx, R.x + (R.flip ? -14 : 14), R.y - 30, R.r.time, [0, 2], '#c8ff60', 12);
+      drips(ctx, R.x + (R.flip ? -14 : 14), upY(R, 30), R.r.time, [0, 2], '#c8ff60', 12);
     },
   }),
 
@@ -590,7 +590,7 @@ forge({
         const k = (t * 0.25 + i / 6) % 1;
         ctx.globalAlpha = 0.85 * (1 - k);
         ctx.fillStyle = i % 2 ? '#e05070' : '#ff90a0';
-        ctx.fillRect(Math.round(R.x - 16 + i * 6 + Math.sin(k * 8 + i) * 3), Math.round(R.y - 50 + k * 48), 2, 1);
+        ctx.fillRect(Math.round(R.x - 16 + i * 6 + Math.sin(k * 8 + i) * 3), Math.round(upY(R, 50 - k * 48)), 2, 1);
       }
       ctx.globalAlpha = 1;
     },
@@ -1144,7 +1144,7 @@ forge({
       ctx.fillStyle = '#1a1a14';
       for (let i = 0; i < 7; i++) {
         const a = t * (2 + i * 0.3) + i;
-        ctx.fillRect(Math.round(R.x + Math.cos(a) * (14 + i * 2)), Math.round(R.y - 40 + Math.sin(a * 1.3) * 8), 1, 1);
+        ctx.fillRect(Math.round(R.x + Math.cos(a) * (14 + i * 2)), Math.round(upY(R, 40) + Math.sin(a * 1.3) * 8), 1, 1);
       }
     },
   },
