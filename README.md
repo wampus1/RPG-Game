@@ -12165,7 +12165,7 @@ and what a grown town looks like.
 - **The masters are new**, a hundred and more of them: beasts, birds, crabs and moths,
   wyrms and dragons, golems and giants, the kings, queens, knights and witches, and the
   strange ones (krakens, the clam, the bell, the hearts, the Kavorent's engines). Each is
-  modelled in space on a skeleton and seen dead level, from its side, half as big again
+  modelled in space on a skeleton and seen dead level, from its side, near twice as tall
   as it was and with far more to it. A sword's drawn back over the shoulder, swung and
   carried through; feet stay where they're put; tails, capes, hair and chains hang and
   swing by their own weight; no two arms of a kraken curl together.
