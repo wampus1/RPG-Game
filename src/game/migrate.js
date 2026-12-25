@@ -1333,6 +1333,14 @@ export const STEPS = [
       log.push('Portraits have been drawn again: faces more their own, and straw, wool, leather and mail that look it.');
     },
   },
+  {
+    // (Round 162: how people on the map are shaded; nothing that's kept.)
+    to: '1.62.0',
+    game(game, log) {
+      void game;
+      log.push('People on the map are shaded more finely: folds, locks and light that follow their shape.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

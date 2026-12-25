@@ -12319,6 +12319,17 @@ some colour in the cheeks, and their faces rest in six ways when nothing's the m
 Plain clothes are worn four ways, most with something under them. All of it is
 settled by who they are, so nobody's changes from day to day. Faces fill more of the frame.
 
+## Round 162: No big pixels
+
+People on the map are shaded by ArtSystem 0.37's newer rules for small folk
+(`folktone.js`). Light and shade used to be cut off by columns and bands, which left
+squares of tone two or more pixels wide, and those look like bigger pixels
+beside an outline of one. Now they follow the outline and taper to a pixel, folds and
+locks are single lines of no two lengths, hats and plates are lit along the
+rim, and one line parts a sleeve from the coat it's of. Any square that's left loses a corner
+(`unblock`). Of sixty figures' pixels, those in such squares went from 3.5% to 0.2%; a
+sheet takes half a millisecond longer.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press
