@@ -14,7 +14,9 @@ self.onmessage = (e) => {
       bases.set(base, c);
       if (bases.size > 6) bases.delete(bases.keys().next().value);
     }
-    self.postMessage({ key, d: c.px.d }, [c.px.d.buffer]);
+    // (A copy: its frames are made from the first.)
+    const d = c.px.d.slice();
+    self.postMessage({ key, d }, [d.buffer]);
   } catch (err) {
     self.postMessage({ key, error: String(err && err.message) });
   }

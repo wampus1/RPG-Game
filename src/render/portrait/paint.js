@@ -8,14 +8,20 @@ import { castPortrait } from './artsystem/portrait.js';
 
 // ------------------------------------------------------------- the picture
 // `inks`: what each letter's made of: '#rrggbb', then ':skin' or ':metal'
-// for how it takes the light, or '!' to be just that colour, unlit.
+// for how it takes the light, or '!' to be just that colour, unlit; then
+// (Round 161) what its surface is, for the marks it's drawn with: ':straw',
+// ':knit', ':rough' (felt, wool), ':fur', ':leather', ':weave', ':quilt',
+// ':rib', ':scales' (mail).
+const FINISH = new Set(['skin', 'flesh', 'metal', 'gem']);
 export function infoOf(inks) {
   const info = {};
   for (const [l, v] of Object.entries(inks)) {
     const fixed = v.endsWith('!');
-    const [c, kind = ''] = (fixed ? v.slice(0, -1) : v).split(':');
+    const [c, ...of] = (fixed ? v.slice(0, -1) : v).split(':');
+    const kind = of.find((q) => FINISH.has(q)) || '';
+    const surface = of.find((q) => !FINISH.has(q));
     const T = fixed ? { base: 0, c: [hex(c)] } : tonesOf(c, kind);
-    info[l] = { n: T.c.length, base: T.base, finish: kind || 'matte', fixed, group: v, c: T.c };
+    info[l] = { n: T.c.length, base: T.base, finish: kind || 'matte', surface, fixed, group: v, c: T.c };
   }
   return info;
 }

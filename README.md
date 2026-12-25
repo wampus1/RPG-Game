@@ -12297,6 +12297,28 @@ and the shaggy cut hang shorter.
 | `portrait/worker.js`, `show.js` | made apart, kept, and which face when |
 | `portrait/artsystem/` | ArtSystem's portrait engine, made quicker |
 
+## Round 161: Straw, wool and mail
+
+Portraits again, with what ArtSystem 0.37 learned about small ones.
+
+**Shading.** Every form gets its own light plane, middle and shade, by how
+much of each it should have and not by a fixed measure (`artsystem/small.js`),
+so a hat turned from the light isn't half black. Brims, hoods and fringes throw a
+shadow on what's under them, collars have an edge that catches the light, and
+shoulders and hoods fall in folds. Eyes are set to the pixel, level with each
+other. A cheek's shading depends on the whole face, so when someone blinks or
+speaks, what isn't moving is kept from the resting picture (`cast.js`).
+
+**What things are made of.** A colour can be followed by a surface (`#6a4a2a:straw`):
+straw, knit, rough (felt, wool), fur, leather, weave, quilt or scales (mail).
+`HAT_STUFF`, `STUFF` and `ARMOUR_STUFF` in `person.js` say which things have which.
+The helmet is a dome with a riveted band over a mail hood, and there's mail under plate.
+
+**Somebody's face.** People are turned to either side, young, grown or worn, with
+some colour in the cheeks, and their faces rest in six ways when nothing's the matter.
+Plain clothes are worn four ways, most with something under them. All of it is
+settled by who they are, so nobody's changes from day to day. Faces fill more of the frame.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press

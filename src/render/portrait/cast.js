@@ -1,6 +1,6 @@
 // (Round 160) One frame of a portrait. The first of a face is cast whole;
 // a blink or an open mouth after it is cast again only where it moves, the
-// rest kept from the first (a third of the work, and the same picture).
+// rest kept from the first (a third of the work, and nothing else stirs).
 import { castInks, toPx } from './paint.js';
 
 export const FRAMES = ['blink', 'talk1', 'talk2'];
@@ -21,5 +21,16 @@ export function boxOf(frame, model, base) {
 export function castFrame(model, inks, base = null, frame = null) {
   const box = base && frame ? boxOf(frame, model, base) : null;
   const { r, info } = castInks(model, inks, box ? { keep: base.r.keep, box } : undefined);
-  return { r, px: toPx(r, info, model.w, model.h) };
+  const px = toPx(r, info, model.w, model.h);
+  // (Round 161: how light a cheek is depends on all of the face, so a mouth
+  // opening would stir the shading of a hat: what doesn't move is left be.)
+  if (box) {
+    const [x0, y0, x1, y1] = box;
+    for (let y = 0; y < model.h; y++) for (let x = 0; x < model.w; x++) {
+      if (x >= x0 && x < x1 && y >= y0 && y < y1) continue;
+      const i = (y * model.w + x) * 4;
+      for (let k = 0; k < 4; k++) px.d[i + k] = base.px.d[i + k];
+    }
+  }
+  return { r, px };
 }

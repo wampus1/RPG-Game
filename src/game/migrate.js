@@ -1325,6 +1325,14 @@ export const STEPS = [
       for (const r of L.npcs || []) if (r.age === 'child' && r.look && r.look.outfit === 'bodice') r.look.outfit = 'pinafore';
     },
   },
+  {
+    // (Round 161: how portraits are made; nothing that's kept.)
+    to: '1.61.0',
+    game(game, log) {
+      void game;
+      log.push('Portraits have been drawn again: faces more their own, and straw, wool, leather and mail that look it.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

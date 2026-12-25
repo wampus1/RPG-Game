@@ -1,6 +1,7 @@
 // Portraits: a head and shoulders built in space, lit once, then finished the way pixel portraits are drawn:
 // planes of tone on a real skull, features set pixel by pixel, hair in overlapping locks, clothes in layers.
 // Units: the crown is at y=10, the eyes at 0, the chin at -10; x to the right of the picture, z toward the viewer.
+import { dress, relight } from "./small.js";
 import { ArtError, suggest } from "./errors.js";
 import { carveBeard, carveHair, carveTail, strayLocks } from "./hair.js";
 import { border, crease, drape, grain, relit } from "./cloth.js";
@@ -100,7 +101,7 @@ export function parseForms(rows, tokens) {
             }
             if (!keys.includes(m[1]))
                 bad(`${kind} has no ${m[1]}=`, `${kind}: ${keys.join("=, ")}=`);
-            if (LETTER_KEYS.has(m[1]) ? [...m[2]].length !== 1 : m[1] !== "on" && !m[2].includes("(") && Number.isNaN(Number(m[2])))
+            if (LETTER_KEYS.has(m[1]) ? [...m[2]].length !== 1 && !(m[1] === "blush" && m[2] === "none") : m[1] !== "on" && !m[2].includes("(") && Number.isNaN(Number(m[2])))
                 bad(`${m[1]}="${m[2]}" is not ${LETTER_KEYS.has(m[1]) ? "a letter" : "a number"}`);
             if (m[2].includes("(") && lists(m[2]).some((v) => v.some(Number.isNaN)))
                 if (m[1] !== "bands")
@@ -120,7 +121,7 @@ export function parseForms(rows, tokens) {
             bad("panel needs shape=[(x,y),(x,y),(x,y),...]");
         if (kind === "lathe" && lists(f.kv.profile ?? "").length < 2)
             bad("lathe needs profile=[(r,y),(r,y),...]");
-        if (kind !== "eyes" && f.kv.open && lists(f.kv.open).length < 3)
+        if (f.kv.open && kind !== "eyes" && lists(f.kv.open).length < 3)
             bad("open= needs at least three points");
         return f;
     });
@@ -129,7 +130,7 @@ export function portraitLetters(p) { const s = new Set(); for (const f of p.form
     if (f.letter !== "-")
         s.add(f.letter);
     for (const [k, v] of Object.entries(f.kv))
-        if (LETTER_KEYS.has(k))
+        if (LETTER_KEYS.has(k) && v !== "none")
             s.add(v);
     if (f.kv.bands)
         for (const m of f.kv.bands.matchAll(/\(([^,()]),/g))
@@ -567,7 +568,7 @@ export function castPortrait(P0, info, old) {
                 const q = hl([X(i), Y(j), z]), x = q[0] * litX, y = q[1] < 0 ? q[1] / H.long : q[1], g = (a, b, c, d) => Math.exp(-(((x - a) / c) ** 2) - ((y - b) / d) ** 2), yg = H.kv("young", 0), m = 1 - 0.45 * yg, age = H.kv("age", 0.2);
                 form[k] = rl[k];
                 v += (tiny ? 0.5 : 1) * clamp(rl[k] * 0.85 * clamp(0.45 + (U - 1.8) * 0.2, 0.45, 1), -0.5, 0.42) * (0.35 + 0.65 * lit);
-                v += (tiny ? 0.55 : 1) * planes * lit * (0.26 * g(1.9, 4.3, 2.3, 1.2) + (F?.kv.blush ? 0.1 : 0.3) * g(3.3, -1.9, 1.3, 0.75) + 0.2 * m * g(0.15, -1.0, 0.42, 1.5) + 0.22 * g(0.5, -7.6, 1.0, 0.55) + 0.1 * g(0, -4.1, 0.9, 0.3)) - planes * m * (0.24 * g(-0.95, -0.9, 0.55, 1.7) + 0.2 * g(1.25, 1.0, 0.7, 0.65) + 0.26 * g(-1.35, 0.9, 0.8, 0.9) + 0.22 * g(-0.4, -3.75, 1.1, 0.4) + 0.07 * g(-3.9, -4.2, 1.2, 1.9)) - 0.2 * g(-0.1, -6.75, 1.1, 0.35) - age * 0.1 * (g(3.6, -4.4, 0.7, 1.5) + g(-3.2, -4.4, 0.8, 1.6)) + 0.16 * g(-5.2, -4.8, 0.8, 2.6);
+                v += (tiny ? 0.55 : 1) * planes * lit * (0.26 * g(1.9, 4.3, 2.3, 1.2) + (F?.kv.blush && F?.kv.blush !== "none" ? 0.1 : 0.3) * g(3.3, -1.9, 1.3, 0.75) + 0.2 * m * g(0.15, -1.0, 0.42, 1.5) + 0.22 * g(0.5, -7.6, 1.0, 0.55) + 0.1 * g(0, -4.1, 0.9, 0.3)) - planes * m * (0.24 * g(-0.95, -0.9, 0.55, 1.7) + 0.2 * g(1.25, 1.0, 0.7, 0.65) + 0.26 * g(-1.35, 0.9, 0.8, 0.9) + 0.22 * g(-0.4, -3.75, 1.1, 0.4) + 0.07 * g(-3.9, -4.2, 1.2, 1.9)) - 0.2 * g(-0.1, -6.75, 1.1, 0.35) - age * 0.1 * (g(3.6, -4.4, 0.7, 1.5) + g(-3.2, -4.4, 0.8, 1.6)) + 0.16 * g(-5.2, -4.8, 0.8, 2.6);
             }
             if (inked && s.cloth && C.finish !== "metal" && s.fold !== undefined) {
                 const q = local[s.space]([X(i), Y(j), z]), wt = C.surface === "leather" || C.surface === "quilt" ? 1.35 : 1;
@@ -698,6 +699,9 @@ export function castPortrait(P0, info, old) {
                     t++;
             step[i] = solids[who[i]].cloth && C.finish !== "metal" ? (inked ? clamp(t, -2, 1) : Math.max(-1, t)) : t;
         }
+    const small = tiny ? { w, h, U, N: N0, letter, who, lock, dep, vv, step, side: L[0] <= 0 ? -1 : 1, skin: skinId, mat: (l) => info(l), kind: (q) => { const o = solids[q], f = o.f, head = f.kind === "lathe" && (f.kv.on ?? "head") === "head"; return { kind: f.kind, cloth: !!o.cloth, hood: head && !!f.kv.open && !f.kv.at, hat: head && !f.kv.open && !f.kv.at, trim: !!f.kv.trim }; } } : null;
+    if (small)
+        relight(small);
     const kin = (i, j) => letter[i] === letter[j] && who[i] === who[j];
     const smooth = (least) => {
         for (let pass = 0; pass < 2; pass++) {
@@ -1029,6 +1033,8 @@ export function castPortrait(P0, info, old) {
                     step[i] = Math.min(2, was[i] + 1);
             }
     }
+    if (small)
+        dress(small);
     if (!tiny || solids.some((s) => info(s.letter).surface === "scales"))
         pattern({ w, small: tiny, letter, who, step, solids, info, U, inked, turn: (i) => { const B = solids[who[i]].cloth || solids[who[i]].hem ? BANDS.cloth : BANDS.other, t = step[i]; if (t < -2 || t > 1)
                 return 0; const lo = t < -1 ? B[0] - 0.2 : B[t + 1], hi = t > 1 ? B[3] + 0.3 : B[t + 2], u = (vv[i] - lo) / (hi - lo); return u < 0 || u > 1 ? 0 : u < 0.5 ? (t > -2 ? 2 * u - 1 : 0) : t < 1 ? 2 * u - 1 : 0; } });
@@ -1475,7 +1481,7 @@ function drawFace(D) {
         return out;
     const skin = F.letter, on = D.skinId, toneAt = (x, y) => D.step[clamp(y, 0, D.h - 1) * w + clamp(x, 0, w - 1)], roll = Math.atan2(Rh[0][1], Rh[0][0]), age = num(F, "age", 0.2);
     // colour in the cheeks sits under everything else
-    if (F.kv.blush)
+    if (F.kv.blush && F.kv.blush !== "none")
         for (const g of [1, -1]) {
             const v = px(onFace(g * 3.7, -2.9)), a = 1.6 * U * Math.max(0.35, Rh[2][2] + g * Rh[2][0] * 0.6), b = 0.72 * U;
             for (let y = Math.floor(v[1] - b); y <= v[1] + b; y++)
@@ -1522,6 +1528,7 @@ function drawFace(D) {
     }
     const E = get("eyes"), B = get("brows"), Mo = get("mouth"), tiltAll = (dx) => -dx * Math.tan(roll);
     const gap = E ? num(E, "gap", 2.7) : 2.7, ey = E ? num(E, "y", -0.05) : 0;
+    let pair;
     if (E)
         for (const g of [1, -1]) {
             const size = num(E, "size", 1) * (1 + 0.18 * num(F, "young", 0)) * (1 - 0.02 * (1 - D.H.real)), c = px(onFace(g * gap, ey)), inn = px(onFace(g * (gap - (1.12 + 0.23 * D.H.real) * size), ey - 0.12)), ou = px(onFace(g * Math.min(5.3, gap + (1.18 + 0.22 * D.H.real) * size), ey));
@@ -1529,7 +1536,7 @@ function drawFace(D) {
             if (x1 - x0 < 1.6)
                 continue;
             out.push([c[0], c[1]]);
-            const a = Math.round(x0), b = Math.max(a + 2, Math.round(x1) - 1), n = b - a, tl = num(E, "tilt", 0.15), op = num(E, "open", 1) * size, up = ((0.84 + 0.08 * (1 - D.H.real)) * op + 0.42 * M.wide - 0.14 * M.squint) * U, dn = ((0.56 + 0.1 * (1 - D.H.real)) * op + 0.12 * M.wide - 0.3 * M.squint) * U, lid = clamp(M.lid, 0, 1) * (D.inked && M.lid < 0.6 ? 0.7 : 1), outSign = ou[0] > inn[0] ? 1 : -1, z = c[2] + 1.4, lash = E.letter, white = E.kv.white, iris = E.kv.iris ?? E.letter;
+            const a = Math.round(x0), b = Math.max(a + 2, Math.round(x1) - 1), n = b - a, tl = num(E, "tilt", 0.15), op = num(E, "open", 1) * size, up = ((0.84 + 0.08 * (1 - D.H.real)) * op + 0.42 * M.wide - 0.14 * M.squint) * U, dn = ((0.56 + 0.1 * (1 - D.H.real)) * op + 0.12 * M.wide - 0.3 * M.squint) * U, lid = clamp(M.lid, 0, 1) * (D.inked && M.lid < 0.6 ? 0.7 : 1), little = !!D.inked && U <= 2.6 && D.H.real < 0.5, outSign = ou[0] > inn[0] ? 1 : -1, z = c[2] + 1.4, lash = E.letter, white = E.kv.white, iris = E.kv.iris ?? E.letter;
             const topY = (s) => { const u = s * 2 - 1, k = Math.pow(1 - Math.abs(u + 0.12) ** 2.4 / 1.36, 0.72); return up * Math.max(0, k || 0); }, botY = (s) => dn * Math.max(0, 1 - Math.abs((s * 2 - 1) - 0.15) ** 2.6 / 1.44) ** 0.8, base = (x, s) => c[1] + tiltAll(x - c[0]) - (s - 0.5) * tl * 1.6 * U;
             const ir = Math.max(1, (0.86 + 0.04 * (1 - D.H.real)) * U * size * (M.wide > 0.3 ? 0.84 : 1)), icx = (a + b + 1) / 2 + M.gx * (n * 0.26) - Rh[2][0] * n * 0.14, icy = c[1] - 0.12 * U - M.gy * up * 0.5 - 0.1 * M.wide * U, rI = Math.max(1, Math.round(ir * 2)) / 2, id = Math.round(rI * 2), cut = id > 4 ? Math.round(id * 0.25) : 0, ix0 = clamp(Math.round(icx - rI), a - cut, Math.max(a - cut, b + 1 - id + cut)), iy0 = Math.round(icy - rI), T = [], shaded = toneAt(Math.round(c[0]), Math.round(c[1] + up + 2)) < 0;
             const tops = [], bots = [];
@@ -1541,6 +1548,19 @@ function drawFace(D) {
                 bots.push(q);
             }
             const shut = lid > 0.85;
+            if (little && !shut) { // both eyes the same height on the same row, level inside, never less than white over iris unless the lid is meant to be low
+                if (!pair) {
+                    const mid = (v) => [...v].sort((p, q) => p - q)[v.length >> 1], t = Math.min(mid(tops), mid(bots) + 1), q = mid(bots), need = lid > 0.25 || M.squint > 0.5 ? 2 : U > 1.5 ? 3 : 2;
+                    pair = { up: t - Math.round(c[1]), dn: Math.max(q, t + need - 1) - Math.round(c[1]) };
+                }
+                for (let x = a; x <= b; x++) {
+                    const k = x - a, inner = outSign > 0 ? k === 0 : k === n;
+                    tops[k] = Math.round(c[1]) + pair.up + (inner && n > 2 && pair.dn - pair.up > 1 ? 1 : 0);
+                    bots[k] = Math.round(c[1]) + pair.dn - ((k === 0 || k === n) && n > 2 && pair.dn - pair.up > 1 ? 1 : 0);
+                }
+                littleEye(D, E, { a, b, n, tops, bots, outSign, z, on, lid });
+                continue;
+            }
             for (let x = a; x <= b; x++) {
                 const k = x - a, s0 = (k + 0.5) / (n + 1), s = outSign > 0 ? s0 : 1 - s0, t = tops[k], q = bots[k];
                 if (shut) {
@@ -1602,7 +1622,7 @@ function drawFace(D) {
         }
     if (B)
         for (const g of [1, -1]) {
-            const by = num(B, "y", 2.35), ar = num(B, "arch", 0.4), tl = num(B, "tilt", 0.1), ln = num(B, "len", 3), th = num(B, "w", 0.6) * U, m = M.browIn * 0.95, o = M.browOut * 0.85, xi = gap - ln * 0.46 - 0.35 * M.knit, P0 = [[xi, by - 0.35 + m - 0.1 * M.knit], [xi + ln * 0.33, by + 0.05 + 0.25 * ar + m * 0.6 + o * 0.35], [xi + ln * 0.68, by + 0.3 * ar + 0.12 + tl * 0.6 + o * 0.85], [xi + ln, by - 0.35 + tl + o * 0.75]], at = (low) => curve(P0, 14).map((q) => px(onFace(g * q[0], q[1] - low))), free = (c) => c.filter((v) => D.who[Math.floor(v[1]) * w + Math.floor(v[0])] === on).length / c.length, low = D.inked ? [0, 0.35, 0.7, 1, 1.3].reduce((b, l) => (free(at(l)) > Math.min(0.8, free(at(b)) + 0.05) && free(at(b)) < 0.8 ? l : b), 0) : 0, C = at(low), col = new Map();
+            const by = num(B, "y", 2.35), ar = num(B, "arch", 0.4), tl = num(B, "tilt", 0.1), ln = num(B, "len", 3), th = num(B, "w", 0.6) * U, m = M.browIn * 0.95, o = M.browOut * 0.85, xi = gap - ln * 0.46 - 0.35 * M.knit, P0 = [[xi, by - (D.inked && D.U <= 2.6 && D.H.real < 0.5 ? 0.05 : 0.35) + m - 0.1 * M.knit], [xi + ln * 0.33, by + 0.05 + 0.25 * ar + m * 0.6 + o * 0.35], [xi + ln * 0.68, by + 0.3 * ar + 0.12 + tl * 0.6 + o * 0.85], [xi + ln, by - 0.35 + tl + o * 0.75]], at = (low) => curve(P0, 14).map((q) => px(onFace(g * q[0], q[1] - low))), free = (c) => c.filter((v) => D.who[Math.floor(v[1]) * w + Math.floor(v[0])] === on).length / c.length, low = D.inked ? [0, 0.35, 0.7, 1, 1.3].reduce((b, l) => (free(at(l)) > Math.min(0.8, free(at(b)) + 0.05) && free(at(b)) < 0.8 ? l : b), 0) : 0, C = at(low), col = new Map();
             C.forEach((v, i) => { const t = i / (C.length - 1), x = Math.floor(v[0]), wd = th * (t < 0.12 ? 0.75 : t < 0.55 ? 1 : 1 - 0.75 * ((t - 0.55) / 0.45)); const q = col.get(x); col.set(x, q ? [Math.min(q[0], v[1] - wd / 2), Math.max(q[1], v[1] + wd / 2), v[2], t] : [v[1] - wd / 2, v[1] + wd / 2, v[2], t]); });
             for (const [x, [y0, y1, z, t]] of col) {
                 const a = Math.round(y0), n = Math.max(1, Math.round(y1 - y0));
@@ -1616,7 +1636,7 @@ function drawFace(D) {
             }
         }
     if (Mo) {
-        const hw = D.hw, z0 = D.zAt(0, -5.2), W = (0.78 + 0.22 * D.H.real) * (1 - 0.22 * num(F, "young", 0)) * num(Mo, "width", 1) * (1.95 + 0.55 * Math.max(0, M.smile) - 0.3 * Math.max(0, M.open - M.teeth) * (M.smile > 0.3 ? 0 : 1)), full = num(Mo, "full", 0.5), my = num(Mo, "y", -5.6), L1 = Mo.letter, inner = Mo.kv.inner ?? L1, teeth = Mo.kv.teeth, sm = M.smile + (D.H.real < 0.5 && Math.abs(M.smile) < 0.05 && M.open < 0.05 ? 0.42 : 0), rich = full > 0.62 || D.H.real > 0.5, C = [], back1 = (x, y) => { const m = z0 - 0.17 * x * x; return hw([x, D.H.low(y), m]); };
+        const hw = D.hw, z0 = D.zAt(0, -5.2), W = (0.78 + 0.22 * D.H.real) * (1 - 0.22 * num(F, "young", 0)) * num(Mo, "width", 1) * (1.95 + 0.55 * Math.max(0, M.smile) - 0.3 * Math.max(0, M.open - M.teeth) * (M.smile > 0.3 ? 0 : 1)), full = num(Mo, "full", 0.5), my = num(Mo, "y", -5.6), L1 = Mo.letter, inner = Mo.kv.inner ?? L1, teeth = Mo.kv.teeth, sm = M.smile + (D.H.real < 0.5 && Math.abs(M.smile) < 0.05 && M.open < 0.05 ? (D.inked && U <= 2.6 && Object.keys(D.P.mood).every((k) => k === "calm") ? 0.62 : 0.42) : 0), rich = full > 0.62 || D.H.real > 0.5, C = [], back1 = (x, y) => { const m = z0 - 0.17 * x * x; return hw([x, D.H.low(y), m]); };
         for (let i = 0; i <= 60; i++) {
             const t = (i / 60) * 2 - 1, y = my + (sm * 0.95 * (t * t - 0.35)) + 0.35 * M.sneer * Math.max(0, t) - (U > 4 ? 0.06 : 0) * Math.cos(t * Math.PI * 2), v = px(back1(t * W, y));
             C.push({ x: v[0], y: v[1], z: v[2], t });
@@ -1633,6 +1653,10 @@ function drawFace(D) {
                 col.set(x, q);
         }
         const xs = [...col.keys()].sort((a, b) => a - b), gapY = M.open * 2.5 * U;
+        if (D.inked && U <= 2.6 && D.H.real < 0.5 && xs.length > 2) {
+            const mid = [...col.values()].map((q) => q.y).sort((a, b) => a - b)[xs.length >> 1], bend = Math.abs(sm) < 0.25 ? 0 : -Math.sign(sm);
+            xs.forEach((x, k) => { const e = Math.min(k, xs.length - 1 - k); col.get(x).y = Math.round(mid - 0.5) + 0.5 + (e === 0 || (e === 1 && Math.abs(sm) > 0.7 && xs.length > 6) ? bend : 0); });
+        } // level in the middle, the corners alone say up or down
         for (const x of xs) {
             const q = col.get(x), a = Math.abs(q.t), y = Math.round(q.y - 0.5), lp = 1 - 0.45 * M.open, hU = Math.max(0, lp * (0.32 + 0.5 * full) * U * (1 - a ** 2.2) * (1 - 0.25 * Math.max(0, 0.22 - a) * 4)), hL = Math.max(0, lp * (0.42 + 0.72 * full) * U * (1 - a ** 1.9)), g = Math.round(gapY * Math.max(0, 1 - a ** (sm > 0.3 ? 3.2 : 2.4)) * (sm > 0.3 ? 1 : 1)), z = q.z + 3, up = Math.round(hU), lo = Math.round(hL), y0 = M.open > 0.05 ? y - Math.round(g * 0.32) : y;
             if (rich)
@@ -1685,5 +1709,33 @@ function drawFace(D) {
                 }
             }
     return out;
+}
+/** An eye of 3 to 6 px: lash line, white on both sides, an iris two or three wide with the pupil under the lid, one glint. */
+function littleEye(D, E, e) {
+    const { M, paint } = D, { a, b, n, tops, bots, outSign, z, on } = e, lash = E.letter, white = E.kv.white, iris = E.kv.iris ?? E.letter, wide = n + 1, dark = E.kv.pupil !== undefined ? Number(E.kv.pupil) : 0.42, id = wide >= 5 ? 3 : wide >= 3 ? 2 : 1;
+    const free = wide - id, gx = clamp(M.gx, -1, 1), ix = a + clamp(Math.round(free / 2 + gx * free * 0.5 - (Math.abs(gx) < 0.15 ? Math.sign(D.Rh[2][0]) * -0.2 : 0)), 0, free), T = Math.min(...tops), Q = Math.max(...bots), low = M.gy < -0.4 && Q - T > 1 ? 1 : 0;
+    for (let x = a; x <= b; x++) {
+        const k = x - a, t = tops[k], q = bots[k];
+        for (let y = t; y <= q; y++) {
+            const r = y - T;
+            if (x >= ix && x < ix + id) {
+                const m = Math.max(1, Q - T), pupil = id > 1 && dark > 0 && r >= low && r <= low + (m > 1 ? 1 : 0) && (id < 3 ? r === low || x === ix + (D.L[0] <= 0 ? 1 : 0) : x === ix + 1 || dark > 0.6);
+                paint(x, y, z, pupil ? lash : iris, pupil ? -1 : r === Q - T && m > 1 ? 0 : -2, on);
+            }
+            else
+                paint(x, y, z, white ?? iris, white ? (y === t && q > t ? -1 : 0) : 0, on);
+        }
+        paint(x, t - 1, z, lash, -1, on);
+    }
+    const ko = outSign > 0 ? n : 0, xo = outSign > 0 ? b + 1 : a - 1;
+    if (wide > 3)
+        paint(xo, tops[ko] - (E.kv.lash ? 1 : 0), z, lash, 0, on);
+    if (E.kv.lash)
+        paint(xo + outSign, tops[ko] - 2, z, E.kv.lash, 0, on);
+    if (white && Q - T > 0 && id > 1)
+        paint(D.L[0] <= 0 ? ix : ix + id - 1, T + low, z, white, 2, on);
+    if (E.kv.bags)
+        for (let x = a + 1; x < b; x++)
+            paint(x, Q + 2, z, D.F.letter, -1, on);
 }
 function hwNose(D, x) { const nose = D.num(D.F, "nose", 1); return D.onFace(x, -3.55 + 0.25 * D.M.sneer).map((v, i) => (i === 2 ? v + 0.2 * nose : v)); }
