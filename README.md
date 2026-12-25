@@ -12254,8 +12254,48 @@ them is the light of the room or the hour. Portraits are drawn once and kept.
 | `index.js` | one portrait, all of it (`drawPortrait`) |
 | `show.js` | kept pictures, and which face goes with what's said |
 
+(The four drawing files among those went in Round 160: see below.)
+
 Mods can use the new looks for their gear, and hide the new rows of the
 character screen by name (`jaw`, `eyeShape`, `brows`, `nose`, `lips`, `bottom`).
+
+## Round 160: Drawn by hand, nearly
+
+Everyone's drawn again with ArtSystem's portrait maker and its rules for
+small folk.
+
+**Portraits** are 48 pixels square, shown at twice their size in the talk
+window and on the character screen. The head's a sculpted one, turned a
+little toward the words, with a coloured outline and a few flat tones to each
+stuff. `person.js` says who someone is in the engine's own words, a line to a
+form (every hairstyle, beard, hat, outfit, mark and mutation there is), and
+the engine casts it. Eighteen expressions move the whole face: brows, lids,
+cheeks, jaw and lips, with a flush, tears or sweat where they belong.
+
+**On their own thread.** A portrait takes about a third of a second, so
+`worker.js` makes them apart from the game and `show.js` keeps the last 240.
+A blink or an open mouth is cast again only where it moves. The face of
+whoever's next to you is made before you speak to them, and the one the rest
+of a line will want before the words get there. Until one's ready the face
+before it stays. Where there are no threads they're made in place.
+
+**On the map.** What's laid together is now toned as patches rather than lit
+as forms (`folktone.js`): a lit side and a shaded one, folds under the belt, a
+band of light on the hair, shade under whatever overhangs, a dark line where
+two things of a colour meet. Map and portrait mix their colours the same way
+(`tones.js`). All 141 pieces were drawn again with ArtSystem 0.35, and the bob
+and the shaggy cut hang shorter.
+
+| File | What's in it |
+| --- | --- |
+| `src/render/tones.js` | a stuff's six tones, dark to light |
+| `src/render/folktone.js` | how the small figures are toned |
+| `portrait/person.js` | a look and a feeling, as forms to sculpt |
+| `portrait/features.js` | whose face is which |
+| `portrait/paint.js` | the cast, coloured and outlined |
+| `portrait/cast.js` | one frame, or what moves of one |
+| `portrait/worker.js`, `show.js` | made apart, kept, and which face when |
+| `portrait/artsystem/` | ArtSystem's portrait engine, made quicker |
 
 ## Command console
 

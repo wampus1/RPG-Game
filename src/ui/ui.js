@@ -17,6 +17,7 @@ import { STAR_MAX, modOf, modLine } from '../world/quality.js';
 import { combatBuffText } from '../game/combat.js';
 import { BLOCKS, B } from '../world/blocks.js';
 import { TEX } from '../render/textures.js';
+import { readyNear } from '../render/portrait/show.js';
 import { itemIcon, drawJewelled, humanoidSheet, drawFace } from '../render/sprites.js';
 import { drawText, textWidth } from '../render/font.js';
 import { addItem, countItem } from '../game/inventory.js';
@@ -436,6 +437,7 @@ export class UI {
   update(dt, game) {
     this.time += dt;
     this.game = game;
+    if (!this.windows.length) readyNear(game, this.time);
     for (const w of this.windows) {
       // (Another screen's window, as sent: it opens and closes there.)
       if (w.remote) continue;

@@ -17,7 +17,7 @@ import { TechWindow } from './research.js';
 import { RelicAnvilWindow } from './relicanvil.js';
 import { AncientWindow } from './ancient.js';
 import { humanoidSheet, drawFigure } from '../render/sprites.js';
-import { PW, PH, portraitCanvas, faceSeed, mienOf, mouthAt, blinkAt, lightAt, backdropCanvas } from '../render/portrait/show.js';
+import { PW, PH, PORTRAIT_SCALE, portraitCanvas, readyPortrait, faceSeed, mienOf, mouthAt, blinkAt, lightAt, backdropCanvas } from '../render/portrait/show.js';
 import { STOCK, WANTS, st, mayorOf, stockOf, freshRumours, rumourAge } from '../sim/econ.js';
 import { recipeOf } from '../game/cooking.js';
 import { dishTrigger } from '../game/dishacts.js';
@@ -615,7 +615,7 @@ export class CraftWindow extends Window {
 // ---------------------------------------------------------------- dialogue
 // (Round 159) The portrait's columns (PW wide: see render/portrait/), and
 // where the words start, past it and its frame.
-const PCOLS = Math.ceil(PW / CHAR_W);
+const PCOLS = Math.ceil((PW * PORTRAIT_SCALE) / CHAR_W);
 const TX = PCOLS + 3;
 export class DialogueWindow extends Window {
   constructor(ui, npc, game, reply = null) {
@@ -760,7 +760,7 @@ export class DialogueWindow extends Window {
     g.box(0, 0, TX - 1, this.h, { bg: C.bg, double: true });
     g.box(TX - 2, 0, this.w - TX + 2, this.h, { bg: C.bg, double: true });
     this.portraitPos = { x: (this.x + 1) * CHAR_W, y: (this.y + 1) * CHAR_H };
-    g.text(1, 14, '─'.repeat(PCOLS), C.faint);
+    g.text(1, 13, '─'.repeat(PCOLS), C.faint);
     this.aside(g, game);
     this.header(g, game);
     this.body(g, game);
@@ -771,19 +771,19 @@ export class DialogueWindow extends Window {
     const rec = n.rec;
     const op = game.sim.opinion(n);
     const lvl = repLevel(op);
-    const bars = Math.round((op + 100) / 20);
-    g.text(1, 15, 'Opinion', C.dim);
+    const bars = Math.round((op + 100) / 200 * PCOLS);
+    g.text(1, 14, 'Opinion', C.dim);
     const num = `${op > 0 ? '+' : ''}${op}`;
-    g.text(1 + PCOLS - num.length, 15, num, lvl.color);
-    g.text(1, 16, `${'■'.repeat(bars)}${'□'.repeat(10 - bars)}`, lvl.color);
-    g.text(1, 17, lvl.label.slice(0, PCOLS), lvl.color);
+    g.text(1 + PCOLS - num.length, 14, num, lvl.color);
+    g.text(1, 15, `${'■'.repeat(bars)}${'□'.repeat(PCOLS - bars)}`, lvl.color);
+    g.text(1, 16, lvl.label.slice(0, PCOLS), lvl.color);
     const mood = rec.mood ?? 0.5;
     // (Round 135) How they seem just now, if it shows.
     const fe = dominant(rec, game.sim.abs, 0.35);
-    if (fe && FEEL_WORDS[fe.kind]) wrap(`Seems ${FEEL_WORDS[fe.kind][rec.idx % FEEL_WORDS[fe.kind].length]}`, PCOLS).slice(0, 2).forEach((l, i) => g.text(1, 18 + i, l, FEEL_COLOR[fe.kind]));
+    if (fe && FEEL_WORDS[fe.kind]) wrap(`Seems ${FEEL_WORDS[fe.kind][rec.idx % FEEL_WORDS[fe.kind].length]}`, PCOLS).slice(0, 3).forEach((l, i) => g.text(1, 17 + i, l, FEEL_COLOR[fe.kind]));
     else {
-      g.text(1, 18, mood > 0.7 ? 'Cheerful' : mood < 0.3 ? 'Miserable' : mood < 0.45 ? 'Low' : 'In fair mood', C.faint);
-      if (rec.hungry >= 1) g.text(1, 19, rec.hungry >= 2 ? 'Starving' : 'Hungry', C.orange);
+      g.text(1, 17, mood > 0.7 ? 'Cheerful' : mood < 0.3 ? 'Miserable' : mood < 0.45 ? 'Low' : 'In fair mood', C.faint);
+      if (rec.hungry >= 1) g.text(1, 18, rec.hungry >= 2 ? 'Starving' : 'Hungry', C.orange);
     }
   }
   // Who they are: name, trade, traits, and what they're about now.
@@ -878,9 +878,21 @@ export class DialogueWindow extends Window {
     const at = Math.floor(this.chars);
     const time = this.ui.time || 0;
     // (Behind them: the light of the hour, or of the room.)
-    ctx.drawImage(backdropCanvas(lightAt(this.game, this.npc), PW, PH), x, y);
+    const S = PORTRAIT_SCALE;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(backdropCanvas(lightAt(this.game, this.npc), PW, PH), x, y, PW * S, PH * S);
     const talk = mouthAt(said.text, at, time);
-    ctx.drawImage(portraitCanvas(this.npc.look, mienOf(this.npc, this.game, said, at), { seed: this.faceId, talk, blink: blinkAt(this.faceId, time) }), x, y);
+    const mien = mienOf(this.npc, this.game, said, at);
+    const face = portraitCanvas(this.npc.look, mien, { seed: this.faceId, talk, blink: blinkAt(this.faceId, time) });
+    if (face) ctx.drawImage(face, x, y, PW * S, PH * S);
+    // (Round 160) The face that's on, and the one the rest of the line will
+    // want, made ready ahead of the words.
+    if (this.readied !== `${mien}|${said.text}`) {
+      this.readied = `${mien}|${said.text}`;
+      const then = mienOf(this.npc, this.game, said, said.text.length);
+      if (then !== mien) readyPortrait(this.npc.look, then, this.faceId);
+      readyPortrait(this.npc.look, mien, this.faceId);
+    }
   }
   update(dt, game) {
     this.chars += dt * this.typeRate();
@@ -3643,14 +3655,14 @@ export class SailorDialogueWindow extends DialogueWindow {
   aside(g) {
     const c = this.npc;
     const f = Math.max(0, Math.min(1, c.hp / Math.max(1, c.maxHp)));
-    const bars = Math.round(f * 10);
+    const bars = Math.round(f * PCOLS);
     const col = f > 0.6 ? C.green : f > 0.3 ? C.orange : C.red;
-    g.text(1, 15, 'Health', C.dim);
+    g.text(1, 14, 'Health', C.dim);
     const num = `${Math.ceil(c.hp)}/${c.maxHp}`;
-    g.text(1 + PCOLS - num.length, 15, num, C.dim);
-    g.text(1, 16, `${'■'.repeat(bars)}${'□'.repeat(10 - bars)}`, col);
+    g.text(1 + PCOLS - num.length, 14, num, C.dim);
+    g.text(1, 15, `${'■'.repeat(bars)}${'□'.repeat(PCOLS - bars)}`, col);
     const mood = c.rec.mood ?? 0.6;
-    g.text(1, 18, mood > 0.75 ? 'Merry' : mood < 0.35 ? 'Sour' : 'In fair mood', C.faint);
+    g.text(1, 17, mood > 0.75 ? 'Merry' : mood < 0.35 ? 'Sour' : 'In fair mood', C.faint);
   }
   onClose(game) {
     if (game && game.talkingTo === this.npc) game.talkingTo = null;

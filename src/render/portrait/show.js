@@ -1,26 +1,135 @@
 // (Round 159) Portraits as they're shown: made once and kept, and which
 // face someone has on as they talk (see ui/windows.js: DialogueWindow).
-import { drawPortrait } from './index.js';
+import { personOf, SIZE } from './person.js';
+import { castFrame } from './cast.js';
 import { toCanvas } from '../sprites.js';
 import { dominant } from '../../sim/mind/emotion.js';
-import { PW, PH, noise } from './board.js';
+import { noise } from './features.js';
 import { Px, hex, mix } from '../pixel.js';
 
-export { PW, PH };
+export const PW = SIZE;
+export const PH = SIZE;
+// (Shown at twice their size.)
+export const PORTRAIT_SCALE = 2;
 
 // ------------------------------------------------------------------ kept
-// (Each takes a few milliseconds to draw: kept by all that shows in it, the
-// longest unseen let go first.)
-const KEEP = 160;
-const kept = new Map();
-export function portraitCanvas(look, mien = 'calm', o = {}) {
-  const key = `${o.seed || 0}|${mien}|${o.talk || 0}|${o.blink ? 1 : 0}|${JSON.stringify(look)}`;
-  let c = kept.get(key);
-  if (c) kept.delete(key);
-  else c = toCanvas(drawPortrait(look, mien, o));
+// (Round 160) Each takes a third of a second to make, so it's made on a
+// thread of its own (worker.js) and kept by all that shows in it, the
+// longest unseen let go first. Till it's there the last face they had
+// stands in; `null` when they've had none yet.
+const KEEP = 240;
+const kept = new Map(); // key -> canvas
+const last = new Map(); // who -> the key of the last of theirs made whole
+let queue = [];
+let busy = null;
+let worker;
+function keep(key, c) {
+  kept.delete(key);
   kept.set(key, c);
   if (kept.size > KEEP) kept.delete(kept.keys().next().value);
-  return c;
+}
+function theWorker() {
+  if (worker !== undefined) return worker;
+  worker = null;
+  if (typeof Worker === 'undefined' || typeof document === 'undefined') return null;
+  try {
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => {
+      const { key, d } = e.data;
+      const job = busy;
+      busy = null;
+      if (d && job && job.key === key) {
+        const p = new Px(SIZE, SIZE);
+        p.d.set(d);
+        keep(key, toCanvas(p));
+        if (!job.frame) last.set(job.who, key);
+        if (last.size > 400) last.delete(last.keys().next().value);
+      } else if (job) keep(job.key, null);
+      next();
+    };
+    // (No threads to be had: made here instead, as they're wanted.)
+    worker.onerror = () => {
+      worker = null;
+      busy = null;
+      queue = [];
+    };
+  } catch {
+    worker = null;
+  }
+  return worker;
+}
+// The one asked for last goes first: it's the one that's being looked at.
+function next() {
+  if (busy || !worker || !queue.length) return;
+  busy = queue.pop();
+  const { key, base, frame, look, mien, o } = busy;
+  const { model, inks } = personOf(look, mien, o);
+  worker.postMessage({ key, base, frame, model, inks });
+}
+const frameOf = (o) => (o.blink ? 'blink' : o.talk ? `talk${o.talk}` : null);
+function ask(job) {
+  if (busy && busy.key === job.key) return;
+  const i = queue.findIndex((q) => q.key === job.key);
+  if (i >= 0) queue.splice(i, 1);
+  queue.push(job);
+  if (queue.length > 24) queue.shift();
+  next();
+}
+export function portraitCanvas(look, mien = 'calm', o = {}) {
+  // (A blink's with the mouth as it was.)
+  const seed = o.seed || 0;
+  const who = `${seed}|${JSON.stringify(look)}`;
+  const base = `${mien}|${who}`;
+  const frame = frameOf(o);
+  const key = frame ? `${frame}|${base}` : base;
+  const c = kept.get(key);
+  if (c) {
+    keep(key, c);
+    return c;
+  }
+  if (!theWorker()) {
+    if (c === undefined) {
+      const { model, inks } = personOf(look, mien, { ...o, seed });
+      keep(key, toCanvas(castFrame(model, inks).px));
+    }
+    return kept.get(key);
+  }
+  const whole = kept.get(base);
+  if (whole === undefined) ask({ key: base, base, frame: null, who, look: { ...look }, mien, o: { seed } });
+  else if (c === undefined) ask({ key, base, frame, who, look: { ...look }, mien, o: { seed, ...(o.blink ? { blink: true } : { talk: o.talk }) } });
+  return whole || kept.get(last.get(who)) || null;
+}
+// Made ready before it's wanted: a face, and what of it moves.
+export function readyPortrait(look, mien, seed) {
+  if (!theWorker()) return;
+  const all = [{ blink: true }, { talk: 2 }, { talk: 1 }, {}];
+  const base = `${mien}|${seed || 0}|${JSON.stringify(look)}`;
+  for (const o of all) {
+    const f = frameOf(o);
+    const key = f ? `${f}|${base}` : base;
+    if (!kept.has(key)) ask({ key, base, frame: f, who: base.slice(mien.length + 1), look: { ...look }, mien, o: { seed, ...o } });
+  }
+}
+
+// Whoever's near enough to talk to, made ready to be (looked for twice a
+// second; the nearest only).
+let lookAt = 0;
+export function readyNear(game, time) {
+  if (Math.abs(time - lookAt) < 0.5) return;
+  lookAt = time;
+  const p = game && game.player;
+  if (!p || !game.npcs || !theWorker()) return;
+  let best = null;
+  let d = 3;
+  for (const n of game.npcs) {
+    if (n.dead || n.sleeping || !n.look) continue;
+    const q = Math.hypot(n.x - p.x, n.z - p.z);
+    if (q < d && Math.abs((n.y || 0) - (p.y || 0)) < 3) {
+      d = q;
+      best = n;
+    }
+  }
+  if (best) portraitCanvas(best.look, restingMien(best, game), { seed: faceSeed(best) });
 }
 
 // Who someone is, as a number: their face is settled from it, so it stays

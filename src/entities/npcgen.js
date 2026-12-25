@@ -452,6 +452,7 @@ export function newerDress(look, style, age, job) {
     else if (!gown && q < 0.5) look.outfit = pick(15, child ? ['braces', 'cardigan'] : style === 'sun' ? ['kaftan', 'kaftan', 'toga', 'jerkin'] : style === 'north' ? ['cardigan', 'jerkin', 'poncho', 'shawl'] : ['braces', 'jerkin', 'cardigan', 'poncho', 'doublet']);
   } else if (o === 'vest' && q < 0.45) look.outfit = gown ? pick(15, ['bodice', 'dress', 'shawl']) : pick(15, style === 'sun' ? ['kaftan', 'vest'] : ['doublet', 'braces', 'tailcoat', 'cardigan']);
   else if (o === 'farmer' && gown && q < 0.7) look.outfit = roll(15) < 0.6 ? 'pinafore' : 'bodice';
+  if (child && look.outfit === 'bodice') look.outfit = 'pinafore';
   if (look.pattern && roll(16) < 0.45) look.pattern = pick(17, grand ? ['embroidered', 'trim', 'lace'] : ['checks', 'dots', 'trim', 'embroidered', gown ? 'lace' : 'checks']);
   if (!look.hat && !child && roll(18) < 0.16) {
     look.hat = pick(19, grand ? ['tophat', 'pointed', 'tophat', 'laurel'] : style === 'sun' ? ['turban', 'turban', 'headwrap', 'veil'] : gown ? ['bonnet', 'headwrap', 'coif', 'veil', 'headband'] : ['bycocket', 'coif', 'headband', 'bycocket', 'turban']);

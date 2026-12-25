@@ -12,6 +12,8 @@ import { ISLE_ROBES } from './islebossart.js';
 import { MODS } from '../mod/state.js';
 import { PEOPLE_ART, PLACES, PIECES } from './art/people_parts.js';
 import { unpacker, bitsFor } from './pixcode.js';
+import { tonesOf } from './tones.js';
+import { toneFolk, HAIR, FACE, TRUNK, ARM, HAND, LEG, SHOE, THING } from './folktone.js';
 
 const OUT = '#1c1622';
 // Where someone stands: a place sixteen across and twenty-four high, their
@@ -40,17 +42,19 @@ export function lit(c, k = 1) {
 export function dim(c, k = 1) {
   return mix(shade(hex(c), Math.max(0.25, 1 - 0.18 * k)), COOL, Math.min(0.45, 0.1 * k));
 }
-// The five a stuff's drawn in, dark to light, and one darker for a hand's
-// or a hem's shadow; brighter ends for metal.
-const TONES = [-3.4, -2.3, -1, 0, 0.95, 1.9];
-const SKIN = [-2.4, -1.5, -0.55, 0, 0.5, 1];
-const METAL = [-3.8, -2.9, -1.4, 0, 1.3, 2.8];
-function ramp(c, metal) {
-  // (What's near white has no room over it: it's drawn a little under.)
-  const full = hex(c);
-  const l = full[0] * 0.3 + full[1] * 0.59 + full[2] * 0.11;
-  const q = l > 196 ? dim(full, Math.min(0.7, (l - 196) / 40)) : full;
-  return (metal ? METAL : TONES).map((k) => (k < 0 ? dim(q, -k) : k ? lit(q, k) : q));
+// (Round 160) The six a stuff's drawn in, dark to light, the fourth its own
+// (see tones.js): the same as in a portrait's.
+const ramps6 = new Map();
+function ramp(c, kind = '') {
+  const own = hex(c);
+  const key = ((own[0] << 16) | (own[1] << 8) | own[2]) + (kind === 'metal' ? 0x1000000 : kind === 'skin' ? 0x2000000 : 0);
+  let q = ramps6.get(key);
+  if (q) return q;
+  const T = tonesOf(own, kind === 'skin' ? 'flesh' : kind);
+  q = Array.from({ length: 6 }, (_, k) => T.c[Math.max(0, Math.min(T.c.length - 1, T.base + k - 3))]);
+  if (ramps6.size > 4000) ramps6.clear();
+  ramps6.set(key, q);
+  return q;
 }
 
 // The outline: each edge pixel a deep shade of what it borders (black
@@ -202,35 +206,19 @@ const WORN_OVER = {
 const UNDER = { bodice: ['#efe8da', '#efe8da'], jerkin: ['#e4dac4', '#e4dac4'], tailcoat: ['#f0eadc', null], cardigan: ['#ece4d0', null] };
 const ARMS = new Set(['arms', 'rolled', 'bare', 'wide', 'puffed', 'bones', 'puffs', 'longgloves']);
 
-// Patches of one tone smaller than `least` join what's round them, within
-// what's of one `kin`.
-const seen = new Uint8Array(W * H);
-function whole(tone, kin, least) {
-  seen.fill(0);
-  const set = [];
-  for (let i = 0; i < seen.length; i++) {
-    if (seen[i] || !kin[i]) continue;
-    set.length = 1;
-    set[0] = i;
-    seen[i] = 1;
-    const rim = [0, 0, 0, 0, 0, 0];
-    for (let k = 0; k < set.length; k++) {
-      const a = set[k];
-      const x = a % W;
-      for (let q = 0; q < 4; q++) {
-        const j = q === 0 ? (x ? a - 1 : -1) : q === 1 ? (x < W - 1 ? a + 1 : -1) : q === 2 ? a - W : a + W;
-        if (j < 0 || j >= seen.length || kin[j] !== kin[i]) continue;
-        if (tone[j] !== tone[i]) rim[tone[j]]++;
-        else if (!seen[j]) {
-          seen[j] = 1;
-          set.push(j);
-        }
-      }
-    }
-    if (set.length >= least) continue;
-    const most = Math.max(...rim);
-    if (most) for (const a of set) tone[a] = rim.indexOf(most);
-  }
+// (Round 160) What part of someone each of a piece's letters is, for how it's
+// toned (see folktone.js).
+const BODY = new Set(['torso', 'ribs', 'skirt', 'longskirt', 'kilt', 'tunic', 'shirttail', 'robe', 'stole', 'apron', 'bib', 'vest', 'coat', 'mistcloak', 'ashwrap', 'tidewrap', 'tabard', 'cape', 'broad', 'frock', 'ballgown', 'bodice', 'pinafore', 'shawl', 'poncho', 'waistcoat', 'doublet', 'kaftan', 'toga', 'tailcoat', 'jerkin', 'gown']);
+const BELOW = new Set(['legs', 'boots', 'slippers', 'greaves', 'shins', 'legbones', 'shorts', 'baggy']);
+const GROWN = new Set(['full', 'longbeard', 'goatee', 'chinstrap', 'mustache', 'handlebar', 'mutton', 'vandyke', 'forked', 'braidbeard', 'bushy']);
+const BARE = new Set(['bare', 'rolled', 'puffs', 'bones']);
+function roleOf(name, l) {
+  if (name === 'head' || name === 'skull') return FACE;
+  if (ARMS.has(name)) return l === 's' && !BARE.has(name) ? HAND : ARM;
+  if (BELOW.has(name)) return l === 'd' || l === 'f' ? SHOE : LEG;
+  if (BODY.has(name)) return 'ejgq'.includes(l) ? THING : TRUNK;
+  if (l === 'h' || (l === 'f' && ['mohawk', 'undercut', 'cornrows', 'buzz'].includes(name))) return HAIR;
+  return THING;
 }
 
 // Where the hand that holds things is (or the other), from the place
@@ -241,6 +229,9 @@ export function handAt(look, dir, frame, off = false) {
   const [x, y] = l[POSE[['idle', 'walkA', 'walkB', 'act', 'sit'][frame] || 'idle']][off ? AT.right : AT.left];
   return [(dir === 3 ? W - 1 - x : x) - SPR_SIDE, y - SPR_PAD];
 }
+
+// A hat's own colour, if it's not been dyed.
+export const hatColour = (hat) => (PIECES[hat] && PIECES[hat].hat) || null;
 
 // What someone has on, and in what colours: their outfit, whatever they've
 // put on over it, and their hat (for the figure here, and for a portrait:
@@ -457,8 +448,8 @@ export function drawHumanoid(look, dir, frame, extra = null) {
         return [g, g, g, g, lit(g, 1.4), lit(g, 2)];
       }
       // (A face is lit softly.)
-      if (l === 's' && o.name === 'head') return SKIN.map((d) => (d < 0 ? dim(hex(c), -d) : lit(hex(c), d)));
-      return ramp(c, metal && !(l === 'e' || l === 's') && !(o.name === 'plate' && l === 'e'));
+      if (l === 's' && o.name === 'head') return ramp(c, 'skin');
+      return ramp(c, l === 's' ? 'skin' : metal && l !== 'e' ? 'metal' : '');
     });
     flats[k] = q.letters;
     const f = q.head ? view : view * PEOPLE_ART.poses.length + pose;
@@ -494,40 +485,38 @@ export function drawHumanoid(look, dir, frame, extra = null) {
     what[i] = what[i - W];
     stuff[i] = stuff[i - W];
     near[i] = near[i - W];
-    tone[i] = Math.max(1, tone[i - W] - 1);
   }
-  // Put right as a person this small is by hand: the pieces of one cloth
-  // are one patch, however many they were drawn as (an arm's its own)...
+  // Toned as a person this small is by hand (see folktone.js).
   const at = (i) => flats[what[i] - 1][stuff[i]];
-  const kin = new Uint8Array(n);
-  const kins = [];
-  const hues = on.map((o, k) => ramps[k].map((r) => {
-    const key = (r[3][0] << 16) | (r[3][1] << 8) | r[3][2];
-    if (!kins.includes(key)) kins.push(key);
-    return kins.indexOf(key) * 2 + (ARMS.has(o.name) ? 2 : 1);
+  const role = new Uint8Array(n);
+  const hue = new Uint8Array(n);
+  const limb = new Uint8Array(n);
+  const far = new Uint8Array(n);
+  const hues = [];
+  const metals = [];
+  const skins = [];
+  const parts = on.map((o, k) => [...flats[k]].map((l, q) => {
+    const c = ramps[k][q][3];
+    const key = (c[0] << 16) | (c[1] << 8) | c[2];
+    if (!hues.includes(key)) hues.push(key);
+    const at2 = hues.indexOf(key);
+    metals[at2] ||= SHINY.has(o.name) && l !== 'e' && l !== 's';
+    skins[at2] ||= l === 's';
+    return [at2, roleOf(o.name, l)];
   }));
-  for (let i = 0; i < n; i++) if (what[i]) kin[i] = hues[what[i] - 1][stuff[i]];
-  whole(tone, kin, 4);
-  // ...one dark line parts an arm from the body behind it, and what's
-  // behind something goes dark along its edge...
-  const over = (i, j, d) => what[j] && what[j] !== what[i] && near[j] - near[i] >= d;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x;
+  const mid = put[AT.hip];
+  for (let i = 0; i < n; i++) {
     if (!what[i]) continue;
-    // (An arm's kin is even, and one more than the same cloth's elsewhere.)
-    const k = kin[i];
-    if (k & 1 && ((x && kin[i - 1] === k + 1 && near[i - 1] > near[i] - 2) || (x < W - 1 && kin[i + 1] === k + 1 && near[i + 1] > near[i] - 2))) {
-      tone[i] = 1;
-      continue;
-    }
-    // (Over it, either side, under it; if it's not too thin to lose any.)
-    const by = y && y < H - 1 && what[i + W] && over(i, i - W, 2) ? 2
-      : x && x < W - 1 && ((what[i + 1] && over(i, i - 1, 3)) || (what[i - 1] && over(i, i + 1, 3))) ? 1
-        : y && y < H - 1 && what[i - W] && over(i, i + W, 3) ? 1 : 0;
-    if (by) tone[i] = Math.max(1, tone[i] - by);
+    const [c, R] = parts[what[i] - 1][stuff[i]];
+    hue[i] = c;
+    role[i] = R;
+    if (R < ARM || R > SHOE) continue;
+    // (Which of the two: side on, by how near it is.)
+    const X = i % W;
+    limb[i] = side ? (near[i] >= 16 ? 1 : 2) : X < mid[0] ? 1 : 2;
+    far[i] = side && near[i] < 14 ? 1 : 0;
   }
-  // ...and no tone's left a speck.
-  whole(tone, kin, 3);
+  toneFolk({ w: W, h: H, role, hue, limb, near, metal: metals, skin: skins, far, tone });
   const p = new Px(W, H);
   const gloved = gloves && ramp(gloves);
   for (let i = 0; i < n; i++) if (what[i]) {

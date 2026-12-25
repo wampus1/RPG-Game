@@ -16,7 +16,7 @@ import { C, wrap } from './ascii.js';
 import { ITEMS } from '../world/items.js';
 import { CULTURES } from '../world/names.js';
 import { humanoidSheet, drawFigure, toCanvas } from '../render/sprites.js';
-import { portraitCanvas, blinkAt, backdropCanvas, PW } from '../render/portrait/show.js';
+import { portraitCanvas, blinkAt, backdropCanvas, PW, PH, PORTRAIT_SCALE } from '../render/portrait/show.js';
 import { drawWing, wingInFront } from '../render/wing.js';
 import { Px } from '../render/pixel.js';
 import {
@@ -851,10 +851,12 @@ export class CharacterWindow extends Window {
     if (this.faceAt) {
       const fx = (this.x + this.faceAt.x) * 6;
       const fy = (this.y + this.faceAt.y) * 8;
-      const H = 95;
-      const face = portraitCanvas(this.hero.look, 'calm', { blink: blinkAt(7, this.ui.time) });
-      ctx.drawImage(backdropCanvas('room', PW, H), fx, fy);
-      ctx.drawImage(face, 0, 0, PW, H, fx, fy, PW, H);
+      // (While a changed one's being made, the one before it.)
+      const face = portraitCanvas(this.hero.look, 'calm', { blink: blinkAt(7, this.ui.time) }) || this.face;
+      this.face = face;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(backdropCanvas('room', PW, PH), fx, fy, PW * PORTRAIT_SCALE, PH * PORTRAIT_SCALE);
+      if (face) ctx.drawImage(face, fx, fy, PW * PORTRAIT_SCALE, PH * PORTRAIT_SCALE);
     }
     const sheet = humanoidSheet(this.hero.look);
     const dir = Math.floor(this.ui.time * 0.8) % 4;

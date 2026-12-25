@@ -3,7 +3,7 @@
 // where you come from: washed up on the shore after a shipwreck, or born
 // and raised in one of the island's towns (where everyone knows you).
 import { BOTTOMS } from '../render/people.js';
-import { JAWS, NOSES, EYE_SHAPES, BROWS, LIPS, featuresOf } from '../render/portrait/face.js';
+import { JAWS, NOSES, EYE_SHAPES, BROWS, LIPS, featuresOf } from '../render/portrait/features.js';
 import { RNG, hash4 } from '../util/rng.js';
 import { personName, familyName, CULTURES, HOME_STYLES } from '../world/names.js';
 
@@ -153,7 +153,7 @@ export const PATTERNS = [null, 'stripes', 'checks', 'dots', 'collar', 'sash', 'b
 export const OUTFITS = ['plain', 'vest', 'hunter', 'plaid', 'noble', 'apron', 'fisher', 'farmer', 'tunic', 'traveller', 'dress', 'ballgown', 'bodice', 'pinafore', 'shawl', 'poncho', 'jerkin', 'doublet', 'braces', 'cardigan', 'tailcoat', 'kaftan', 'toga', 'robe_blue', 'robe_green', 'robe_white'];
 // (Round 159) What's worn below (null: trousers): see render/people.js.
 export { BOTTOMS };
-// ...and a face's own shape (see render/portrait/face.js).
+// ...and a face's own shape (see render/portrait/features.js).
 export { JAWS, NOSES, EYE_SHAPES, BROWS, LIPS };
 // The finer things (see the character screen's LOOKS): eyes, how a beard's
 // worn, marks on the face, a kerchief at the neck, gloves, a cloak.

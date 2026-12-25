@@ -1313,6 +1313,18 @@ export const STEPS = [
       }
     },
   },
+  {
+    // (Round 160: drawn afresh, from the looks they have.)
+    to: '1.60.0',
+    game(game, log) {
+      void game;
+      log.push('Everyone\'s been drawn again, on the map and close to: talk to someone to see.');
+    },
+    town(L) {
+      // (Children in a grown-up's laced bodice: a pinafore instead.)
+      for (const r of L.npcs || []) if (r.age === 'child' && r.look && r.look.outfit === 'bodice') r.look.outfit = 'pinafore';
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

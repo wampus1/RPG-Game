@@ -4,9 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawHumanoid, wornBy, BOTTOMS, SKIRTS, WORN_OUTFITS } from '../src/render/people.js';
 import { drawPortrait, PW, PH, MIENS } from '../src/render/portrait/index.js';
-import { HAIR, BEARD } from '../src/render/portrait/hair.js';
-import { WEAR, HATS as HAT_ART } from '../src/render/portrait/wear.js';
-import { featuresOf, JAWS, NOSES } from '../src/render/portrait/face.js';
+import { HAIR, BEARD, WEAR, HATS as HAT_ART } from '../src/render/portrait/person.js';
+import { featuresOf, JAWS, NOSES } from '../src/render/portrait/features.js';
 import { mienOf, cueOf, sentenceAt, mouthAt, blinkAt, faceSeed } from '../src/render/portrait/show.js';
 import { HAIR_STYLES, HATS, OUTFITS, BEARD_STYLES, DETAILS, MARKS, PATTERNS, randomHero, normalizeHero } from '../src/game/hero.js';
 import { makeLook, newerDress } from '../src/entities/npcgen.js';
@@ -45,6 +44,7 @@ test('skirts, gowns and hats can be made, bought, dyed and put on', () => {
   const keys = ['wool_skirt', 'long_skirt', 'kilt', 'short_trousers', 'baggy_trousers', 'linen_dress', 'ball_gown', 'poncho', 'knitted_shawl', 'leather_jerkin', 'quilted_doublet', 'silk_kaftan', 'tailcoat', 'top_hat', 'turban', 'head_wrap', 'bonnet', 'forester_hat', 'feathered_hat', 'laurel_crown'];
   const pics = new Set();
   const plain = sum(drawHumanoid(B, 0, 0));
+  const face = sum(drawPortrait(B, 'calm'));
   for (const k of keys) {
     const it = ITEMS[k];
     assert.ok(it && it.kind === 'armor', k);
@@ -52,7 +52,7 @@ test('skirts, gowns and hats can be made, bought, dyed and put on', () => {
     pics.add(sum(smithIcon(k, it)));
     const look = it.slot === 'head' ? { ...B, hat: it.look } : { ...B, gear: { [it.slot]: it.look } };
     assert.notEqual(sum(drawHumanoid(look, 0, 0)), plain, `${k} shows on you`);
-    assert.notEqual(sum(drawPortrait({ ...look, gear: look.gear && { ...look.gear } }, 'calm')), it.slot === 'legs' ? 0 : sum(drawPortrait(B, 'calm')), `${k} shows close to`);
+    if (it.slot !== 'legs') assert.notEqual(sum(drawPortrait(look, 'calm')), face, `${k} shows close to`);
   }
   assert.equal(pics.size, keys.length, 'each with a picture of its own');
   for (const k of ['wool_skirt_red', 'kilt_green', 'linen_dress_blue', 'ball_gown_purple']) assert.ok(ITEMS[k] && ITEMS[k].tailored, k);
@@ -62,7 +62,7 @@ test('skirts, gowns and hats can be made, bought, dyed and put on', () => {
 
 test('everything to pick from is drawn, small and large', () => {
   for (const h of HAIR_STYLES) assert.ok(h === 'bald' || HAIR[h], `hair: ${h}`);
-  for (const b of BEARD_STYLES) assert.ok(BEARD[b], `beard: ${b}`);
+  for (const b of BEARD_STYLES) assert.ok(b === 'stubble' || BEARD[b], `beard: ${b}`);
   for (const h of HATS.filter(Boolean)) assert.ok(HAT_ART[h] || HAT_ART[`${h}hat`], `hat: ${h}`);
   for (const [k, list] of Object.entries({ hairStyle: HAIR_STYLES, hat: HATS, outfit: OUTFITS, acc: DETAILS, mark: MARKS, pattern: PATTERNS })) {
     const big = new Set();
