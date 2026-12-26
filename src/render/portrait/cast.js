@@ -2,6 +2,7 @@
 // a blink or an open mouth after it is cast again only where it moves, the
 // rest kept from the first (a third of the work, and nothing else stirs).
 import { castInks, toPx } from './paint.js';
+import { drawStrokes, parseStrokes } from './strokes.js';
 
 export const FRAMES = ['blink', 'talk1', 'talk2'];
 export function boxOf(frame, model, base) {
@@ -22,6 +23,8 @@ export function castFrame(model, inks, base = null, frame = null) {
   const box = base && frame ? boxOf(frame, model, base) : null;
   const { r, info } = castInks(model, inks, box ? { keep: base.r.keep, box } : undefined);
   const px = toPx(r, info, model.w, model.h);
+  // (Round 163: and what's drawn on by hand.)
+  if (model.strokes) drawStrokes(px, parseStrokes(model.strokes), r, info);
   // (Round 161: how light a cheek is depends on all of the face, so a mouth
   // opening would stir the shading of a hat: what doesn't move is left be.)
   if (box) {

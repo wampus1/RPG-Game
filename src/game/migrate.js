@@ -1341,6 +1341,13 @@ export const STEPS = [
       log.push('People on the map are shaded more finely: folds, locks and light that follow their shape.');
     },
   },
+  {
+    to: '1.63.0',
+    game(game, log) {
+      void game;
+      log.push('What people wear in their portraits is drawn again: hats, helmets, glasses, masks, scarves and collars.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

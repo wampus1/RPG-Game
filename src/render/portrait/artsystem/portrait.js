@@ -1213,7 +1213,7 @@ export function castPortrait(P0, info, old) {
             y0 = Math.min(y0, y);
             y1 = Math.max(y1, y);
         }
-    return { rows, tones, who, notes, eyes, keep, U, at: [cx, cy], box: [x0, y0, x1, y1] };
+    return { rows, tones, who, notes, eyes, keep, dep, turned: [Rh, Rb], facing: P.turn[0], U, at: [cx, cy], box: [x0, y0, x1, y1] };
 }
 /** Cloth falls from the shoulders and is pulled at the armpit: a few long folds, not waves. */
 function foldAt(q, seed) {

@@ -128,6 +128,12 @@ const stand = (l, h = 3, r = 5.2) => `${l} lathe on=body profile=[(${r},-13.6),(
 const lapels = (l) => `${l} panel shape=[(2.4,-9.4),(6.6,-10.6),(8.4,-15),(4,-24),(2,-20)] thick=0.7 mirror`;
 const over = (l, trim = '') => `${l} garment open=${OPEN.front} ${trim ? `trim=${trim} tw=0.9` : ''} thick=0.7`;
 const straps = (l, x = 6.4) => `${l} panel shape=[(${x - 1.4},-8),(${x + 1.4},-8),(${x + 1},-30),(${x - 1},-30)] thick=0.5 mirror`;
+// (Round 163) A kerchief: rolled round the neck, its point hung over the
+// chest, knotted to one side with two short ends.
+const kerchief = (l) => `${l} lathe on=body profile=[(6.6,-13.6),(6.4,-12),(4.8,-10.4)] thick=0.7\n${l} panel shape=[(-7.4,-11.6),(7.4,-11.6),(4.4,-14.6),(0.6,-19),(-0.6,-19),(-4.4,-14.6)] thick=1.5\n${l} ball (-3.4,-12.4,4,1.5,1.3,1.2) on=body blend=0\n${l} lock (-3.6,-12.6,5) (-5,-14.4,5.4) (-5.4,-17,5) n=1 w=1.9 taper=0.7`;
+const KERCHIEF = (l) => `${l}-2 line (5.4,-11.4,2) (2.4,-13.2,5) (0.2,-16,6) body only=${l}\n${l}-2 line (-1.6,-12,5) (0.4,-13.4,5) (0.2,-16,6) body only=${l}`;
+// (A padded collar, close to the neck, under mail.)
+const padded = (l) => `${l} lathe on=body profile=[(5.8,-13.6),(5,-12.2),(4.1,-10.6)] thick=0.7`;
 const buttons = (l, y = -12.8) => `${l} ball (0,${y},3.4,0.75) (0,${y - 3},4.4,0.75) blend=0 on=body`;
 export const WEAR = {
   // (Round 161: something under it, for most: a turned-down collar, a shirt,
@@ -135,21 +141,23 @@ export const WEAR = {
   plain: (k = 0) => [shirt('a', 'v', 't'), `${shirt('u', 'v')}\n${points('u')}\na garment open=[(-4,-9),(4,-9),(1.6,-26),(-1.6,-26)] thick=0.6`, `${shut('u')}\n${shirt('a', 'v', '', 'thick=0.6')}`, `${shirt('a', 'v')}\n${points('a')}`][k],
   vest: () => `${shirt('a', 'v')}\n${points('a')}\n${over('v')}`,
   fisher: () => `${shirt('a', 'wide')}\n${over('v', 't')}`,
-  miner: () => `${shirt('a', 'v')}\nc lathe on=body profile=[(5,-12.6),(6.2,-11),(5.2,-9.8)] thick=0.8\n${over('v')}`,
+  miner: () => `${shirt('a', 'v')}\n${over('v')}\n${kerchief('c')}`,
   hunter: () => `${shirt('a', 'slit', 't')}\nv lathe on=body profile=[(9,-14.6),(7.6,-11.6),(5.4,-11)] thick=1 wave=(5,0.5)\ne panel shape=[(-9,-11),(-6.6,-11),(6,-22),(3.6,-23)] thick=0.4`,
   plaid: () => `${shirt('a', 'v')}\n${points('a')}\n${[-10, -6, 6, 10].map((x) => `p line (${x},-11) (${x * 1.05},-24)`).join('\n')}\np line (-13,-14.6) (0,-17.6) (13,-14.6)`,
-  noble: () => `${shirt('a', 'v', 't')}\n${stand('a', 4.4, 5.8)}\nt lathe on=body profile=[(6.4,-9.4),(6.5,-8.8)] thick=0.4\n${over('c', 't')}\nq ball (0,-15,3.4,1.1) on=body`,
-  apron: () => `${shirt('a', 'v')}\n${points('a')}\n${straps('v', 5.6)}\nv panel shape=[(-6.6,-15),(6.6,-15),(7,-30),(-7,-30)] thick=0.6`,
+  // (Round 163: a tall collar standing open, edged in gold; a chain of office.)
+  noble: () => `${shirt('u', 'v')}\na garment open=[(-3,-9),(3,-9),(1.4,-26),(-1.4,-26)] thick=0.6\na lathe on=body profile=[(5.4,-13.4),(5.8,-10.6),(6.8,-8.2)] open=[(-3.4,-5),(3.4,-5),(1.6,-15),(-1.6,-15)] thick=0.6 trim=t tw=0.8\nq limb (11,-11.4,-3,0.55) (8.6,-12.4,1.8,0.55) (4.6,-14.2,4.4,0.55) (0,-15.6,5.6,0.55) mirror blend=0 on=body`,
+  apron: () => `${shirt('a', 'v')}\n${points('a')}\n${straps('v', 6)}\nv panel shape=[(-6.6,-15),(6.6,-15),(7,-30),(-7,-30)] thick=0.6`,
   smith: () => `${shirt('a', 'wide')}\n${straps('v', 6)}\nv panel shape=[(-7,-14.6),(7,-14.6),(7,-30),(-7,-30)] thick=0.7`,
   farmer: () => `${shirt('a', 'v')}\n${points('a')}\n${straps('v', 6.2)}\nv panel shape=[(-7,-15.4),(7,-15.4),(7,-30),(-7,-30)] thick=0.6\nq ball (6,-15,3.6,0.9) mirror on=body`,
   tunic: () => `${shirt('a', 'slit', 't', 'thick=0.6')}`,
   traveller: () => `${shirt('a', 'v')}\n${over('v')}\n${lapels('t')}`,
   rags: () => `${shirt('a', 'scoop')}\np panel shape=[(-10,-11.6),(-6,-12),(-6.4,-16),(-10.4,-15.4)] thick=0.3`,
   robe: () => `${shirt('u', 'v')}\n${`v garment open=${OPEN.v} trim=t tw=1.4 thick=0.8`}`,
-  holy: () => `${shirt('u', 'v')}\nv garment open=${OPEN.v} trim=t tw=1 thick=0.8\nt panel shape=[(4,-9),(7.6,-10),(7,-30),(4,-30)] thick=0.5 mirror`,
-  guard: () => `${shut('g')}\n${stand('e', 1.7, 5)}\nc panel shape=[(-6.4,-14.4),(6.4,-14.4),(7,-30),(-7,-30)] thick=0.7 trim=t tw=0.8`,
+  holy: () => `${shirt('u', 'v')}\nv garment open=${OPEN.v} trim=t tw=1 thick=0.8\nt panel shape=[(4.2,-9),(6.6,-9.6),(6.2,-30),(4,-30)] thick=0.5 mirror`,
+  // (Round 163: cloth over mail over padding, each showing at the neck.)
+  guard: () => `${shut('g')}\n${padded('u')}\nc panel shape=[(-9.6,-8),(-4.6,-8),(-3.6,-13.8),(3.6,-13.8),(4.6,-8),(9.6,-8),(9,-30),(-9,-30)] thick=0.8 trim=t tw=0.9`,
   ashwrap: () => `${shirt('a', 'v', 't')}\nc panel shape=[(-13,-10),(-7,-9),(5,-19),(2,-24)] thick=0.7`,
-  mistcloak: () => `${shut('a')}\nv lathe on=body profile=[(11,-15.4),(8.4,-12.2),(5.2,-11.4)] thick=1 trim=t tw=0.8\nq ball (0,-13.4,5.4,1.2) on=body`,
+  mistcloak: () => `${shut('a')}\nv lathe on=body profile=[(12.6,-16),(8.8,-12.6),(5.6,-10.8),(4.9,-9.2)] thick=0.8 open=[(-1.2,-6),(1.2,-6),(3,-30),(-3,-30)] trim=t tw=0.7\nq ball (0,-13,5.6,1.2) on=body`,
   tidewrap: () => `${over('v', 't')}`,
   dress: () => `${shirt('a', 'scoop', 't')}\nq ball (0,-12.8,2.6,0.75) on=body`,
   ballgown: () => `a garment open=[(-10,-8),(10,-8),(9.6,-15.4),(0,-17.6),(-9.6,-15.4)] trim=t tw=1.2\nq ball (-2.6,-12.4,2,0.6) (0,-13.2,2.6,0.9) (2.6,-12.4,2,0.6) blend=0 on=body`,
@@ -158,9 +166,10 @@ export const WEAR = {
   shawl: () => `${shirt('a', 'scoop')}\nc lathe on=body profile=[(13,-17.6),(9.6,-13),(6.4,-11.6)] thick=1 open=[(-2.4,-8),(2.4,-8),(3,-30),(-3,-30)]\nt line (-11,-14.4) (-6,-17.6) (-2.6,-20)\nt line (11,-14.4) (6,-17.6) (2.6,-20)`,
   poncho: () => `a garment thick=1.2 open=${OPEN.v} trim=t tw=1\nc panel shape=[(-16,-14.4),(0,-17.4),(16,-14.4),(16,-16.4),(0,-19.4),(-16,-16.4)] thick=1.3`,
   jerkin: () => `${shirt('u', 'v')}\n${points('u')}\nv garment open=${OPEN.wide} thick=0.7`,
-  doublet: () => `${stand('u', 3, 5.2)}\n${shut('a', 'thick=0.6')}\nq ball (0,-14,3.4,0.7) (0,-16.6,4.2,0.7) blend=0 on=body\nc ball (11.6,-14.4,-3.6,3.6,2.4,3.4) mirror on=body`,
+  // (Round 163: a ruff, pleated all round.)
+  doublet: () => `u lathe on=body profile=[(4.4,-12.2),(7.8,-11.4)] wave=(13,0.9) thick=0.6\n${shut('a', 'thick=0.6')}\nq ball (0,-14,3.4,0.7) (0,-16.6,4.2,0.7) blend=0 on=body\nc ball (11.6,-14.4,-3.6,3.6,2.4,3.4) mirror on=body`,
   braces: () => `${shirt('a', 'v')}\n${points('a')}\n${straps('c', 5.8)}`,
-  kaftan: () => `u garment open=${OPEN.v}\na garment open=[(-4,-9),(4,-9),(0.6,-26),(-0.6,-26)] trim=t tw=1.4 thick=0.7`,
+  kaftan: () => `u garment open=${OPEN.v}\na garment open=[(-4,-9),(4,-9),(0.6,-26),(-0.6,-26)] trim=t tw=0.9 thick=0.7`,
   toga: () => `u garment open=${OPEN.scoop}\na panel shape=[(-15,-10),(-6,-9.4),(6,-19),(3,-30),(-16,-30)] thick=1.2 trim=c tw=0.9`,
   tailcoat: () => `u garment\n${stand('u', 3.4, 5)}\nc panel shape=[(-3,-11.4),(0,-12.4),(3,-11.4),(3,-14.6),(0,-13.6),(-3,-14.6)] thick=1.4\n${over('v')}\n${lapels('v')}`,
   cardigan: () => `${shirt('u', 'v')}\n${points('u')}\nv garment open=[(-4.4,-9),(4.4,-9),(0.4,-22),(-0.4,-22)] trim=t tw=0.8 thick=0.7`,
@@ -169,10 +178,10 @@ export const WEAR = {
 export const ARMOUR = {
   leather: () => `${shirt('u', 'v')}\nv garment open=${OPEN.v} trim=t tw=0.8 thick=0.8\nv ball (11.6,-14.6,-3.6,4,2.6,3.6) mirror on=body lames=2`,
   linen: () => shirt('a', 'slit', 't'),
-  chain: () => `g garment thick=0.6\n${stand('e', 1.7, 5)}`,
+  chain: () => `g garment thick=0.6\n${padded('u')}\ne panel shape=[(-10,-8),(-7,-8),(4,-20),(1,-20)] thick=0.5`,
   tabard: () => WEAR.guard(),
-  plate: () => `M garment thick=0.5\n${stand('g', 3.4, 5.6)}\ng panel shape=[(-8,-14),(0,-15),(8,-14),(8,-30),(-8,-30)] thick=1 ridge=0.6\ng ball (11.8,-14.4,-3.4,4.8,3.4,4.4) mirror on=body lames=2\nt lathe on=body profile=[(6,-10.4),(6.1,-9.8)] thick=0.4`,
-  coat: () => `${shirt('u', 'v')}\n${stand('v', 4, 5.8)}\n${over('v', 't')}\n${lapels('t')}`,
+  plate: () => `M garment thick=0.5\ng lathe on=body profile=[(7.6,-13.8),(6,-12.4),(5.5,-10.4)] thick=0.5\ng panel shape=[(-8,-14),(0,-15),(8,-14),(8,-30),(-8,-30)] thick=1 ridge=0.6\ng ball (11.8,-14.4,-3.4,4.8,3.4,4.4) mirror on=body lames=2`,
+  coat: () => `${shirt('u', 'v')}\n${over('v')}\nv panel shape=[(2.2,-9),(7.4,-9.6),(9.4,-14),(4,-24),(2,-20)] thick=0.9 mirror trim=t tw=0.8`,
   kav: () => `${stand('g', 4, 5.8)}\ng garment thick=0.7\ng ball (11.8,-14.4,-3.4,4.6,3,4.2) mirror on=body\nz lathe on=body profile=[(6.5,-10.6),(6.5,-10)] thick=0.3\nz line (-3,-14.6) (0,-16) (3,-14.6)`,
 };
 
@@ -183,49 +192,84 @@ const HOOD = '[(-5.4,6.4),(-3,7.8),(3,7.8),(5.4,6.4),(6,0),(5.4,-7),(3,-11),(-3,
 const hood = (l, more = '') => `${l} lathe profile=[(8.8,-14),(8.2,-9),(8.4,-2),(8.4,4),(7.4,8.4),(4,11.4),(0,12.4)] open=${HOOD} thick=0.8 sweep=(0,2.6) ${more}\n${l} lathe on=body profile=[(11.4,-16.4),(9.4,-13),(6.4,-11.6)] thick=1`;
 const brimmed = (r, y, crown, more = '', tilt = 5) => `o lathe profile=[(${r},${y}),(7.8,${n2(y + 0.5)}),${crown}] bands=[(b,${n2(y + 0.9)},${n2(y + 2.8)})] tilt=(${tilt},4) ${more}`;
 const garland = (l, r = 7.7, y = 6.2) => run(11, (i) => { const a = -1.5 + i * 0.3; return `${l[i % l.length]} ball (${n2(Math.sin(a) * r)},${n2(y + (i % 2) * 0.5)},${n2(Math.cos(a) * (r - 0.6) - 1.9)},${i % 2 ? 1.5 : 1.25})`; });
+// (Round 163) A hat is an outline, and two or three plain pieces: what it's
+// cut from, how its edge is finished, the one thing only it has. `draw`:
+// what's put on it by hand once it's cast (see strokes.js). These say where:
+// on something turned to `r` across, at the angle `a` round from the front;
+// a line round it; a seam from the rim up over it.
+const on = (r, a, y) => `(${n2(Math.sin(a) * r * 1.12)},${y},${n2(Math.cos(a) * r - 1.9)})`;
+const round = (r, y, a = -1.7, b = 1.7, n = 7) => Array.from({ length: n }, (_, i) => on(r, a + ((b - a) * i) / (n - 1), typeof y === 'function' ? n2(y(a + ((b - a) * i) / (n - 1))) : y)).join(' ');
+const seam = (P, a) => P.map(([r, y]) => on(r, a, y)).join(' ');
+// A strip wound across the front, from one side low down to the other high up.
+const wound = (l, g, y0, y1, r, w = 1.5) => `${l} limb ${[-1.5, -0.8, -0.1, 0.6, 1.3].map((a, i) => { const k = i / 4; const q = r - k * k * (y1 > 11 ? 4 : 1.6); return `(${n2(g * Math.sin(a) * q * 1.1)},${n2(y0 + (y1 - y0) * k ** 1.2)},${n2(Math.cos(a) * q - 2)},${n2(w - 0.25 * Math.abs(a))})`; }).join(' ')} blend=0`;
 export const HATS = {
-  straw: { up: 1, art: () => brimmed(14, 4.4, '(7.6,7.6),(5.6,10.6),(0,11.4)', 'wave=(2,0.8)') },
-  widehat: { up: 1, art: () => brimmed(14.6, 4.6, '(7.6,8.4),(6.4,11.2),(0,11.8)', 'wave=(2,1.4)', 7) },
-  feather: { up: 2.4, art: () => `${brimmed(12.6, 4.8, '(7.6,8.4),(6,11.2),(0,12)', 'wave=(2,1.4)', 8)}\nw lock (-5.6,7,4.4) (-8.6,12,2) (-13,15,-2) (-16,13,-5) n=2 w=2 spread=0.8 barbs=1` },
+  straw: { up: 1.4, art: () => brimmed(12.2, 4.4, '(7.6,7.6),(5.6,10.6),(0,11.4)', 'wave=(2,0.8)') },
+  widehat: { up: 1.8, art: () => brimmed(12.8, 4.6, '(7.6,8.4),(6.4,11.2),(0,11.8)', 'wave=(2,1.4)', 7) },
+  feather: { up: 2.4, art: () => `${brimmed(12, 4.8, '(7.6,8.4),(6,11.2),(0,12)', 'wave=(2,1.4)', 8)}\nw lock (-5.6,7,4.4) (-7.6,12,2) (-10.6,14,-2) (-13,12.4,-5) n=2 w=1.8 spread=0.8 barbs=1` },
   bycocket: { up: 2, art: () => `o lathe profile=[(8.8,5),(8.4,6.6),(7.4,8.6),(4,12),(0,13.6)] sweep=(1.4,-2) bands=[(b,4.6,6.6)] tilt=(6,2)\nw lock (6,6.6,3) (9.4,11,0) (10.4,16,-4) w=1.6 taper=0.5 barbs=1` },
-  tricorn: { up: 0.8, art: () => 'd lathe profile=[(7.6,5),(7.5,8.4),(5.6,11),(0,11.6)]\nd panel on=head shape=[(-13,8.6),(-7,6),(0,4.4),(7,6),(13,8.6),(8,10.4),(0,8.8),(-8,10.4)] thick=1.6 trim=o tw=0.9\nq ball (5.4,7.6,7,1.2)' },
-  cap: { up: 0.6, art: () => 'o lathe profile=[(7.7,4.8),(8.6,7),(7.4,10),(4,11.8),(0,12.2)] tilt=(5,0)\nb panel on=head shape=[(-6.4,5.4),(6.4,5.4),(5.6,3.4),(0,2.6),(-5.6,3.4)] thick=2.4' },
+  // (A round brim, cocked up on three sides against the crown: it's low where
+  // the sides meet, one of them over the nose, and high between.)
+  tricorn: { up: 2.6, art: () => 'd lathe profile=[(7.4,4.8),(7.1,8.6),(5.4,10.8),(0,11.4)] thick=0.4\nd lathe profile=[(7.4,5),(9,5.2),(11.4,7.6),(12.4,10)] wave=(3,2.6,-1.57) thick=0.5 trim=o tw=1\nq ball (-7.4,8.4,6.6,1.5) blend=0\nj ball (-7.4,8.4,7.4,0.8) blend=0' },
+  // (A flat cap: wide and full, falling forward onto a short stiff peak.)
+  cap: { up: 0.8, art: () => 'd lathe at=(0,0,1.4) profile=[(9,3.6),(6.4,5)] oval=0.94 thick=0.5\no lathe profile=[(7.6,5),(9.6,6.8),(9,9.4),(5,11.2),(0,11.6)] sweep=(-0.6,-1.6) tilt=(4,4)', draw: () => `o-1 line (0,11.6,-1) (1,10.6,4) (0.6,7.4,8) only=o\no-1 line (0,11.6,-1) (-5,10.4,2) (-8.6,7.4,3.4) only=o\no+1 dot (0,11.8,0) only=o` },
   beret: { up: 0.8, art: () => 'o lathe profile=[(7.4,5.2),(9.8,7.2),(9.4,9.6),(5,11.6),(0,12)] sweep=(-2.6,-0.4) tilt=(-9,0)\nd lathe profile=[(7.6,4.8),(7.6,5.6)] thick=0.5 tilt=(-6,0)\no ball (-2.6,12.6,-2,0.8)' },
-  bandana: { up: 0.3, art: () => 'o lathe profile=[(7.6,5),(7.8,7),(6.6,9.8),(3,11.4),(0,11.7)] tilt=(3,-6)\no lock (-7,3.6,-3) (-9.6,1.4,-4) (-11,-2,-4) n=2 w=1.7 spread=1\nw dot (-3.4,8) (0.6,9) (4,7.6) r=0.5' },
-  headwrap: { up: 1.6, art: () => 'o lathe profile=[(7.6,4.8),(8.6,7.4),(8,11),(4.6,13.6),(0,14)]\nd line (-6.4,6) (0,8.6) (5,13)\nd line (6.4,6) (0,9.4) (-5,13)\no ball (0,8.4,7,2.4,1.9,1.4)' },
+  bandana: { up: 0.3, art: () => 'o lathe profile=[(7.5,4.6),(7.7,6.6),(6.6,9.6),(3,11.2),(0,11.5)] tilt=(4,-6)\no ball (-8,3.6,-2.4,1.5,1.3,1.4) blend=0\no lock (-8.4,3.4,-2.6) (-10.4,2.2,-3) (-12.6,2.4,-3.4) w=1.7 taper=0.5\no lock (-8.4,3,-2.4) (-10,0.4,-2.6) (-10.8,-2.6,-2.8) w=1.8 taper=0.5', draw: () => `j dot ${[[-1, 6], [-0.35, 6], [0.3, 6], [0.95, 6], [-0.7, 8.4], [0, 8.4], [0.7, 8.4], [-0.3, 10.4], [0.5, 10.4]].map(([a, y]) => on(7.9 - Math.max(0, y - 7) * 0.9, a, y)).join(' ')} only=o\no-1 line ${round(8, 5.4)} only=o` },
+  // (A long cloth wound round and crossed over the brow, full behind.)
+  headwrap: { up: 2, art: () => `o lathe profile=[(7.4,4.6),(8.4,7),(8.2,10.4),(5.6,13),(0,13.8)] sweep=(0,1.6)\n${wound('o', 1, 5.4, 12.2, 7.8, 1.9)}\n${wound('o', -1, 5.4, 10.6, 8, 1.8)}\no ball (0,7.2,7.6,1.7,1.5,1.1) blend=0`, draw: () => 'o-1 line (-8,9.4,2) (-3,11.6,4) (1,13,2) only=o\no-1 line (8,9.4,2) (5,11,4) (3,12.6,2) only=o\n0 dot (-7.4,7.2,4.4) (-5,8.6,6) (-2,9.8,6.4) (4.6,7.2,7) (7,6.4,5) only=od' },
   scarf: { bare: 1, art: () => hood('o', 'trim=d tw=0.8') },
   veil: { bare: 1, art: () => `o lathe profile=[(10,-16),(8.8,-8),(8.4,0),(8.2,5),(7,9),(3.4,11.4),(0,12)] open=${HOOD} thick=0.5\nq lathe profile=[(8.5,6),(8.5,7.2)] thick=0.4` },
   bonnet: { bare: 1, up: 0.8, art: () => 'o lathe profile=[(7.6,-5),(8.4,0),(8.8,5),(7.6,9.4),(4,12),(0,12.4)] open=[(-6,6),(0,8.6),(6,6),(6.6,-1),(5,-12),(-5,-12),(-6.6,-1)] trim=d tw=1.6 thick=0.8\nb ball (0,-10.6,5.4,1.8,1.1,1)' },
   coif: { bare: 1, art: () => 'o lathe profile=[(5.8,-8.6),(7,-4),(7.5,2),(7.5,6),(6,9.6),(3,11),(0,11.4)] open=[(-5.6,6.4),(0,7.6),(5.6,6.4),(6,-1),(4.6,-8),(0,-12),(-4.6,-8),(-6,-1)] thick=0.3 trim=d tw=0.6' },
   tophat: { up: 5.4, art: () => 'o lathe profile=[(11.4,5.2),(7.6,5.6),(7.2,10),(7.8,16.4),(0,17)] bands=[(b,6.2,8.4)] tilt=(5,2)' },
   pointed: { up: 5.6, art: () => brimmed(13.6, 4.4, '(7.4,8),(5,12),(2.4,16.4),(0.6,19)', 'wave=(2,1) sweep=(-3.4,-1)', 5) },
-  turban: { up: 2, art: () => 'o lathe profile=[(7.4,4.4),(9.4,6.4),(9.6,9.4),(7,12.6),(0,14)] lames=4\nq ball (0,8.4,8.4,1.4)\nc lock (0,9,8) (0.6,13,7) (0.4,16,6) w=1.3 taper=0.4' },
-  headband: { over: 1, art: () => 'o lathe profile=[(7.3,5.2),(7.3,7)] thick=0.4\no lock (-7,5.6,-3) (-9.4,3.4,-4) (-10.4,-0.6,-4) n=2 w=1.3 spread=0.9' },
-  laurel: { over: 1, art: () => both((g) => run(5, (i) => { const a = 0.24 + i * 0.32; return `q ball (${n2(g * Math.sin(a) * 7.6)},${n2(6.6 + (i % 2) * 0.9)},${n2(Math.cos(a) * 6.8 - 1.9)},1.6,0.8,1) tilt=(${g * -34},0)`; })) },
-  chef: { up: 4.4, art: () => 'o lathe profile=[(7.5,5),(7.6,8.6),(9.8,11),(9.6,14.6),(5,16.8),(0,17)] wave=(6,0.5) tilt=(4,0)\nd lathe profile=[(7.8,5),(7.8,7.6)] thick=0.4 tilt=(4,0)' },
+  turban: { up: 4.4, art: () => `o lathe profile=[(7.4,4.6),(9.4,7),(9.4,9.6),(6.6,12.6),(0,13.6)]\n${wound('o', 1, 5.2, 12.6, 9.2, 1.7)}\n${wound('o', -1, 5.2, 12.6, 9.4, 1.7)}\n${wound('o', 1, 5.2, 9.8, 9, 1.6)}\n${wound('o', -1, 5, 9.2, 9.3, 1.6)}\nq ball (0,8,9.4,1.6,1.8,1) blend=0\nc ball (0,8,10.2,0.9,1.1,0.7) blend=0\nc lock (0,9.6,9) (0.4,13,8.6) (1.6,16,7) w=1.5 taper=0.3 barbs=1` },
+  headband: { over: 1, art: () => 'o lathe profile=[(7.2,4.6),(7.2,6)] thick=0.5\no ball (-7.9,5,-2.2,1.1) blend=0\no lock (-8.2,4.8,-2.6) (-10.2,3,-3) (-11.4,0.4,-3.4) w=1.4 taper=0.5\no lock (-8.2,4.6,-2.4) (-9.4,1.6,-2.6) (-9.4,-1.4,-3) w=1.4 taper=0.5' },
+  // (Two sprays of long leaves, meeting over the brow.)
+  laurel: { over: 1, art: () => `d lathe profile=[(7.2,5.4),(7.2,6.2)] thick=0.35\n${both((g) => run(4, (i) => { const at = (a, y) => `(${n2(g * Math.sin(a) * 8.3)},${y},${n2(Math.cos(a) * 7.6 - 1.9)})`; const a = 0.14 + i * 0.4; return `q lock ${at(a, 6)} ${at(a + 0.24, 7.3)} ${at(a + 0.5, 8.6)} w=1.35 taper=0.35`; }))}` },
+  chef: { up: 6.4, art: () => 'o lathe profile=[(7.4,8),(9.4,10.4),(10,13.4),(7.6,16),(0,16.8)] wave=(7,0.8) sweep=(1.2,0) thick=0.5\no lathe profile=[(7.7,4.8),(7.7,9)] thick=0.4 tilt=(4,0)', draw: () => `${[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((a) => `o-2 line ${seam([[8.2, 9.8], [9.6, 11.4], [10.2, 13]], a)} only=o`).join('\n')}\no-2 line ${round(8.2, 9)} only=o` },
   miner: { up: 1, art: () => 'g lathe profile=[(9.4,5),(7.8,5.4),(7.4,8.4),(5,11.2),(0,12)] ridge=0.4\ne ball (0,8,6.6,2,2,1.2)\nz ball (0,8,7.6,1.4)' },
-  helmet: { bare: 1, up: 0.8, art: () => `M lathe profile=[(9.6,-15),(7.6,-9),(7.3,-3),(7.4,4),(7,7)] open=[(-5,6),(5,6),(5.6,0),(5,-6.4),(2.6,-9.6),(-2.6,-9.6),(-5,-6.4),(-5.6,0)] thick=0.5\ng lathe profile=[(7.8,5),(7.7,7.6),(6.2,10.8),(3,12.4),(0,12.9)] ridge=0.5\nc lathe profile=[(8.1,4),(8.1,6.4)] thick=0.5 rivets=t\ng panel on=head shape=[(-0.9,6),(0.9,6),(0.8,-2.4),(-0.8,-2.4)] thick=1.5` },
-  galea: { up: 4, tight: 1, art: () => `g lathe profile=[(7.6,5),(7.6,7.6),(6,10.8),(3,12.2),(0,12.6)]\nq lathe profile=[(9,4.8),(7.9,5.6)] thick=0.4\ng panel on=head shape=[(5.9,5),(8,5),(8,-5),(5,-6.4),(6.2,0)] thick=0.9 mirror\nc limb (0,12.6,3.6,1.6) (0,14.6,-0.6,2) (0,12.6,-5.6,2) (0,7,-9.6,1.8) blend=0.8` },
-  ashhelm: { up: 1.4, tight: 1, art: () => 'g lathe profile=[(7.7,3.4),(7.6,7.6),(5,11.6),(1.6,14),(0,15)] ridge=0.6\nz lathe profile=[(8,4.4),(8,5)] thick=0.4\ng panel on=head shape=[(5.8,4.6),(8,4.6),(8,-6),(4.4,-8.4),(6,-1)] thick=0.9 mirror' },
-  lcap: { up: 0.3, tight: 1, art: () => 'o lathe profile=[(7.6,4.6),(7.7,7),(6.2,10.2),(3,11.6),(0,12)] trim=d tw=0.9\no panel on=head shape=[(5.2,5),(8,5),(7.4,-4.4),(5.6,-4.4)] thick=0.6 mirror' },
-  fur: { up: 1, tight: 1, art: () => 'o lathe profile=[(7.6,6),(7.8,9),(5.4,11.8),(0,12.6)]\nw lathe profile=[(8.2,4.4),(9.2,6),(8.2,7.8)] thick=1.1 wave=(9,0.5)\nw ball (7.4,-1,-1,2.2,4.4,2.4) mirror' },
+  // (A bowl of four plates in a riveted frame, a bar down before the nose,
+  // mail hanging from it to the shoulders.)
+  helmet: { bare: 1, up: 2.4, art: () => 'M lathe profile=[(9.8,-15),(7.8,-9),(7.4,-3),(7.4,4),(7,7)] open=[(-5,6),(5,6),(5.5,0),(4.9,-6.4),(2.6,-9.4),(-2.6,-9.4),(-4.9,-6.4),(-5.5,0)] thick=0.5\ng lathe profile=[(7.7,5),(7.6,7.8),(6,10.8),(2.8,12.8),(0,13.4)] thick=0.4\nq lathe profile=[(8,4.2),(8,6.4)] thick=0.5\nq panel on=head shape=[(-1.5,6.4),(1.5,6.4),(0.7,4),(0.7,-2.4),(-0.7,-2.4),(-0.7,4)] thick=1.6', draw: () => `${[-0.9, 0, 0.9].map((a) => `q line ${seam([[8.2, 6.4], [7.6, 9], [5.8, 11.4], [2.8, 13]], a)} only=g`).join('\n')}\nk dot ${[-1.35, -0.9, -0.45, 0.45, 0.9, 1.35].map((a) => on(8.6, a, 5.4)).join(' ')} only=q` },
+  // (A round bowl with a brow guard, broad cheek pieces hung from it, and a
+  // stiff fan of horsehair across it, as an officer's is worn.)
+  galea: { up: 5.2, tight: 1, art: () => `c ball (0,11.4,-2,8.6,5,1.5) blend=0\ng lathe profile=[(7.6,4.8),(7.7,7.6),(6.2,10.2),(3,11.6),(0,12)] thick=0.4\nq lathe profile=[(9.4,4.6),(8.6,5.4),(7.9,6.6)] thick=0.4\ng panel on=head shape=[(5.1,5),(8,5),(8,-3),(6.6,-7.4),(3.8,-7.8),(4.9,-4.4),(4.4,-1.4),(5.4,1)] thick=0.8 mirror`, draw: () => `${[-1.45, -1.1, -0.75, -0.4, -0.1, 0.2, 0.5, 0.85, 1.2, 1.5].map((a) => `c-1 line (${n2(Math.sin(a) * 5)},${n2(11.4 + Math.cos(a) * 3)},-0.6) (${n2(Math.sin(a) * 8.6)},${n2(11.4 + Math.cos(a) * 5)},-0.9) only=c`).join('\n')}\nq line (-5.4,13,1) (-2.8,14.4,1) (0,14.9,1) (2.8,14.4,1) (5.4,13,1) only=c\nq line (5.2,0.8,6) (4.7,-1.4,6) (5.1,-4.4,6) (4.2,-7,6) only=g\nq line (-5.2,0.8,6) (-4.7,-1.4,6) (-5.1,-4.4,6) (-4.2,-7,6) only=g\nk dot (6.6,3.4,5) (-6.6,3.4,5) only=g` },
+  // (Black iron: a tall comb, a peak over the eyes, plates down the cheeks,
+  // and embers showing where they join.)
+  ashhelm: { up: 4.4, tight: 1, art: () => 'g lathe profile=[(7.7,4.4),(7.7,7.6),(6.2,11),(3,13.4),(0,14.4)] thick=0.4\nd lathe at=(0,0,0.4) profile=[(9.2,3.9),(7.6,5.6)] oval=0.94 thick=0.5\ng panel on=head shape=[(5,4.6),(8.2,4.6),(8.2,-4),(6.4,-8),(3.4,-8.6),(4.8,-5),(4.3,-1.6),(5.4,1)] thick=0.9 mirror\ng ball (0,9.6,-1.9,0.9,6.6,9) blend=0', draw: () => `z line ${round(8.2, 6.8)} only=g\nz line (5.6,1,6) (4.7,-1.6,6) (5.2,-5,6) (4,-8,6) only=g\nz line (-5.6,1,6) (-4.7,-1.6,6) (-5.2,-5,6) (-4,-8,6) only=g\ng+2 dot ${[-1.1, -0.55, 0.55, 1.1].map((a) => on(8.2, a, 7.6)).join(' ')} only=g` },
+  // (Four pieces of hide sewn together, turned up in fleece, flaps down.)
+  lcap: { up: 0.5, tight: 1, art: () => 'o lathe profile=[(7.6,4.8),(7.7,7.2),(6.4,10),(3,11.6),(0,12)] thick=0.4\nd lathe profile=[(8,4.2),(8.1,6)] thick=0.5\no panel on=head shape=[(5.4,5),(8,5),(8,-3.6),(6.8,-6),(5.4,-4.4)] thick=0.8 mirror trim=d tw=0.7\nd lock (6.4,-5.4,2) (6.6,-8.6,2.6) (6,-11.4,3) w=0.7 mirror', draw: () => `${[-0.95, 0, 0.95].map((a) => `o-2 line ${seam([[8.2, 6], [7.9, 8], [6.4, 10.4], [3, 12], [0, 12.4]], a)} only=o\nj line ${seam([[8.2, 6], [7.9, 8], [6.4, 10.4], [3, 12]], a + 0.16)} only=o dash=1`).join('\n')}` },
+  fur: { up: 1, tight: 1, art: () => 'o lathe profile=[(7.6,6),(7.8,9),(5.4,11.8),(0,12.6)]\nj lathe profile=[(8.2,4.4),(9.4,6.2),(8.2,8.2)] thick=1.1 wave=(9,0.5)\nj ball (8,-0.6,-1,2,5.4,2.8) mirror blend=0', draw: () => 'o-1 line (0,12.6,-1.9) (0.6,11.4,3) (0.6,8.6,6) only=o' },
   kav: { bare: 1, up: 0.6, art: () => `g lathe profile=[(6.6,-9),(8,-4),(8.4,2),(8,7),(5.6,11),(0,12.6)] open=[(-5.6,3.6),(0,4.6),(5.6,3.6),(5,-8),(3,-12),(-3,-12),(-5,-8)] thick=0.8 ridge=0.5 trim=z tw=0.5` },
-  shellhelm: { up: 1, tight: 1, art: () => 'o lathe profile=[(9,4.4),(8,6.4),(6.6,10),(3,12.4),(0,13)] lames=4 ridge=0.8' },
-  clayhelm: { up: 0.8, tight: 1, art: () => 'o lathe profile=[(8.6,4.4),(7.8,7),(6,10.8),(0,12.4)] bands=[(d,5,6),(d,8,8.8)]\no panel on=head shape=[(5,4.6),(8,4.6),(7.6,-4),(5.6,-4)] thick=0.8 mirror' },
+  // (One great scallop: ribs from the crown out to a scalloped lip.)
+  shellhelm: { up: 1.4, tight: 1, art: () => 'o lathe profile=[(10,3.8),(8.6,6),(7.4,9.4),(4.4,12),(0,13)] wave=(9,0.9) thick=0.6 trim=d tw=0.9\no ball (0,13,-1.9,1.8,1.3,1.8) blend=0', draw: () => `${[-1.45, -1, -0.55, -0.1, 0.35, 0.8, 1.25].map((a) => `o-2 line ${seam([[10.4, 4.6], [9, 6.6], [7.8, 9.6], [4.8, 12.2], [1.6, 13.2]], a)} only=od`).join('\n')}\n${[-1.22, -0.77, -0.32].map((a) => `o+1 line ${seam([[9.6, 5.6], [8.4, 8], [6.2, 11]], a)} only=o`).join('\n')}` },
+  // (Rows of fired plates tied on with cord, down to the shoulders, as the
+  // buried soldiers wear them.)
+  clayhelm: { bare: 1, up: 2.6, art: () => 'o lathe profile=[(9.6,-13),(8.4,-8),(8,-2),(8,4),(7.2,8.4),(4,11.6),(0,12.4)] open=[(-5.2,5.6),(5.2,5.6),(5.8,0),(5,-6.6),(2.8,-10),(-2.8,-10),(-5,-6.6),(-5.8,0)] thick=0.6 trim=d tw=0.7\nd ball (0,12.8,-1.9,1.7,1.2,1.7) blend=0', draw: () => `${[8.4, 4.4, 0.4, -3.6, -7.6].map((y) => `o-2 line ${round(y > 6 ? 8 : 8.6 + Math.max(0, -y - 4) * 0.1, y)} only=o`).join('\n')}\n${[[10.4, 6.6, 0], [6.4, 8.4, 1], [2.4, 8.7, 0], [-1.6, 8.7, 1], [-5.6, 8.9, 0], [-9.6, 9.6, 1]].map(([y, r, o]) => `j dot ${[-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map((a) => on(r, a + o * 0.25, y)).join(' ')} only=o`).join('\n')}` },
   hood: { bare: 1, art: () => hood('o') },
   cowl: { bare: 1, art: () => `${hood('o')}\nd panel on=head shape=[(-6.6,-2.4),(0,-1.4),(6.6,-2.4),(5.6,-9),(0,-12),(-5.6,-9)] thick=1.4` },
   ashhood: { bare: 1, art: () => hood('o', 'trim=c tw=0.8') },
   mushcap: { up: 2.4, art: () => 'o lathe profile=[(12.8,4.6),(10.4,8.6),(6.6,11.8),(0,14)]\nw ball (0.6,8,11,1.9) (-7.4,8.2,8,1.8) (6,9.2,8,1.6) (-2,12,5.6,1.5) blend=0' },
-  conehat: { up: 1.8, art: () => 'o lathe profile=[(14.6,3.6),(8,8),(3,12.6),(0,15)] bands=[(d,5.4,6),(d,8.4,9),(d,11.4,12)] tilt=(3,4)' },
-  guanmao: { up: 3.4, art: () => `o lathe profile=[(7.6,4.8),(7.6,9),(7,10)]\no lathe profile=[(6.6,9),(6.8,14),(0,14.6)]\n${both((g) => `o limb (${g * 6},8.4,-4,0.9) (${g * 12},9.6,-4,0.9) (${g * 18},8.6,-4,0.7) blend=0.4`)}\n2 ball (0,15.6,0,1.8)\nY panel on=head shape=[(-1.9,9.4),(1.9,9.4),(1.9,-1.6),(-1.9,-1.6)] thick=2.4\nR line (0,7.4) (0,0.4) w=0.5` },
-  antlers: { over: 1, up: 3.6, art: () => both((g) => `o limb (${g * 4},9,-1,1.1) (${g * 7},13,-1,0.95) (${g * 11},15,-1,0.8) (${g * 12.6},20,-1,0.4) blend=0.2\no limb (${g * 7},13,-1,0.9) (${g * 6},18.6,0,0.35) blend=0.2\no limb (${g * 10.6},15,-1,0.8) (${g * 15},16,0,0.35) blend=0.2`) },
-  souwester: { up: 1, art: () => 'o lathe profile=[(12.6,2.4),(8,5),(7.8,8),(5.6,11),(0,12)] tilt=(0,7) lames=3' },
+  conehat: { up: 2.2, art: () => 'o lathe profile=[(12.6,3.8),(8,8),(3,12.6),(0,15)] bands=[(d,5.4,6),(d,8.4,9),(d,11.4,12)] tilt=(3,4)' },
+  // (A magistrate's winter hat: a black brim turned up all round, a crown
+  // under red tassels, a knob for his rank; and the charm that holds him.)
+  guanmao: { up: 5.2, art: () => 'R lathe profile=[(7.6,6),(6.6,9.4),(3.6,12),(0,12.8)] thick=0.5\no lathe profile=[(7.6,4.6),(9.2,5.2),(10.2,9.4)] thick=0.6\nq ball (0,13.6,-1.9,1.2,0.9,1.2) blend=0\n2 ball (0,15.2,-1.9,1.5) blend=0', draw: () => `${[-1.1, -0.6, -0.1, 0.4, 0.9].map((a) => `R-2 line ${seam([[7.4, 8], [6.8, 10], [3.8, 12.4], [1, 13.2]], a)} only=R`).join('\n')}\nstamp at=(0,7.6,10) over rows=YYYYy/YR2Ry/YYRYy/YRRRy/YYRYy/YRYRy/YYYYy/YRRYy/YYRYy/YRYYy/YYRRy/YYYYy/YRYRy/YYRYy/YYYYy/yyyyy` },
+  // (Set on a hide band, spread wide and low.)
+  antlers: { over: 1, up: 6, art: () => `d lathe profile=[(7.3,5.4),(7.3,7)] thick=0.5\n${both((g) => `o limb (${g * 4.4},8.4,0,1.2) (${g * 7},11.4,-0.6,1.05) (${g * 11},12.2,-1,0.95) (${g * 13.4},16.2,-1,0.45) blend=0.2\no limb (${g * 6.6},11,-0.4,0.95) (${g * 5.6},15.8,0.6,0.4) blend=0.2\no limb (${g * 9.8},12,-0.8,0.9) (${g * 9.8},16.6,0,0.4) blend=0.2\no limb (${g * 5.4},9.6,0,0.85) (${g * 9.6},9,2.4,0.35) blend=0.2`)}`, draw: () => `j dot ${[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((a) => on(8, a, 6.2)).join(' ')} only=d` },
+  // (Oiled canvas, shining wet: sewn in gores, short before and long behind.)
+  souwester: { up: 1, art: () => 'o lathe at=(0,0,-2.8) profile=[(12.6,3.4),(9.4,4.4),(7.7,5.8)] wave=(1,2.6,1.57) thick=0.5 trim=d tw=0.7\no lathe profile=[(7.6,5.2),(7.7,7.6),(6,10.4),(2.6,12),(0,12.3)] thick=0.4\nd lathe profile=[(7.9,5),(7.9,6.2)] thick=0.4\nd lock (6.6,3,2) (6.8,-3,3) (4,-9.6,4.4) w=0.7 mirror', draw: () => `${[-1.1, -0.35, 0.4, 1.1].map((a) => `o-2 line ${seam([[8.2, 6.4], [8, 8], [6.4, 10.6], [2.8, 12.3], [0, 12.6]], a)} only=o`).join('\n')}\nj line ${seam([[7.6, 8.6], [6.2, 10.6]], -0.75)} only=o` },
   wreath: { over: 1, art: () => garland(['1', '2', '3', '1']) },
   flower: { over: 1, art: () => `${run(5, (i) => `2 ball (${n2(5.4 + Math.cos(i * 1.257) * 1.9)},${n2(6 + Math.sin(i * 1.257) * 1.9)},4.4,1.45)`)}\nq ball (5.4,6,5.6,1.15)` },
-  circlet: { over: 1, art: () => 'q lathe profile=[(7.2,5.6),(7.2,6.8)] thick=0.35\nc ball (0,6.4,6.4,1.4)' },
-  goggles: { over: 1, art: () => GOGGLES },
+  // (Thin, and rising to a point over the brow, where the stone's set.)
+  circlet: { over: 1, art: () => 'q lathe profile=[(7.2,5),(7.2,6)] thick=0.45\nq ball (0,7,6.4,1.3,1.9,0.9) blend=0\nq ball (3.4,6.8,5.7,0.9,1.2,0.8) mirror blend=0\nc ball (0,6.8,7.1,0.9,1.2,0.8) blend=0', draw: () => 'j dot (-0.4,7.4,8) only=c' },
+  goggles: { over: 1, art: () => GOGGLES.art, draw: () => GOGGLES.draw },
 };
-const GOGGLES = 'e lathe profile=[(7.2,-0.8),(7.2,1.2)] thick=0.3\nq ball (2.9,0.1,6.6,2.5,2.4,1.1) mirror\nx ball (2.9,0.1,7.4,1.8,1.7,0.8) mirror';
+// (Round 163: a hat of them is pushed up on the brow, out of the way of the
+// eyes; else they're over them, dark glass with the sky in it.)
+const GOGGLES = {
+  art: 'e lathe profile=[(7.5,5.2),(7.5,7)] thick=0.4\nq ball (3.1,6.4,6.2,2.7,2.6,1.3) mirror blend=0\nx ball (3.1,6.4,7.2,1.9,1.8,0.8) mirror blend=0\ne ball (0,6.3,6.9,1,0.7,0.6) blend=0',
+  draw: 'w line (-3.9,6.6,8) (-3,7.5,8) only=x\nw line (2.3,6.6,8) (3.2,7.5,8) only=x',
+};
 
 // ------------------------------------------------------------ on the face
 const MARKS = {
@@ -244,14 +288,18 @@ const FACE = {
   freckles: { y: 0.42, art: '3 dot (-4.4,-1.9) (-3.1,-2.4) (-1.7,-1.9) (1.6,-2.2) (3,-1.8) (4.3,-2.4) (0,-1.5)' },
   scar: { art: '4 line (-3.6,3.4) (-3.1,1.6)\n4 line (-3.3,-1.4) (-2.7,-3.8)' },
   burn: { art: '4 dot (-4,-1.8) r=0.9\n4 dot (-4.6,-3.1) r=0.8\n4 dot (-3.6,-4.4) r=0.7\n5 dot (-4.4,-2.2) (-3.6,-3.6)' },
-  bandage: { art: '6 panel on=head shape=[(-1.4,-1.5),(-5.4,-1.9),(-5.4,-3.8),(-1.4,-3.4)] thick=0.5' },
-  nosering: { art: 'q dot (-0.5,-3.9) (0.5,-3.9)' },
-  earring: { art: 'q ball (6.5,-4.2,-1.6,0.95,1.3,0.95) mirror' },
-  glasses: { art: 'g rings (2.7,0,2.3) mirror\ng line (-0.5,0.3) (0.5,0.3)\ng line (5,0.4) (6.8,0.6) mirror' },
-  monocle: { art: 'q rings (2.7,0,2.3)\nq line (4.8,-1) (5.4,-5) (5,-9)' },
-  eyepatch: { art: `9 panel on=head shape=[(-1,1.7),(-4.7,1.8),(-4.8,-0.9),(-3,-2.2),(-1.1,-1)] thick=0.6\n9 line (-1.4,1.6) (2.6,3.8) (6.2,4.4)\n9 line (-4.6,1.4) (-6.6,1.6)` },
-  goggles: { art: GOGGLES },
-  ashmask: { art: '9 panel on=head shape=[(-6.6,-2),(0,-1.2),(6.6,-2),(5.6,-8),(0,-11),(-5.6,-8)] thick=1.5\n7 ball (2.8,-5,6.6,1.6,1.4,1) mirror\n8 ball (2.8,-5,7.4,0.9,0.8,0.7) mirror' },
+  // (Linen wound round the head, not quite clean.)
+  bandage: { art: '6 lathe profile=[(7.5,3.9),(7.6,6.9)] thick=0.45 tilt=(-9,3)', draw: () => `6-2 line ${round(8.1, (a) => 5.6 + a * 0.9)} only=6\n6-1 line ${round(8.1, (a) => 5.4 - a * 1.1)} only=6\n5 dot (-3.4,6.4,6) (-2.9,6.4,6) (-3.4,5.8,6) (-2.9,5.9,6) (-2.4,5.9,6) only=6` },
+  nosering: { draw: () => 'stamp at=(0,-3.3,7) rows=q.q/.q. only=s' },
+  earring: { art: 'q ball (6.7,-4.4,-1.6,0.95,1.35,0.95) mirror' },
+  // (Round 163: from the eyes out: a frame round each, narrower on the far
+  // side, a bridge, an arm back to the ear, a glint on the glass.)
+  glasses: { draw: () => 'stamp at=near off=(0,-2) rows=.GGGGG./G~~...G/G~....G/G.....G/G....~G/.GGGGG.\nstamp at=far off=(0,-2) over rows=.GGGG./G~~..G/G~...G/G....G/G....G/.GGGG.\nstamp at=near off=(5,-1) rows=GGG only=s\nstamp at=near off=(-5,-1) rows=GGG. only=s' },
+  monocle: { draw: () => 'stamp at=near off=(0,-3) rows=.qqqqq./q~~...q/q~....q/q.....q/q.....q/.qqqqq.\nstamp at=near off=(-4,2) rows=...q/..q./..../.q../..../.q../..../..q./..../...q/..../...q/..../..q./..../..q./..../..q./..../..q.' },
+  eyepatch: { draw: () => '7 line (-1.6,2.6,9) (1.4,4.6,8) (5,7.6,4) (6.4,9.4,0) turn over only=shb\n7 line (-4.6,1.4,7) (-6.4,2.2,2) (-8,2.6,-3) turn over only=shb\nstamp at=near off=(0,-3) rows=.99999./9888889/9889999/9999999/.99999./..999..' },
+  goggles: { art: 'e lathe profile=[(7.2,-0.9),(7.2,1.1)] thick=0.35', draw: () => 'stamp at=near off=(0,-4) rows=..qqqqq../.qkkkkkq./qkxwwxxkq/qkwwxxxkq/qkwxxxxkq/qkxxxxwkq/.qkkkkkq./..qqqqq..\nstamp at=far off=(0,-4) over rows=..qqqq./.qkkkkq/qkxwwxk/qkwwxxk/qkwxxxk/qkxxxwk/.qkkkkq/..qqqq.\nstamp at=near off=(5,-1) rows=ee/ee only=s' },
+  // (A smith's mask against the ash: hide, a brass seat to each filter.)
+  ashmask: { art: '9 panel on=head shape=[(-6.6,-1.9),(0,-1),(6.6,-1.9),(5.8,-8),(0,-11),(-5.8,-8)] thick=1.5\n7 ball (3.4,-5.4,6.4,2,1.9,1.3) mirror blend=0', draw: () => '7+1 line (-6.4,-2.3,6) (-3,-1.8,8) (0,-1.5,9) (3,-1.8,8) (6.4,-2.3,6) only=9 dash=1\n8 dot (3.4,-5.4,8) (2.9,-5.4,8) (3.9,-5.4,8) (-3.4,-5.4,8) (-2.9,-5.4,8) (-3.9,-5.4,8) only=7\n9-1 line (0,-2,9) (0,-10,8) only=9\n9 line (-6,-2.6,4) (-7.4,0.4,-1) only=sh\n9 line (6,-2.6,4) (7.4,0.4,-1) only=sh' },
   shells: { art: run(7, (i) => { const a = (i - 3) * 0.42; return `${i % 2 ? 4 : 6} ball (${n2(Math.sin(a) * 6.4)},${n2(-14 + (1 - Math.cos(a)) * 3)},${n2(Math.cos(a) * 6.6 - 3.4)},1.15,1.35,0.9) on=body`; }) },
 };
 
@@ -317,6 +365,7 @@ export function personOf(look, mien = 'calm', o = {}) {
   ink.i = c16(mix(eye, '#ffffff', 0.06));
   ink.b = c16(mix(hair, skin, W.hair[0] + W.hair[1] + W.hair[2] > 560 ? 0.28 : 0.08));
   const L = [];
+  const S = []; // (what's drawn on after)
   const add = (...t) => L.push(...t);
   // (Which way they're turned: most toward what they're saying, some not.)
   const left = !!o.seed && noise(F.h, 25) < 0.4;
@@ -368,7 +417,7 @@ export function personOf(look, mien = 'calm', o = {}) {
   } else if (STACHE[look.acc] && !W.skel) add(STACHE[look.acc]);
 
   // What they've on.
-  dress(add, ink, look, W, muts, c16, o.seed ? F.h : 0);
+  dress(add, ink, look, W, muts, c16, o.seed ? F.h : 0, S);
 
   // The hat.
   if (H) {
@@ -378,6 +427,8 @@ export function personOf(look, mien = 'calm', o = {}) {
     }[hat];
     ink.o = c16(own && /^#[0-9a-f]{6}$/i.test(own) ? own : hatColour(hat) || base || '#6a4a2a');
     ink.d = c16(hat === 'tricorn' ? '#322a3c' : dim(ink.o, 1.5));
+    if (hat === 'ashhelm') ink.d = '#463e4c:metal';
+    if (hat === 'laurel') ink.d = '#8a6420';
     ink.b = ink.b || ink.o;
     // (What's dyed of a wide hat is its band.)
     const dyed = ink.o;
@@ -394,10 +445,11 @@ export function personOf(look, mien = 'calm', o = {}) {
     ink['1'] = '#5aa040';
     ink['2'] = hat === 'flower' ? '#e860a0' : '#d8483a';
     ink['3'] = '#4a8a34';
-    if (hat === 'guanmao') Object.assign(ink, { Y: '#f0d860', R: '#c82020!' });
+    if (hat === 'guanmao') Object.assign(ink, { Y: '#f0dc78!', y: '#c09a3c!', 2: '#d8483a', R: '#c02c28' });
     // (Its band's letter is the brows' in the forms: told apart here.)
     add(H.art().replace(/bands=\[(\(.*?\))\]/g, (q) => q.replace(/\(b,/g, '(0,')).replace(/^b /gm, '0 ').replace(/^w /gm, 'j '));
     ink.j = { feather: '#e8e4dc', bycocket: '#c83a32', bandana: '#f4ece0', fur: '#e4dccc', mushcap: '#f4ecdc' }[hat] || '#f0ece6';
+    if (H.draw) S.push(H.draw());
     madeOf(ink, HAT_STUFF[hat]);
     if (HOODED.has(hat) || hat === 'kav') up = Math.max(up, 0.6);
   }
@@ -411,12 +463,14 @@ export function personOf(look, mien = 'calm', o = {}) {
     }
     const A = FACE[look.acc];
     if (A) {
-      Object.assign(ink, { 3: c16(mix(skin, [150, 70, 40], 0.4)), 4: look.acc === 'shells' ? '#e8a8a0' : c16(mix(skin, [196, 74, 70], 0.55)), 5: c16(mix(skin, [236, 160, 140], 0.6)), 6: '#f0e8d8', 7: '#7a6e78:metal', 8: '#f0681e!', 9: look.acc === 'ashmask' ? '#4a4246' : '#241c24' });
+      Object.assign(ink, { 3: c16(mix(skin, [150, 70, 40], 0.4)), 4: look.acc === 'shells' ? '#e8a8a0' : c16(mix(skin, [196, 74, 70], 0.55)), 5: look.acc === 'bandage' ? '#b8584a!' : c16(mix(skin, [236, 160, 140], 0.6)), 6: look.acc === 'bandage' ? '#e8dcc4:weave' : '#f0e8d8', 7: look.acc === 'eyepatch' ? (W.hair[0] + W.hair[1] + W.hair[2] > 260 ? '#2c2028!' : '#8a6244!') : '#a08058:metal', 8: look.acc === 'eyepatch' ? '#4e404e!' : '#f0681e!', 9: look.acc === 'ashmask' ? '#4a4246' : '#241c24' });
       ink.q = ink.q || '#e8c040:metal';
       ink.g = look.acc === 'glasses' && !(H && ink.g) ? '#8a86a0:metal' : ink.g || '#9a9aa8:metal';
       ink.e = ink.e || '#4a3020';
       ink.x = ink.x || '#3a4a78:metal';
-      add(A.art);
+      ink.G = lit(W.skin, 1)[0] * 0.3 + W.skin[1] * 0.6 > 130 ? '#3a2c3c!' : '#e0bc6a!';
+      if (A.art) add(A.art);
+      if (A.draw) S.push(A.draw());
     }
     if (E.tears) {
       ink.T = '#a8dcf4!';
@@ -453,12 +507,13 @@ export function personOf(look, mien = 'calm', o = {}) {
     w: SIZE, h: SIZE, head, at: [n2(SIZE / 2 - 1), n2(Math.min(28.6, Math.max(20, top)))], turn: [yaw, F.old ? -4 : 2, Math.round((noise(F.h, 24) - 0.5) * 9)], body: Math.round(yaw * 0.35),
     light: [-0.566, 0.566, 0.62], rim: 0, mood, ...(E.gaze ? { gaze: E.gaze } : {}), forms: formsOf(text),
   };
+  if (S.length) model.strokes = S.join('\n');
   for (const k in ink) if (!ink[k]) delete ink[k];
   return { model, inks: ink, text };
 }
 
 // What each letter of their clothes is made of (see WEAR), and the forms.
-function dress(add, ink, look, W, muts, c16, h) {
+function dress(add, ink, look, W, muts, c16, h, S) {
   if (W.skel) {
     ink.d = '#3a3440';
     add('d garment open=[(-7,-9),(7,-9),(6,-16),(0,-18),(-6,-16)] thick=0.1');
@@ -493,7 +548,7 @@ function dress(add, ink, look, W, muts, c16, h) {
   if (kind === 'robe' || kind === 'holy') ink.u = c16(dim(oc.robe || '#5a4a6a', 1.8));
   if (kind === 'guard') {
     ink.g = '#8a8a98:metal';
-    trim = c16(lit(W.accent, 2.4));
+    trim = '#e6d6a4';
   }
   let art = WEAR[kind](kind === 'plain' && !W.pattern && !W.skel ? Math.floor(noise(h, 27) * 4) : 0);
   if (gear.body && ARMOUR[gear.body]) {
@@ -503,7 +558,7 @@ function dress(add, ink, look, W, muts, c16, h) {
     if (gear.body === 'tabard') {
       ink.g = '#8a8a98:metal';
       ink.c = c16(W.tint.body || '#b03030');
-      trim = c16(lit(ink.c, 2.4));
+      trim = '#e6d6a4';
     } else if (gear.body === 'plate') {
       ink.g = `${a}:metal`;
       ink.M = `${c16(dim(a, 1.6))}:metal`; // (mail under the plates)
@@ -515,6 +570,11 @@ function dress(add, ink, look, W, muts, c16, h) {
     } else if (gear.body === 'coat') trim = '#c8a030';
     else if (gear.body === 'linen') trim = c16(dim(W.shirt, 1.4));
   }
+  if (kind === 'mistcloak' && !gear.body) S.push('v-1 line (-3,-11.6,4) (-5,-13.4,5) (-6.4,-15.4,5) body only=v\nv-1 line (3,-11.6,4) (5,-13.4,5) (6.4,-15.4,5) body only=v\nv-1 line (-6.6,-11.8,1) (-9.4,-14.4,1) body only=v\nv-1 line (6.6,-11.8,1) (9.4,-14.4,1) body only=v');
+  if (kind === 'holy' && !gear.body) S.push('v line (5.4,-10.6,4) (5.4,-14.6,4) body only=r\nv line (4.4,-12,4) (6.4,-12,4) body only=r\nv line (-5.4,-10.6,4) (-5.4,-14.6,4) body only=r\nv line (-4.4,-12,4) (-6.4,-12,4) body only=r');
+  if (gear.body === 'plate') S.push('g-2 line (-6.6,-11.9,1) (-4,-12.6,4) (0,-12.9,5) (4,-12.6,4) (6.6,-11.9,1) body only=g\nk dot (-4.6,-11.4,4) (0,-11.8,5) (4.6,-11.4,4) body only=g');
+  if (kind === 'miner' && !gear.body) S.push(KERCHIEF('c'));
+  if (kind === 'guard' || gear.body === 'chain' || gear.body === 'tabard') ink.u = '#a8926a';
   if (gear.body) madeOf(ink, ARMOUR_STUFF[gear.body]);
   else madeOf(ink, STUFF[kind]);
   // (The trim's letter is `t` in the forms, and the teeth's: told apart.)
@@ -526,8 +586,9 @@ function dress(add, ink, look, W, muts, c16, h) {
     add({
       stripes: 'p line (-16,-14.8) (0,-17) (16,-14.8)\np line (-16,-13) (-6,-13.4)\np line (16,-13) (6,-13.4)', collar: points('P'), sash: 'P panel shape=[(-13,-10),(-9,-10),(6,-22),(2,-24)] thick=0.9',
       checks: 'p line (-9,-11) (-10,-24)\np line (9,-11) (10,-24)\np line (-14,-14) (0,-17) (14,-14)', dots: 'P dot (-11,-14) (-7.6,-13) (-9.4,-16) (7.6,-13) (11,-14) (9.4,-16) (-5.4,-15.4) (5.4,-15.4)',
-      patches: 'P panel shape=[(-11,-12),(-7,-12),(-7,-15.6),(-11,-15.6)] thick=0.3', embroidered: 'P line (-3.4,-11.6) (-1.6,-15.6) (0,-18) (1.6,-15.6) (3.4,-11.6)\nP dot (-5.4,-13) (5.4,-13)', lace: 'u line (-1.4,-13.4) (1.4,-14.6)\nu line (1.4,-13.4) (-1.4,-14.6)', buttons: buttons('q'), trim: 'P line (-3.4,-11.6) (0,-17.4) (3.4,-11.6)',
+      patches: 'P panel shape=[(-11.4,-10.4),(-7.2,-10.4),(-7.4,-13.8),(-11.2,-13.8)] thick=0.4', embroidered: 'P line (-3.4,-11.6) (-1.6,-15.6) (0,-18) (1.6,-15.6) (3.4,-11.6)\nP dot (-5.4,-13) (5.4,-13)', lace: 'u line (-1.4,-13.4) (1.4,-14.6)\nu line (1.4,-13.4) (-1.4,-14.6)', buttons: buttons('q'), trim: 'P line (-3.4,-11.6) (0,-17.4) (3.4,-11.6)',
     }[pat] || '');
+    if (pat === 'patches') S.push('u dot (-10.6,-11.9,0) (-9,-11.5,1) (-7.8,-11.9,2) (-7.8,-13.4,3) (-9.2,-13.7,2) (-10.6,-13.4,1) body only=P');
   }
   if (muts.includes('chitin')) {
     ink.C = `${c16(mix(look.skin, [90, 74, 128], 0.6))}:metal`;
@@ -535,11 +596,13 @@ function dress(add, ink, look, W, muts, c16, h) {
   }
   if (look.cape) {
     ink.K = c16(look.cape);
-    add('K lathe on=body profile=[(15,-18),(11,-13.4),(7,-11.6)] thick=1 open=[(-4,-6),(4,-6),(6.4,-30),(-6.4,-30)]\nq ball (5.4,-13.4,2.6,1) mirror on=body');
+    add('K lathe on=body profile=[(16,-17.4),(12.4,-13),(7.6,-11.4),(6.6,-9.6)] thick=0.9 open=[(-3,-6),(3,-6),(6.4,-30),(-6.4,-30)]\nq ball (3.8,-12.6,4.4,1.2) mirror on=body blend=0');
+    S.push('q line (3.8,-12.8,5) (0,-13.8,6) (-3.8,-12.8,5) body over dash=1');
   }
   if (look.neck) {
     ink.N = c16(look.neck);
-    add('N lathe on=body profile=[(5,-13),(6.4,-11.4),(5,-9.8)] thick=0.9\nN lock (0.6,-12.4,5) (1.6,-15,5.6) (0.8,-17.4,5.6) n=2 w=1.7 spread=1');
+    add(kerchief('N'));
+    S.push(KERCHIEF('N'));
   }
 }
 

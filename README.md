@@ -12330,6 +12330,27 @@ rim, and one line parts a sleeve from the coat it's of. Any square that's left l
 (`unblock`). Of sixty figures' pixels, those in such squares went from 3.5% to 0.2%; a
 sheet takes half a millisecond longer.
 
+## Round 163: What they've on
+
+The things people wear in their portraits were smooth lumps of a colour: a
+tricorn was a cap, a laurel a row of beads. Each is made again from pictures of
+the real one (photographs from Open Images, Wesnoth's painted portraits) and of
+how others have drawn it in pixels (the Liberated Pixel Cup's hats and pirates),
+and is now an outline and two or three plain pieces (`HATS`, `FACE` and `WEAR` in
+`portrait/person.js`): the tricorn's brim is cocked up on three sides, the
+turban's wound, the sallet has its peak and comb, the crested helmet its fan of
+horsehair.
+
+What no solid can say at this size is drawn on afterwards, pixel by pixel
+(`portrait/strokes.js`): seams, rivets, the frame and glint of a pair of glasses,
+a patch's strap, the writing on a charm. A stroke's said in the same measure as
+the forms, so it turns with the head, keeps to the letters it's given (`only`),
+and takes its tone from what it's drawn on. Glasses, goggles and patches are
+rows of pixels set from the eyes out, wider for the near one.
+
+When art's to be made: look up the real thing, then how it's drawn in pixels,
+then make it, and look at it on two different people.
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press
