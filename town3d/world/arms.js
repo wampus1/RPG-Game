@@ -17,9 +17,11 @@ export function armOf(key) {
   if (f) { const m = METAL[base.split('_')[0]] ?? null, gem = more.map((g) => GEM[g]).find(Boolean) ?? null; a = { key, model: `w_${f[1]}`, way: f[2] ?? 'one', metal: m, gem, id: `${m}|${gem}` }; } known.set(key, a); return a;
 }
 const rgb = (h) => { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }, hex = (c) => c.map((v) => v.toString(16).padStart(2, '0')).join('');
+// A bow's string: two straight lines from its ends to where it's drawn to.
+const TIP = [0.587, -0.14]; let line = null;
+function string() { line ??= new THREE.MeshLambertMaterial({ color: '#e8dcc0' }); const g = new THREE.Group(), two = [1, -1].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.011, 1, 0.011), line); g.add(m); return m; }); g.name = 'string'; g.userData.bend = (d) => two.forEach((m, i) => { const s = i ? -1 : 1, l = Math.hypot(TIP[0], d); m.position.set(0, (s * TIP[0]) / 2, TIP[1] - d / 2); m.scale.y = l; m.rotation.x = (s * Math.atan2(d, TIP[0])); }); g.userData.bend(0); return g; }
 // One of them, to be put in a hand (or null while it's on its way).
 export function arm(key) {
   const a = armOf(key); if (!a) return null; const g = have(a.model); if (!g) { load(a.model); return null; } const o = g.scene.clone(true);
-  o.traverse((q) => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; if (a.metal || a.gem) q.material = dye(q.material, a.id, (m) => { const h = hex(m); return a.metal && h === '8c9cb4' ? rgb(a.metal) : a.metal && h === '6a7488' ? rgb(a.metal).map((v) => v * 0.78) : a.gem && h === 'c8a050' ? rgb(a.gem) : null; }); }); return o;
+  o.traverse((q) => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; if (a.metal || a.gem) q.material = dye(q.material, a.id, (m) => { const h = hex(m); return a.metal && h === '8c9cb4' ? rgb(a.metal) : a.metal && h === '6a7488' ? rgb(a.metal).map((v) => v * 0.78) : a.gem && h === 'c8a050' ? rgb(a.gem) : null; }); }); if (a.way === 'bow') o.add(string()); return o;
 }
-void THREE;

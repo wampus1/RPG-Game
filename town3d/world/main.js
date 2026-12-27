@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { Pixels } from '../vendor/artsystem-pixels.js';
 import { Fire } from '../vendor/artsystem-fire.js';
 import { makeSky, makeWater } from '../src/sky.js';
-import { Hands } from '../src/hands.js';
+import { Grip } from './grip.js';
+import { Motes } from './motes.js';
+import { Deeds } from './deeds.js';
 import { noise } from '../src/ground.js';
 import { Atlas } from './atlas.js';
 import { Land } from './land.js';
@@ -23,18 +25,19 @@ const $ = (id) => document.getElementById(id), ask = new URLSearchParams(locatio
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, 0.05, 900); camera.rotation.order = 'YXZ'; scene.fog = new THREE.Fog(0xffffff, 42, 98);
 const sun = new THREE.DirectionalLight(0xffffff, 3), sky = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 150 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05; scene.add(sun, sun.target, sky);
-const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffb060, 0, 10, 1.6); scene.add(l); return l; }), torch = new THREE.PointLight(0xffb860, 0, 9, 1.4); scene.add(torch);
+const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffb060, 0, 10, 1.6); scene.add(l); return l; }), torch = new THREE.PointLight(0xffb860, 0, 13, 1.2); scene.add(torch);
 export const heaven = makeSky(), water = makeWater({ w: 0, d: 0 }, { wet: () => 0, corner: () => 0 }); scene.add(heaven.mesh);
 
-const audio = new Audio(), ui = new UI(audio), seer = new Seer(), input = new Hand3(), hands = new Hands($('over')), fire = new Fire();
-const W = { THREE, scene, camera, renderer, audio, ui, seer, input, hands, fire, heaven, water, clock: 0, indoors: 0, turn: [0, 0], yaw: 0, pitch: 0, sunDir: new THREE.Vector3(0, 1, 0), parts: [], sheet: null };
+const audio = new Audio(), ui = new UI(audio), seer = new Seer(), input = new Hand3(), fire = new Fire(), motes = new Motes(fire), hands = new Grip({}), over = $('over').getContext('2d');
+const W = { THREE, scene, camera, renderer, audio, ui, seer, input, hands, fire, motes, torch, heaven, water, clock: 0, indoors: 0, turn: [0, 0], yaw: 0, pitch: 0, sunDir: new THREE.Vector3(0, 1, 0), parts: [], sheet: null };
 
 function start(o = {}) {
   const game = (W.game = new Game({ seed: o.seed ?? 12345, renderer: seer, audio, ui, save: o.save ?? null, hero: o.hero ?? null, learned: true, intro: false })); ui.showHud = false; ui.game = game;
   if (o.town) { const s = game.world.ow.settlements.filter((q) => q.type === o.town && !q.haven && !q.empire)[Number(o.nth) || 0], l = game.sim.layoutOf(s.id), d = [l.plaza, l.market, l.buildings[0].door].find((q) => q && Number.isFinite(q.x)); game.teleportPlayer(Math.round(d.x + 2), 6, Math.round(d.z + 3)); game.loadAround(game.player.x, game.player.z, true); game.updateSettlements(true); }
   if (o.at) { const [x, z] = o.at.split(',').map(Number); game.teleportPlayer(x, 6, z); game.loadAround(x, z, true); game.updateSettlements(true); } if (o.time) game.minute = Number(o.time);
-  W.px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 }); W.px.fire = fire;
-  W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game); W.crowd = new Crowd({ game, scene, camera, atlas: W.atlas, px: W.px });
+  W.px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 }); W.px.fire = motes;
+  W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game); W.crowd = new Crowd({ game, scene, camera, atlas: W.atlas, px: W.px }); hands.px = W.px; hands.crowd = W.crowd; W.px.hand = hands.scene; W.px.handFov = 55; const aa = game.aimAngle.bind(game); game.aimAngle = () => (game.seat && !game.seat.host ? aa() : Math.atan2(-Math.cos(W.yaw), -Math.sin(W.yaw)));
+  W.parts = [(W.deeds = new Deeds(W))];
   const w = game.world, was = w.onChange; w.onChange = (x, y, z, a, b, m) => { was?.(x, y, z, a, b, m); if (a !== -1 || kindOf(w.getBlock(x, y, z)).b.render !== 'door') W.land.changed(x, z); if (a > 0 && kindOf(a).log && b === 0) W.felled = { x, y, z }; };
   const fell = game.fellTree.bind(game); game.fellTree = (x, y, z, drops) => { const p = game.player, l = Math.hypot(x - p.x, z - p.z) || 1; W.land.fell(x, y, z, (x - p.x) / l, (z - p.z) / l); audio.play('crumble'); return fell(x, y, z, drops); };
   if (o.yaw) W.yaw = Number(o.yaw); if (o.pitch) W.pitch = Number(o.pitch); return game;
@@ -58,6 +61,7 @@ function lightUp(dt) {
   const same = (a, c) => a && a.x === c.x && a.y === c.y && a.z === c.z; for (const p of lamps) if (p.of && !near.some((q) => same(q, p.of))) { p.lv -= dt * 3; if (p.lv <= 0) p.of = null; } for (const q of near) if (!lamps.some((p) => same(p.of, q))) { const p = lamps.find((k) => !k.of); if (p) { p.of = q; p.lv = 0; p.position.set(q.x, q.y, q.z); p.color.set(q.color); p.distance = q.reach; } }
   for (const p of lamps) { const q = p.of; if (q && near.some((k) => same(k, q))) p.lv = Math.min(1, p.lv + dt * 3); p.intensity = q ? q.power * (q.want ?? 1) * p.lv * (q.fire ? 0.86 + 0.24 * noise(W.clock * 7, q.x) : 0.96 + 0.06 * noise(W.clock * 4, q.z)) * (0.55 + 0.45 * Math.max(d.lamps, W.indoors)) : 0; }
 }
+const floorAt = (x, y, z) => { const w = W.game.world, i = Math.floor(x / S), j = Math.floor(z / S), k = Math.floor(y / V + 6); return kindOf(w.getBlock(i, k, j)).full ? up(k + 1) : kindOf(w.getBlock(i, k - 1, j)).full ? up(k) : -99; };
 let acc = 0;
 function tick(dt, show = true) {
   W.clock += dt; const g = W.game, b = W.body; input.menu = !!ui.modal; walk(dt);
@@ -65,10 +69,11 @@ function tick(dt, show = true) {
   camera.position.set(b.x * S + (Math.random() - 0.5) * sh, b.smooth + 1.62 + bob - W.dip - W.low + (Math.random() - 0.5) * sh, b.z * S); camera.rotation.set(W.pitch, W.yaw, Math.cos(b.step * Math.PI) * 0.0035 * Math.min(1.5, run * 1.7)); if (W.fly) camera.position.set(...W.fly); camera.updateMatrixWorld(); aim();
   acc += dt; const STEP = 1 / 30; let n = 0; while (acc >= STEP && n < 3) { acc -= STEP; n++; g.update(STEP, input); } if (n === 3) acc = 0; ui.update(dt, g);
   for (const q of seer.news) { if (q.k === 'lid') W.land.lids.set(q.id, W.clock + q.secs); else for (const f of W.parts) f.news?.(q); } seer.news.length = 0;
-  W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); W.crowd.update(dt, { x: b.x * S, y: b.y, z: b.z * S }); lightUp(dt); for (const f of W.parts) f.update?.(dt);
-  const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.2, warm * 0.7); hands.light(h.r * q + warm, h.g * q + warm * 0.62, h.b * q + warm * 0.3);
+  W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); W.crowd.update(dt, { x: b.x * S, y: b.y, z: b.z * S }); lightUp(dt); motes.update(dt, floorAt); for (const f of W.parts) f.update?.(dt);
+  const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.3, warm * 0.7 + (W.deeds?.glow ?? 0) * 0.28 * (1 - d.s / 3.4)); hands.light(sun, sky, { in: W.indoors, warm, r: h.r * q + warm, g: h.g * q + warm * 0.62, b: h.b * q + warm * 0.3 });
   const me = { turn: [W.turn[0] / Math.max(dt, 0.001) / 6, W.turn[1] / Math.max(dt, 0.001) / 6], speed: b.speed, step: b.step, fall: Math.max(-4, Math.min(6, -b.vy)), air: b.air }; W.turn = [0, 0];
-  hands.update(dt, wide, H, me, project, show); if (show) for (const f of W.parts) f.draw?.(hands.g, wide, H); if (show && ui.windows.length) { hands.g.save(); hands.g.translate(Math.round((wide - 512) / 2), Math.round((H - 288) / 2)); ui.render(hands.g, g, 60); hands.g.restore(); }
+  hands.update(dt, me, W, H); const c = over.canvas; if (c.width !== wide || c.height !== H) { c.width = wide; c.height = H; over.imageSmoothingEnabled = false; }
+  if (show) { over.clearRect(0, 0, wide, H); for (const f of W.parts) f.draw?.(over, wide, H); if (ui.windows.length) { over.save(); over.translate(Math.round((wide - 512) / 2), Math.round((H - 288) / 2)); ui.render(over, g, 60); over.restore(); } }
 }
 export const project = (p) => { const H = ROWS, wide = Math.round(H * camera.aspect); v.copy(p).applyMatrix4(camera.matrixWorldInverse); if (v.z > -0.08) return null; v.applyMatrix4(camera.projectionMatrix); return [Math.max(-20, Math.min(wide + 20, ((v.x + 1) / 2) * wide)), Math.max(10, Math.min(H - 10, ((1 - v.y) / 2) * H))]; };
 W.project = project;

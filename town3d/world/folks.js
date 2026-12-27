@@ -8,6 +8,7 @@ import { S, V, boxes, kindOf, lie, natural, up } from './grid.js';
 import { dye, have, load } from './models.js';
 import { arm, armOf } from './arms.js';
 import { BEASTS } from './beasts.js';
+import { finer } from './deeds.js';
 import { ITEMS } from '../../src/world/items.js';
 import { CREATURE_LOOKS, creatureSheet, itemIcon } from '../../src/render/sprites.js';
 
@@ -85,7 +86,7 @@ class Person extends Being {
   // is carried upright, a shield faces what's ahead.
   carry(m, b, el, left, free) {
     if (!m || !b) return; b.updateWorldMatrix(true, false); el.updateWorldMatrix(true, false); const h = v.setFromMatrixPosition(b.matrixWorld), l = v2.setFromMatrixPosition(el.matrixWorld).sub(h).negate().normalize(), way = m.userData.way; m.position.copy(h).addScaledVector(l, 0.045 * this.k); this.root.worldToLocal(m.position); l.transformDirection(M.copy(this.root.matrixWorld).invert()); const pitch = Math.atan2(-l.y, l.z), y = this.turned ?? 0;
-    if (way === 'shield') { m.rotation.set(0, -Math.PI / 2 + (pitch > 0.9 ? 0.9 : 0.15), 0, 'YXZ'); m.position.z += 0.07; } else if (way === 'pole' && free) m.rotation.set(0.05, 0, 0, 'YXZ'); else if (way === 'bow') m.rotation.set(pitch > 0.9 ? 0.5 : 0, 0, left ? 0.12 : 0, 'YXZ'); else if (way === 'gun') m.rotation.set(Math.PI / 2 - 0.2 + pitch * 0.5, 0, 0, 'YXZ'); else if (way) m.rotation.set(0.32 + pitch * (free ? 0.62 : 0.8), y, 0, 'YXZ'); else m.rotation.set(0, left ? Math.PI / 2 : -Math.PI / 2, 0);
+    if (way === 'shield') { m.rotation.set(0, pitch > 0.6 ? Math.PI : -Math.PI / 2 - 0.2, 0, 'YXZ'); if (pitch > 0.6) m.position.z += 0.08; else m.position.x += 0.06; } else if (way === 'pole' && free) m.rotation.set(0.05, 0, 0, 'YXZ'); else if (way === 'bow') m.rotation.set(pitch > 0.9 ? 0.5 : 0, 0, left ? 0.12 : 0, 'YXZ'); else if (way === 'gun') m.rotation.set(Math.PI / 2 - 0.2 + pitch * 0.5, 0, 0, 'YXZ'); else if (way) m.rotation.set(0.32 + pitch * (free ? 0.62 : 0.8), y, 0, 'YXZ'); else m.rotation.set(0, left ? Math.PI / 2 : -Math.PI / 2, 0);
   }
   update(dt, near) {
     this.go(dt); if (!this.ready) return; const e = this.e, me = this.crowd.me, B = this.bones, moving = this.pace > 0.25, sit = !!(e.sitting || e.seat) && !moving, sleep = !!e.sleeping || e.kneelT > 0 === undefined, down = !!e.down || !!e.dead; this.place(); this.lying = sleep || down;
@@ -141,7 +142,7 @@ export class Crowd {
   // picture, a dot thick.
   item(key) {
     const it = ITEMS[key], A = this.atlas; let g; if (it?.kind === 'block' && it.block !== undefined && kindOf(it.block).cube && !kindOf(it.block).leaf) { g = made.get(key); if (!g) { g = cube(A, kindOf(it.block)); made.set(key, g); this.atlas.flush(); } }
-    else g = itemMesh(key, (k) => { const c = itemIcon(k); if (!c) return null; const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, dot = (x, y) => { const o = (y * w + x) * 4; return [d[o], d[o + 1], d[o + 2], d[o + 3]]; }, s = A.sprite(`i${k}`, w, h, dot); this.atlas.flush(); return { w, h, dot: (x, y) => d[(y * w + x) * 4 + 3], uv: (x, y) => [s.x + (x / w) * s.w, s.y + (y / h) * s.h] }; });
+    else g = itemMesh(key, (k) => { const c0 = itemIcon(k); if (!c0) return null; const c = finer(c0, `i${k}`); const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, dot = (x, y) => { const o = (y * w + x) * 4; return [d[o], d[o + 1], d[o + 2], d[o + 3]]; }, s = A.sprite(`i${k}`, w, h, dot); this.atlas.flush(); return { w, h, dot: (x, y) => d[(y * w + x) * 4 + 3], uv: (x, y) => [s.x + (x / w) * s.w, s.y + (y / h) * s.h] }; });
     if (!g) return null; const m = new THREE.Mesh(g, A.material); m.castShadow = m.receiveShadow = true; return m;
   }
   // The game's own picture of a creature there's no sculpt of.

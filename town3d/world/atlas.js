@@ -42,9 +42,9 @@ void main() { vec2 bUv = blockUv(inkUv);`).replace('clamp(inkUv * inkSize.xy, ve
   // One of the game's small pictures (a plant, say), twice as fine: where on
   // the sheet, and how big in its own dots.
   sprite(key, w, h, dot) {
-    let s = this.sprites.get(key); if (s) return s; const k = 2, need = [w * k, h * k]; let q = this.shelf; if (!q || q.x + need[0] > SIDE) { q = this.shelf = { ...(q && q.y + q.h + need[1] <= SIDE ? { n: q.n, y: q.y + q.h } : { n: this.n++, y: 0 }), x: 0, h: need[1] }; if (q.y === 0) { const p = this.put(q.n); for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) p(i, j, 128, 128, 255, 0, 128, 255); } }
+    let s = this.sprites.get(key); if (s) return s; const k = w > 40 ? 1 : 2, need = [w * k, h * k]; let q = this.shelf; if (!q || q.x + need[0] > SIDE) { q = this.shelf = { ...(q && q.y + q.h + need[1] <= SIDE ? { n: q.n, y: q.y + q.h } : { n: this.n++, y: 0 }), x: 0, h: need[1] }; if (q.y === 0) { const p = this.put(q.n); for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) p(i, j, 128, 128, 255, 0, 128, 255); } }
     if (q.y + need[1] > SIDE) { this.shelf = null; return this.sprite(key, w, h, dot); }
-    const p = this.put(q.n); relief((i, j) => dot(i >> 1, j >> 1), w * k, h * k, false, (i, j, ...a) => p(q.x + i, q.y + j, ...a), 10);
+    const p = this.put(q.n); relief((i, j) => dot(Math.floor(i / k), Math.floor(j / k)), w * k, h * k, false, (i, j, ...a) => p(q.x + i, q.y + j, ...a), 10);
     s = { x: ((q.n % ACROSS) * SIDE + q.x) / W, y: (Math.floor(q.n / ACROSS) * SIDE + q.y) / H, w: (w * k) / W, h: (h * k) / H }; q.x += need[0]; q.h = Math.max(q.h, need[1]); this.sprites.set(key, s); this.fresh.push(q.n); return s;
   }
   // The game's picture of a block that's a sprite there, on the sheet.
