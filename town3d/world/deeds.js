@@ -39,7 +39,7 @@ export class Deeds {
     if (p.selected !== this.slot) { if (this.slot >= 0) this.belt = 2.2; this.slot = p.selected; } this.belt = Math.max(0, this.belt - dt); for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < 1.1);
     const who = W.who && W.who.t < 7 ? W.who.e : null; if (who !== this.look.e) this.look = { e: who, t: 0 }; else this.look.t += dt;
     // A torch in the hand lights the way.
-    const lit = [p.heldItem?.(), p.offhandItem?.()].some((k) => armOf(k)?.way === 'torch') && !p.sleeping; this.glow = (this.glow ?? 0) + ((lit ? 1 : 0) - (this.glow ?? 0)) * Math.min(1, dt * 6); const L = W.torch; L.intensity = this.glow * 15 * (0.86 + 0.1 * Math.sin(W.clock * 11.3) + 0.07 * Math.sin(W.clock * 17.9)); if (this.glow > 0.01) { W.camera.getWorldDirection(d); L.position.copy(W.camera.position).addScaledVector(d, 0.35); L.position.y -= 0.1; }
+    const lit = [p.heldItem?.(), p.offhandItem?.()].some((k) => armOf(k)?.way === 'torch') && !p.sleeping; this.glow = (this.glow ?? 0) + ((lit ? 1 : 0) - (this.glow ?? 0)) * Math.min(1, dt * 6); const L = W.torch; L.distance = W.game.dungeon ? 19 : 13; L.intensity = this.glow * (W.game.dungeon ? 25 : 15) * (0.86 + 0.1 * Math.sin(W.clock * 11.3) + 0.07 * Math.sin(W.clock * 17.9)); if (this.glow > 0.01) { W.camera.getWorldDirection(d); L.position.copy(W.camera.position).addScaledVector(d, 0.35); L.position.y -= 0.1; }
   }
   // Cracks: the same ones every time for a block, running out from the middle.
   cracks(h, k) {

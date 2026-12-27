@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { C, meshChunk } from './mesh.js';
 import { BLOCKS, S, V, kindOf, up } from './grid.js';
 import { copy, dye, have, load } from './models.js';
+import { B } from '../../src/world/blocks.js';
+import { FY } from '../../src/world/dungeongen.js';
 
 const D = 2; // pieces to a side of a patch: what stands in a patch is drawn together
 const SMALL = /^(grass1|flower\d|mushrooms|fern|wheat|reeds)$/;
@@ -17,11 +19,13 @@ export class Land {
   }
   get world() { return this.game.world; }
   key(cx, cz) { return cx * 65536 + cz; }
-  has(cx, cz) { const w = this.world; for (const [a, b] of [[-6, -6], [C + 6, -6], [-6, C + 6], [C + 6, C + 6]]) if (!w.regionAt(cx * C + a, cz * C + b)) return false; return true; }
+  has(cx, cz) { const w = this.world; if (this.game.dungeon) return !!w.regionAt(cx * C + 8, cz * C + 8); for (const [a, b] of [[-6, -6], [C + 6, -6], [-6, C + 6], [C + 6, C + 6]]) if (!w.regionAt(cx * C + a, cz * C + b)) return false; return true; }
   // What's changed in a block: the piece it's in, and any whose edge it's on.
   changed(x, z) { const r = 1; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]]) { const k = this.key(Math.floor((x + a) / C), Math.floor((z + b) / C)); if (this.chunks.has(k)) this.dirty.add(k); } }
   all() { for (const k of this.chunks.keys()) this.dirty.add(k); }
   update(x, z, budget = 7) {
+    // (Gone down, or come up, or on to another floor: it's all to be made anew.)
+    const at = this.game.dungeon?.data ?? null; if (at !== this.where) { this.where = at; for (const [k, c] of [...this.chunks]) this.drop(k, c); this.queue = []; budget = 400; }
     const t0 = performance.now(), cx = Math.floor(x / C), cz = Math.floor(z / C); let made = 0;
     if (this.dirty.size) { for (const k of [...this.dirty].sort((a, b) => this.far(a, cx, cz) - this.far(b, cx, cz))) { this.dirty.delete(k); const c = this.chunks.get(k); if (c) { this.build(c.cx, c.cz); made++; } if (performance.now() - t0 > budget * 2) break; } }
     if (cx !== this.cx || cz !== this.cz || !this.queue.length) {
@@ -32,11 +36,13 @@ export class Land {
     let n = 0; for (const p of this.patches.values()) if (p.stale && n < 3 && performance.now() - t0 < budget * 1.6) { this.stand(p); n++; }
     if (made || n) { this.atlas.flush(); this.touch(); this.onLights?.(); } return made + n;
   }
+  // The roof of wherever you've gone down into, if you have.
+  cave() { const d = this.game.dungeon; if (!d) return null; const id = d.kav ? B.kav_wall : d.T?.wall ?? B.stone; return { floor: FY, id, name: BLOCKS[id].name, flat: !!d.kav }; }
   far(k, cx, cz) { const c = this.chunks.get(k); return c ? Math.hypot(c.cx - cx, c.cz - cz) : 99; }
   touch() { this.px.fresh(this.px.now); this.px.fresh(this.px.next); }
   mesh(g, m) { const q = new THREE.Mesh(g, m); q.matrixAutoUpdate = false; q.castShadow = q.receiveShadow = true; this.scene.add(q); this.px.adopt(q); return q; }
   build(cx, cz) {
-    const k = this.key(cx, cz), old = this.chunks.get(k), got = meshChunk(this.world, cx, cz, this.atlas), { bag, wet } = got, c = { cx, cz, things: got.things, lights: got.lights, live: got.live, meshes: [] }; if (old) for (const m of old.meshes) { this.scene.remove(m); m.geometry.dispose(); }
+    const k = this.key(cx, cz), old = this.chunks.get(k), got = meshChunk(this.world, cx, cz, this.atlas, this.cave()), { bag, wet } = got, c = { cx, cz, things: got.things, lights: got.lights, live: got.live, meshes: [] }; if (old) for (const m of old.meshes) { this.scene.remove(m); m.geometry.dispose(); }
     if (bag.k) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bag.p), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bag.uv), 2)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bag.n), 4, true)); g.setAttribute('tangent', new THREE.BufferAttribute(new Int8Array(bag.t), 4, true)); g.setAttribute('mark', new THREE.BufferAttribute(new Uint8Array(bag.m), 4, true)); g.setAttribute('edges', new THREE.BufferAttribute(new Uint8Array(bag.e), 4)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(bag.ix), 1)); g.computeBoundingSphere(); c.meshes.push(this.mesh(g, this.atlas.material)); }
     if (wet.k) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wet.p), 3)); g.setAttribute('shore', new THREE.BufferAttribute(new Float32Array(wet.s), 1)); g.setIndex(wet.ix); g.computeBoundingSphere(); const q = this.mesh(g, this.water.mesh.material); q.castShadow = false; c.meshes.push(q); }
     this.chunks.set(k, c); const p = this.patch(cx, cz); p.stale = true; this.hang(k, c, old);

@@ -32,7 +32,7 @@ const SIDES = [
 ];
 const P = new Array(12), U = new Array(8), A = new Array(8);
 
-export function meshChunk(world, cx, cz, atlas) {
+export function meshChunk(world, cx, cz, atlas, cave = null) {
   const X0 = cx * C, Z0 = cz * C, bag = new Bag(), wet = { p: [], s: [], ix: [], k: 0 }, things = [], lights = [], live = [];
   for (let j = -M; j < C + M; j++) for (let i = -M; i < C + M; i++) { const r = world.regionAt(X0 + i, Z0 + j), o = ((j + M) * N + i + M) * WORLD_Y; if (!r) { ids.fill(B.bedrock, o, o + WORLD_Y); continue; } const q = ((Z0 + j - r.z0) * 64 + X0 + i - r.x0) * WORLD_Y; for (let y = 0; y < WORLD_Y; y++) ids[o + y] = r.blocks[q + y]; }
   const full = (i, y, j) => y < 0 || kindOf(at(i, y, j)).full, known = (i, j) => at(i, 0, j) !== B.bedrock || at(i, 6, j) !== B.bedrock;
@@ -133,6 +133,8 @@ export function meshChunk(world, cx, cz, atlas) {
       // (On a slope it stands as high as the ground does there.)
       const p0 = bag.p.length, t0 = things.length; fit(here, k, i, y, j, world.getMeta(X, y, Z)); const dy = lie(at, i, y, j, 0.5, 0.5); if (dy) { for (let q = p0 + 1; q < bag.p.length; q += 3) bag.p[q] += dy; for (let q = t0; q < things.length; q++) things[q].y += dy; } continue; }
     if (!k.cube) continue;
+    // (A beam along the ridge, more than a block of it, is laid on the ridge.)
+    if (y > 7 && k.log && roofed && at2(i, j) === y - 1) { const w = FOUR.findIndex(([a, b]) => kindOf(at(i + a, y, j + b)).log && at2(i + a, j + b) === y - 1); if (w >= 0) { const h = (roofH(roofOf(i, j), i + 0.5, j + 0.5) - 0.12) / V + 6, x = w < 2; box(k.name, id, i + (x ? 0 : 0.36), h, j + (x ? 0.36 : 0), i + (x ? 1 : 0.64), h + 0.26, j + (x ? 0.64 : 1)); continue; } }
     // What stands up out of a roof: a chimney, drawn in from the block it's
     // of, with its lip and flue; or the carved end of a ridge.
     if (y > 7 && !k.soil && !bushy(k) && roofed && !FOUR.some(([a, b]) => full(i + a, y, j + b)) && (at2(i, j) >= 6 || FOUR.some(([a, b]) => at2(i + a, j + b) >= 6))) {
@@ -157,6 +159,12 @@ export function meshChunk(world, cx, cz, atlas) {
     }
     if (y > 0 && !full(i, y - 1, j) && !(bush && kindOf(at(i, y - 1, j)).leaf)) { const sq = atlas.square(k.name, k.soil ? 'bottom' : 'top', id), [u0, v0] = atlas.uv(sq, X, Z), l = sky(i, y - 1, j) * 0.8; [[0, 1], [0, 0], [1, 0], [1, 1]].forEach(([a, b], v) => { corner(a, 0, b, v); U[v * 2] = u0 + a * atlas.tu; U[v * 2 + 1] = v0 + b * atlas.tv; A[v] = 235; A[v + 4] = l; }); bag.quad(P, U, [0, -1, 0], [1, 0, 0], 1, A, NONE); }
   } }
+  // Under the ground there's a roof: low by the walls and in the passages,
+  // stepping up over the middle of a room.
+  if (cave) for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+    const F = cave.floor; if (!at(i, F - 1, j) || full(i, F, j)) continue; let d = 3; for (let r = 2; r > 0; r--) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (full(i + a, F, j + b) || !at(i + a, F - 1, j + b)) d = Math.min(d, r);
+    const y = F + 2 + (cave.flat ? (d > 1 ? 1 : 0) : (d - 1) * 0.5); box(cave.name, cave.id, i, y, j, i + 1, y + (cave.flat ? 1 : 0.5), j + 1, 225 - d * 20, 16);
+  }
   return { bag, wet, things, lights, live };
 }
 void stairUp;
