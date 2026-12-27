@@ -6,14 +6,14 @@
 // the game's doing: hauling back, cutting, digging, guarding.
 import * as THREE from 'three';
 import { armOf } from './arms.js';
-import { FAR, LONGS, STUFF, card, cube, draw, finely, madeOf, small, smallOf, tintOf } from './flat.js';
+import { FAR, LONGS, STUFF, card, cube, draw, finely, madeOf, reach, small, smallOf, tintOf } from './flat.js';
 import { kindOf } from './grid.js';
 import { ITEMS } from '../../src/world/items.js';
 import { bittenIcon, itemIcon } from '../../src/render/sprites.js';
 import { faceTexels } from '../../src/render/textures.js';
 
 // (The sheet they're drawn on: see art/hands.mjs.)
-const W = 250, H = 240, HUB = [70, 80], ACROSS = 7, DOWN = 5, SLANT = [-45, 105, 15], CELL = { rest: 0, open: 1, grab: 2, point: 3, cup: 4, over: 5, back: 7, front: 18 }, HOLD = [-3.6, 7], SIT = [-9, 9], D = 0.75, FOV = 55, TAN = Math.tan((FOV * Math.PI) / 360);
+const W = 250, H = 240, HUB = [70, 80], ACROSS = 7, DOWN = 5, SLANT = [-45, 90, 15], CELL = { rest: 0, open: 1, grab: 2, point: 3, cup: 4, over: 5, back: 7, front: 18 }, HOLD = [-3.6, 7], SIT = [-9, 9], D = 0.75, FOV = 55, TAN = Math.tan((FOV * Math.PI) / 360);
 const SKIN = new Set([0x93473a, 0xc07a56, 0xe6a87c, 0xf8cfa4, 0xfbdcc4]), SLEEVE = new Set([0xa83a40, 0x742634, 0xc8524a]);
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const VERT = 'varying vec2 vuv; void main() { vuv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
@@ -37,7 +37,7 @@ const AT = {
   shield: { rest: pose(0.5, -0.36, -0.1), guard: pose(0.2, -0.17, 0.04) },
   thing: { rest: pose(0.42, -0.33, 0), up: pose(0.44, -0.18, -0.4), mid: pose(0.2, -0.18, 0.2), end: pose(0.12, -0.22, 0.3), guard: pose(0.2, -0.3, 0.3) },
 };
-const CHOPS = new Set(['axe', 'pick', 'shovel', 'hoe', 'hammer', 'mace', 'club', 'flail']), REACH = { sword: 194, short: 138, dagger: 86, sabre: 168, great: 250, axe: 146, greataxe: 190, pick: 146, shovel: 186, hoe: 160, hammer: 112, stick: 96, bone: 84, maul: 176, mace: 146, flail: 100, club: 128, halberd: 240, staff: 200 }, ALONG = { pole: 74, two: -44, gun: 46 };
+const CHOPS = new Set(['axe', 'pick', 'shovel', 'hoe', 'hammer', 'mace', 'club', 'flail']), REACH = Object.fromEntries(Object.entries({ sword: 194, short: 138, dagger: 86, sabre: 168, great: 250, axe: 146, greataxe: 190, pick: 146, shovel: 186, hoe: 160, hammer: 112, stick: 96, bone: 84, maul: 176, mace: 146, flail: 100, club: 128, halberd: 240, staff: 200 }).map(([k, y]) => [k, reach(k, y)])), ALONG = { pole: 96, two: -44, gun: 66 };
 // Where a point up a thing's shaft comes, from the fist, in dots.
 const along = (d, a, t) => { const k = 1 / Math.max(0.42, 1 + (d * Math.sin(t)) / FAR), l = d * Math.cos(t) * k; return [-l * Math.sin(a), l * Math.cos(a)]; };
 const spun = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];

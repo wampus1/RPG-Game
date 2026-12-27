@@ -41,8 +41,8 @@ const blob = (...p) => inside(spline(p)), flat = (...p) => inside(p);
 
 // A finger: a line through its joints, how thick it is at each, and what's
 // drawn on it. `u` runs along it from 0 to 1, `s` across it from -1 to 1.
-function finger(P, joints, thick, { nail = 1, crease = [0.42, 0.72], soft = false, tight = false, shade = 0.3, fat = 1.13, root = 0 } = {}) {
-  const mid = spline(joints, false, 14), len = [0]; for (let i = 1; i < mid.length; i++) len.push(len[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1])); const all = len.at(-1);
+function finger(P, joints, thick, { nail = 1, crease = [0.42, 0.72], soft = false, tight = false, shade = 0.3, fat = 1.13, root = 0, bones = false } = {}) {
+  const mid = bones ? joints : spline(joints, false, 14), len = [0]; for (let i = 1; i < mid.length; i++) len.push(len[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1])); const all = len.at(-1);
   const wide = (u) => { if (u > 1) u = 1; const k = Math.min(thick.length - 1.001, Math.max(0, u * (thick.length - 1))), i = Math.floor(k); return (thick[i] + (thick[i + 1] - thick[i]) * (k - i)) * fat; };
   const at = (x, y) => { let best = 1e9, r = null; for (let i = 0; i + 1 < mid.length; i++) { const [a, b] = mid[i], [c, d] = mid[i + 1], dx = c - a, dy = d - b, q = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / q)), X = x - a - dx * t, Y = y - b - dy * t, l = Math.hypot(X, Y); if (l < best) { best = l; const u = (len[i] + (len[i + 1] - len[i]) * t) / all; r = { u, l, s: ((X * -dy + Y * dx) / Math.sqrt(q)) / wide(u) }; } } return r; };
   P.lay((x, y) => { const q = at(x, y); return q.l < wide(q.u); }, (x, y) => {
@@ -60,13 +60,13 @@ function back(P, pts, { knuckles = [], tendons = [], shade = [] } = {}) {
 }
 // Wrist, wrappings, shirt cuff and sleeve: the same under every hand.
 let LONG = 1.45; // how far down the sleeve goes
-function arm(P, long = LONG) {
+function arm(P, long = LONG, top = -0.02) {
   const L = (t) => [33 + 34 * t + 2 * t * t, 84 + 104 * t], R = (t) => [56 + 53 * t, 82 + 88 * t], cut = (a, b, out = 0) => flat([L(a)[0] - out, L(a)[1]], [L((a + b) / 2)[0] - out - 0.6, L((a + b) / 2)[1]], [L(b)[0] - out, L(b)[1]], [R(b)[0] + out, R(b)[1]], [R((a + b) / 2)[0] + out + 0.6, R((a + b) / 2)[1]], [R(a)[0] + out, R(a)[1]]);
   const across = (x, y) => { const t = Math.max(0, Math.min(1.3, (y - 83) / 97)), a = L(t)[0], b = R(t)[0] + 4; return (x - a) / (b - a); };
   P.lay(cut(0.3, long, 3), (x, y) => (across(x, y) > 0.66 ? C.redD : across(x, y) < 0.2 ? C.redL : C.red));
   for (const f of [[[60, 128], [66, 134], [75, 137]], [[63, 140], [72, 148], [84, 150]], [[72, 158], [80, 166], [94, 167]], [[92, 146], [86, 151], [84, 158]]]) { P.stroke(f, C.redD, [C.red, C.redL]); P.stroke(f.map(([x, y]) => [x, y + 1]), C.redL, [C.red]); }
   P.lay(cut(0.27, 0.43, 4), (x, y) => (across(x, y) > 0.72 ? C.cuffD : C.cuff)); P.stroke([[52, 121], [62, 119], [74, 111]], C.cuffD, [C.cuff]);
-  P.lay(cut(-0.02, 0.29, 0.6), (x, y) => (across(x, y) > 0.7 ? C.wrapD : C.wrap));
+  P.lay(cut(top, 0.29, 0.6), (x, y) => (across(x, y) > 0.7 ? C.wrapD : C.wrap));
   for (const [i, k] of [[0, 0], [1, 8], [2, 16], [3, 24]]) { const a = [30 + k * 0.36, 90 + k + (i % 2 ? -3 : 1)], b = [64 + k * 0.5, 84 + k * 0.9 + (i % 2 ? 4 : -2)]; P.stroke([a, b], C.ink, [C.wrap, C.wrapD]); P.stroke([[a[0], a[1] + 1], [a[0] + 15, a[1] + 1 + ((b[1] - a[1]) * 15) / (b[0] - a[0])]], C.wrapL, [C.wrap]); }
 }
 const PALM = [[33, 90], [31, 78], [27, 66], [25, 54], [27, 46], [33, 42], [41, 41], [49, 43], [56, 48], [59, 56], [58, 68], [56, 80], [56, 90]], PALM_SHADE = [[60, 44], [54, 50], [54, 62], [51, 74], [47, 84], [47, 94], [62, 94], [64, 60]];
@@ -135,24 +135,24 @@ const draw = (list, w, h) => png(w * Object.keys(list).length, h, Object.values(
 export const CELL = [250, 240], HUB = [70, 80], ACROSS = 7, SLANTS = [-45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105];
 const turned = (deg, about, put) => { const a = (-deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { to: (x, y) => { const X = x - about[0], Y = y - about[1]; return [put[0] + X * c - Y * s, put[1] + X * s + Y * c]; }, from: (x, y) => { const X = x - put[0], Y = y - put[1]; return [about[0] + X * c + Y * s, about[1] - X * s + Y * c]; } }; };
 const PALM_AT = [44, 62], WRIST = [45, 88];
-function posed(P, deg, part) { const hand = turned(deg, PALM_AT, HUB), arms = turned(deg * 0.5, WRIST, hand.to(...WRIST)); return part(P, () => { P.way = hand; }, () => { P.way = arms; }); }
-const RIDGE = [[32, 92], [35, 83], [43, 74], [47, 62], [47, 48], [52, 41], [59, 42], [64, 50], [65, 64], [61, 77], [58, 91]], RIDGE_SHADE = [[63, 38], [60, 50], [59, 64], [54, 78], [49, 86], [49, 95], [72, 95], [72, 50]];
+function posed(P, deg, part) { const hand = turned(deg, PALM_AT, HUB), arms = turned(deg * 0.6, WRIST, hand.to(...WRIST)); return part(P, () => { P.way = hand; }, () => { P.way = arms; }); }
+const RIDGE = [[37, 99], [37, 90], [40, 82], [44, 74], [47, 62], [47, 48], [52, 41], [59, 42], [64, 50], [65, 64], [61, 77], [59, 90], [61, 99]], RIDGE_SHADE = [[63, 38], [60, 50], [59, 64], [54, 78], [50, 86], [51, 102], [72, 102], [72, 50]];
+// (Fingers here are bones: straight from joint to joint, and bent only there.)
+const THUMB = (P, pts, thick) => { finger(P, pts, thick, { crease: [0.7], root: 0.42, fat: 1.12, bones: true }); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 54.5 && Y > 70)) P.c[y * P.w + x] = null; else if (X > 52 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; } };
 const FIST = {
   back(P, hand, sleeve) { // the far side of a fist: knuckles going away round it, and the back of the hand
-    sleeve(); arm(P, 3); hand(); [[[56, 45], [44, 41], [33, 42]], [[57, 54], [44, 50], [32, 51]], [[57, 62], [44, 59], [33, 60]], [[55, 69], [45, 67], [35, 68]]].reverse().forEach((j) => finger(P, j, [4.8, 5, 4.8], { nail: 0, crease: [], shade: -1.2 }));
+    sleeve(); arm(P, 3, 0.09); hand(); for (const y of [68.4, 59.8, 50.4, 41.4]) finger(P, [[57, y + 3], [46, y], [33, y + 0.6]], [5, 5, 4.8], { nail: 0, crease: [], shade: -1.2, bones: true });
     back(P, RIDGE, { shade: RIDGE_SHADE, tendons: [[[53, 48], [54, 56], [52, 66]]] }); P.stroke([[55, 45], [57, 44], [59, 45]], C.lite); P.stroke([[56, 54], [58, 53], [60, 54]], C.lite);
   },
-  front(P, hand) { // the last joints of four fingers, come round to this side; the thumb across them
-    hand(); const tips = [[41, 11.6, 0], [50.4, 12.8, 1], [59.8, 12.2, 1.4], [68.4, 10.4, 2]];
-    tips.reverse().forEach(([y, l, d]) => { const x = 28.4 + d, r = 5; P.lay(blob([x, y - r + 0.6], [x + l * 0.6, y - r + 0.4], [x + l + 0.6, y - r + 2], [x + l + 1.6, y + 0.6], [x + l + 0.4, y + r - 0.6], [x + l * 0.5, y + r + 0.2], [x, y + r - 0.6], [x - 3.2, y]), (X, Y) => (X < x + 0.4 || Y > y + 2.6 ? C.dark : Y < y - 1.6 ? C.lite : C.skin)); P.lay(blob([x + l - 5, y - 2.2], [x + l - 1, y - 2.4], [x + l + 0.4, y + 0.2], [x + l - 1, y + 2.2], [x + l - 5, y + 1.8]), () => C.nail, { line: C.dark }); P.stroke([[x + 2.4, y - 2.6], [x + 2.8, y + 1]], C.deep, [C.skin, C.lite]); });
-    finger(P, [[53, 85], [50, 74], [43, 62], [34, 53]], [7.4, 6.6, 5.3, 4.2], { crease: [0.68], root: 0.34, fat: 1.12 });
-    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 53.5 && Y > 69)) P.c[y * P.w + x] = null; else if (X > 51.2 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; }
+  front(P, hand) { // the last joint of each finger, come round to this side: four in a row, close together; the thumb laid across them
+    hand(); [[41.6, 13, 0], [50.8, 14, 0.4], [60, 13.4, 0.8], [68.8, 11.4, 1.6]].reverse().forEach(([y, l, d]) => { const x = 27 + d, r = 5.2; P.lay(flat([x + 1.4, y - r], [x + l - 2.6, y - r], [x + l, y - r + 2.4], [x + l, y + r - 2.4], [x + l - 2.6, y + r], [x + 1.4, y + r], [x - 0.8, y + r - 2.2], [x - 0.8, y - r + 2.2]), (X, Y) => (X < x + 1.4 || Y > y + 2.4 ? C.dark : Y < y - 2 && X < x + l - 3 ? C.lite : C.skin)); });
+    THUMB(P, [[54, 85], [48, 69], [33, 56]], [7.6, 6.6, 4.6]);
   },
-  cup(P, hand, sleeve) { // under and behind something small: the fingers' ends show past it
-    sleeve(); arm(P, 3); hand(); finger(P, [[55, 47], [44, 36], [31, 31], [21, 33]], [4.8, 4.8, 4.4, 3.6], { crease: [0.46, 0.74], nail: 0, shade: 0.2 }); finger(P, [[57, 70], [46, 71], [34, 70], [25, 63]], [4.6, 4.5, 4, 3.3], { crease: [0.46], nail: 0, shade: 0.2 }); finger(P, [[57, 62], [44, 61], [27, 60], [16, 53]], [5, 4.9, 4.4, 3.6], { crease: [0.44, 0.72], nail: 0, shade: 0.2 }); finger(P, [[56, 54], [43, 50], [25, 47], [13, 42]], [5.1, 5, 4.5, 3.7], { crease: [0.44, 0.72], nail: 0, shade: 0.2 });
-    back(P, RIDGE, { shade: RIDGE_SHADE, tendons: [[[53, 48], [54, 56], [52, 66]]] });
+  cup(P, hand, sleeve) { // round the back of something small: it hides most of them
+    sleeve(); arm(P, 3, 0.09); hand(); [[[57, 72], [46, 69], [34, 66]], [[58, 64], [45, 60], [30, 56]], [[58, 55], [45, 50], [28, 46]], [[57, 47], [45, 41], [30, 37]]].forEach((j, i) => finger(P, j, [5, 4.9, 4.1], { nail: 0, crease: [0.46], shade: 0.2, bones: true }));
+    back(P, RIDGE, { shade: RIDGE_SHADE, tendons: [[[53, 48], [54, 56], [52, 66]]] }); P.stroke([[55, 45], [57, 44], [59, 45]], C.lite);
   },
-  over(P, hand) { hand(); finger(P, [[53, 85], [48, 74], [42, 63], [38, 51]], [7.4, 6.6, 5.4, 4.3], { crease: [0.66], root: 0.34, fat: 1.12 }); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 53.5 && Y > 69)) P.c[y * P.w + x] = null; else if (X > 51.2 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; } },
+  over(P, hand) { hand(); THUMB(P, [[54, 85], [49, 69], [39, 54]], [7.6, 6.6, 4.6]); },
 };
 const cells = [...['rest', 'open', 'grab', 'point'].map((k) => (P) => { P.way = turned(0, PALM_AT, HUB); LONG = 3; DRAWN[k](P); LONG = 1.45; }), (P) => posed(P, 0, FIST.cup), (P) => posed(P, 0, FIST.over), () => {}, ...SLANTS.map((d) => (P) => posed(P, d, FIST.back)), ...SLANTS.map((d) => (P) => posed(P, d, FIST.front))];
 { const rows = Math.ceil(cells.length / ACROSS), [w, h] = CELL, all = new Paper(w * ACROSS, h * rows); cells.forEach((f, i) => { const P = new Paper(w, h); f(P); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) all.c[(Math.floor(i / ACROSS) * h + y) * all.w + (i % ACROSS) * w + x] = P.c[y * w + x]; }); fs.writeFileSync(path.join(HERE, '../grip.png'), png(all.w, all.h, [all])); }

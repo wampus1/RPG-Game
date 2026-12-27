@@ -4,7 +4,7 @@
 // held at, so its edges are as clean mid-swing as at rest. The fist is at the
 // origin, a thing stands up from it (+y), and one unit's a dot.
 export const FAR = 277; // how far off a hand is, in its own dots
-const SIZE = 460, MID = 230, N = SIZE * SIZE;
+const SIZE = 1000, MID = 500, N = SIZE * SIZE;
 const ink = (h) => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; }, inks = new Map(), I = (h) => { let v = inks.get(h); if (v === undefined) inks.set(h, (v = ink(h))); return v; };
 const stuff = (l, m, d, line) => ({ l, m, d, line });
 export const STUFF = {
@@ -16,11 +16,19 @@ const GEM = { ruby: stuff('#ff9aa0', '#d83a4a', '#8c1c34', '#3a0c1c'), sapphire:
 
 // The sheet: one, drawn on over and over, wiped only where it was marked.
 const px = new Uint32Array(N), got = new Uint8Array(N), row = new Float64Array(64); let box = [SIZE, SIZE, 0, 0], last = [0, 0, 0, 0];
+// How big things are beside a fist, which is nine centimetres, or forty dots:
+// a sword's blade is as long as an arm. Where the grip ends, where what's at
+// the far end of it begins, where that really begins, and how broad it is.
+const SIZES = { sword: [24, 194, 330, 1.4], short: [24, 138, 235, 1.45], dagger: [22, 86, 140, 1.3], sabre: [22, 170, 300, 1.4], great: [34, 250, 460, 1.6], axe: [22, 84, 182, 1.75], greataxe: [24, 104, 268, 1.9], pick: [22, 98, 205, 1.75], shovel: [22, 120, 235, 1.7], hoe: [22, 124, 240, 1.6], hammer: [22, 83, 140, 1.6], maul: [24, 129, 275, 1.8], mace: [22, 88, 170, 1.6], flail: [22, 40, 100, 1.5], club: [20, 130, 225, 1.6], spear: [26, 142, 340, 1.7], halberd: [28, 130, 330, 1.8], staff: [28, 186, 380, 1.35], rod: [24, 236, 420, 1.2], torch: [16, 48, 92, 1.5], crossbow: [0, 200, 290, 1.5], bow: [0, 200, 300, 1.5], round: [0, 200, 300, 1.5], kite: [0, 200, 300, 1.5] }, AS = [0, 1, 1, 1];
+export const reach = (form, y) => { const [a, b, c, k] = SIZES[form] ?? AS; return y <= a ? y : y >= b ? c + (y - b) * k : a + ((y - a) * (c - a)) / (b - a); };
 class Pen {
-  constructor({ a = 0, t = 0, m = 1 }) { this.c = Math.cos(a); this.s = Math.sin(a); this.ct = Math.cos(t); this.st = Math.sin(t); this.m = m; }
+  constructor({ a = 0, t = 0, m = 1 }, form = null) { this.z = SIZES[form]; this.form = form; this.two = form === 'bow' || form === 'crossbow' || form === 'round' || form === 'kite'; this.c = Math.cos(a); this.s = Math.sin(a); this.ct = Math.cos(t); this.st = Math.sin(t); this.m = m; }
   // Where a point of the thing comes on the sheet, and how near it is.
   near(y) { return 1 / Math.max(0.42, 1 + (y * this.st) / FAR); }
-  at([x, y]) { const k = this.near(y), X = x * this.m * k, Y = y * this.ct * k; return [MID + X * this.c - Y * this.s, MID - (X * this.s + Y * this.c)]; }
+  // (A shaft gets no thicker for being longer; what's on the end of it does.)
+  size(y) { const z = this.z; if (!z) return 1; if (this.two) return z[3]; return y <= z[0] - 3 ? 1.16 : y >= z[1] - 6 || /sword|short|dagger|sabre|great$|club/.test(this.form) ? z[3] : 1.2; }
+  up(y) { return !this.z ? y : this.two ? y * this.z[3] : reach(this.form, y); }
+  at([x, y]) { x *= this.size(y); y = this.up(y); const k = this.near(y), X = x * this.m * k, Y = y * this.ct * k; return [MID + X * this.c - Y * this.s, MID - (X * this.s + Y * this.c)]; }
   mask(P, only = false) { // (by rows: what's in an outline)
     let x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0; for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } x0 = Math.max(1, Math.floor(x0)); y0 = Math.max(1, Math.floor(y0)); x1 = Math.min(SIZE - 2, Math.ceil(x1)); y1 = Math.min(SIZE - 2, Math.ceil(y1)); const out = [];
     for (let y = y0; y <= y1; y++) { const Y = y + 0.5; let n = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (a[1] > Y !== b[1] > Y && n < 64) row[n++] = a[0] + ((Y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]); } if (n < 2) continue; const r = row.subarray(0, n).sort(); for (let i = 0; i + 1 < n; i += 2) for (let x = Math.max(1, Math.ceil(r[i] - 0.5)); x < Math.min(SIZE - 1, r[i + 1] - 0.5); x++) { const q = y * SIZE + x; if (!only || got[q] === 1) out.push(q); } }
@@ -41,11 +49,11 @@ class Pen {
   line(P, c, { raw = false, on = false, w = 1 } = {}) { const v = I(c), A = raw ? P : P.map((p) => this.at(p)); for (let i = 0; i + 1 < A.length; i++) { const [a, b] = A[i], [x, y] = A[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(x - a), Math.abs(y - b)))), flat = Math.abs(x - a) > Math.abs(y - b); for (let k = 0; k <= n; k++) for (let j = 0; j < w; j++) { const X = Math.floor(a + ((x - a) * k) / n) + (flat ? 0 : j), Y = Math.floor(b + ((y - b) * k) / n) + (flat ? j : 0), q = Y * SIZE + X; if (X < 1 || Y < 1 || X > SIZE - 2 || Y > SIZE - 2 || (on && got[q] !== 1)) continue; px[q] = v; box = [Math.min(box[0], X), Math.min(box[1], Y), Math.max(box[2], X), Math.max(box[3], Y)]; } } return this; }
   // A shaft or a limb through some points, as thick as it is at each.
   rod(P, R, mat, o = {}) {
-    const A = P.map((p) => this.at(p)), r = P.map((p, i) => (Array.isArray(R) ? R[i] : R) * this.near(p[1])), left = [], right = []; A.forEach((q, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; left.push([q[0] + nx * r[i], q[1] + ny * r[i]]); right.push([q[0] - nx * r[i], q[1] - ny * r[i]]); });
+    const A = P.map((p) => this.at(p)), r = P.map((p, i) => (Array.isArray(R) ? R[i] : R) * this.near(this.up(p[1])) * this.size(p[1])), left = [], right = []; A.forEach((q, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; left.push([q[0] + nx * r[i], q[1] + ny * r[i]]); right.push([q[0] - nx * r[i], q[1] - ny * r[i]]); });
     this.part([...left, ...right.reverse()], mat, { raw: true, lit: 0, ...o }); right.reverse(); const up = -(left[0][0] - A[0][0]) * 0.55 - (left[0][1] - A[0][1]) * 0.84 >= 0, L = up ? left : right, D = up ? right : left, band = (E, f, g) => [...A.map((q, i) => [q[0] + (E[i][0] - q[0]) * f, q[1] + (E[i][1] - q[1]) * f]), ...A.map((q, i) => [q[0] + (E[i][0] - q[0]) * g, q[1] + (E[i][1] - q[1]) * g]).reverse()];
     if (o.lit !== 0) { this.on(band(D, 0.3, 1.1), mat.d, true); this.on(band(L, 0.35, 0.8), mat.l, true); } return this;
   }
-  ball(x, y, r, mat, ry = r) { const [X, Y] = this.at([x, y]), k = this.near(y); r *= k; ry *= k; const c = (a, b, s) => Array.from({ length: 20 }, (_, i) => [X + a + Math.cos((i / 20) * 6.283) * r * s, Y + b + Math.sin((i / 20) * 6.283) * ry * s]); this.part(c(0, 0, 1), { ...mat, m: mat.d }, { raw: true, lit: 0 }); this.on(c(-r * 0.2, -ry * 0.22, 0.86), mat.m, true); this.on(c(-r * 0.32, -ry * 0.36, 0.36), mat.l, true); return this; }
+  ball(x, y, r, mat, ry = r) { const [X, Y] = this.at([x, y]), k = this.near(this.up(y)) * this.size(y); r *= k; ry *= k; const c = (a, b, s) => Array.from({ length: 20 }, (_, i) => [X + a + Math.cos((i / 20) * 6.283) * r * s, Y + b + Math.sin((i / 20) * 6.283) * ry * s]); this.part(c(0, 0, 1), { ...mat, m: mat.d }, { raw: true, lit: 0 }); this.on(c(-r * 0.2, -ry * 0.22, 0.86), mat.m, true); this.on(c(-r * 0.32, -ry * 0.36, 0.36), mat.l, true); return this; }
   // A blade: two faces with a ridge between, the one lit and the other not.
   blade(P, w, mat, { fuller = 0, one = 0, edge: rim = null } = {}) { // `one`: it's an edge on one side only
     const L = [], R = [], n = P.length; P.forEach(([x, y], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([x + nx * w[i], y + ny * w[i]]); R.push([x - nx * w[i], y - ny * w[i]]); });
@@ -89,7 +97,7 @@ export const FORMS = {
   bow(p, o, how) { // its belly to the left; the string goes to wherever it's drawn to
     const f = how.pull ?? 0, tx = 16 + f * 14, ty = 104 - f * 12, mat = o.m === S.iron ? S.wood : o.m, limb = (s) => [[-6, 0], [-9, 24 * s], [-5, 58 * s], [6, (ty - 14) * s], [tx, ty * s], [tx - 6 + f * 4, (ty + 9) * s]], A = p.at([tx, ty]), B = p.at([tx, -ty]), nock = how.nock ? [MID + how.nock[0], MID - how.nock[1]] : null; p.line(nock ? [A, nock, B] : [A, B], '#f4ead0', { raw: true });
     for (const s of [1, -1]) { p.rod(limb(s), [6, 6.2, 5.4, 4, 3, 2], mat); p.line([[-9, 28 * s], [-5, 58 * s], [4, 86 * s]], mat.d, { on: true }); p.ball(tx, ty * s, 3.6, S.brass); } p.rod([[-7, -21], [-6, 0], [-7, 21]], 7.4, S.leather); p.wraps(-19, 20, 15, 5, S.leather.line); if (o.gem) p.ball(-7, 25, 4.4, o.gem);
-    if (nock) { const rest = [MID + 3, MID - 21], dx = rest[0] - nock[0], dy = rest[1] - nock[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [-u[1], u[0]], q = (d, w = 0) => [nock[0] + u[0] * d + n[0] * w, nock[1] + u[1] * d + n[1] * w], L = Math.max(l + 14, 84); p.line([q(0), q(L)], S.wood.line, { raw: true, w: 3 }); p.line([q(0), q(L)], S.wood.l, { raw: true }); p.part([q(L - 2, 4), q(L + 11), q(L - 2, -4)], S.iron, { raw: true, lit: 0 }); for (const s of [1, -1]) p.part([q(4, s), q(1, s * 6), q(16, s * 6), q(22, s)], S.pale, { raw: true }); }
+    if (nock) { const rest = [MID + 3, MID - 23], dx = rest[0] - nock[0], dy = rest[1] - nock[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [-u[1], u[0]], q = (d, w = 0) => [nock[0] + u[0] * d + n[0] * w, nock[1] + u[1] * d + n[1] * w], L = Math.max(l + 34, 124); p.line([q(0), q(L)], S.wood.line, { raw: true, w: 3 }); p.line([q(0), q(L)], S.wood.l, { raw: true }); p.part([q(L - 2, 4), q(L + 11), q(L - 2, -4)], S.iron, { raw: true, lit: 0 }); for (const s of [1, -1]) p.part([q(4, s), q(1, s * 6), q(16, s * 6), q(22, s)], S.pale, { raw: true }); }
   },
   // A shield from behind, as whoever carries it sees it: the boards, the
   // rim, and the strap that's in the fist (drawn by itself, over the arm).
@@ -144,7 +152,7 @@ const TIP = { torch: [0, 80], rod: [12, 236] };
 // Where a cut has just been: a crescent of the metal's own light, broadest at
 // the edge itself, and gone to threads behind it.
 function smear(o, how) { const n = 12, R = how.reach, A = [], B = []; for (let i = 0; i <= n; i++) { const f = i / n, q = new Pen({ ...how, a: how.from + (how.a - how.from) * f }); A.push(q.at([0, R * 0.98])); B.push(q.at([0, R * (0.97 - 0.42 * f * f)])); } const p = new Pen(how), late = (k) => A.map((a, i) => [a[0] + (B[i][0] - a[0]) * k, a[1] + (B[i][1] - a[1]) * k]); p.part([...A, ...B.reverse()], { m: o.m.l, line: o.m.l }, { raw: true, lit: 0 }); B.reverse(); p.on([...late(0.45), ...late(0.7).reverse()], o.m.m, true); p.on([...A, ...late(0.22).reverse()], '#ffffff', true); }
-export function draw(form, o, how = {}) { begin(); const p = new Pen(how); p.loaded = how.loaded; if (how.from !== null && how.from !== undefined) smear(o, how); FORMS[form](p, o, how); return cut(TIP[form] ? p.at(TIP[form]) : null); }
+export function draw(form, o, how = {}) { begin(); const p = new Pen(how, form); p.loaded = how.loaded; if (how.from !== null && how.from !== undefined) smear(o, how); FORMS[form](p, o, how); return cut(TIP[form] ? p.at(TIP[form]) : null); }
 export const madeOf = (metal, gem, edged) => ({ m: STUFF[metal] ?? STUFF.iron, gem: GEM[gem] ?? null, rim: edged ? '#d8fbff' : null });
 
 // ---- anything else: the game's own small picture of it, its heavy outline
