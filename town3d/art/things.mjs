@@ -120,24 +120,26 @@ export const FURNITURE = [
     i lathe (0,44.6,8) profile=[(2.4,4),(2.4,0),(0,0)] thick=0.6`, { joint: 'burn (0,7,0)', anims: 'fx flame fire size=24x22 color=[#8a2a1c,#e0581c,#ff9a30,#ffd860,#fff4b8] n=4 fps=10 follow=NAME.burn\nfx soot sparks size=22x40 color=[#a03018,#ff9a30,#ffe48a] n=6 len=1 fps=10 frames=16 follow=NAME.burn' }),
   thing('barrel', { w: WOOD, i: IRON, d: DARK }, `
     part barrel
-    w lathe (0,0,0) profile=[(0,23),(7,23),(7,24.4),(7.8,24.4),(9.6,13),(7.8,0)] thick=0 band=[(i,21.6,19.6),(i,15,13.4),(i,6.6,4.6)] seams=12
-    d disc (0,23.4,0,2,0.5) axis=y`),
+    w lathe (0,0,0) profile=[(0,16),(7,16),(7,24.4),(7.8,24.4),(9.6,13),(7.8,0)] thick=0 band=[(i,21.6,19.6),(i,15,13.4),(i,6.6,4.6)] seams=12`),
   thing('crate', { w: PALE, d: WOOD, y: '#d8b45c:straw', r: '#c8402e', g: '#4a7a3c' }, `
     part crate
-    w wall (0,9,0,9.6,9,9.6) build=boards size=40,4.6
+    w wall (9,9,0,0.8,9,9.6) build=boards size=40,4.6
+    w wall (-9,9,0,0.8,9,9.6) build=boards size=40,4.6
+    w wall (0,9,9,9.6,9,0.8) build=boards size=40,4.6
+    w wall (0,9,-9,9.6,9,0.8) build=boards size=40,4.6
+    d box (0,12.4,0,8.6,0.6,8.6)
     d box (-9.6,9,-9.6,1.3,9.4,1.3) row=2x2 by=(19.2,0,0) up=(0,0,19.2)
-    y ball (0,17,0,8.4,1.8,8.4) ragged=1
-    r ball (-3,20,-3,2.6) row=2 by=(5.4,0,1.4)
-    r ball (-2,20,3.6,2.6) row=2 by=(5,0,-1)
-    r ball (0,22.6,0.6,2.5)`),
+    y ball (0,13,0,8.2,1.1,8.2) ragged=1`),
   thing('chest', { w: '#7a4a2a:wood', d: DARK, i: IRON, b: BRASS, k: '#2a2030', y: '#f0c848:metal', r: '#b83a4a:gem' }, `
     group box
     part body
-    w wall (0,6,-0,7.6,6,11.6) build=boards size=40,4
-    k box (0,11.8,0,6.4,0.8,10.4)
-    y ball (0,11.6,0,5.8,2.4,9.6) ragged=1
-    r ball (1.6,13.6,3,1.5) row=2 by=(-2,0,-6)
-    i box (0,6,-9,8.2,6.2,1.2) row=2 by=(0,0,18)
+    w wall (6.9,6,0,0.7,6,11.6) build=boards size=40,4
+    w wall (-6.9,6,0,0.7,6,11.6) build=boards size=40,4
+    w wall (0,6,10.9,7.6,6,0.7) build=boards size=40,4
+    w wall (0,6,-10.9,7.6,6,0.7) build=boards size=40,4
+    d box (0,1.4,0,6.4,0.7,10.4)
+    i box (7.7,6,-9,0.6,6.2,1.2) row=2 by=(0,0,18)
+    i box (-7.7,6,-9,0.6,6.2,1.2) row=2 by=(0,0,18)
     i box (0,1,0,8.2,1,12)
     group lid at=(-7.6,12.4,0)
     part top
