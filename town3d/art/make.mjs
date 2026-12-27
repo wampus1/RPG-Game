@@ -1,5 +1,5 @@
 // Makes the 3D town's models out of what's in this folder, with ArtSystem
-// (0.54 or later; say where with ARTSYSTEM=).
+// (0.55 or later; say where with ARTSYSTEM=).
 //   node town3d/art/make.mjs people            one sheet of them
 //   node town3d/art/make.mjs people:guard      just that one
 //   LOOK=dir      also a picture of each (sprite, front, side, behind)
