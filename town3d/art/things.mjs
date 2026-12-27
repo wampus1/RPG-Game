@@ -6,7 +6,7 @@ import { person } from './people.mjs';
 const K = U / 1.3;
 const WOOD = '#8a5a34:wood', DARK = '#4a3122:wood', PALE = '#b88a54:wood', IRON = '#565c6c:metal', BRASS = '#d8a840:metal', STONE = '#8f8a86:stone';
 // (There are hundreds of these: a limit on what each costs.)
-const TRIS = { pine: 900, oak: 1200, birch: 800, bush: 300, berries: 420, grass1: 70, fern: 90, flower1: 170, flower2: 170, flower3: 170, reeds: 170, wheat: 420, mushrooms: 160 };
+const TRIS = { palm: 1700, deadtree: 800, pine: 900, oak: 1200, birch: 800, bush: 300, berries: 420, grass1: 70, fern: 90, flower1: 170, flower2: 170, flower3: 170, reeds: 170, wheat: 420, mushrooms: 160 };
 const thing = (name, mats, text, o = {}) => ({ name, mats, text: [o.joint || []].flat().map((j) => `joint ${j}\n`).join('') + text.trim(), size: o.size || [128, 128], yaw: o.yaw ?? 40, pitch: o.pitch ?? 20, opt: `scale=${o.scale || 1.6} place=true`, density: K * (o.texel || 2), texel: o.texel || 2, ...(o.anims ? { anims: o.anims } : {}), ...(o.split ? { split: true } : {}), ...(TRIS[name] ? { tris: TRIS[name] } : {}) });
 
 export const DOORS = [
@@ -190,6 +190,13 @@ export const FURNITURE = [
     i limb (0,36,0,0.8) (5,36,0,0.8) (5.4,40,0,0.8)
     w limb (3.6,33,0,1.3) (6.4,45,0,1.8)
     f ball (6.6,45.4,0,1.7,0.7,1.7) blend=0`, { joint: 'burn (6.6,45.6,0)', anims: 'fx flame fire size=9x15 color=[#c03818,#f07820,#ffb040,#fff0a0] n=2 fps=10 follow=NAME.burn\nfx soot sparks size=12x26 color=[#a03018,#ff9a30,#ffe48a] n=3 len=1 fps=10 frames=16 follow=NAME.burn' }),
+  thing('torch', { i: IRON, w: DARK, s: STONE, f: '#ffa838:glow' }, `
+    part torch
+    s lathe (0,0,0) profile=[(0,5.4),(1.6,5),(2.4,3)] thick=0
+    w limb (0,1,0,1.5) (0,26,0,1.7)
+    i lathe (0,23,0) profile=[(0,2.2),(2.4,3.2),(5,3.4)] thick=0.6
+    w ball (0,27.4,0,2.6,1.6,2.6) blend=0
+    f ball (0,28.6,0,1.9,0.9,1.9) blend=0`, { joint: 'burn (0,28.4,0)', anims: 'fx flame fire size=9x15 color=[#c03818,#f07820,#ffb040,#fff0a0] n=2 fps=10 follow=NAME.burn\nfx soot sparks size=12x26 color=[#a03018,#ff9a30,#ffe48a] n=3 len=1 fps=10 frames=16 follow=NAME.burn' }),
   thing('lantern', { i: IRON, f: '#ffcf68:glow', a: BRASS }, `
     part lantern
     i limb (0,0,0,0.6) (0,-7,0,0.6)
@@ -459,6 +466,12 @@ export const STREET = [
 const GROW = { texel: 1.5, scale: 0.8, size: [150, 170], pitch: 10 };
 // A pine's skirts: rings of needles, each ring smaller and higher.
 const tiers = () => [[30, 17, 12, 7], [50, 14, 11, 6], [68, 11, 9.6, 6], [84, 8, 8, 5], [98, 5, 6.6, 4]].map(([y, r, m, n], k) => `g foliage ${Array.from({ length: n }, (_, i) => { const a = ((i + (k % 2) / 2) / n) * Math.PI * 2; return `(${(Math.cos(a) * r).toFixed(1)},${y - (i % 2) * 3},${(Math.sin(a) * r).toFixed(1)},${m})`; }).join(' ')} form=needle tip=t`).join('\n') + '\ng foliage (0,111,0,6) (0,119,0,3.6) form=needle tip=t';
+// A frond: a stalk that goes up from the crown, over, and hangs, with leaflets off both sides of it, swept to its tip.
+const frond = (x, y, z, a, L, up, m, t) => {
+  const c = Math.cos(a), s = Math.sin(a), at = (q) => [L * q * (1 - 0.12 * q), up * Math.sin(q * 2.5) - 20 * q * q * q], P = (r, h, w) => `(${(x + c * r - s * w).toFixed(1)},${(y + h).toFixed(1)},${(z + s * r + c * w).toFixed(1)})`, out = [`${m} blade ${P(0, 0, 0)} ${P(...at(0.4), 0)} ${P(...at(0.75), 0)} ${P(...at(1.04), 0)} w=2.6 form=leaf dir=(${(-s).toFixed(2)},0,${c.toFixed(2)})`];
+  for (let i = 0; i < 6; i++) for (const d of [1, -1]) { const q = 0.2 + i * 0.145, [r, h] = at(q), l = 12.5 * Math.sin(0.5 + q * 2.2), dx = c * 0.8 - s * d * 0.5, dz = s * 0.8 + c * d * 0.5; out.push(`${i % 2 ? t : m} blade ${P(r, h, 0)} ${P(r + 3.2, h - 0.6, d * l * 0.55)} ${P(r + 7, h - 5.5, d * l)} w=2.7 form=leaf dir=(${dx.toFixed(2)},0,${dz.toFixed(2)})`); }
+  return out.join('\n    ');
+};
 export const GREEN = [
   thing('oak', { b: '#5e4634:bark', g: '#4f8a3c', t: '#8fbf50' }, `
     joint a (0,0,0)
@@ -493,6 +506,30 @@ export const GREEN = [
     b limb (0,4,0,4) (-7,0,-8,1.6)
     part crown
     ${tiers()}`, { ...GROW, size: [130, 190] }),
+  // A palm: a leaning trunk ringed with old leaf-stalks, and fronds that go up, out and hang.
+  thing('palm', { b: '#8a6a48:bark', d: '#5e4634', g: '#3f7a38', h: '#6a9c40', n: '#6a4a30' }, `
+    part trunk
+    b limb (0,0,0,7) (2,10,0,4.6) (8,48,1,3.6) (12,84,2,3) (12,104,2,3.4)
+    ${[12, 24, 36, 48, 60, 72, 84, 95].map((y, i) => `d disc (${(2 + y * 0.115).toFixed(1)},${y},${(y / 50).toFixed(1)},${(4.9 - y * 0.012).toFixed(1)},1) axis=y`).join('\n    ')}
+    n ball (15,103,4,2.6) blend=0
+    n ball (10,102,6,2.6) blend=0
+    n ball (10,103,-2,2.4) blend=0
+    part crown
+    ${Array.from({ length: 10 }, (_, i) => frond(12, 106, 2, (i / 10) * Math.PI * 2 + (i % 2) * 0.2, 42 + (i % 3) * 4, i % 2 ? 17 : 6, i % 3 ? 'g' : 'h', i % 3 ? 'h' : 'g')).join('\n    ')}`, { ...GROW, size: [150, 180] }),
+  // A dead one: a split trunk, bare limbs that turn at every joint.
+  thing('deadtree', { b: '#7a6c62:bark', d: '#4c4040:bark' }, `
+    part trunk
+    b limb (0,0,0,9) (1,12,0,6) (-2,34,2,5) (2,56,-1,3.6) (-3,78,3,2.4) (3,96,0,0.8) ragged=1
+    b limb (0,5,0,5) (15,0,7,1.6)
+    b limb (0,5,0,5) (-12,0,10,1.6)
+    b limb (0,5,0,4.6) (-4,0,-15,1.6)
+    b limb (-1,38,2,3.6) (13,50,10,2.6) (17,64,9,1.8) (28,74,16,0.7)
+    b limb (16,62,9,1.7) (13,76,14,0.6)
+    b limb (1,52,-1,3.2) (-14,62,-11,2.4) (-18,76,-9,1.6) (-29,84,-16,0.6)
+    b limb (-17,72,-9,1.6) (-14,88,-15,0.6)
+    b limb (0,64,0,2.4) (9,76,-11,1.6) (8,88,-16,0.6)
+    b limb (-2,24,2,3) (-12,30,10,1.8) (-15,28,12,1.4)
+    d ball (4,30,3.6,1.6,2.8,1.4) blend=0`, GROW),
   thing('bush', { g: '#5a8a3e', t: '#e0d060', b: '#5e4634' }, `
     part bush
     g foliage (0,8,0,10.4) (8,6,7,8) (-7,6,-7,8.4) form=leaf tip=t`, { texel: 2 }),
