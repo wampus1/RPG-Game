@@ -289,7 +289,8 @@ function park(L, lot, rng, mark) {
   }
   // Lamps in its corners.
   for (const [px, pz] of [[x + 1, z + 1], [x + W - 2, z + 1], [x + 1, z + D - 2], [x + W - 2, z + D - 2]]) lamp(L, px, pz);
-  for (let k = 0; k < 4; k++) L.addSpot(mx + rng.int(-W / 2 + 2, W / 2 - 2), mz + rng.int(-D / 2 + 2, D / 2 - 2), rng.int(0, 3), ['stroll', 'play', 'sketch', 'music', 'gossip']);
+  // (Whole tiles, however wide it is: half a one's nowhere to stand.)
+  for (let k = 0; k < 4; k++) L.addSpot(Math.floor(mx + rng.int(-W / 2 + 2, W / 2 - 2)), Math.floor(mz + rng.int(-D / 2 + 2, D / 2 - 2)), rng.int(0, 3), ['stroll', 'play', 'sketch', 'music', 'gossip']);
   mark.at = { x: mx, z: mz };
 }
 

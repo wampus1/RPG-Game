@@ -797,6 +797,9 @@ export class Game {
   // indoors stands on the floor by it and not up on the roof over the wall;
   // only then anywhere in each column.
   findFreeSpot(x, z, hint) {
+    // (Whole tiles: someone landed off a road or a deck's between two.)
+    x = Math.floor(x);
+    z = Math.floor(z);
     if (hint !== null && hint !== undefined) {
       const w = this.world;
       for (let r = 0; r < 6; r++) {

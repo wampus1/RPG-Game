@@ -12351,36 +12351,57 @@ rows of pixels set from the eyes out, wider for the near one.
 When art's to be made: look up the real thing, then how it's drawn in pixels,
 then make it, and look at it on two different people.
 
-## The 3D town (a prototype)
+## Round 164: Tessera in three dimensions
 
-`town3d/` is a town of Tessera's to walk about in, first person. It's apart
-from the game: nothing in the game uses it, and it changes nothing there.
-Start the game's server (`npm start`) and open `http://localhost:8080/town3d/`.
+`http://localhost:8080/town3d/` is now the game itself, seen from where you
+stand: the same world, seed, people and rules, and a life of its own to save.
+How it works is under "The 3D world" below. In the game proper:
 
-- The town is **Karspire**, as the game builds it from seed 12345: thirteen
-  houses, their rooms and furniture, ponds, graveyard and quarry
-  (`art/layout.mjs` writes `town.json`). A market, a well, lamps and woods are
-  added.
-- Drawn with ArtSystem 0.53's **3D pixels** and **ink shader**
-  (`vendor/artsystem-*.js`), on three.js. The models are sculpts:
-  `ARTSYSTEM=/path/to/ArtSystem node town3d/art/make.mjs people` (or
-  `buildings`, `things`, `creatures`, or one: `things:lamp`) makes them again.
-  The ground is drawn by `src/ground.js` when the page loads.
-- **What's solid comes with the models** (`vendor/artsystem-solid.js`): every
-  `.glb` says what of it is in the way, so nothing's typed in. Doors, people
-  and the hound are solid where they are at the moment. `place.js` still keeps
-  rough boxes, for the ways people walk and for ledges to hang from. In the
-  page's console `town.W.world.check(town.W.scene)` lists what can be seen and
-  walked through.
-- **Fire burns** (`vendor/artsystem-fire.js`): hearths, torches and candles
-  carry their flames in the model (`fx` in `art/things.mjs`).
-- The hands are flat drawings (`art/hands.mjs` draws the sheet; it needs
-  nothing else). Left button, left hand; right button, right hand. A hand goes
-  to what it's put to and holds on while the door swings. One that hangs from
-  a ledge goes red, then lets go.
-- W A S D walks, Shift runs, Space jumps or pulls up, Q puts something down, T
-  turns morning to evening to night. `?rows=180` in the address makes the
-  pixels bigger, `?rows=360` finer (270 if it isn't said).
+- The gardens of an imperial city with an odd width gave out places to stroll
+  that were half on one tile and half on the next, and whoever was first seen
+  standing on one stopped the game when they tried to walk off. They're whole
+  tiles now (`world/empire.js`), and so is wherever `findFreeSpot` finds.
+
+`tests/round164.test.mjs`.
+
+## The 3D world
+
+`town3d/world/` is Tessera in the first person. It isn't a copy: `main.js`
+starts the game's own `Game` with another renderer, another `ui` and another
+`input`, so towns, minds, stories, dungeons and prices are the ones you know.
+Start the server (`npm start`) and open `http://localhost:8080/town3d/`.
+
+- **The land** (`land.js`, `mesh.js`, `grid.js`): blocks are made into shapes a
+  chunk at a time, around you: ground that slopes, walls, pitched roofs from a
+  house's own plan (flat ones with a parapet), stairs, water, and a vault that
+  rises to the middle of a hall below ground. A tile is 1.3 m, a layer 1.2 m.
+  What a block looks like when it's a thing and not a wall is in `fits.js`.
+- **Digging and building** (`deeds.js`): a block cracks where it's struck and
+  comes away in bits; what you hold is seen where it would go before it's down.
+- **Hands** (`hands.js`): flat drawings, holding what you hold. They dig, swing,
+  cast, eat, guard, and reach for what you use.
+- **What's in things is seen in them** (`spread.js`): a chest opens and its
+  goods lie in it, to be lifted out and put in by hand (and people take from
+  them too). Your pack is a cloth unrolled at your feet, trade is what's on the
+  counter between you, crafting is what could be made laid out in a row.
+- **Talk** (`talk.js`): people turn to you and what's said stands by them, with
+  what you can answer. Longer things (journal, map, cooking, the affairs of a
+  town) are a page you hold up (also `talk.js`): the game's own page, pressed with
+  a finger.
+- **People and creatures** (`folks.js`, `beasts.js`): people are put together
+  from their own looks, clothes and gear; every creature and every master has a
+  sculpt, turned to face whoever it's after.
+- **Dangers** (`perils.js`): the ground a great blow will fall on fills as it
+  comes; fire, acid, webs and spores lie where they lie; beams, orbs, spikes and
+  falling rock are where the game says.
+- **Models** are ArtSystem sculpts: `ARTSYSTEM=/path/to/ArtSystem node
+  town3d/art/make.mjs giants` makes a sheet again (`LOOK=dir` for pictures of
+  them), or one: `odd:mimic`.
+- `?seed=`, `?town=city`, `?at=x,z` and `?time=minutes` begin somewhere else;
+  `?rows=180` makes the pixels bigger, `?rows=360` finer.
+
+The first prototype, one town with nobody's mind behind it, is still at
+`/town3d/karspire.html` (`town3d/src/`, `art/layout.mjs`, `town.json`).
 
 ## Command console
 

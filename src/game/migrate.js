@@ -1348,6 +1348,13 @@ export const STEPS = [
       log.push('What people wear in their portraits is drawn again: hats, helmets, glasses, masks, scarves and collars.');
     },
   },
+  {
+    to: '1.64.0',
+    game(game, log) {
+      void game;
+      log.push('The world can be walked in three dimensions, in the same life: open /town3d/ on the game\'s server.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };
