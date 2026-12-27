@@ -72,6 +72,8 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
   for (let k = 0; k < holes.length; k += 2) lev[holes[k]] = holes[k + 1]; // (a chimney comes through, or a shingle's gone)
   const comp = new Int16Array(N * N).fill(-1), comps = []; if (roofed) for (let n = 0; n < N * N; n++) { if (lev[n] < 0 || comp[n] >= 0) continue; const y = lev[n], c = { y, low: [], up: false, k: PITCH }, list = [n], id = comps.push(c) - 1; comp[n] = id; for (let q = 0; q < list.length; q++) { const i = (list[q] % N) - M, j = ((list[q] / N) | 0) - M; for (const [a, b] of FOUR) if (at2(i + a, j + b) === y) { const m = (j + b + M) * N + i + a + M; if (comp[m] < 0) { comp[m] = id; list.push(m); } } }
     const air = [], out = []; for (const m of list) { const i = (m % N) - M, j = ((m / N) | 0) - M; for (const [a, b] of FOUR) { const l = at2(i + a, j + b); if (l === y - 1) c.low.push([i + a, j + b]); else if (l === y + 1) c.up = true; else if (l !== y) { air.push([i + a, j + b]); if (at2(i - a, j - b) === y + 1) out.push([i + a, j + b]); } } } if (c.up) c.low.push(...out); if (!c.low.length) { c.low = air; c.k = 0.6; } }
+  // (A flat roof with a parapet round it is as flat here: its battlements stand on it.)
+  for (let id = 0; id < comps.length; id++) { const c = comps[id]; if (c.up || c.k !== 0.6) continue; const on = []; let rim = 0; for (let n = 0; n < N * N; n++) if (comp[n] === id) { on.push(n); const i = (n % N) - M, j = ((n / N) | 0) - M; if (full(i, c.y + 1, j) && FOUR.some(([a, b]) => at2(i + a, j + b) !== c.y)) rim++; } if (rim > 1 && on.length > 8) for (const n of on) { lev[n] = -1; comp[n] = -1; } }
   // How high it is at a point (tiles, to the half).
   const roofH = (c, x, z) => { let d = c.up ? 1 : 3.5; for (const [a, b] of c.low) { const p = Math.max(a - x, x - a - 1, b - z, z - b - 1, 0); if (p < d) d = p; } return up(c.y) + 0.06 + d * c.k * S; };
   const roofOf = (i, j) => comps[comp[(j + M) * N + i + M]];
@@ -162,8 +164,8 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
   // Under the ground there's a roof: low by the walls and in the passages,
   // stepping up over the middle of a room.
   if (cave) for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
-    const F = cave.floor; if (!at(i, F - 1, j) || full(i, F, j)) continue; let d = 3; for (let r = 2; r > 0; r--) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (full(i + a, F, j + b) || !at(i + a, F - 1, j + b)) d = Math.min(d, r);
-    const y = F + 2 + (cave.flat ? (d > 1 ? 1 : 0) : (d - 1) * 0.5); box(cave.name, cave.id, i, y, j, i + 1, y + (cave.flat ? 1 : 0.5), j + 1, 225 - d * 20, 16);
+    const F = cave.floor; if (!at(i, F - 1, j) || full(i, F, j)) continue; let d = 6; for (let r = 5; r > 0; r--) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (full(i + a, F, j + b) || !at(i + a, F - 1, j + b)) d = Math.min(d, r);
+    const y = F + 2 + (cave.flat ? Math.min(2, Math.floor(d / 2)) : (d - 1) * 0.5); box(cave.name, cave.id, i, y, j, i + 1, y + (cave.flat ? 1 : 0.5), j + 1, 225 - Math.min(5, d) * 16, 16);
   }
   return { bag, wet, things, lights, live };
 }

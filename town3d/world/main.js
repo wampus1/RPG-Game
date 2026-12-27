@@ -6,6 +6,7 @@ import { Fire } from '../vendor/artsystem-fire.js';
 import { makeSky, makeWater } from '../src/sky.js';
 import { Grip } from './grip.js';
 import { Motes } from './motes.js';
+import { Perils } from './perils.js';
 import { Deeds } from './deeds.js';
 import { Spread } from './spread.js';
 import { Board, Sheet, Talk } from './talk.js';
@@ -41,7 +42,7 @@ function start(o = {}) {
   if (o.at) { const [x, z] = o.at.split(',').map(Number); game.teleportPlayer(x, 6, z); game.loadAround(x, z, true); game.updateSettlements(true); } if (o.time) game.minute = Number(o.time);
   W.px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 }); W.px.fire = motes;
   W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game); W.crowd = new Crowd({ game, scene, camera, atlas: W.atlas, px: W.px }); hands.px = W.px; hands.crowd = W.crowd; W.px.hand = hands.scene; W.px.handFov = 55; const aa = game.aimAngle.bind(game); game.aimAngle = () => (game.seat && !game.seat.host ? aa() : Math.atan2(-Math.cos(W.yaw), -Math.sin(W.yaw)));
-  W.parts = [(W.deeds = new Deeds(W)), (W.spread = new Spread(W)), (W.talk = new Talk(W)), (W.board = new Board(W)), (W.stage = new Stage(W))]; W.sheet = new Sheet(W);
+  W.parts = [(W.deeds = new Deeds(W)), (W.spread = new Spread(W)), (W.talk = new Talk(W)), (W.board = new Board(W)), (W.stage = new Stage(W)), (W.perils = new Perils(W))]; W.sheet = new Sheet(W);
   const w = game.world, was = w.onChange; w.onChange = (x, y, z, a, b, m) => { was?.(x, y, z, a, b, m); if (a !== -1 || kindOf(w.getBlock(x, y, z)).b.render !== 'door') W.land.changed(x, z); if (a > 0 && kindOf(a).log && b === 0) W.felled = { x, y, z }; };
   const fell = game.fellTree.bind(game); game.fellTree = (x, y, z, drops) => { const p = game.player, l = Math.hypot(x - p.x, z - p.z) || 1; W.land.fell(x, y, z, (x - p.x) / l, (z - p.z) / l); audio.play('crumble'); return fell(x, y, z, drops); };
   if (o.yaw) W.yaw = Number(o.yaw); else { // looking the way there's most to see
@@ -78,7 +79,7 @@ function tick(dt, show = true) {
   acc += dt; const STEP = 1 / 30; let n = 0; while (acc >= STEP && n < 3) { acc -= STEP; n++; g.update(STEP, input); } if (n === 3) acc = 0; ui.update(dt, g);
   for (const q of seer.news) { if (q.k === 'lid') W.land.lids.set(q.id, W.clock + q.secs); else for (const f of W.parts) f.news?.(q); } seer.news.length = 0;
   W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); W.crowd.update(dt, { x: b.x * S, y: b.y, z: b.z * S }); lightUp(dt); motes.update(dt, floorAt); for (const f of W.parts) f.update?.(dt);
-  const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.3, warm * 0.7 + (W.deeds?.glow ?? 0) * 0.28 * (1 - d.s / 3.4)); hands.light(sun, sky, { in: W.indoors, warm, r: h.r * q + warm, g: h.g * q + warm * 0.62, b: h.b * q + warm * 0.3 });
+  const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.3 + 0.28 * W.indoors, warm * (0.7 + 0.5 * W.indoors) + (W.deeds?.glow ?? 0) * 0.28 * (1 - d.s / 3.4)); hands.light(sun, sky, { in: W.indoors, warm, r: h.r * q + warm, g: h.g * q + warm * 0.62, b: h.b * q + warm * 0.3 });
   const me = { turn: [W.turn[0] / Math.max(dt, 0.001) / 6, W.turn[1] / Math.max(dt, 0.001) / 6], speed: b.speed, step: b.step, fall: Math.max(-4, Math.min(6, -b.vy)), air: b.air }; W.turn = [0, 0];
   hands.update(dt, me, W, H); const c = over.canvas; if (c.width !== wide || c.height !== H) { c.width = wide; c.height = H; over.imageSmoothingEnabled = false; }
   if (show) { over.clearRect(0, 0, wide, H); const lie = W.spread.view || W.talk.view, near = lie ? W.sheet.open(wide, H) : null; W.sheet.m.visible = !!lie; for (const f of W.parts) f.draw?.(near && (f === W.spread || f === W.talk) ? near : over, wide, H); if (W.board.on) W.board.paint(ui, g); }

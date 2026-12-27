@@ -7,7 +7,7 @@ import { S, V, up } from './grid.js';
 const VERT = `precision highp float; uniform mat4 projectionMatrix, viewMatrix; in vec3 position; in vec4 iAt; in vec4 iCol; flat out vec4 col;
 void main() { vec4 p = viewMatrix * vec4(iAt.xyz, 1.0); p.xy += position.xy * iAt.w; col = iCol; gl_Position = projectionMatrix * p; }`;
 const FRAG = `precision highp float; uniform float raw; uniform vec3 light; flat in vec4 col; out vec4 color; void main() { vec3 c = col.rgb * mix(light, vec3(1.0), col.a); color = vec4(raw > .5 ? c : mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)), 1.0); }`;
-const MAX = 2600, G = 1 / 16 * S, rgb = new Map(), hex = (h) => { let c = rgb.get(h); if (!c) { const m = /^#(..)(..)(..)/.exec(h) ?? /^#(.)(.)(.)$/.exec(h); if (m) c = [1, 2, 3].map((i) => parseInt(m[i].length === 1 ? m[i] + m[i] : m[i], 16) / 255); else { const q = /(\d+)\D+(\d+)\D+(\d+)/.exec(h); c = q ? [q[1] / 255, q[2] / 255, q[3] / 255] : [1, 1, 1]; } rgb.set(h, c); } return c; };
+const MAX = 6000, G = 1 / 16 * S, rgb = new Map(), hex = (h) => { let c = rgb.get(h); if (!c) { const m = /^#(..)(..)(..)/.exec(h) ?? /^#(.)(.)(.)$/.exec(h); if (m) c = [1, 2, 3].map((i) => parseInt(m[i].length === 1 ? m[i] + m[i] : m[i], 16) / 255); else { const q = /(\d+)\D+(\d+)\D+(\d+)/.exec(h); c = q ? [q[1] / 255, q[2] / 255, q[3] / 255] : [1, 1, 1]; } rgb.set(h, c); } return c; };
 const one = (c, i = Math.random() * 99 | 0) => (Array.isArray(c) ? c[i % c.length] : c) || '#ffffff', at = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export class Motes {
@@ -16,7 +16,7 @@ export class Motes {
     this.u = { raw: { value: 1 }, light: { value: this.day } }; const m = (this.mesh = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG }))); m.frustumCulled = false; m.layers.enableAll(); this.scene = new THREE.Scene(); this.scene.add(m);
   }
   // Drawn after the world, over its depth, as fires are (`px.fire`).
-  render(R, cam, target = null, dt) { this.fire.render(R, cam, target, dt); if (!this.n) return; for (const q of [this.a, this.c]) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } this.g.instanceCount = this.n; this.u.raw.value = target === null ? 1 : 0; const auto = R.autoClear; R.autoClear = false; R.setRenderTarget(target); R.render(this.scene, cam); R.autoClear = auto; }
+  render(R, cam, target = null, dt) { this.fire.render(R, cam, target, dt); if (!this.n && !this.scene.children.some((q) => q !== this.mesh && q.visible)) return; if (this.n) for (const q of [this.a, this.c]) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } this.g.instanceCount = this.n; this.u.raw.value = target === null ? 1 : 0; const auto = R.autoClear; R.autoClear = false; R.setRenderTarget(target); R.render(this.scene, cam); R.autoClear = auto; }
   put(x, y, z, size, c, glow = 0) { if (this.n >= MAX) return; const i = this.n++; this.a.setXYZW(i, x, y, z, size); this.c.setXYZW(i, c[0], c[1], c[2], glow); }
   // What the game throws up: its own words for it, its pixels made metres.
   bits(x, y, z, o, from = null) {

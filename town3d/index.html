@@ -3,44 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tessera: a town in 3D</title>
+<title>Tessera in 3D</title>
 <style>
 @font-face { font-family: Alegreya; src: url(fonts/alegreya.woff2); }
 @font-face { font-family: Medieval; src: url(fonts/medievalsharp.woff2); }
 html, body { margin: 0; height: 100%; background: #14101c; overflow: hidden; color: #f0e4c8; font-family: Alegreya, serif; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 #over { pointer-events: none; }
-#say { position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%); max-width: min(680px, 84vw); padding: 14px 22px 16px; background: #1c1426ee; border: 3px solid #6a4a30; outline: 3px solid #14101c; font-size: 21px; line-height: 1.35; display: none; pointer-events: none; }
-#say b { display: block; font-family: Medieval; font-weight: normal; color: #e8b85a; font-size: 20px; margin-bottom: 3px; }
-#say i { display: block; color: #b8a888; font-size: 17px; margin-top: 6px; }
-#aim { position: fixed; left: 50%; top: 50%; transform: translate(-50%, 26px); font-size: 18px; text-shadow: 2px 2px 0 #14101c, -1px -1px 0 #14101c, 2px -1px 0 #14101c, -1px 2px 0 #14101c; pointer-events: none; white-space: nowrap; }
-#coins { position: fixed; right: 22px; top: 16px; font-size: 20px; color: #f0c860; text-shadow: 2px 2px 0 #14101c; pointer-events: none; }
-#start { position: fixed; inset: 0; background: radial-gradient(#241a30cc, #14101cf2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
-#start h1 { font-family: Medieval; font-weight: normal; font-size: 64px; margin: 0; color: #f0d090; }
-#start p { font-size: 20px; margin: 6px 0; color: #cdbfa2; }
-#start table { margin: 22px auto; border-spacing: 18px 5px; font-size: 19px; text-align: left; }
+#start { position: fixed; inset: 0; background: radial-gradient(#241a30cc, #14101cf2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#start h1 { font-family: Medieval; font-weight: normal; font-size: min(64px, 11vh); margin: 0; color: #f0d090; }
+#start p { font-size: min(20px, 3.4vh); min-height: 1em; margin: 2px 0; color: #cdbfa2; }
+#start table { margin: 2vh auto 0; border-spacing: 18px min(5px, .5vh); font-size: min(19px, 3.1vh); text-align: left; }
 #start td:first-child { color: #e8b85a; text-align: right; }
-#go { font-family: Medieval; font-size: 28px; color: #f0e4c8; margin-top: 6px; }
+button { font: min(20px, 3.6vh) Alegreya, serif; color: #e8d8b0; background: #3a2418; border: 0; padding: 8px 18px 9px; margin: 4px; cursor: pointer; }
+button:hover, button:focus-visible { background: #6a4228; color: #fff2cc; outline: 0; }
+button.big { font-family: Medieval; font-size: min(28px, 5.4vh); padding: 1.6vh 34px 1.9vh; margin: 1.6vh 0 1vh; background: #7a4a28; }
+[hidden] { display: none !important; }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
 <canvas id="view"></canvas>
 <canvas id="over"></canvas>
-<div id="aim"></div><div id="coins"></div><div id="say"></div>
 <div id="start">
-  <h1>Karspire</h1>
-  <p>a town of Tessera's, on foot</p>
+  <h1>Tessera</h1>
+  <p id="note"></p>
+  <button id="go" class="big">Loading…</button>
+  <div id="menu" hidden><button id="new">Begin a new life</button><button id="other">Another life</button><button id="keep">Keep this one</button></div>
   <table>
-    <tr><td>W A S D</td><td>walk (hold Shift to run)</td></tr>
-    <tr><td>Mouse</td><td>look about</td></tr>
-    <tr><td>Left / right button</td><td>your left / right hand: open, take, talk, eat, grab a ledge</td></tr>
-    <tr><td>Space</td><td>jump, or pull yourself up from a ledge</td></tr>
-    <tr><td>Q</td><td>put down what you're holding</td></tr>
-    <tr><td>T</td><td>morning, evening, night</td></tr>
+    <tr><td>W A S D</td><td>walk, Shift to run, Space to jump</td></tr>
+    <tr><td>Left button</td><td>strike, dig, set down what you hold; tap to use a thing</td></tr>
+    <tr><td>Right button</td><td>talk, eat, use; hold to guard</td></tr>
+    <tr><td>1 to 9, wheel</td><td>what's in your hand</td></tr>
+    <tr><td>Tab</td><td>unroll your pack</td></tr>
+    <tr><td>C</td><td>make something by hand</td></tr>
+    <tr><td>M, J, O</td><td>map, journal, quests</td></tr>
   </table>
-  <div id="go">Loading…</div>
 </div>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="world/main.js"></script>
 </body>
 </html>

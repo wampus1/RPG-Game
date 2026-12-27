@@ -7,7 +7,7 @@ const SCALE = { density: 58.5, size: [224, 224], yaw: 28, pitch: 8, opt: 'scale=
 
 // On four legs. fore/hind: where it stands and how thick it is on the way
 // down: [x, y of its joint, [thigh, knee, shank, foot]]; z: half its stance.
-function four(o) {
+export function four(o) {
   const J = [`joint root (0,0,0)`, `joint hip ${P(...o.hip, 0)} parent=root`, `joint chest ${P(...o.chest, 0)} parent=hip`]; let up = 'chest';
   for (const [n, p] of Object.entries(o.spine)) { J.push(`joint ${n} ${P(...p, 0)} parent=${up}`); up = n; } (o.tail ?? []).forEach((p, i) => J.push(`joint tail${i} ${P(p[0], p[1], 0)} parent=${i ? `tail${i - 1}` : 'hip'}`)); J.push(...(o.joints ?? []));
   const [fx, fy, fr] = o.fore, [bx, by, br] = o.hind, z = o.z, lo = o.low ?? 2.4, K = o.knee ?? { el: [-0.06, 0.62], wr: [0.02, 0.32], kn: [0.12, 0.6], hk: [-0.13, 0.34], ft: [-0.07, 0] }, at = (x, y, [a, b]) => [x + a * (y - lo), lo + b * (y - lo)];
@@ -240,8 +240,8 @@ export const WILD = [
 ];
 
 // ---- the lesser and the stranger: each with joints of its own
-const made = (o) => ({ name: o.name, mats: { ...M, ...o.mats }, ...SCALE, ...o.scale, text: [...lines(o.joints).map((l) => `joint ${l}`), 'part body', ...lines(o.body)].join('\n'), anims: o.anims.trim() });
-const GO = (idle, walk, more = {}) => `anim NAME idle frames=${more.i ?? 20} fps=8
+export const made = (o) => ({ name: o.name, mats: { ...M, ...o.mats }, ...SCALE, ...o.scale, text: [...lines(o.joints).map((l) => `joint ${l}`), 'part body', ...lines(o.body)].join('\n'), anims: o.anims.trim() });
+export const GO = (idle, walk, more = {}) => `anim NAME idle frames=${more.i ?? 20} fps=8
   0 rest
   ${idle}
 end
