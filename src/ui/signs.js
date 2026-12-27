@@ -187,14 +187,14 @@ export function drawSigns(g, list, { icon, plain = icon, num, row, at, scale = 1
   const near = new Map();
   for (const q of rest) {
     const p = q.at || at, key = `${Math.round(p[0] / 40)},${Math.round(p[1] / 40)}`, i = near.get(key) || 0;
-    near.set(key, i + 1);
     const pics = [q.item ? plain(q.item) : null, q.k ? picture(q.k) : null, q.k2 ? picture(q.k2) : null].filter(Boolean), size = (c, j) => (q.item && j === 0 ? 16 : 12);
     const tail = q.no ? 9 : q.n ? 6 * `+${q.n}`.length + 2 : 0, W = pics.reduce((a, c, j) => a + size(c, j) + 2, 0) - 2 + (pics.length ? tail : 7), H = q.item ? 16 : 12;
     // (A no shakes its head; a yes floats up.)
     const shake = q.no && q.jog < 0.42 ? Math.round(Math.sin(q.jog * 38) * 4 * (1 - q.jog / 0.42)) : 0, up = q.no ? 0 : Math.round(q.t * 9), pop = q.t < 0.09 ? 3 : 0;
     g.globalAlpha = Math.min(1, (SIGN_T - q.t) * 3.5);
     let X = Math.round(p[0] - W / 2) + shake;
-    const Y = Math.round(p[1] - H - 9 - i * (H + 8) - up + pop);
+    const Y = Math.round(p[1] - H - 9 - i - up + pop);
+    near.set(key, i + H + 10 + up);
     // (A dark chip under it, its corners off, so it's read over anything.)
     g.fillStyle = q.no ? '#8a2234' : '#8a7040';
     g.fillRect(X - 3, Y - 4, W + 6, H + 8);
