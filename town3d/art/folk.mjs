@@ -295,6 +295,59 @@ export const HEADS = [
   head('cappedlong', `${FACE(SOFT)}\nh hair (head,8) len=16 n=10 fringe=0.4 vary=0.4 hat=1`),
 ];
 const bit = (name, text) => ({ name, ...SCALE, yaw: 40, pitch: 6, size: [72, 72], mats: { ...MATS, m: '#8c9cb4:metal', r: '#c04838:feathers', y: '#e0bc60:straw' }, text: ['joint head (0,0,0)', 'part bit', ...text.trim().split('\n').map((l) => l.trim())].join('\n') });
+// Those that were people once, or were made to look like them.
+const HUNCH = { chest: '(6,66,0)', neck: '(12,78,0)', head: '(17,86,0)', sho_l: '(8,74,10)', sho_r: '(8,74,-10)', elb_l: '(8,58,15)', elb_r: '(8,58,-15)', hand_l: '(16,42,14)', hand_r: '(15,42,-14)' };
+export const FIENDS = [
+  body('ghoul', `part body
+    s torso (hip,6.4) (chest,7.8) (neck,3) neck=s hips=b
+    s ribs (chest,8.6) (hip,5.4) n=5
+    w spikes (chest,-7,6,0,3.4) (chest,-8,1,0,3) (hip,-6,8,0,2.6)
+    a cloth (hip,5,1,0,7) (hip,7,-9,0,8) (hip,6,-19,1,6) folds=4
+    a cloth (hip,-6,1,0,7) (hip,-7,-12,0,8) folds=4
+    d strap (hip,7.4,1,0) (hip,0,1,7.4) (hip,-7,1,0) w=2
+    d strap (hip,7.4,1,0) (hip,0,1,-7.4) (hip,-7,1,0) w=2
+    part legs
+    s limb (thigh_l,5) (knee_l,3.4) (foot_l,2.6) blend=1
+    s limb (thigh_r,5) (knee_r,3.4) (foot_r,2.6) blend=1
+    s limb (foot_l,-2,-1.6,0,2.4) (foot_l,6,-2.6,0.6,2) blend=0.6
+    s limb (foot_r,-2,-1.6,0,2.4) (foot_r,6,-2.6,-0.6,2) blend=0.6
+    part arms
+    s limb (sho_l,3.8) (elb_l,2.6) (hand_l,1.9) blend=1
+    s limb (sho_r,3.8) (elb_r,2.6) (hand_r,1.9) blend=1
+    s ball (hand_l,0.6,-1,0,2.7,3,2.4) (hand_r,0.6,-1,0,2.7,3,2.4) blend=0.6
+    w limb (hand_l,2,-3,1.6,1) (hand_l,5.4,-8,2,0.4) blend=0
+    w limb (hand_l,2.4,-3,0,1) (hand_l,6.4,-8.4,0,0.4) blend=0
+    w limb (hand_l,2,-3,-1.6,1) (hand_l,5.4,-8,-2,0.4) blend=0
+    w limb (hand_r,2,-3,1.6,1) (hand_r,5.4,-8,2,0.4) blend=0
+    w limb (hand_r,2.4,-3,0,1) (hand_r,6.4,-8.4,0,0.4) blend=0
+    w limb (hand_r,2,-3,-1.6,1) (hand_r,5.4,-8,-2,0.4) blend=0`, { J: HUNCH, mats: { s: '#8c9a74', a: '#5e5648', w: '#e4dcc2', d: '#48301f:leather' }, stride: 24 }),
+  body('golem', `part body
+    n ball (hip,0,2,0,9,7,11) blend=2
+    n box (chest,0,0,0,11,11,15) round=4 blend=2
+    m panel (chest,11.4,1,0) shape=[(-10,8),(10,8),(12,0),(5,-9),(-5,-9),(-12,0)] face=front thick=2 bend=20 trim=t w=1.6
+    z ball (chest,12.6,1,0,2.4,4,4) blend=0
+    m ball (sho_l,-1,3,2,9.4,8.4,8.4) (sho_r,-1,3,-2,9.4,8.4,8.4) blend=0
+    t ball (sho_l,-1,10,3,3,2,3) (sho_r,-1,10,-3,3,2,3) blend=0.3
+    part legs
+    n limb (thigh_l,7.4) (knee_l,6) blend=1
+    n limb (thigh_r,7.4) (knee_r,6) blend=1
+    m limb (knee_l,6.6) (foot_l,0,3,0,7.4) blend=0.4
+    m limb (knee_r,6.6) (foot_r,0,3,0,7.4) blend=0.4
+    t ball (knee_l,4,0,0,3,3.6,3.6) (knee_r,4,0,0,3,3.6,3.6) blend=0
+    n box (foot_l,2,-2.4,0,8.4,3,6) round=1.4
+    n box (foot_r,2,-2.4,0,8.4,3,6) round=1.4
+    part arms
+    n limb (sho_l,5.4) (elb_l,5) blend=1
+    n limb (sho_r,5.4) (elb_r,5) blend=1
+    m limb (elb_l,6.4) (hand_l,0,2,0,7.4) blend=0.4
+    m limb (elb_r,6.4) (hand_r,0,2,0,7.4) blend=0.4
+    t ball (elb_l,0,0,3,4,4,3) (elb_r,0,0,-3,4,4,3) blend=0
+    n box (hand_l,2,-4,0,6,5,6) round=1.6
+    n box (hand_r,2,-4,0,6,5,6) round=1.6
+    z ball (hand_l,2,0,6.4,1.4,1.4,0.8) (hand_r,2,0,-6.4,1.4,1.4,0.8) blend=0`, { J: { sho_l: '(0,76,17)', sho_r: '(0,76,-17)', elb_l: '(-2,60,23)', elb_r: '(-2,60,-23)', hand_l: '(5,42,22)', hand_r: '(5,42,-22)', thigh_l: '(0,46,8)', thigh_r: '(0,46,-8)', knee_l: '(2,27,10)', knee_r: '(2,27,-10)', foot_l: '(0,5,11)', foot_r: '(0,5,-11)', neck: '(4,82,0)', head: '(8,88,0)' }, mats: { n: '#4a4a70:metal', m: '#66689a:metal', t: '#c8a050:metal', z: '#60f0e8!' }, stride: 22 }),
+  { ...head('ghoul', `s ball (head,-1.6,1.6,0,7.6,7.4,6.6)\ns ball (head,3.4,-3.4,0,4.6,4.4,4.6) blend=1.4\ns ball (head,2.4,-8,0,3.8,2,3.6) blend=0.6\nd ball (head,5.6,-5.6,0,3,2,3.2) blend=0\nw spikes (head,7.6,-4.4,1.6,2) (head,7.6,-4.4,-1.6,2) (head,7,-4.4,3,1.6) (head,7,-4.4,-3,1.6)\nd ball (head,5.4,0.6,2.9,2,2,1.9) blend=0 mirror\nr ball (head,6.8,0.6,2.9,0.9) blend=0 mirror\ns limb (head,-1,0,6,1.6) (head,-4.4,4,8.6,0.6) blend=0.4 mirror\nh limb (head,-6,7,2,1) (head,-10,1,3,0.5) blend=0\nh limb (head,-5,8,-3,1) (head,-10,2,-4,0.5) blend=0`), mats: { s: '#8c9a74', w: '#e4dcc2', d: '#241c20', r: '#ffb030!', h: '#4a4640' } },
+  { ...head('golem', `m box (head,0,-1,0,6.4,6,6.4) round=2\nn ball (head,0,4,0,6,4,6) blend=0.6\nn box (head,6,1.4,0,1.4,2.2,5) round=0.6\nz box (head,7,1.2,0,0.8,0.9,3.8)\nt limb (head,-6,5,0,1.4) (head,5,6.4,0,1.2) blend=0`), mats: { n: '#4a4a70:metal', m: '#66689a:metal', t: '#c8a050:metal', z: '#60f0e8!' } },
+];
 export const BITS = [
   bit('beard', `s ball (head,-1,-2,0,2) \nh ball (head,5.4,-6.4,0,3.4,3.6,5) blend=1\nh limb (head,6,-7,0,3.6) (head,6,-11.6,0,2.8) (head,5,-15,0,0.8) blend=1 folds=3\nh limb (head,1.4,-3,7,1.9) (head,4,-7,5,2.4) blend=1 mirror\nh limb (head,8.4,-3.4,0.4,1.1) (head,7.6,-4,3.4,0.9) blend=0.3 mirror`),
   bit('tash', `h limb (head,8.8,-3.3,0,1.5) (head,7.4,-4,3.6,1.2) (head,5.4,-3.4,6,0.5) blend=0.3 mirror`),
