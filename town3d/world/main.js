@@ -13,6 +13,7 @@ import { lightAt } from './light.js';
 import { Hand3, Seer, trace } from './sim.js';
 import { B, S, V, kindOf, up } from './grid.js';
 import { load } from './models.js';
+import { Crowd } from './folks.js';
 import { Game } from '../../src/game/game.js';
 import { UI } from '../../src/ui/ui.js';
 import { Audio } from '../../src/game/audio.js';
@@ -33,7 +34,7 @@ function start(o = {}) {
   if (o.town) { const s = game.world.ow.settlements.filter((q) => q.type === o.town && !q.haven && !q.empire)[Number(o.nth) || 0], l = game.sim.layoutOf(s.id), d = [l.plaza, l.market, l.buildings[0].door].find((q) => q && Number.isFinite(q.x)); game.teleportPlayer(Math.round(d.x + 2), 6, Math.round(d.z + 3)); game.loadAround(game.player.x, game.player.z, true); game.updateSettlements(true); }
   if (o.at) { const [x, z] = o.at.split(',').map(Number); game.teleportPlayer(x, 6, z); game.loadAround(x, z, true); game.updateSettlements(true); } if (o.time) game.minute = Number(o.time);
   W.px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 }); W.px.fire = fire;
-  W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game);
+  W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game); W.crowd = new Crowd({ game, scene, camera, atlas: W.atlas, px: W.px });
   const w = game.world, was = w.onChange; w.onChange = (x, y, z, a, b, m) => { was?.(x, y, z, a, b, m); if (a !== -1 || kindOf(w.getBlock(x, y, z)).b.render !== 'door') W.land.changed(x, z); if (a > 0 && kindOf(a).log && b === 0) W.felled = { x, y, z }; };
   const fell = game.fellTree.bind(game); game.fellTree = (x, y, z, drops) => { const p = game.player, l = Math.hypot(x - p.x, z - p.z) || 1; W.land.fell(x, y, z, (x - p.x) / l, (z - p.z) / l); audio.play('crumble'); return fell(x, y, z, drops); };
   if (o.yaw) W.yaw = Number(o.yaw); if (o.pitch) W.pitch = Number(o.pitch); return game;
@@ -41,7 +42,7 @@ function start(o = {}) {
 
 const fwd = new THREE.Vector3(), v = new THREE.Vector3();
 function aim() {
-  const p = W.game.player; camera.getWorldDirection(fwd); const hit = trace(W.game.world, camera.position, fwd, 9); seer.seq++; W.hit = hit; let near = hit ? hit.t : 9; seer.pick = hit ? { x: hit.x, y: hit.y, z: hit.z, face: hit.face === 'under' ? 'front' : hit.face, id: hit.id, seq: seer.seq } : null; seer.side = hit && hit.face !== 'top' ? (hit.n[0] || hit.n[2] ? [hit.n[0], hit.n[2]] : [0, 0]) : [-Math.round(Math.sin(W.yaw)), -Math.round(Math.cos(W.yaw))]; seer.pickEnt = null; void p; void near;
+  const p = W.game.player; camera.getWorldDirection(fwd); const hit = trace(W.game.world, camera.position, fwd, 9); seer.seq++; W.hit = hit; let near = hit ? hit.t : 9; seer.pick = hit ? { x: hit.x, y: hit.y, z: hit.z, face: hit.face === 'under' ? 'front' : hit.face, id: hit.id, seq: seer.seq } : null; seer.side = hit && hit.face !== 'top' ? (hit.n[0] || hit.n[2] ? [hit.n[0], hit.n[2]] : [0, 0]) : [-Math.round(Math.sin(W.yaw)), -Math.round(Math.cos(W.yaw))]; seer.pickEnt = null; void p; const who = W.crowd.pick(camera.position, fwd, Math.min(near, 9)); W.who = who; if (who) { near = who.t; seer.pickEnt = { e: who.e, up: who.up, part: who.up > 0.8 ? 'head' : who.up > 0.4 ? 'chest' : 'legs', seq: ++seer.seq }; }
   for (const f of W.parts) f.aim?.(fwd, near);
 }
 function walk(dt) {
@@ -64,7 +65,7 @@ function tick(dt, show = true) {
   camera.position.set(b.x * S + (Math.random() - 0.5) * sh, b.smooth + 1.62 + bob - W.dip - W.low + (Math.random() - 0.5) * sh, b.z * S); camera.rotation.set(W.pitch, W.yaw, Math.cos(b.step * Math.PI) * 0.0035 * Math.min(1.5, run * 1.7)); if (W.fly) camera.position.set(...W.fly); camera.updateMatrixWorld(); aim();
   acc += dt; const STEP = 1 / 30; let n = 0; while (acc >= STEP && n < 3) { acc -= STEP; n++; g.update(STEP, input); } if (n === 3) acc = 0; ui.update(dt, g);
   for (const q of seer.news) { if (q.k === 'lid') W.land.lids.set(q.id, W.clock + q.secs); else for (const f of W.parts) f.news?.(q); } seer.news.length = 0;
-  W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); lightUp(dt); for (const f of W.parts) f.update?.(dt);
+  W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); W.crowd.update(dt, { x: b.x * S, y: b.y, z: b.z * S }); lightUp(dt); for (const f of W.parts) f.update?.(dt);
   const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.2, warm * 0.7); hands.light(h.r * q + warm, h.g * q + warm * 0.62, h.b * q + warm * 0.3);
   const me = { turn: [W.turn[0] / Math.max(dt, 0.001) / 6, W.turn[1] / Math.max(dt, 0.001) / 6], speed: b.speed, step: b.step, fall: Math.max(-4, Math.min(6, -b.vy)), air: b.air }; W.turn = [0, 0];
   hands.update(dt, wide, H, me, project, show); if (show) for (const f of W.parts) f.draw?.(hands.g, wide, H); if (show && ui.windows.length) { hands.g.save(); hands.g.translate(Math.round((wide - 512) / 2), Math.round((H - 288) / 2)); ui.render(hands.g, g, 60); hands.g.restore(); }
