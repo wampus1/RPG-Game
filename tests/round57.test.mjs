@@ -117,7 +117,7 @@ test('a company walking off in the morning isn\'t stood back up behind you', () 
 });
 
 test('settings for a slow machine: frame rate, lighting, particles, rain and snow, online updates', () => {
-  for (const k of ['frameCap', 'lighting', 'particles', 'weatherFx', 'netRate']) assert.ok(k in DEFAULTS, k);
+  for (const k of ['frameCap', 'lighting', 'particles', 'envFx', 'netRate']) assert.ok(k in DEFAULTS, k);
   // (Round 77: in tabs.)
   assert.ok(SETTING_ROWS.every((r) => r.tab));
   const s = { ...DEFAULTS };
@@ -129,13 +129,13 @@ test('settings for a slow machine: frame rate, lighting, particles, rain and sno
   changeSetting(s, 'lighting', -1);
   assert.equal(s.lighting, 1);
   s.particles = 2;
-  s.weatherFx = false;
+  s.envFx = false;
   s.netRate = 1;
   const renderer = { lighting: {} };
   let rate = null;
   applySettings(s, { renderer, net: { setRate: (hz) => (rate = hz) } });
   assert.equal(renderer.particleK, 0);
-  assert.ok(renderer.noWeatherFx);
+  assert.ok(renderer.noEnvFx);
   assert.ok(renderer.lighting.fast);
   assert.equal(rate, 10);
   // No particles at all.

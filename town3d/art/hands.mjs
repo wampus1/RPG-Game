@@ -7,7 +7,7 @@
 // little one stops at the ring finger's last joint; the thumb grows from the
 // wrist; the wrist's narrower than the palm.
 //
-//   node hands.mjs     writes ../hands.png (a right hand, six drawings) and ../held.png
+//   node hands.mjs     writes ../hands.png (a right hand, six drawings), ../held.png and ../grip.png
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -20,10 +20,11 @@ const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
 
 // ---- a sheet of paper, and the pen
 class Paper {
-  constructor(w, h) { this.w = w; this.h = h; this.c = new Array(w * h).fill(null); }
+  constructor(w, h, way = null) { this.w = w; this.h = h; this.c = new Array(w * h).fill(null); this.way = way; }
   // Lays a shape down: `where(x, y)` says if a pixel's in it, `tone(x, y)` its
   // colour. A soft shape gets no line where it lies on what's drawn already.
-  lay(where, tone, { soft = false, line = C.line } = {}) {
+  lay(where0, tone0, { soft = false, line = C.line } = {}) {
+    const way = this.way, where = way ? (x, y) => where0(...way.from(x, y)) : where0, tone = way ? (x, y) => tone0(...way.from(x, y)) : tone0;
     const { w, h } = this, m = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (where(x + 0.5, y + 0.5)) m[y * w + x] = 1;
     // (a pixel hanging on by a corner is a slip of the pen)
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (m[i] && m[i - 1] + m[i + 1] + m[i - w] + m[i + w] < 2) m[i] = 0; }
@@ -31,7 +32,7 @@ class Paper {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!m[i]) continue; let edge = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const n = Y * w + X; if (!m[n] && !(soft && was[n] && was[n] !== C.line)) edge = true; } this.c[i] = edge ? line : tone(x + 0.5, y + 0.5); }
   }
   // Drawn over what's there, and only there (never over a line).
-  stroke(pts, color, over = null) { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(c - a), Math.abs(d - b)))); for (let k = 0; k <= n; k++) this.dot(Math.floor(a + ((c - a) * k) / n), Math.floor(b + ((d - b) * k) / n), color, over); } }
+  stroke(pts, color, over = null) { if (this.way) pts = pts.map(([x, y]) => this.way.to(x, y)); for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(c - a), Math.abs(d - b)))); for (let k = 0; k <= n; k++) this.dot(Math.floor(a + ((c - a) * k) / n), Math.floor(b + ((d - b) * k) / n), color, over); } }
   dot(x, y, color, over = null) { const i = y * this.w + x; if (x < 0 || y < 0 || x >= this.w || y >= this.h || !this.c[i] || this.c[i] === C.line || (over && !over.includes(this.c[i]))) return; this.c[i] = color; }
 }
 const spline = (p, closed = true, n = 10) => { const out = [], L = p.length, g = (i) => (closed ? p[(i + L) % L] : p[Math.max(0, Math.min(L - 1, i))]); for (let i = 0; i < (closed ? L : L - 1); i++) for (let k = 0; k < n; k++) { const t = k / n, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3))); } if (!closed) out.push(p[L - 1]); return out; };
@@ -58,10 +59,11 @@ function back(P, pts, { knuckles = [], tendons = [], shade = [] } = {}) {
   for (const t of tendons) P.stroke(t, C.dark, [C.skin, C.lite]);
 }
 // Wrist, wrappings, shirt cuff and sleeve: the same under every hand.
-function arm(P) {
+let LONG = 1.45; // how far down the sleeve goes
+function arm(P, long = LONG) {
   const L = (t) => [33 + 34 * t + 2 * t * t, 84 + 104 * t], R = (t) => [56 + 53 * t, 82 + 88 * t], cut = (a, b, out = 0) => flat([L(a)[0] - out, L(a)[1]], [L((a + b) / 2)[0] - out - 0.6, L((a + b) / 2)[1]], [L(b)[0] - out, L(b)[1]], [R(b)[0] + out, R(b)[1]], [R((a + b) / 2)[0] + out + 0.6, R((a + b) / 2)[1]], [R(a)[0] + out, R(a)[1]]);
   const across = (x, y) => { const t = Math.max(0, Math.min(1.3, (y - 83) / 97)), a = L(t)[0], b = R(t)[0] + 4; return (x - a) / (b - a); };
-  P.lay(cut(0.3, 1.45, 3), (x, y) => (across(x, y) > 0.66 ? C.redD : across(x, y) < 0.2 ? C.redL : C.red));
+  P.lay(cut(0.3, long, 3), (x, y) => (across(x, y) > 0.66 ? C.redD : across(x, y) < 0.2 ? C.redL : C.red));
   for (const f of [[[60, 128], [66, 134], [75, 137]], [[63, 140], [72, 148], [84, 150]], [[72, 158], [80, 166], [94, 167]], [[92, 146], [86, 151], [84, 158]]]) { P.stroke(f, C.redD, [C.red, C.redL]); P.stroke(f.map(([x, y]) => [x, y + 1]), C.redL, [C.red]); }
   P.lay(cut(0.27, 0.43, 4), (x, y) => (across(x, y) > 0.72 ? C.cuffD : C.cuff)); P.stroke([[52, 121], [62, 119], [74, 111]], C.cuffD, [C.cuff]);
   P.lay(cut(-0.02, 0.29, 0.6), (x, y) => (across(x, y) > 0.7 ? C.wrapD : C.wrap));
@@ -123,4 +125,35 @@ function png(w, h, papers) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', zlib.deflateSync(raw, { level: 9 })), part('IEND', Buffer.alloc(0))]);
 }
 const draw = (list, w, h) => png(w * Object.keys(list).length, h, Object.values(list).map((f) => { const p = new Paper(w, h); f(p); return p; }));
+
+// ---- the same hands for the world itself (grip.png), with what they hold
+// passed between them: the back of the hand and the fingers' far side first,
+// then the thing, then the fingertips that come round it and the thumb over
+// those. A fist's drawn at every slant it's held at (eleven of them, fifteen
+// degrees apart), the forearm turning half as far as the wrist does, and a
+// sleeve long enough to be off the picture whatever it's doing.
+export const CELL = [250, 240], HUB = [70, 80], ACROSS = 7, SLANTS = [-45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105];
+const turned = (deg, about, put) => { const a = (-deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { to: (x, y) => { const X = x - about[0], Y = y - about[1]; return [put[0] + X * c - Y * s, put[1] + X * s + Y * c]; }, from: (x, y) => { const X = x - put[0], Y = y - put[1]; return [about[0] + X * c + Y * s, about[1] - X * s + Y * c]; } }; };
+const PALM_AT = [44, 62], WRIST = [45, 88];
+function posed(P, deg, part) { const hand = turned(deg, PALM_AT, HUB), arms = turned(deg * 0.5, WRIST, hand.to(...WRIST)); return part(P, () => { P.way = hand; }, () => { P.way = arms; }); }
+const RIDGE = [[32, 92], [35, 83], [43, 74], [47, 62], [47, 48], [52, 41], [59, 42], [64, 50], [65, 64], [61, 77], [58, 91]], RIDGE_SHADE = [[63, 38], [60, 50], [59, 64], [54, 78], [49, 86], [49, 95], [72, 95], [72, 50]];
+const FIST = {
+  back(P, hand, sleeve) { // the far side of a fist: knuckles going away round it, and the back of the hand
+    sleeve(); arm(P, 3); hand(); [[[56, 45], [44, 41], [33, 42]], [[57, 54], [44, 50], [32, 51]], [[57, 62], [44, 59], [33, 60]], [[55, 69], [45, 67], [35, 68]]].reverse().forEach((j) => finger(P, j, [4.8, 5, 4.8], { nail: 0, crease: [], shade: -1.2 }));
+    back(P, RIDGE, { shade: RIDGE_SHADE, tendons: [[[53, 48], [54, 56], [52, 66]]] }); P.stroke([[55, 45], [57, 44], [59, 45]], C.lite); P.stroke([[56, 54], [58, 53], [60, 54]], C.lite);
+  },
+  front(P, hand) { // the last joints of four fingers, come round to this side; the thumb across them
+    hand(); const tips = [[41, 11.6, 0], [50.4, 12.8, 1], [59.8, 12.2, 1.4], [68.4, 10.4, 2]];
+    tips.reverse().forEach(([y, l, d]) => { const x = 28.4 + d, r = 5; P.lay(blob([x, y - r + 0.6], [x + l * 0.6, y - r + 0.4], [x + l + 0.6, y - r + 2], [x + l + 1.6, y + 0.6], [x + l + 0.4, y + r - 0.6], [x + l * 0.5, y + r + 0.2], [x, y + r - 0.6], [x - 3.2, y]), (X, Y) => (X < x + 0.4 || Y > y + 2.6 ? C.dark : Y < y - 1.6 ? C.lite : C.skin)); P.lay(blob([x + l - 5, y - 2.2], [x + l - 1, y - 2.4], [x + l + 0.4, y + 0.2], [x + l - 1, y + 2.2], [x + l - 5, y + 1.8]), () => C.nail, { line: C.dark }); P.stroke([[x + 2.4, y - 2.6], [x + 2.8, y + 1]], C.deep, [C.skin, C.lite]); });
+    finger(P, [[53, 85], [50, 74], [43, 62], [34, 53]], [7.4, 6.6, 5.3, 4.2], { crease: [0.68], root: 0.34, fat: 1.12 });
+    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 53.5 && Y > 69)) P.c[y * P.w + x] = null; else if (X > 51.2 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; }
+  },
+  cup(P, hand, sleeve) { // under and behind something small: the fingers' ends show past it
+    sleeve(); arm(P, 3); hand(); finger(P, [[55, 47], [44, 36], [31, 31], [21, 33]], [4.8, 4.8, 4.4, 3.6], { crease: [0.46, 0.74], nail: 0, shade: 0.2 }); finger(P, [[57, 70], [46, 71], [34, 70], [25, 63]], [4.6, 4.5, 4, 3.3], { crease: [0.46], nail: 0, shade: 0.2 }); finger(P, [[57, 62], [44, 61], [27, 60], [16, 53]], [5, 4.9, 4.4, 3.6], { crease: [0.44, 0.72], nail: 0, shade: 0.2 }); finger(P, [[56, 54], [43, 50], [25, 47], [13, 42]], [5.1, 5, 4.5, 3.7], { crease: [0.44, 0.72], nail: 0, shade: 0.2 });
+    back(P, RIDGE, { shade: RIDGE_SHADE, tendons: [[[53, 48], [54, 56], [52, 66]]] });
+  },
+  over(P, hand) { hand(); finger(P, [[53, 85], [48, 74], [42, 63], [38, 51]], [7.4, 6.6, 5.4, 4.3], { crease: [0.66], root: 0.34, fat: 1.12 }); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 53.5 && Y > 69)) P.c[y * P.w + x] = null; else if (X > 51.2 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; } },
+};
+const cells = [...['rest', 'open', 'grab', 'point'].map((k) => (P) => { P.way = turned(0, PALM_AT, HUB); LONG = 3; DRAWN[k](P); LONG = 1.45; }), (P) => posed(P, 0, FIST.cup), (P) => posed(P, 0, FIST.over), () => {}, ...SLANTS.map((d) => (P) => posed(P, d, FIST.back)), ...SLANTS.map((d) => (P) => posed(P, d, FIST.front))];
+{ const rows = Math.ceil(cells.length / ACROSS), [w, h] = CELL, all = new Paper(w * ACROSS, h * rows); cells.forEach((f, i) => { const P = new Paper(w, h); f(P); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) all.c[(Math.floor(i / ACROSS) * h + y) * all.w + (i % ACROSS) * w + x] = P.c[y * w + x]; }); fs.writeFileSync(path.join(HERE, '../grip.png'), png(all.w, all.h, [all])); }
 fs.writeFileSync(path.join(HERE, '../hands.png'), draw(DRAWN, W, H)); fs.writeFileSync(path.join(HERE, '../held.png'), draw(ITEMS, Q, Q));

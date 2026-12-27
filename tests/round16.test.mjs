@@ -282,9 +282,10 @@ test('a wild horse is won over with food, saddled, ridden, and hitched to your w
   game.riding.useHorse(c);
   assert.equal(p.mount && p.mount.kind, 'horse');
   // Quicker than walking.
-  const x0 = p.x;
-  for (let i = 0; i < 30; i++) game.update(0.05, { ...input, isDown: (k) => k === 'KeyD' || k === 'ArrowRight', lastMoveKey: 'ArrowRight' });
-  const rode = Math.abs(p.x - x0);
+  // (Round 82: on along its heading, and turned with the reins.)
+  const [x0, z0] = [p.x, p.z];
+  for (let i = 0; i < 30; i++) game.update(0.05, { ...input, isDown: (k) => k === 'KeyW', lastMoveKey: 'KeyW' });
+  const rode = Math.max(Math.abs(p.x - x0), Math.abs(p.z - z0));
   assert.ok(rode >= 6, `rode ${rode} tiles in 1.5s`);
   game.riding.dismount();
   assert.ok(!p.mount);

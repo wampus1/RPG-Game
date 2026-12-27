@@ -18,7 +18,7 @@ const made = (n) => fs.existsSync(new URL(`../town3d/models/${n}.glb`, import.me
 const atlas = { tu: 0.01, tv: 0.01, square: () => 0, uv: () => [0, 0], block: () => ({ s: { x: 0, y: 0, w: 0.1, h: 0.1 }, w: 1, h: 1, dot: () => [0, 0, 0, 255] }), sprite: () => ({ x: 0, y: 0, w: 0.1, h: 0.1 }) };
 
 test('a city made into shapes: ground, houses, and only models there are', () => {
-  const g = makeGame({ seed: 12345 }), s = g.world.ow.settlements[0], l = g.sim.layoutOf(0);
+  const g = makeGame(12345, { wg: 10 }), s = g.world.ow.settlements[0], l = g.sim.layoutOf(0);
   g.teleportPlayer(Math.floor(l.plaza.cx), 6, Math.floor(l.plaza.cz));
   g.loadAround(g.player.x, g.player.z, true);
   const names = new Set(), cx = Math.floor(l.plaza.cx / C), cz = Math.floor(l.plaza.cz / C);
@@ -49,12 +49,12 @@ test('what a master is about to do can be seen coming', () => {
 });
 
 test('nobody is put down between two tiles', () => {
-  const g = makeGame({ seed: 12345 }), p = g.player;
+  const g = makeGame(12345, { wg: 10 }), p = g.player;
   for (const y of [p.y, null]) { const s = g.findFreeSpot(p.x + 0.5, p.z + 0.5, y); assert.ok([s.x, s.y, s.z].every(Number.isInteger), JSON.stringify(s)); }
 });
 
 test('nor is any place in a town to stand, half on one tile and half on the next', () => {
-  const g = makeGame({ seed: 12345 }), bad = [];
+  const g = makeGame(12345, { wg: 10 }), bad = [];
   let n = 0;
   for (const s of g.world.ow.settlements) {
     if (!s.empire && !s.capital && n > 12) continue;

@@ -255,7 +255,7 @@ import { ISLE_DAY } from '../src/game/game.js';
 import { TECHS, treeOf } from '../src/sim/tech.js';
 import { SHIP_TYPES, shipModel } from '../src/world/shipmodels.js';
 import { addShip, shipsOf as shipsOf2, roomFor, sailable, boardAt, breakVoxel, packShip, applyShips, fireGun } from '../src/game/ships3d.js';
-import { holdOf, holdPos, holdUse } from '../src/game/shiphold.js';
+import { insideFitting, useInside } from '../src/game/shiphold.js';
 import { makeCrew } from '../src/game/shipcrew.js';
 import { navalOf, seaRoute, sendVoyage, ports } from '../src/game/shipfleets.js';
 import { ITEMS } from '../src/world/items.js';
@@ -400,26 +400,16 @@ test('a ship sails, takes shot, floods below, is pumped; her hold and her hull a
   assert.ok(fired > 0);
   for (let i = 0; i < 180; i++) game.update(1 / 60, stubInput());
   assert.ok(S.whole <= before, 'hit');
-  // Her hull, broken from outside, is broken inside her too.
-  const H = holdOf(game, S);
-  assert.ok(H);
+  // Her hull's one with her inside: a plank broken is a hole in both.
   const m = S.m;
   let vi = -1;
-  for (let i = 0; i < m.N && vi < 0; i++) if (m.skin && m.skin[i] && S.vox[i] && i % 7 === 0) vi = i;
-  if (vi < 0) for (let i = 0; i < m.N && vi < 0; i++) if (m.skin && m.skin[i] && S.vox[i]) vi = i;
-  const x = vi % m.W;
-  const z = Math.floor(vi / m.W) % m.L;
-  const y = Math.floor(vi / (m.W * m.L));
-  const [hx, hy, hz] = holdPos(S, x, y, z);
-  const plank = game.world.getBlock(hx, hy, hz);
-  assert.equal(plank, S.vox[vi], 'inside, the same plank');
+  for (let i = 0; i < m.N && vi < 0; i++) if (m.skin && m.skin[i] && S.vox[i]) vi = i;
   breakVoxel(game, S, vi, 'test');
-  assert.ok([B.air, B.water].includes(game.world.getBlock(hx, hy, hz)), 'broken inside too (the sea in, below her waterline)');
+  assert.ok(!S.vox[vi], 'broken');
   // Her pump, worked by hand.
   S.floodCells = 40;
-  const pump = m.pump ? holdPos(S, m.pump.x, m.pump.y, m.pump.z) : null;
-  if (pump) {
-    holdUse(game, p, pump[0], pump[1], pump[2], 'pump');
+  if (m.pump) {
+    useInside(game, p, S, insideFitting(S, (m.pump.y * m.L + m.pump.z) * m.W + m.pump.x));
     assert.ok(S.floodCells < 40, 'pumped');
   }
   // Saved and loaded with the world.

@@ -11,8 +11,8 @@ import { makeGame, stubInput } from './helpers.mjs';
 import { shipModel, SHIP_TYPES, standOn, stepOn, isInside, onPlan } from '../src/world/shipmodels.js';
 import { deckInteract } from '../src/game/ships3d.js';
 import { addShip, boardAt, breakVoxel, roomFor, sailable, entrances, walkAboard, shipsOf, shipById, putAboard, leaveDeck, windOf, ownerId } from '../src/game/ships3d.js';
-import { holdShipAt, holdUse, holdPos, holdOf } from '../src/game/shiphold.js';
-import { fittingAt, useShipItem, raftMeetsShip, shipMouse, shipGhostTick, holdViewTick, npcAboard, helmView, HELM_ZOOM_MAX } from '../src/game/shipgame.js';
+import { insideFitting, useInside, isBelowOn } from '../src/game/shiphold.js';
+import { fittingAt, useShipItem, raftMeetsShip, shipMouse, shipGhostTick, npcAboard, helmView, HELM_ZOOM_MAX } from '../src/game/shipgame.js';
 import { makeCrew, crewOf } from '../src/game/shipcrew.js';
 import { apart } from '../src/entities/footprint.js';
 import { launch as launchRaft, steer } from '../src/entities/raft.js';
@@ -105,7 +105,7 @@ test('down a hatch by meaning to, whichever way she lies; or click it and be wal
       if (!best || d < best.d) best = { k, d };
     }
     run(game, 40, keyed(best.k));
-    assert.ok(!p.deck && holdShipAt(game, p.x) === S, `below (yaw ${yaw.toFixed(2)}, ${best.k})`);
+    assert.ok(isBelowOn(S, p), `below (yaw ${yaw.toFixed(2)}, ${best.k})`);
   }
   // Clicked: walked to it, and down.
   const { game, S, p } = withShip(32, 'galleon');
@@ -113,7 +113,7 @@ test('down a hatch by meaning to, whichever way she lies; or click it and be wal
   const E = entrances(S.m)[0];
   assert.ok(walkAboard(game, p, S, { x: E.x, y: E.y, z: E.z }, { kind: 'below', E }));
   run(game, 60 * 12);
-  assert.ok(!p.deck && holdShipAt(game, p.x) === S, 'walked down');
+  assert.ok(isBelowOn(S, p), 'walked down');
 });
 
 test('her wheel and a hatch are things to click; on her deck, those beside you are beside you', () => {
@@ -144,7 +144,7 @@ test('your crew take orders: to the pump, and paid off and ashore', () => {
   b.paidOff = true;
   S.crewRecs = S.crewRecs.filter((r) => r !== b.recRef);
   run(game, 60 * 20);
-  assert.ok(!a.deck && S.hold && S.hold.has(a), 'below at the pump');
+  assert.ok(isBelowOn(S, a) && a.below?.why === 'pump', 'below at the pump');
   assert.ok(!(game.sailors || []).includes(b), 'gone ashore');
   assert.equal(S.crewRecs.length, crew.length - 1);
 });
@@ -335,36 +335,16 @@ test('a blueprint table in every ship (the galleon\'s in her captain\'s cabin): 
   const { game, S, p } = withShip(42, 'sloop');
   let opened = null;
   game.ui.openBlueprint = (q) => (opened = q);
-  holdOf(game, S);
-  const [X, Y, Z] = holdPos(S, S.m.blueprint.x, S.m.blueprint.y, S.m.blueprint.z);
-  assert.equal(game.world.getBlock(X, Y, Z), B.blueprint_table, 'there below');
+  const { x: X, y: Y, z: Z } = S.m.blueprint;
+  const f = insideFitting(S, (Y * S.m.L + Z) * S.m.W + X);
+  assert.equal(f && f.kind, 'blueprint', 'there below');
   S.owner = ownerId(game, p);
-  holdUse(game, p, X, Y, Z, 'blueprint');
+  useInside(game, p, S, f);
   assert.equal(opened, S);
   opened = null;
   S.owner = 'someone-else';
-  holdUse(game, p, X, Y, Z, 'blueprint');
+  useInside(game, p, S, f);
   assert.equal(opened, null);
-});
-
-test('below her decks, the view turns with her; back on deck, as it was', () => {
-  const { game, S, p } = withShip(43, 'brigantine');
-  const r = game.renderer;
-  r.view = 1;
-  r.turn = (d) => (r.view = (r.view + d + 4) & 3);
-  boardAt(game, S, p, S.x, S.z);
-  const E = entrances(S.m)[0];
-  walkAboard(game, p, S, { x: E.x, y: E.y, z: E.z }, { kind: 'below', E });
-  run(game, 60 * 12);
-  assert.ok(holdShipAt(game, p.x) === S, 'below');
-  for (const [deg, want] of [[0, 1], [90, 0], [180, 3], [270, 2]]) {
-    S.yaw = (deg * Math.PI) / 180;
-    for (let i = 0; i < 4; i++) holdViewTick(game);
-    assert.equal(r.view, want, `${deg}°`);
-  }
-  putAboard(game, S, p, S.m.spawn.x, S.m.deck + 1, S.m.spawn.z);
-  holdViewTick(game);
-  assert.equal(r.view, 1, 'as it was');
 });
 
 test('at her wheel the view draws back to take in all of her, centred on her; let go, and it comes in again', () => {
