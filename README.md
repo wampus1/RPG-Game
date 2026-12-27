@@ -12361,11 +12361,19 @@ Start the game's server (`npm start`) and open `http://localhost:8080/town3d/`.
   houses, their rooms and furniture, ponds, graveyard and quarry
   (`art/layout.mjs` writes `town.json`). A market, a well, lamps and woods are
   added.
-- Drawn with ArtSystem 0.51's **3D pixels** and **ink shader**
+- Drawn with ArtSystem 0.53's **3D pixels** and **ink shader**
   (`vendor/artsystem-*.js`), on three.js. The models are sculpts:
   `ARTSYSTEM=/path/to/ArtSystem node town3d/art/make.mjs people` (or
   `buildings`, `things`, `creatures`, or one: `things:lamp`) makes them again.
   The ground is drawn by `src/ground.js` when the page loads.
+- **What's solid comes with the models** (`vendor/artsystem-solid.js`): every
+  `.glb` says what of it is in the way, so nothing's typed in. Doors, people
+  and the hound are solid where they are at the moment. `place.js` still keeps
+  rough boxes, for the ways people walk and for ledges to hang from. In the
+  page's console `town.W.world.check(town.W.scene)` lists what can be seen and
+  walked through.
+- **Fire burns** (`vendor/artsystem-fire.js`): hearths, torches and candles
+  carry their flames in the model (`fx` in `art/things.mjs`).
 - The hands are flat drawings (`art/hands.mjs` draws the sheet; it needs
   nothing else). Left button, left hand; right button, right hand. A hand goes
   to what it's put to and holds on while the door swings. One that hangs from

@@ -5,6 +5,9 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
 import { Pixels } from '../vendor/artsystem-pixels.js';
 import { ink } from '../vendor/artsystem-ink.js';
+// What's solid, and what burns, comes with the models.
+import { Solids } from '../vendor/artsystem-solid.js';
+import { Fire } from '../vendor/artsystem-fire.js';
 import { S, layout, makeHeight } from './place.js';
 import { makeGround, noise } from './ground.js';
 import { makeSky, makeWater } from './sky.js';
@@ -52,33 +55,34 @@ async function build() {
   scene.add(makeGround(town, height)); water = makeWater(town, height); scene.add(water.mesh); heaven = makeSky(); scene.add(heaven.mesh);
 
   // Everything that stands still, gathered by kind and by neighbourhood: a call or two for each.
-  const heaps = new Map(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), moving = [];
+  const world = new Solids(), fire = new Fire(), heaps = new Map(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), moving = [];
   for (const m of plan.models) {
-    if (m.moves) { m.obj = SkeletonUtils.clone(got[m.name].scene); m.obj.rotation.order = 'YXZ'; m.obj.position.set(m.x, m.y, m.z); m.obj.rotation.y = m.rot; m.obj.scale.setScalar(m.k); scene.add(m.obj); moving.push(m); continue; }
-    let rot = m.rot; if (m.along) rot = m.along[0] ? 0 : Math.PI / 2; const key = `${m.name}|${Math.floor(m.x / 18)}|${Math.floor(m.z / 18)}`; if (!heaps.has(key)) heaps.set(key, []); heaps.get(key).push(new THREE.Matrix4().compose(new THREE.Vector3(m.x, m.y, m.z), Q.setFromAxisAngle(UP, rot).clone(), new THREE.Vector3(m.k, m.k, m.k)));
+    if (m.moves) { m.obj = SkeletonUtils.clone(got[m.name].scene); m.obj.rotation.order = 'YXZ'; m.obj.position.set(m.x, m.y, m.z); m.obj.rotation.y = m.rot; m.obj.scale.setScalar(m.k); scene.add(m.obj); moving.push(m); m.solid = world.add(m.obj, { moves: true, name: m.name }); fire.add(m.obj); continue; }
+    let rot = m.rot; if (m.along) rot = m.along[0] ? 0 : Math.PI / 2; const key = `${m.name}|${Math.floor(m.x / 18)}|${Math.floor(m.z / 18)}`; if (!heaps.has(key)) heaps.set(key, []); const put = new THREE.Matrix4().compose(new THREE.Vector3(m.x, m.y, m.z), Q.setFromAxisAngle(UP, rot).clone(), new THREE.Vector3(m.k, m.k, m.k)); heaps.get(key).push(put); world.add(got[m.name].scene, { at: put, name: m.name }); fire.add(got[m.name].scene, { at: put });
   }
   for (const [key, list] of heaps) { const g = got[key.split('|')[0]].scene; g.updateMatrixWorld(true); g.traverse((q) => { if (!q.isMesh) return; const i = new THREE.InstancedMesh(q.geometry, q.material, list.length); list.forEach((w, k) => i.setMatrixAt(k, M.multiplyMatrices(w, q.matrixWorld))); i.castShadow = q.castShadow; i.receiveShadow = true; i.computeBoundingSphere(); scene.add(i); }); }
 
-  const ways = makeWays(town, plan.solids, height), folk = FOLK.map((o) => new Person(o, got[o.model], ways, height)); for (const p of folk) scene.add(p.root);
-  const beast = (name, x, y, z, rot) => { const root = SkeletonUtils.clone(got[name].scene), mix = new THREE.AnimationMixer(root), c = got[name].animations.find((q) => q.name === 'idle'); root.position.set(x * S, y, z * S); root.rotation.y = rot; if (c) mix.clipAction(c).play(); scene.add(root); return { root, mix }; };
+  const ways = makeWays(town, plan.solids, height), folk = FOLK.map((o) => new Person(o, got[o.model], ways, height)); for (const p of folk) { scene.add(p.root); p.solid = world.add(p.root, { moves: true, name: p.name }); }
+  const beast = (name, x, y, z, rot) => { const root = SkeletonUtils.clone(got[name].scene), mix = new THREE.AnimationMixer(root), c = got[name].animations.find((q) => q.name === 'idle'); root.position.set(x * S, y, z * S); root.rotation.y = rot; if (c) mix.clipAction(c).play(); scene.add(root); world.add(root, { moves: true, name }); return { root, mix }; };
   const beasts = [beast('old_hound', 31.7, 0, 32.6, 1.3), beast('war_eagle', 7.6, 1.62, 34.6, 2.2)]; plan.uses.push({ kind: 'pet', x: 31.6 * S, y: 0.75, z: 32.8 * S });
-  const setOut = (u) => { const m = got[u.item].scene.clone(); m.position.set(u.x, u.y, u.z); m.rotation.y = u.x * 7; m.scale.setScalar(SMALL[u.item]); scene.add(m); u.obj = m; };
+  const setOut = (u) => { const m = got[u.item].scene.clone(); m.position.set(u.x, u.y, u.z); m.rotation.y = u.x * 7; m.scale.setScalar(SMALL[u.item]); scene.add(m); for (const s of fire.add(m)) s.on = !u.snuffed; u.obj = m; };
   for (const u of plan.uses) if (u.kind === 'take') setOut(u);
   for (const b of plan.solids) if (b.seat) plan.uses.push({ kind: 'sit', x: (b.x0 + b.x1) / 2, y: 0.6, z: (b.z0 + b.z1) / 2, h: b.y1 });
 
   setDay(day); const px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 });
+  px.fire = fire; 
   for (const m of moving) px.moving(m.obj); for (const p of folk) px.moving(p.root); for (const b of beasts) px.moving(b.root);
-  return { town, height, plan, hands, moving, folk, beasts, px, setOut, ways };
+  return { town, height, plan, hands, moving, folk, beasts, px, setOut, ways, world, scene, fire };
 }
 
 // ---- moving about
 const R = 0.27, STEP = 0.32;
 function run(W) {
-  const { town, height, plan, hands, moving, folk, beasts, px, setOut } = W, solids = plan.solids, keys = new Set(), down = [false, false]; let on = false, last = performance.now(), aim = null, clock = 0, indoors = 0, bird = 4;
+  const { town, height, plan, hands, moving, folk, beasts, px, setOut, world } = W, WHO = { r: R, tall: 1.65, step: STEP }, solids = plan.solids, keys = new Set(), down = [false, false]; let on = false, last = performance.now(), aim = null, clock = 0, indoors = 0, bird = 4;
   const inside = (x, z) => town.buildings.findIndex((b) => x > b.x * S && z > b.z * S && x < (b.x + b.w) * S && z < (b.z + b.d) * S);
   const lit = plan.lights.map((l) => ({ ...l, home: inside(l.x, l.z) }));
-  const hits = (x, z, y) => solids.some((b) => b.on && x + R > b.x0 && x - R < b.x1 && z + R > b.z0 && z - R < b.z1 && b.y1 > y + STEP && b.y0 < y + 1.65);
-  const under = (x, z, y) => { let h = height.at(x, z); for (const b of solids) if (b.on && b.y1 > h && b.y1 <= y + STEP && x + R * 0.7 > b.x0 && x - R * 0.7 < b.x1 && z + R * 0.7 > b.z0 && z - R * 0.7 < b.z1) h = b.y1; return h; };
+  const hits = (x, z, y) => !world.free(x, y, z, WHO);
+  const under = (x, z, y) => world.ground(x, z, y, { r: R * 0.7, step: STEP, floor: height.at(x, z) });
   const footing = () => { if (me.onto > 0.05 && inside(me.x, me.z) < 0) return 'f'; if (inside(me.x, me.z) >= 0) return 'f'; if (height.at(me.x, me.z) < -0.12) return 'w'; return (town.rows[Math.floor(me.z / S)] || '')[Math.floor(me.x / S)] || 'g'; };
   me.y = under(me.x, me.z, 0.3);
   const fwd = new THREE.Vector3(), v = new THREE.Vector3(), grips = [null, null];
@@ -97,6 +101,7 @@ function run(W) {
   function ledge() {
     const c = Math.sin(me.yaw) * -1, d = -Math.cos(me.yaw); let best = null, near = 1.15;
     for (const b of solids) { if (!b.on || b.wall || b.floor || b.door || b.y1 < me.y + 0.45 || b.y1 > me.y + 2.35) continue; const x = Math.max(b.x0, Math.min(b.x1, me.x + c * 0.5)), z = Math.max(b.z0, Math.min(b.z1, me.z + d * 0.5)), l = Math.hypot(x - me.x, z - me.z); if (l < near && (x - me.x) * c + (z - me.z) * d > -0.05) { near = l; best = { x, y: b.y1, z }; } }
+    if (best) { const y = world.ground(best.x, best.z, best.y, { r: 0.25, step: 0.3 }); if (y > best.y - 0.3) best.y = y; }
     return best;
   }
   function act(i) {
@@ -112,7 +117,7 @@ function run(W) {
     else if (u.kind === 'chest') { hands.put(i, 'grab', p, 0.6); u.want = u.want ? 0 : 1; sound('chest'); if (u.coins) { const n = u.coins; u.coins = 0; later(() => { me.coins += n; coins(); sound('coin'); say('The chest', n === 1 ? 'One coin, and a button. You leave the button.' : `${n} coins under a folded blanket. You put the blanket back.`); }, 550); } }
     else if (u.kind === 'take') {
       if (u.cost) { if (me.coins < u.cost) { say(u.item === 'mug' ? 'Oda’s Tomas' : 'Maren', 'That’s a coin, and you haven’t got one. I’m sorry, I can hear that you haven’t.'); return; } me.coins -= u.cost; coins(); sound('coin'); } else sound('take');
-      hands.put(i, 'open', p, 0.22); later(() => { h.item = u.item; h.left = 3; h.snuffed = false; }, 200); if (!u.many) { u.gone = true; later(() => { u.obj.visible = false; px.touch(); }, 200); }
+      hands.put(i, 'open', p, 0.22); later(() => { h.item = u.item; h.left = 3; h.snuffed = !!u.snuffed; }, 200); if (!u.many) { u.gone = true; later(() => { u.obj.visible = false; px.touch(); }, 200); }
     }
     else if (u.kind === 'bell') { hands.put(i, 'grab', p, 0.7); u.swing = 1; sound('bell'); const g = folk.find((f) => f.bell); if (Math.hypot(g.x - me.x, g.z - me.z) < 16) later(() => { g.busy = 4; say(g.name, g.bell); }, 1100); }
     else if (u.kind === 'read') { hands.put(i, 'point', p, 1.1); u.n = ((u.n ?? -1) + 1) % u.text.length; say(u.who, u.text[u.n]); }
@@ -122,8 +127,8 @@ function run(W) {
   }
   function letGo(i) { if (grips[i]) { grips[i] = null; hands.free(i); } }
   function lay() { // puts something down where one's looking, on whatever's there
-    const i = hands.two[1].item ? 1 : 0, h = hands.two[i]; if (!h.item) return; const x = me.x - Math.sin(me.yaw) * 0.8, z = me.z - Math.cos(me.yaw) * 0.8; let y = height.at(x, z); for (const b of solids) if (b.on && !b.wall && b.y1 < me.y + 1.5 && b.y1 > y && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) y = b.y1;
-    if (solids.some((b) => b.on && b.wall && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)) return; const u = { kind: 'take', item: h.item, x, y: y + 0.01, z }; setOut(u); plan.uses.push(u); h.item = null; hands.put(i, 'open', new THREE.Vector3(x, y + 0.1, z), 0.3); sound('take'); px.touch();
+    const i = hands.two[1].item ? 1 : 0, h = hands.two[i]; if (!h.item) return; const x = me.x - Math.sin(me.yaw) * 0.8, z = me.z - Math.cos(me.yaw) * 0.8; const y = world.ground(x, z, me.y + 1.1, { r: 0.05, step: STEP, floor: height.at(x, z) });
+    if (!world.free(x, y, z, { r: 0.1, tall: 0.3, step: 0.03 })) return; const u = { kind: 'take', item: h.item, snuffed: h.snuffed, x, y: y + 0.01, z }; setOut(u); plan.uses.push(u); h.item = null; hands.put(i, 'open', new THREE.Vector3(x, y + 0.1, z), 0.3); sound('take'); px.touch();
   }
 
   // ---- the mouse and the keys
@@ -149,7 +154,7 @@ function run(W) {
     if (me.climb) { me.climb.t -= dt; if (me.climb.t < 0) me.climb = null; else if (me.y > me.climb.y - 0.25) { me.vx = me.climb.x * 2.2; me.vz = me.climb.z * 2.2; } }
     if (me.sit) { me.x += (me.sit.x - me.x) * Math.min(1, dt * 7); me.z += (me.sit.z - me.z) * Math.min(1, dt * 7); me.y = under(me.sit.x, me.sit.z, 0.2); me.speed = 0; me.eyeY += (me.sit.h + 0.72 - (me.y > 0.4 ? me.y : 0) - me.eyeY) * Math.min(1, dt * 6); }
     else {
-      const stuck = hits(me.x, me.z, me.y), nx = me.x + me.vx * dt, nz = me.z + me.vz * dt; if (stuck || !hits(nx, me.z, me.y)) me.x = nx; else me.vx = 0; if (stuck || !hits(me.x, nz, me.y)) me.z = nz; else me.vz = 0;
+      world.update(); const to = world.move(me, { x: me.vx * dt, z: me.vz * dt }, WHO); if (to.hit) { me.vx = (to.x - me.x) / dt; me.vz = (to.z - me.z) / dt; } me.x = to.x; me.z = to.z;
       me.x = Math.max(-5 * S, Math.min((town.w + 5) * S, me.x)); me.z = Math.max(-1.6 * S, Math.min((town.d + 6) * S, me.z));
       const floor = under(me.x, me.z, me.y); me.onto = floor; me.vy -= 13 * dt;
       if (hang) { const top = Math.max(grips[0]?.y ?? -9, grips[1]?.y ?? -9), low = top - 1.95; if (me.y > floor + 0.02 || low > floor) { me.vy += ((low - me.y) * 40 - me.vy * 9) * dt + 13 * dt; } }

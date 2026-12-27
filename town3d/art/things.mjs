@@ -7,7 +7,7 @@ const K = U / 1.3;
 const WOOD = '#8a5a34:wood', DARK = '#4a3122:wood', PALE = '#b88a54:wood', IRON = '#565c6c:metal', BRASS = '#d8a840:metal', STONE = '#8f8a86:stone';
 // (There are hundreds of these: a limit on what each costs.)
 const TRIS = { pine: 900, oak: 1200, birch: 800, bush: 300, berries: 420, grass1: 70, fern: 90, flower1: 170, flower2: 170, flower3: 170, reeds: 170, wheat: 420, mushrooms: 160 };
-const thing = (name, mats, text, o = {}) => ({ name, mats, text: text.trim(), size: o.size || [128, 128], yaw: o.yaw ?? 40, pitch: o.pitch ?? 20, opt: `scale=${o.scale || 1.6} place=true`, density: K * (o.texel || 2), texel: o.texel || 2, ...(o.anims ? { anims: o.anims } : {}), ...(o.split ? { split: true } : {}), ...(TRIS[name] ? { tris: TRIS[name] } : {}) });
+const thing = (name, mats, text, o = {}) => ({ name, mats, text: [o.joint || []].flat().map((j) => `joint ${j}\n`).join('') + text.trim(), size: o.size || [128, 128], yaw: o.yaw ?? 40, pitch: o.pitch ?? 20, opt: `scale=${o.scale || 1.6} place=true`, density: K * (o.texel || 2), texel: o.texel || 2, ...(o.anims ? { anims: o.anims } : {}), ...(o.split ? { split: true } : {}), ...(TRIS[name] ? { tris: TRIS[name] } : {}) });
 
 export const DOORS = [
   // The hinge is at zero; the leaf goes off to its left (z).
@@ -58,7 +58,7 @@ export const FURNITURE = [
     p cushion (-16,14.4,0,6,2.6,8.6)
     b cushion (5,12.6,0,18,3,12)
     c box (-10.6,14,0,2,1.6,11.8) bevel=0.8`),
-  thing('table', { w: WOOD, d: DARK, p: '#d8c8a8', k: '#4a6a9a:glass', y: '#f0e2b8', f: '#ffd070:glow', b: '#c88a44', r: '#b83a34' }, `
+  thing('table', { w: WOOD, d: DARK, p: '#d8c8a8', k: '#4a6a9a:glass', y: '#f0e2b8', i: IRON, b: '#c88a44', r: '#b83a34' }, `
     part top
     w wall (0,18,0,13,1.4,13) build=boards size=40,6
     d box (0,15.4,0,10.6,1.6,10.6)
@@ -69,9 +69,9 @@ export const FURNITURE = [
     b ball (5,21,-5,2.8,1.8,2.2)
     y lathe (-6,19.4,5) profile=[(1.4,6),(1.6,0)] thick=0
     d lathe (-6,19.4,5) profile=[(1.4,1),(3.2,1),(3.4,0)] thick=0
-    f ball (-6,27,5,0.9,1.7,0.9)
+    i limb (-6,25.4,5,0.3) (-6,26.4,5,0.3)
     k lathe (-5,19.4,-6) profile=[(1.1,8.6),(1.1,6.4),(2.4,4.6),(2.4,0)] thick=0
-    r ball (6,20.8,6,1.8) row=2 by=(-3.4,0,1.4)`),
+    r ball (6,20.8,6,1.8) row=2 by=(-3.4,0,1.4)`, { joint: 'burn (-6,25.6,5)', anims: 'fx flame fire size=6x10 color=[#f08a30,#ffc850,#fff2b0] n=1 sway=0.6 fps=8 follow=NAME.burn' }),
   thing('chair', { w: PALE, d: DARK, r: '#8a3a40' }, `
     part chair
     w box (0,11,0,6.4,1.1,6.4) bevel=0.5
@@ -111,14 +111,13 @@ export const FURNITURE = [
     part fire
     w limb (1,6,-6,1.6) (-3,6,6,1.5)
     w limb (-5,6,-5,1.5) (1,7.4,6,1.5)
-    f foliage (-2,10,0,5) form=drop
-    y ball (-1,9.4,0,2.4,4,2.6)
+    f ball (-1,7,0,1.6,0.8,5) blend=0
     part pot
     i limb (-3,37,0,0.6) (-2,26,0,0.6)
     i lathe (-2,17,0) profile=[(3.6,8),(4.6,6.4),(5,3.4),(3.4,0.6),(0,0)] thick=0.8
     part shelf
     c lathe (1,44.6,-9) profile=[(1.6,7),(1.4,6),(2.8,3.6),(2,0)] thick=0
-    i lathe (0,44.6,8) profile=[(2.4,4),(2.4,0),(0,0)] thick=0.6`),
+    i lathe (0,44.6,8) profile=[(2.4,4),(2.4,0),(0,0)] thick=0.6`, { joint: 'burn (0,7,0)', anims: 'fx flame fire size=24x22 color=[#8a2a1c,#e0581c,#ff9a30,#ffd860,#fff4b8] n=4 fps=10 follow=NAME.burn\nfx soot sparks size=22x40 color=[#a03018,#ff9a30,#ffe48a] n=6 len=1 fps=10 frames=16 follow=NAME.burn' }),
   thing('barrel', { w: WOOD, i: IRON, d: DARK }, `
     part barrel
     w lathe (0,0,0) profile=[(0,23),(7,23),(7,24.4),(7.8,24.4),(9.6,13),(7.8,0)] thick=0 band=[(i,21.6,19.6),(i,15,13.4),(i,6.6,4.6)] seams=12
@@ -179,19 +178,16 @@ export const FURNITURE = [
     a lathe (0,21,16) profile=[(2,9),(1,7.6),(1,2),(3,0)] thick=0
     y limb (0,30,-16,1.3) (0,37,-16,1.3)
     y limb (0,30,16,1.3) (0,36,16,1.3)
-    f ball (0,39.6,-16,1,2,1)
-    f ball (0,38.6,16,1,2,1)
     a disc (-3,33,0,8,0.8) axis=x
     f crystal (-2,26,0,2.4) (-2,42,0,1)
     b box (3,22.6,0,3.6,0.9,4.6) bevel=0.3
-    y box (3,23.8,0,3.2,0.5,4.2)`),
+    y box (3,23.8,0,3.2,0.5,4.2)`, { joint: ['left (0,37.6,-16)', 'right (0,36.6,16) parent=left'], anims: 'fx flame fire size=6x10 color=[#f08a30,#ffc850,#fff2b0] n=1 sway=0.6 fps=8 follow=NAME.left\nfx flame2 fire size=6x10 color=[#f08a30,#ffc850,#fff2b0] n=1 sway=0.6 fps=8 follow=NAME.right' }),
   thing('sconce', { i: IRON, w: DARK, f: '#ffa838:glow', y: '#ffe48a:glow' }, `
     part sconce
     i box (-0.4,38,0,0.7,5,2.2) bevel=0.3
     i limb (0,36,0,0.8) (5,36,0,0.8) (5.4,40,0,0.8)
     w limb (3.6,33,0,1.3) (6.4,45,0,1.8)
-    f foliage (7,48.6,0,3.2) form=drop
-    y ball (6.8,47.8,0,1.4,2.4,1.4)`),
+    f ball (6.6,45.4,0,1.7,0.7,1.7) blend=0`, { joint: 'burn (6.6,45.6,0)', anims: 'fx flame fire size=9x15 color=[#c03818,#f07820,#ffb040,#fff0a0] n=2 fps=10 follow=NAME.burn\nfx soot sparks size=12x26 color=[#a03018,#ff9a30,#ffe48a] n=3 len=1 fps=10 frames=16 follow=NAME.burn' }),
   thing('lantern', { i: IRON, f: '#ffcf68:glow', a: BRASS }, `
     part lantern
     i limb (0,0,0,0.6) (0,-7,0,0.6)
@@ -615,7 +611,7 @@ export const STATUE = [{ ...person({
 }), texel: 1, size: [150, 170] }];
 
 // What can be picked up and carried in the hand; the grip's at zero.
-const small = (n, m, t) => thing(n, m, t, { texel: 4, scale: 3, size: [96, 96] });
+const small = (n, m, t, o) => thing(n, m, t, { texel: 4, scale: 3, size: [96, 96], ...o });
 export const HELD = [
   small('mug', { w: PALE, i: IRON, f: '#f4ecd8' }, `
     part mug
@@ -633,9 +629,9 @@ export const HELD = [
     d groove (0,3,-4) (1,3,-2) w=0.7
     d groove (0,3.2,-1) (1,3.2,1) w=0.7
     d groove (0,3,2) (1,3,4) w=0.7`),
-  small('candle', { y: '#f0e2b8', f: '#ffd070:glow', a: BRASS }, `
+  small('candle', { y: '#f0e2b8', i: IRON, a: BRASS }, `
     part candle
     a lathe (0,-5,0) profile=[(1.6,3),(4,1),(4.4,0)] thick=0
     y limb (0,-3,0,1.4) (0,5,0,1.3)
-    f ball (0,8,0,0.9,1.9,0.9)`),
+    i limb (0,5,0,0.3) (0,6.4,0,0.3)`, { joint: 'burn (0,5.6,0)', anims: 'fx flame fire size=6x10 color=[#f08a30,#ffc850,#fff2b0] n=1 sway=0.6 fps=8 follow=NAME.burn' }),
 ];

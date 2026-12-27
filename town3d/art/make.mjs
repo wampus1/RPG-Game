@@ -1,5 +1,5 @@
 // Makes the 3D town's models out of what's in this folder, with ArtSystem
-// (0.51 or later; say where with ARTSYSTEM=).
+// (0.53 or later; say where with ARTSYSTEM=).
 //   node town3d/art/make.mjs people            one sheet of them
 //   node town3d/art/make.mjs people:guard      just that one
 //   LOOK=dir      also a picture of each (sprite, front, side, behind)
@@ -65,3 +65,5 @@ for (const w of want) {
     } catch (e) { console.log(`FAILED ${e.message.slice(0, 1500)}`); }
   }
 }
+// What solid things and flames need at the page goes to its other scripts.
+for (const f of ['artsystem-solid.js', 'artsystem-fire.js']) if (fs.existsSync(path.join(OUT, f))) fs.renameSync(path.join(OUT, f), path.join(HERE, '../vendor', f));
