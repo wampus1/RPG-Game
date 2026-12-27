@@ -1,0 +1,89 @@
+// Tessera, on foot: the game's own world, its people and its rules, run just
+// as they are, and seen from inside.
+import * as THREE from 'three';
+import { Pixels } from '../vendor/artsystem-pixels.js';
+import { Fire } from '../vendor/artsystem-fire.js';
+import { makeSky, makeWater } from '../src/sky.js';
+import { Hands } from '../src/hands.js';
+import { noise } from '../src/ground.js';
+import { Atlas } from './atlas.js';
+import { Land } from './land.js';
+import { Body } from './body.js';
+import { lightAt } from './light.js';
+import { Hand3, Seer, trace } from './sim.js';
+import { B, S, V, kindOf, up } from './grid.js';
+import { load } from './models.js';
+import { Game } from '../../src/game/game.js';
+import { UI } from '../../src/ui/ui.js';
+import { Audio } from '../../src/game/audio.js';
+import { buildTextures } from '../../src/render/textures.js';
+
+const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search), ROWS = Number(ask.get('rows')) || 288;
+const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, 0.05, 900); camera.rotation.order = 'YXZ'; scene.fog = new THREE.Fog(0xffffff, 42, 98);
+const sun = new THREE.DirectionalLight(0xffffff, 3), sky = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 150 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05; scene.add(sun, sun.target, sky);
+const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffb060, 0, 10, 1.6); scene.add(l); return l; }), torch = new THREE.PointLight(0xffb860, 0, 9, 1.4); scene.add(torch);
+export const heaven = makeSky(), water = makeWater({ w: 0, d: 0 }, { wet: () => 0, corner: () => 0 }); scene.add(heaven.mesh);
+
+const audio = new Audio(), ui = new UI(audio), seer = new Seer(), input = new Hand3(), hands = new Hands($('over')), fire = new Fire();
+const W = { THREE, scene, camera, renderer, audio, ui, seer, input, hands, fire, heaven, water, clock: 0, indoors: 0, turn: [0, 0], yaw: 0, pitch: 0, sunDir: new THREE.Vector3(0, 1, 0), parts: [], sheet: null };
+
+function start(o = {}) {
+  const game = (W.game = new Game({ seed: o.seed ?? 12345, renderer: seer, audio, ui, save: o.save ?? null, hero: o.hero ?? null, learned: true, intro: false })); ui.showHud = false; ui.game = game;
+  if (o.town) { const s = game.world.ow.settlements.filter((q) => q.type === o.town && !q.haven && !q.empire)[Number(o.nth) || 0], l = game.sim.layoutOf(s.id), d = [l.plaza, l.market, l.buildings[0].door].find((q) => q && Number.isFinite(q.x)); game.teleportPlayer(Math.round(d.x + 2), 6, Math.round(d.z + 3)); game.loadAround(game.player.x, game.player.z, true); game.updateSettlements(true); }
+  if (o.at) { const [x, z] = o.at.split(',').map(Number); game.teleportPlayer(x, 6, z); game.loadAround(x, z, true); game.updateSettlements(true); } if (o.time) game.minute = Number(o.time);
+  W.px = new Pixels(renderer, scene, camera, { rows: ROWS, cell: 0.8, outline: 0.75, shadows: 2, far: 400 }); W.px.fire = fire;
+  W.atlas = new Atlas(renderer); W.land = new Land(game, W.atlas, scene, { fire, px: W.px, water, onLights: () => { W.lit = null; } }); W.body = new Body(game);
+  const w = game.world, was = w.onChange; w.onChange = (x, y, z, a, b, m) => { was?.(x, y, z, a, b, m); if (a !== -1 || kindOf(w.getBlock(x, y, z)).b.render !== 'door') W.land.changed(x, z); if (a > 0 && kindOf(a).log && b === 0) W.felled = { x, y, z }; };
+  const fell = game.fellTree.bind(game); game.fellTree = (x, y, z, drops) => { const p = game.player, l = Math.hypot(x - p.x, z - p.z) || 1; W.land.fell(x, y, z, (x - p.x) / l, (z - p.z) / l); audio.play('crumble'); return fell(x, y, z, drops); };
+  if (o.yaw) W.yaw = Number(o.yaw); if (o.pitch) W.pitch = Number(o.pitch); return game;
+}
+
+const fwd = new THREE.Vector3(), v = new THREE.Vector3();
+function aim() {
+  const p = W.game.player; camera.getWorldDirection(fwd); const hit = trace(W.game.world, camera.position, fwd, 9); seer.seq++; W.hit = hit; let near = hit ? hit.t : 9; seer.pick = hit ? { x: hit.x, y: hit.y, z: hit.z, face: hit.face === 'under' ? 'front' : hit.face, id: hit.id, seq: seer.seq } : null; seer.side = hit && hit.face !== 'top' ? (hit.n[0] || hit.n[2] ? [hit.n[0], hit.n[2]] : [0, 0]) : [-Math.round(Math.sin(W.yaw)), -Math.round(Math.cos(W.yaw))]; seer.pickEnt = null; void p; void near;
+  for (const f of W.parts) f.aim?.(fwd, near);
+}
+function walk(dt) {
+  const k = input.keys, on = !ui.modal && !W.hold, f = on ? (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) : 0, s = on ? (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) : 0, p = W.game.player, l = Math.hypot(f, s) || 1, sy = Math.sin(W.yaw), cy = Math.cos(W.yaw), still = p.dead || p.stunT > 0 || p.restrained || p.kneelT > 0 || p.sitting || p.rootT > 0;
+  if ((f || s) && p.sitting) p.sitting = null; const pace = still ? 0 : (k.has('ShiftLeft') || k.has('ShiftRight') ? 5.4 : 3.1) * (p.blocking ? 0.5 : 1) * (p.swing || p.commitT > 0 ? 0.6 : 1); W.body.update(dt, [((-sy * f + cy * s) / l) * pace, ((-cy * f - sy * s) / l) * pace]);
+  p.dir = Math.abs(sy) > Math.abs(cy) ? (sy > 0 ? 1 : 3) : cy > 0 ? 2 : 0;
+}
+function lightUp(dt) {
+  const g = W.game, b = W.body, cloud = g.weather && g.weather.kind !== 'clear' ? Math.min(1, g.weather.level ?? 0) : 0, d = lightAt(g.minute, cloud); W.day = d; W.sunDir.copy(d.dir); const wx = b.x * S, wz = b.z * S; let over = 0; for (let y = Math.ceil(camera.position.y / V + 6); y < 16; y++) if (kindOf(g.world.getBlock(Math.floor(b.x), y, Math.floor(b.z))).full || kindOf(g.world.getBlock(Math.floor(b.x), y, Math.floor(b.z))).roof) { over = 1; break; } W.indoors += (over - W.indoors) * Math.min(1, dt * 3);
+  sun.color.copy(d.sun); sun.intensity = d.s; sky.color.copy(d.sky); sky.groundColor.copy(d.gr); sky.intensity = d.k * (1 - 0.3 * W.indoors); scene.fog.color.copy(d.fog); (scene.background ??= new THREE.Color()).copy(d.low); for (const k of ['top', 'low', 'cloud', 'under', 'hill', 'snow', 'disc']) heaven.u[k].value.copy(d[k]); heaven.u.sun.value.copy(d.dir); heaven.u.night.value = d.night; ['deep', 'mid', 'light', 'foam'].forEach((k, i) => water.u[k].value.copy(d.water[i])); water.u.sun.value.copy(d.dir);
+  const sx = Math.round(wx / 2) * 2, sz = Math.round(wz / 2) * 2; sun.target.position.set(sx, b.y, sz); sun.position.copy(sun.target.position).addScaledVector(d.dir, 70); heaven.mesh.position.copy(camera.position); heaven.u.time.value = water.u.time.value = W.clock;
+  W.lit ??= W.land.lights().map((l) => ({ ...l, x: l.x * S, y: up(l.y), z: l.z * S })); const sy = Math.sin(W.yaw), cy = Math.cos(W.yaw), near = []; for (const q of W.lit) { const dx = q.x - wx, dz = q.z - wz, r = Math.hypot(dx, dz); if (r > 34) continue; q.want = q.fire ? 1 : Math.max(d.lamps, 0.35); q.score = r - ((dx * -sy + dz * -cy) / (r || 1)) * 5; near.push(q); } near.sort((a, c) => a.score - c.score); near.length = Math.min(6, near.length);
+  const same = (a, c) => a && a.x === c.x && a.y === c.y && a.z === c.z; for (const p of lamps) if (p.of && !near.some((q) => same(q, p.of))) { p.lv -= dt * 3; if (p.lv <= 0) p.of = null; } for (const q of near) if (!lamps.some((p) => same(p.of, q))) { const p = lamps.find((k) => !k.of); if (p) { p.of = q; p.lv = 0; p.position.set(q.x, q.y, q.z); p.color.set(q.color); p.distance = q.reach; } }
+  for (const p of lamps) { const q = p.of; if (q && near.some((k) => same(k, q))) p.lv = Math.min(1, p.lv + dt * 3); p.intensity = q ? q.power * (q.want ?? 1) * p.lv * (q.fire ? 0.86 + 0.24 * noise(W.clock * 7, q.x) : 0.96 + 0.06 * noise(W.clock * 4, q.z)) * (0.55 + 0.45 * Math.max(d.lamps, W.indoors)) : 0; }
+}
+let acc = 0;
+function tick(dt, show = true) {
+  W.clock += dt; const g = W.game, b = W.body; input.menu = !!ui.modal; walk(dt);
+  const run = b.speed / 5, bob = Math.sin(b.step * Math.PI * 2 - 1.2) * 0.022 * Math.min(1.5, b.speed / 2.9); if (b.landed) { W.dip = Math.min(0.3, b.landed * 0.03); audio.play('step'); b.landed = 0; } W.dip = (W.dip || 0) * Math.max(0, 1 - dt * 7); const sit = g.player.sitting || g.player.sleeping ? 0.55 : 0; W.low = (W.low || 0) + (sit - (W.low || 0)) * Math.min(1, dt * 6); const sh = g.shake > 0 ? g.shake * 0.05 : 0;
+  camera.position.set(b.x * S + (Math.random() - 0.5) * sh, b.smooth + 1.62 + bob - W.dip - W.low + (Math.random() - 0.5) * sh, b.z * S); camera.rotation.set(W.pitch, W.yaw, Math.cos(b.step * Math.PI) * 0.0035 * Math.min(1.5, run * 1.7)); if (W.fly) camera.position.set(...W.fly); camera.updateMatrixWorld(); aim();
+  acc += dt; const STEP = 1 / 30; let n = 0; while (acc >= STEP && n < 3) { acc -= STEP; n++; g.update(STEP, input); } if (n === 3) acc = 0; ui.update(dt, g);
+  for (const q of seer.news) { if (q.k === 'lid') W.land.lids.set(q.id, W.clock + q.secs); else for (const f of W.parts) f.news?.(q); } seer.news.length = 0;
+  W.land.update(b.x, b.z); W.land.tick(dt, W.clock, b.x * S, b.z * S); lightUp(dt); for (const f of W.parts) f.update?.(dt);
+  const H = ROWS, wide = Math.round(H * camera.aspect), d = W.day, h = d.hand, q = 1 - 0.14 * W.indoors; let warm = 0; for (const p of lamps) if (p.of) warm += (Math.max(0, 1 - Math.hypot(p.position.x - camera.position.x, p.position.z - camera.position.z, p.position.y - camera.position.y) / p.distance) * p.intensity) / 20; warm = Math.min(0.2, warm * 0.7); hands.light(h.r * q + warm, h.g * q + warm * 0.62, h.b * q + warm * 0.3);
+  const me = { turn: [W.turn[0] / Math.max(dt, 0.001) / 6, W.turn[1] / Math.max(dt, 0.001) / 6], speed: b.speed, step: b.step, fall: Math.max(-4, Math.min(6, -b.vy)), air: b.air }; W.turn = [0, 0];
+  hands.update(dt, wide, H, me, project, show); if (show) for (const f of W.parts) f.draw?.(hands.g, wide, H); if (show && ui.windows.length) { hands.g.save(); hands.g.translate(Math.round((wide - 512) / 2), Math.round((H - 288) / 2)); ui.render(hands.g, g, 60); hands.g.restore(); }
+}
+export const project = (p) => { const H = ROWS, wide = Math.round(H * camera.aspect); v.copy(p).applyMatrix4(camera.matrixWorldInverse); if (v.z > -0.08) return null; v.applyMatrix4(camera.projectionMatrix); return [Math.max(-20, Math.min(wide + 20, ((v.x + 1) / 2) * wide)), Math.max(10, Math.min(H - 10, ((1 - v.y) / 2) * H))]; };
+W.project = project;
+function fit() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } addEventListener('resize', fit); fit();
+
+async function begin() {
+  await Promise.all([hands.load(), document.fonts.ready]); buildTextures(); const o = Object.fromEntries(ask); if (o.seed) o.seed = Number(o.seed); start(o);
+  await Promise.all(['oak', 'birch', 'pine', 'grass1', 'door', 'chest', 'bed', 'table', 'chair', 'hearth', 'barrel', 'crate', 'sconce', 'lamp', 'fern', 'bush', 'rock1', 'rock2'].map(load));
+  let on = false, last = performance.now(), drag = false; const view = $('view');
+  const go = () => { on = true; $('start').style.display = 'none'; audio.unlock?.(); try { view.requestPointerLock?.()?.catch?.(() => { drag = true; }); } catch { drag = true; } }; $('start').onclick = go; $('go').textContent = 'Click to walk in';
+  document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement === view) drag = false; else if (!drag) { on = false; input.clear(); $('start').style.display = ''; $('go').textContent = 'Click to go on'; } });
+  document.addEventListener('mousemove', (e) => { if (!on || (document.pointerLockElement !== view && !(drag && e.buttons))) return; if (ui.modal) { input.mouse.x = Math.max(0, Math.min(511, input.mouse.x + e.movementX * 0.5)); input.mouse.y = Math.max(0, Math.min(287, input.mouse.y + e.movementY * 0.5)); return; } const k = 0.0022, a = -e.movementX * k, c = -e.movementY * k; W.yaw += a; W.pitch = Math.max(-1.45, Math.min(1.45, W.pitch + c)); W.turn[0] += a; W.turn[1] += c; });
+  document.addEventListener('mousedown', (e) => { if (on && !(e.target.closest && e.target.closest('#start'))) input.button(e.button, true, e.shiftKey); }); document.addEventListener('mouseup', (e) => { if (on) input.button(e.button, false, e.shiftKey); }); document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('wheel', (e) => { if (on) input.wheel += Math.sign(e.deltaY); }, { passive: true });
+  document.addEventListener('keydown', (e) => { if (!on || e.metaKey) return; if (['Space', 'Tab', 'F1', 'F2', 'F3'].includes(e.code)) e.preventDefault(); if (e.repeat) return; const k = input.key(e, true); if (k === 'Space' && !ui.modal) W.body.jump(); }); document.addEventListener('keyup', (e) => input.key(e, false)); addEventListener('blur', () => input.clear());
+  const frame = () => { const t = performance.now(), dt = Math.min(0.05, (t - last) / 1000); last = t; if (!window.world3.hold) { if (on || W.clock < 0.4) tick(dt); W.px.render(); } requestAnimationFrame(frame); };
+  window.world3 = Object.assign(W, { hold: false, begin: () => { on = true; drag = true; $('start').style.display = 'none'; }, ahead: (s) => { const n = Math.max(1, Math.round(s * 30)); for (let i = 0; i < n; i++) tick(1 / 30, i === n - 1); }, draw: () => W.px.render(), info: () => ({ ...W.px.stats, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, chunks: W.land.chunks.size }) }); requestAnimationFrame(frame);
+}
+begin().catch((e) => { console.error(e); $('go').textContent = `It didn’t load: ${e.message}`; });
+void B;
