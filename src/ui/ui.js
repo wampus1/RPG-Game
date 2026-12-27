@@ -5,6 +5,7 @@ import { StoryDebugWindow } from './storydebug.js';
 import { rideLine } from '../game/rides.js';
 import { compareGear } from '../game/invtools.js';
 import { ChatWindow, drawChat } from './chat.js';
+import { addSign, drawSigns, signFor, tickSigns } from './signs.js';
 import { COLS, ROWS, CHAR_W, CHAR_H, VIEW_W, VIEW_H, BELT_SIZE, TILE, LH } from '../config.js';
 import { dishLines, ingredientTypes } from '../world/dishes.js';
 import { Grid, drawGrid, C, wrap } from './ascii.js';
@@ -99,6 +100,7 @@ export class UI {
     this.audio = audio;
     this.windows = [];
     this.messages = [];
+    this.signs = [];
     this.fade = 0;
     this.cursorStack = null;
     this.mouse = { x: 0, y: 0 };
@@ -235,6 +237,12 @@ export class UI {
     // (Round 73: what's for the player to work out isn't spelled out.)
     text = trimHint(String(text ?? ''));
     if (!text) return;
+    // (Round 165: what can be shown is shown, not said: see signs.js.)
+    const sign = signFor(text);
+    if (sign) {
+      this.sign(sign);
+      return;
+    }
     if (merge && this.messages.length) {
       const last = this.messages[this.messages.length - 1];
       const m = /^\+(\d+) (.*)$/.exec(text);
@@ -247,6 +255,21 @@ export class UI {
     }
     this.messages.push({ text, color, t: 6 });
     if (this.messages.length > 7) this.messages.shift();
+  }
+
+  // A small picture in place of words, where you're pointing (or, for what
+  // you've picked up, dropping into your belt).
+  sign(s) {
+    if (s.gone) return;
+    const m = this.mouse;
+    const q = addSign(this.signs, s, !this.middle && m && m.x > 4 && m.y > 24 ? [Math.max(14, Math.min(VIEW_W - 14, m.x)), m.y] : null);
+    if (s.tired) this.tiredT = 0.6;
+    const snd = s.sound || (s.no ? 'nope' : null);
+    if (snd && !(this.time - (this.signAt || -9) < 0.12)) {
+      this.signAt = this.time;
+      this.audio?.play(snd);
+    }
+    return q;
   }
 
   // ------------------------------------------------------------ input
@@ -455,6 +478,8 @@ export class UI {
     this.windows = this.windows.filter((w) => w.remote || !(w.state === 'closing' && w.p <= 0));
     tickNotes(this, dt);
     if (this.ko) this.ko.t += dt;
+    tickSigns(this.signs, dt);
+    if (this.tiredT > 0) this.tiredT -= dt;
     for (const m of this.messages) m.t -= dt;
     this.messages = this.messages.filter((m) => m.t > 0);
     if (this.fade > 0 && !(game && game.sleepFast)) this.fade = Math.max(0, this.fade - dt * 0.8);
@@ -545,6 +570,7 @@ export class UI {
         this.part(ctx, 'guild strip', () => this.drawGuildStrip(ctx, game));
       }
     }
+    if (this.signs.length && !cine) this.part(ctx, 'signs', () => drawSigns(ctx, this.signs, { icon: itemIcon, num: (g, t, x, y) => drawText(g, t, Math.round(x - textWidth(t)), y, '#fff4d0', '#000'), row: [(BELT_X + BELT_W / 2) * CHAR_W, BELT_Y * CHAR_H - 3], at: [VIEW_W / 2, VIEW_H / 2 - 20] }));
     // A master's fight: its name and its life across the top of the screen.
     if (game && game.dungeon && (game.dungeon.fight || game.dungeon.fallen)) this.part(ctx, 'boss bar', () => this.drawBossBar(ctx, game));
     // Reeling one in (see drawReel).
@@ -937,12 +963,13 @@ export class UI {
       const lost = Math.min(23 - n, tired);
       const rest = v >= sm - 0.05 && !tired && !(p.drainFlash > 0);
       // (Breath being torn out of you: the pips flash a sick green.)
+      const spent = this.tiredT > 0 && Math.floor(this.tiredT * 14) % 2;
       const drained = p.drainFlash > 0;
       if (drained) p.drainFlash -= game.dt || 0.016;
       for (let i = 0; i < n; i++) {
         const part = Math.max(0, Math.min(1, v - i));
         const full = drained ? (Math.floor(this.time * 12) % 2 ? '#9cf0b0' : '#4aa070') : low ? '#ff9040' : rest ? '#a89848' : '#e8d060';
-        g.put(1 + i, 1, part >= 1 ? '■' : part > 0 ? '▪' : '·', part >= 1 ? full : part > 0 ? (drained ? '#3a7050' : '#9a8a40') : '#5a5040');
+        g.put(1 + i, 1, part >= 1 ? '■' : part > 0 ? '▪' : spent ? '▪' : '·', spent ? '#ff4a40' : part >= 1 ? full : part > 0 ? (drained ? '#3a7050' : '#9a8a40') : '#5a5040');
       }
       const blink = Math.floor(performance.now() / 600) % 2 === 0;
       for (let i = 0; i < lost; i++) g.put(1 + n + i, 1, '×', blink ? '#c070ff' : '#8a50c0');

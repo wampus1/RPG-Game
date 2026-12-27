@@ -489,6 +489,13 @@ export class GuestNet {
     game.fishing = o.fishing;
     game.shake = Math.max(game.shake || 0, o.shake || 0);
     game.hurtFlash = Math.max(game.hurtFlash || 0, o.hurt || 0);
+    // (Round 165: each blow's mark, once.)
+    for (const [dx, dz, k, kind, seed] of o.wounds || []) {
+      if (seed <= (game.woundN || 0)) continue;
+      game.woundN = seed;
+      (game.wounds ||= []).push({ dx, dz, k, kind, seed, t: 0 });
+      if (game.wounds.length > 4) game.wounds.shift();
+    }
     game.healFlash = Math.max(game.healFlash || 0, o.heal || 0);
     game.combatT = o.combat;
     game.combatWith = o.with;
@@ -671,6 +678,7 @@ export class GuestNet {
     }
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 3.6);
     if (game.hurtFlash > 0) game.hurtFlash = Math.max(0, game.hurtFlash - dt * 2.2);
+    if (game.wounds) for (const q of game.wounds) q.t += dt;
     if (game.healFlash > 0) game.healFlash = Math.max(0, game.healFlash - dt * 1.1);
     // The ground: what's in sight (and a little more) asked for, what's
     // far behind let go.

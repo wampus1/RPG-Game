@@ -12364,6 +12364,30 @@ How it works is under "The 3D world" below. In the game proper:
 
 `tests/round164.test.mjs`.
 
+## Round 165: Show, don't tell
+
+Things you can see for yourself aren't written out any more.
+
+- **A blow on you** (`Game.wound`, `render/wound.js`): a mark across the edge of
+  the screen on the side it came from, in the shape of what struck you: one cut
+  for an edge, three for claws and teeth, a bruise for a fist or a club. It has
+  its own sound, deeper for a heavy one, and you're rocked back from it.
+- **Signs** (`ui/signs.js`): what you've picked up drops into your belt with its
+  count. A thing that can't be done shakes its head at you: a small picture of
+  why (a moon, a lock, an arrow, a pack) and a knock. Eating shows a heart; no
+  breath left, and your stamina flashes. `RULES` there says which notices become
+  what. News, names, what people say, and reasons that need words are still words.
+- **In a fight**, "blocked", "PARRY!", "stunned!" and the like are pictures.
+- The game still sends each notice as text, so another player's screen makes its
+  own signs of them, and tests can still read them.
+
+In three dimensions, what's in your hands is drawn flat, for the angle it's held
+at (`town3d/world/flat.js`), and laid between the back of the hand and the
+fingertips, so nothing comes through a thumb. Weapons are sized by the fist that
+holds them.
+
+`tests/round165.test.mjs`.
+
 ## The 3D world
 
 `town3d/world/` is Tessera in the first person. It isn't a copy: `main.js`
@@ -12378,8 +12402,9 @@ Start the server (`npm start`) and open `http://localhost:8080/town3d/`.
   What a block looks like when it's a thing and not a wall is in `fits.js`.
 - **Digging and building** (`deeds.js`): a block cracks where it's struck and
   comes away in bits; what you hold is seen where it would go before it's down.
-- **Hands** (`hands.js`): flat drawings, holding what you hold. They dig, swing,
-  cast, eat, guard, and reach for what you use.
+- **Hands** (`grip.js`, `flat.js`): flat drawings, holding what you hold, itself
+  drawn flat for each angle. They dig, swing, cast, eat, guard, and reach for what
+  you use. The hands are drawn by `node town3d/art/hands.mjs`.
 - **What's in things is seen in them** (`spread.js`): a chest opens and its
   goods lie in it, to be lifted out and put in by hand (and people take from
   them too). Your pack is a cloth unrolled at your feet, trade is what's on the

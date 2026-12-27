@@ -18,6 +18,8 @@ import { humanoidSheet, humanoidPose, creatureSheet, lookFrame, itemIcon, bitten
 import { drawText, textWidth } from './font.js';
 import { parseFx, fxOffset, fxColor } from '../ui/textfx.js';
 import { hash4 } from '../util/rng.js';
+import { floatSign, picture } from '../ui/signs.js';
+import { drawWound, woundAngle } from './wound.js';
 import { ITEMS, GEMS } from '../world/items.js';
 import { Lighting, skyLight } from './lighting.js';
 import { addEffect, drawEffects, drawBurning, drawStatus, drawLasers, drawKavSpikes, drawShields } from './fx.js';
@@ -1111,6 +1113,10 @@ export class Renderer {
       ctx.fillRect(0, 0, this.vw, this.vh);
       ctx.fillStyle = `rgba(255,30,30,${Math.min(0.22, h * 0.18)})`;
       ctx.fillRect(0, 0, this.vw, this.vh);
+    }
+    for (const q of game.wounds || []) {
+      const [u, v] = this.toView(q.dx, q.dz);
+      drawWound(ctx, this.vw, this.vh, q, woundAngle(u, v));
     }
     const f = this.flash;
     if (f) {
@@ -2875,6 +2881,12 @@ export class Renderer {
       }
     }
     if (e.flash > 0) ctx.filter = 'brightness(3)';
+    // (Round 165) Knocked back on your heels by a blow, away from it.
+    if (e === game?.player && game.wounds) for (const q of game.wounds) {
+      if (q.t > 0.16) continue;
+      const [u] = this.toView(q.dx, q.dz);
+      sx -= Math.round(Math.sign(u) * Math.sin((q.t / 0.16) * Math.PI) * (2 + 3 * q.k));
+    }
     // Rolling: a tumble, head over heels, with a blur of afterimages.
     const rolling = (e.kind === 'player' || e.kind === 'creature' || (e.kind === 'npc' && e.wing)) && e.rollT > 0 && !e.mount && !e.raft;
     if (!rolling && e.rollTrail) e.rollTrail = null;
@@ -4458,7 +4470,7 @@ export class Renderer {
     color ||= '#ff6060';
     if (this.noDamageNumbers && /^[-!]\d/.test(text)) return;
     const [x, z] = this.toView(wx, wz);
-    this.floaters.push({ x: x * TILE + 8, y: z * TILE - y * LH - 4, text, color, t: 0.9 });
+    this.floaters.push({ x: x * TILE + 8, y: z * TILE - y * LH - 4, text, color, t: 0.9, pic: floatSign(text) });
   }
 
   drawParticles(dt) {
@@ -4530,6 +4542,11 @@ export class Renderer {
         continue;
       }
       ctx.globalAlpha = Math.min(1, f.t * 2);
+      if (f.pic) {
+        const im = picture(f.pic);
+        ctx.drawImage(im, Math.round(f.x - this.camX - im.width / 2), Math.round(f.y - this.camY - 3 - Math.max(0, f.t - 0.78) * 40));
+        continue;
+      }
       drawText(ctx, f.text, Math.round(f.x - this.camX - textWidth(f.text) / 2), Math.round(f.y - this.camY), f.color, '#000');
     }
     ctx.globalAlpha = 1;

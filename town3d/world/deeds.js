@@ -8,6 +8,8 @@ import { trace } from './sim.js';
 import { armOf } from './arms.js';
 import { ITEMS } from '../../src/world/items.js';
 import { itemIcon } from '../../src/render/sprites.js';
+import { drawWound } from '../../src/render/wound.js';
+import { drawSigns, floatSign, picture } from '../../src/ui/signs.js';
 import { drawText, textWidth } from '../../src/render/font.js';
 
 const v = new THREE.Vector3(), d = new THREE.Vector3(), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), hash = (i, s = 0) => { const q = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return q - Math.floor(q); };
@@ -25,17 +27,28 @@ export function finer(c, id = null) {
   const r = document.createElement('canvas'); r.width = w; r.height = h; r.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), w, h), 0, 0); if (id) kept.set(id, r); return r;
 }
 
+// The colours a thing breaks into: its own picture's, but the dark lines.
+const crumbs = new Map();
+function crumbsOf(k) {
+  let c = crumbs.get(k); if (c) return c; const im = itemIcon(k); c = []; if (im) { const D = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; for (let i = 0; i < D.length; i += 28) if (D[i + 3] > 200 && D[i] + D[i + 1] + D[i + 2] > 190) c.push(`#${[0, 1, 2].map((j) => D[i + j].toString(16).padStart(2, '0')).join('')}`); } if (!c.length) c = ['#c89a60', '#e8c890']; crumbs.set(k, c); return c;
+}
+
 export class Deeds {
   constructor(W) { this.W = W; this.words = []; this.flash = null; this.blood = 0; this.seen = 0; this.belt = 0; this.slot = -1; this.told = []; this.look = { e: null, t: 0 }; this.arrows = new Map(); this.life = this.breath = 0; }
   news(q) {
-    const { motes, hit } = this.W; if (q.k === 'bits') { // (crumbs of what's struck come off the face that's struck)
+    const { motes, hit } = this.W; if (q.k === 'bits') {
+      if (q.o.chunk && !q.o.color) q = { ...q, o: { ...q.o, color: crumbsOf(q.o.chunk) } };
+      const me = this.W.game.player; if (Math.abs(q.x - me.x) < 0.5 && Math.abs(q.z - me.z) < 0.5) { // (off yourself: small, and in front of you, not in your eyes)
+        const c = this.W.camera; c.getWorldDirection(d); v.copy(c.position).addScaledVector(d, 0.75); v.y -= 0.24; motes.spray(v, Math.min(12, q.o.n || 5), q.o.color ?? '#ffffff', { speed: 0.5, up: 0.7, g: 5, size: 0.011, life: 0.5, glow: q.o.glow }); return;
+      }
+      // (crumbs of what's struck come off the face that's struck)
       const m = this.W.game.mining, on = m && hit && hit.x === m.x && hit.y === m.y && hit.z === m.z && Math.floor(q.x) === m.x && Math.floor(q.z) === m.z && q.o.n <= 4; if (on) { const p = this.at(hit); motes.bits(q.x, q.y, q.z, { ...q.o, n: 5, speed: 55, up: 20, size: 1.3 }, { x: p.x, y: p.y, z: p.z, nx: hit.n[0], nz: hit.n[2] }); } else motes.bits(q.x, q.y, q.z, q.o); }
-    else if (q.k === 'effect') motes.effect(q.o); else if (q.k === 'words') { const n = this.words.filter((w) => Math.hypot(w.x - q.x, w.z - q.z) < 1 && w.t < 0.3).length; this.words.push({ x: q.x, y: q.y + n * 0.28, z: q.z, text: q.text, color: q.color || '#ff6060', t: 0, side: hash(this.words.length + this.W.clock) - 0.5 }); if (this.words.length > 24) this.words.shift(); } else if (q.k === 'flash') this.flash = { color: q.color || '#ffffff', t: 0, dur: q.dur || 0.2 };
+    else if (q.k === 'effect') motes.effect(q.o); else if (q.k === 'words') { const n = this.words.filter((w) => Math.hypot(w.x - q.x, w.z - q.z) < 1 && w.t < 0.3).length; this.words.push({ x: q.x, y: q.y + n * 0.28, z: q.z, text: q.text, color: q.color || '#ff6060', pic: floatSign(q.text), t: 0, side: hash(this.words.length + this.W.clock) - 0.5 }); if (this.words.length > 24) this.words.shift(); } else if (q.k === 'flash') this.flash = { color: q.color || '#ffffff', t: 0, dur: q.dur || 0.2 };
   }
   at(hit) { const c = this.W.camera.position; this.W.camera.getWorldDirection(d); return v.copy(c).addScaledVector(d, Math.max(0.1, hit.t)); }
   update(dt) {
     const W = this.W, g = W.game, p = g.player, M = W.motes; this.dt = dt; if (g.mining && W.hit && g.mining.x === W.hit.x && g.mining.y === W.hit.y && g.mining.z === W.hit.z) this.cracks(W.hit, clamp(g.mining.progress)); this.ghost(g.cursor); this.fly(g);
-    if (p.hp < (this.hp ?? p.hp)) { this.blood = Math.min(1, this.blood + 0.35 + ((this.hp - p.hp) / (p.maxHp || 10)) * 2); W.hands.jolt(0.8); this.life = 5; } if (p.hp !== this.hp) this.life = Math.max(this.life, 3); this.hp = p.hp; this.blood = Math.max(0, this.blood - dt * 1.1); if (p.hp < p.maxHp) this.life = Math.max(this.life, 0.4); const st = p.maxStamina || 10; if (p.stamina < st - 0.05) this.breath = 1.2; this.life = Math.max(0, this.life - dt); this.breath = Math.max(0, this.breath - dt);
+    if (p.hp < (this.hp ?? p.hp)) { this.blood = Math.min(1, this.blood + 0.16 + ((this.hp - p.hp) / (p.maxHp || 10)) * 1.3); W.hands.jolt(0.8); this.life = 5; } if (p.hp !== this.hp) this.life = Math.max(this.life, 3); this.hp = p.hp; this.blood = Math.max(0, this.blood - dt * 1.1); if (p.hp < p.maxHp) this.life = Math.max(this.life, 0.4); const st = p.maxStamina || 10; if (p.stamina < st - 0.05 || W.ui.tiredT > 0) this.breath = 1.2; this.life = Math.max(0, this.life - dt); this.breath = Math.max(0, this.breath - dt);
     if (p.selected !== this.slot) { if (this.slot >= 0) this.belt = 2.2; this.slot = p.selected; } this.belt = Math.max(0, this.belt - dt); for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < 1.1);
     const who = W.who && W.who.t < 7 ? W.who.e : null; if (who !== this.look.e) this.look = { e: who, t: 0 }; else this.look.t += dt;
     // A torch in the hand lights the way.
@@ -69,10 +82,12 @@ export class Deeds {
   draw(g, w, h) {
     const W = this.W, G = W.game, p = G.player, ui = W.ui; if (p.dead) this.blood = Math.max(this.blood, 0.8); this.edge(g, w, h, Math.min(1, this.blood * 0.8 + (p.hp <= p.maxHp * 0.25 && !p.dead ? 0.24 + 0.1 * Math.sin(W.clock * 4.4) : 0)), 176, 24, 40);
     if (this.flash) { const f = this.flash; f.t += this.dt; if (f.t > f.dur) this.flash = null; else { g.globalAlpha = 0.55 * (1 - f.t / f.dur); g.fillStyle = f.color; g.fillRect(0, 0, w, h); g.globalAlpha = 1; } }
-    this.says(g, w, h, G); for (const q of this.words) { v.set((q.x + 0.5) * S, up(q.y) + 0.2 + q.t * 0.7 - q.t * q.t * 0.35, (q.z + 0.5) * S); if (v.distanceTo(W.camera.position) > 16) continue; const s = this.spot(v, w, h); if (!s) continue; g.globalAlpha = q.t > 0.75 ? 1 - (q.t - 0.75) / 0.35 : 1; lettered(g, q.text, Math.round(s[0] - textWidth(q.text) / 2 + q.side * 14 * q.t), Math.round(s[1]), q.color); g.globalAlpha = 1; }
+    if (!p.dead) for (const q of G.wounds ?? []) drawWound(g, w, h, q, Math.atan2(q.dx * Math.sin(W.yaw) + q.dz * Math.cos(W.yaw), q.dx * Math.cos(W.yaw) - q.dz * Math.sin(W.yaw)));
+    this.says(g, w, h, G); for (const q of this.words) { v.set((q.x + 0.5) * S, up(q.y) + 0.2 + q.t * 0.7 - q.t * q.t * 0.35, (q.z + 0.5) * S); if (v.distanceTo(W.camera.position) > 16) continue; const s = this.spot(v, w, h); if (!s) continue; g.globalAlpha = q.t > 0.75 ? 1 - (q.t - 0.75) / 0.35 : 1; if (q.pic) { const im = picture(q.pic), z = q.t < 0.08 ? 3 : 2; g.drawImage(im, 0, 0, im.width, im.height, Math.round(s[0] - (im.width * z) / 2), Math.round(s[1] - (im.height * z) / 2), im.width * z, im.height * z); } else lettered(g, q.text, Math.round(s[0] - textWidth(q.text) / 2 + q.side * 14 * q.t), Math.round(s[1]), q.color); g.globalAlpha = 1; }
     const open = ui.windows.some((q) => q.modal) || W.busy; if (!open) { const c = this.W.hit, near = G.cursor?.inReach; g.fillStyle = near ? '#f4ecd8' : '#f4ecd890'; g.fillRect((w >> 1) - 1, (h >> 1) - 1, 2, 2); void c; this.name(g, w, h); }
-    if (this.life > 0) { const hn = Math.min(30, Math.ceil(p.maxHp / 2)); this.beads(g, 7, h - 13, hn, (p.hp / p.maxHp) * hn, Math.min(1, this.life * 3), ['#d8364a', '#7c2234', '#ffb0b0', '#3c2832'], 1); } if (this.breath > 0) { const n = Math.min(20, Math.ceil(p.maxStamina || 10)); this.beads(g, w - 9 - n * 7, h - 13, n, p.stamina, Math.min(1, this.breath * 3), p.stamina < n * 0.25 ? ['#ff9040', '#8a4a28', '#ffd8b0', '#3a3034'] : ['#e0b848', '#7c5c28', '#fff0b8', '#3a3430'], -1); }
+    if (this.life > 0) { const hn = Math.min(30, Math.ceil(p.maxHp / 2)); this.beads(g, 7, h - 13, hn, (p.hp / p.maxHp) * hn, Math.min(1, this.life * 3), ['#d8364a', '#7c2234', '#ffb0b0', '#3c2832'], 1); } if (this.breath > 0) { const n = Math.min(20, Math.ceil(p.maxStamina || 10)); this.beads(g, w - 9 - n * 7, h - 13, n, p.stamina, Math.min(1, this.breath * 3), W.ui.tiredT > 0 && Math.floor(W.ui.tiredT * 14) % 2 ? ['#ff4a40', '#a02828', '#ffd0c0', '#702028'] : p.stamina < n * 0.25 ? ['#ff9040', '#8a4a28', '#ffd8b0', '#3a3034'] : ['#e0b848', '#7c5c28', '#fff0b8', '#3a3430'], -1); }
     if (this.belt > 0 && !open) this.strap(g, w, h, p, Math.min(1, this.belt * 4, (2.2 - this.belt) * 6 + 0.01)); this.notes(g, w, h, ui);
+    if (ui.signs?.length) drawSigns(g, ui.signs, { icon: (k) => finer(itemIcon(k), `i${k}`), plain: itemIcon, num: (c, t, x, y) => lettered(c, t, Math.round(x - textWidth(t)), y, '#f8f0dc'), row: [w >> 1, h - 24 - (this.belt > 0 ? 34 : 0)], at: [w >> 1, (h >> 1) - 10], scale: 2 });
   }
   spot(q, w, h) { const c = this.W.camera, a = v.copy(q).applyMatrix4(c.matrixWorldInverse); if (a.z > -0.2) return null; a.applyMatrix4(c.projectionMatrix); return [((a.x + 1) / 2) * w, ((1 - a.y) / 2) * h, a.x, a.y]; }
   // Dots thickening toward the edges: blood in the eyes, or the dark.

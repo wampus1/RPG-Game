@@ -1355,6 +1355,13 @@ export const STEPS = [
       log.push('The world can be walked in three dimensions, in the same life: open /town3d/ on the game\'s server.');
     },
   },
+  {
+    to: '1.65.0',
+    game(game, log) {
+      void game;
+      log.push('Blows, pickups and refusals are shown and heard now, not written out.');
+    },
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

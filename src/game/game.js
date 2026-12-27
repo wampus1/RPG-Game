@@ -25,6 +25,7 @@ import { removeItem, makeSlots, addItem, canAdd } from './inventory.js';
 import { mulberry32, hash4 } from '../util/rng.js';
 import { M, BUILDING_NAMES } from '../world/settlement.js';
 import { BIOMES } from '../world/biomes.js';
+import { WOUND_T, woundKind } from '../render/wound.js';
 import { TEX } from '../render/textures.js';
 import { Sim, buildingAt, RENOWN } from '../sim/sim.js';
 import { ResearchWindow } from '../ui/research.js';
@@ -2681,6 +2682,8 @@ export class Game {
       this.audio?.play(drop > 2 ? 'thud' : 'step', p);
       if (drop > 3 && rule('fall') > 0) {
         this.damage(p, Math.max(1, Math.round((drop - 3) * 2 * rule('fall'))), null);
+        this.renderer.emit(p.x, y, p.z, { n: 9, color: ['#a89878', '#8a7a5a'], up: 10, speed: 42, life: 0.5, oy: 6, shape: 'puff' });
+        this.audio?.play('blow_heavy', p);
         if (!p.dead) this.ui.msg(`You fall ${drop} blocks and land hard.`, '#ffb080', true);
       }
       // (Round 137: a forged piece's trigger.)
@@ -2690,11 +2693,26 @@ export class Game {
     return false;
   }
 
+  // (Round 165) A blow on you: where it came from and what struck you, for
+  // the mark it leaves on the screen (see render/wound.js), and the sound of
+  // it: an edge, a claw or a fist, and heavier for a heavy one.
+  wound(target, source, amount) {
+    const dx = source.x - target.x;
+    const dz = source.z - target.z;
+    const k = Math.min(1, amount / Math.max(4, (target.maxHp || 20) * 0.3));
+    const kind = woundKind(source, ITEMS);
+    this.wounds = (this.wounds || []).filter((q) => q.t < WOUND_T).slice(-3);
+    this.wounds.push({ dx, dz, k, kind, t: 0, seed: (this.woundN = (this.woundN || 0) + 1) });
+    this.audio?.play(`blow_${kind}`, target);
+    if (k > 0.55) this.audio?.play('blow_heavy', target);
+  }
+
   // The screen's shake, and the red of a wound, wearing off (`o`: the game,
   // or another player's seat's own).
   fadeJolt(dt, o = this) {
     if (o.shake > 0) o.shake = Math.max(0, o.shake - dt * 3.6);
     if (o.hurtFlash > 0) o.hurtFlash = Math.max(0, o.hurtFlash - dt * 2.2);
+    if (o.wounds) for (const q of o.wounds) q.t += dt;
   }
 
   // Each player's own part of the world's turn: the ground under them,
@@ -7672,9 +7690,9 @@ export class Game {
       this.shake = Math.min(1.3, this.shake + 0.45 + Math.min(0.4, amount * 0.05));
       this.hurtFlash = Math.min(1, (this.hurtFlash || 0) + 0.55 + Math.min(0.35, amount * 0.05));
       this.hitStop = Math.max(this.hitStop || 0, 0.05);
-      // (Another player by their own name: to themselves they're "You".)
-      const by = source && source.kind === 'player' ? source.account?.name || 'Someone' : source && source.name;
-      if (by) this.ui.msg(`${by} hits you for ${amount}!`, '#ff7060', true);
+      // (Round 165: which way it came from, and what it was, are shown and
+      // heard, not written out.)
+      if (source && source !== target) this.wound(target, source, amount);
     }
     // Hitting your employer ends the job on the spot.
     if (target.kind === 'npc' && source && source.kind === 'player' && this.sim.careers.employs(target)) {

@@ -7,10 +7,10 @@ import { clipBuffer } from '../mod/sound.js';
 export const SOUND_GROUPS = ['creatures', 'blocks', 'items', 'bosses', 'world', 'ui'];
 const GROUP_OF = {};
 for (const [g, names] of Object.entries({
-  ui: 'ui_open ui_close select error tag save star_ding reveal_great reveal_good reveal_poor reveal_bad cook_build',
+  ui: 'nope ui_open ui_close select error tag save star_ding reveal_great reveal_good reveal_poor reveal_bad cook_build',
   blocks: 'step step_grass step_stone step_wood step_sand step_snow dig break place door chop stone crop pour fill chest lever gate crumble locked unlock knock pick_tick pick_bind pick_set pick_strain pick_snap plank_break plank_mend glass creak torch thud',
   world: 'splash chirp hoot bird cricket owl howl gull wave wind gust hail frog thunder eruption rumble drip wind_low sail_flap ship_creak water_rush ship_bell crackle hiss drone whisper puff bell salt_song sea_bell war_horn war_drums melee cheer',
-  creatures: 'hurt death growl baa scream shout voices skitter bones flap',
+  creatures: 'hurt blow_edge blow_claw blow_blunt blow_heavy winded death growl baa scream shout voices skitter bones flap',
   bosses: 'roar sting gate_slam victory',
 })) for (const n of names.split(' ')) GROUP_OF[n] = g;
 
@@ -369,6 +369,14 @@ export class Audio {
       case 'hit': this.noise(0.1, 0.25, 800); this.tone(200, 0.08, 'square', 0.12, -120); break;
       case 'hurt': this.tone(300, 0.2, 'square', 0.18, -200); break;
       case 'death': this.tone(400, 0.5, 'triangle', 0.2, -350); break;
+      // (Round 165) What struck you, and how hard; and small noises in place
+      // of words: no, out of breath, a page written on.
+      case 'blow_edge': this.noise(0.05, 0.22, 4200); this.tone(1900, 0.09, 'sawtooth', 0.035, -1300); this.noise(0.12, 0.14, 900, 0.03); break;
+      case 'blow_claw': for (let i = 0; i < 3; i++) this.noise(0.05, 0.16, 2600 - i * 500, i * 0.035); this.tone(180, 0.1, 'sawtooth', 0.05, -80); break;
+      case 'blow_blunt': this.tone(130, 0.13, 'sine', 0.26, -70); this.noise(0.07, 0.2, 520); break;
+      case 'blow_heavy': this.tone(62, 0.32, 'sine', 0.32, -30); this.noise(0.22, 0.2, 240); this.tone(2900, 0.7, 'sine', 0.012, 0, 0.08); break;
+      case 'winded': this.noise(0.16, 0.06, 1500); this.noise(0.2, 0.05, 900, 0.22); break;
+      case 'nope': this.tone(150, 0.06, 'triangle', 0.13, -30); this.tone(120, 0.08, 'triangle', 0.13, -30, 0.08); break;
       case 'clang': this.tone(1400 + Math.random() * 200, 0.12, 'triangle', 0.08); break;
       case 'craft': this.tone(523, 0.07, 'square', 0.1); this.tone(659, 0.07, 'square', 0.1, 0, 0.07); this.tone(784, 0.12, 'square', 0.1, 0, 0.14); break;
       case 'ui_open': this.tone(440, 0.05, 'square', 0.06, 400); break;

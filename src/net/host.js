@@ -947,6 +947,7 @@ export class HostNet {
       scene: sc ? this.sceneOf(sc) : null,
       shake: game.shake || 0,
       hurt: game.hurtFlash || 0,
+      wounds: (game.wounds || []).filter((q) => q.t < 0.4).map((q) => [q.dx, q.dz, +q.k.toFixed(2), q.kind, q.seed]),
       heal: game.healFlash || 0,
       combat: game.combatT || 0,
       with: game.combatWith || null,
