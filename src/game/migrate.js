@@ -1362,6 +1362,11 @@ export const STEPS = [
       log.push('Blows, pickups and refusals are shown and heard now, not written out.');
     },
   },
+  {
+    // (Round 166) How the world looks and is walked in three dimensions:
+    // nothing kept has changed.
+    to: '1.66.0',
+  },
 ];
 // (What each kind of shop took in, in 0.51.)
 const NEW_STOCK = { general: ['lute', 'flute', 'pipe', 'scroll'], carpenter: ['lyre', 'fiddle', 'hand_drum'], trapper: ['hunting_horn'] };

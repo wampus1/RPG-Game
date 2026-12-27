@@ -4,7 +4,7 @@
 // edges, so that a field's a field and only what's been built is square;
 // roofs, flat in the game, get their pitch here.
 import { WORLD_Y } from '../../src/config.js';
-import { B, DIR, S, V, doorAcross, joins, kindOf, lie, natural, slope, stairUp, up } from './grid.js';
+import { B, DIR, S, V, doorAcross, joins, kindOf, lie, natural, open as stairwell, slope, square, stairUp, up } from './grid.js';
 import { FITS, scatter } from './fits.js';
 
 export const C = 16, M = 7, N = C + 2 * M; // tiles to a chunk; how far round it we look
@@ -32,9 +32,10 @@ const SIDES = [
 ];
 const P = new Array(12), U = new Array(8), A = new Array(8);
 
-export function meshChunk(world, cx, cz, atlas, cave = null) {
+export function meshChunk(world, cx, cz, atlas, cave = null, marks = null) {
   const X0 = cx * C, Z0 = cz * C, bag = new Bag(), wet = { p: [], s: [], ix: [], k: 0 }, things = [], lights = [], live = [];
   for (let j = -M; j < C + M; j++) for (let i = -M; i < C + M; i++) { const r = world.regionAt(X0 + i, Z0 + j), o = ((j + M) * N + i + M) * WORLD_Y; if (!r) { ids.fill(B.bedrock, o, o + WORLD_Y); continue; } const q = ((Z0 + j - r.z0) * 64 + X0 + i - r.x0) * WORLD_Y; for (let y = 0; y < WORLD_Y; y++) ids[o + y] = r.blocks[q + y]; }
+  for (let j = 1 - M; j < C + M - 1; j++) for (let i = 1 - M; i < C + M - 1; i++) for (let y = 8; y < WORLD_Y - 1; y++) if (stairwell(at, i, y, j)) ids[((j + M) * N + i + M) * WORLD_Y + y] = 0;
   const full = (i, y, j) => y < 0 || kindOf(at(i, y, j)).full, known = (i, j) => at(i, 0, j) !== B.bedrock || at(i, 6, j) !== B.bedrock;
 
   // ---- the trees that stand here: a trunk on the ground with leaves about
@@ -54,8 +55,8 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
   // ---- the ground's corners, bent: down where it breaks off, up a little
   // where more of it begins, and a hand's breadth this way and that.
   const bend = (i, y, j) => { // (i, j: a corner of tiles; y: the layer whose floor it's on)
-    under[0] = under[1] = under[2] = 0; const g = slope(at, i, y, j); if (g !== null) { const X = X0 + i, Z = Z0 + j; under[0] = (hash(X, Z, 3) - 0.5) * 0.12; under[2] = (hash(X, Z, 43) - 0.5) * 0.12; under[1] = g; return; } let below = 0, above = 0, dx = 0, dz = 0;
-    for (let b = -1; b <= 0; b++) for (let a = -1; a <= 0; a++) { const l = kindOf(at(i + a, y - 1, j + b)), h = kindOf(at(i + a, y, j + b)); if (l.full && !natural(l)) return; if (h.full && !natural(h)) return; if (!l.full && !l.liquid && l.b.solid) return; if (l.full) { below++; dx += a + 0.5; dz += b + 0.5; } if (h.full) above++; }
+    under[0] = under[1] = under[2] = 0; const g = slope(at, i, y, j); if (g !== null) { const X = X0 + i, Z = Z0 + j; under[0] = (hash(X, Z, 3) - 0.5) * 0.12; under[2] = (hash(X, Z, 43) - 0.5) * 0.12; under[1] = g; return; } if (square(at, i, y, j)) return; let below = 0, above = 0, dx = 0, dz = 0;
+    for (let b = -1; b <= 0; b++) for (let a = -1; a <= 0; a++) { const l = kindOf(at(i + a, y - 1, j + b)), h = kindOf(at(i + a, y, j + b)); if (l.full && !natural(l)) return; if (h.full && !natural(h)) return; if (!l.full && !l.liquid) { const u = kindOf(at(i + a, y - 2, j + b)); if (u.full && !natural(u)) return; } if (!l.full && !l.liquid && l.b.solid) return; if (l.full) { below++; dx += a + 0.5; dz += b + 0.5; } if (h.full) above++; }
     const X = X0 + i, Z = Z0 + j; under[0] = (hash(X, Z, y) - 0.5) * 0.16; under[2] = (hash(X, Z, y + 40) - 0.5) * 0.16; 
     if (below > 0 && below < 4 && !above) { under[1] -= 0.24; under[0] += dx * 0.16; under[2] += dz * 0.16; } else if (above > 0 && above < 4) under[1] += 0.1;
   };
@@ -69,6 +70,7 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
   const PITCH = V / S, lev = new Int8Array(N * N).fill(-1), at2 = (i, j) => (i < -M || j < -M || i >= C + M || j >= C + M ? -1 : lev[(j + M) * N + i + M]), FOUR = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let roofed = false;
   for (let j = -M; j < C + M; j++) for (let i = -M; i < C + M; i++) for (let y = WORLD_Y - 1; y > 6; y--) if (kindOf(at(i, y, j)).roof) { lev[(j + M) * N + i + M] = y; roofed = true; break; }
   const raw = at2, isRoof = (i, y, j) => kindOf(at(i, y, j)).roof, holes = []; if (roofed) for (let j = 1 - M; j < C + M - 1; j++) for (let i = 1 - M; i < C + M - 1; i++) { const n = (j + M) * N + i + M; let best = 0; for (const [a, b] of [[1, 0], [0, 1]]) for (const [e, f] of [[1, 1], [1, 2], [2, 1], [2, 2], [1, 3], [3, 1]]) { const p = raw(i + a * e, j + b * e), q = raw(i - a * f, j - b * f); if (p > 6 && p === q && (e + f === 2 || Math.abs(raw(i + b, j + a) - p) < 2 || Math.abs(raw(i - b, j - a) - p) < 2) && lev[n] !== p && lev[n] < p - 1) best = Math.max(best, p); } if (best) holes.push(n, best); }
+  const gaps = new Map(); for (let k = 0; k < holes.length; k += 2) { const n = holes[k], y = holes[k + 1], i = (n % N) - M, j = ((n / N) | 0) - M, by = FOUR.map(([a, b]) => at2(i + a, j + b)).filter((l) => Math.abs(l - y) < 2); const near = (a, b) => { for (let r = 1; r < 4; r++) if (Math.abs(at2(i + a * r, j + b * r) - y) <= r) return r; return 9; }; if (by.length > 2 || (near(1, 0) + near(-1, 0) < 5 && near(0, 1) + near(0, -1) < 5)) for (const [a, b] of FOUR) { const q = kindOf(at(i + a, at2(i + a, j + b), j + b)); if (q.roof) { gaps.set(n, q); break; } } }
   for (let k = 0; k < holes.length; k += 2) lev[holes[k]] = holes[k + 1]; // (a chimney comes through, or a shingle's gone)
   const comp = new Int16Array(N * N).fill(-1), comps = []; if (roofed) for (let n = 0; n < N * N; n++) { if (lev[n] < 0 || comp[n] >= 0) continue; const y = lev[n], c = { y, low: [], up: false, k: PITCH }, list = [n], id = comps.push(c) - 1; comp[n] = id; for (let q = 0; q < list.length; q++) { const i = (list[q] % N) - M, j = ((list[q] / N) | 0) - M; for (const [a, b] of FOUR) if (at2(i + a, j + b) === y) { const m = (j + b + M) * N + i + a + M; if (comp[m] < 0) { comp[m] = id; list.push(m); } } }
     const air = [], out = []; for (const m of list) { const i = (m % N) - M, j = ((m / N) | 0) - M; for (const [a, b] of FOUR) { const l = at2(i + a, j + b); if (l === y - 1) c.low.push([i + a, j + b]); else if (l === y + 1) c.up = true; else if (l !== y) { air.push([i + a, j + b]); if (at2(i - a, j - b) === y + 1) out.push([i + a, j + b]); } } } if (c.up) c.low.push(...out); if (!c.low.length) { c.low = air; c.k = 0.6; } }
@@ -89,6 +91,10 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
     const [u0, v0] = atlas.uv(top, X0 + i, Z0 + j), flat = (yy, n, order, w) => { order.forEach(([a, b], v) => { P[v * 3] = (X0 + a) * S; P[v * 3 + 1] = up(yy); P[v * 3 + 2] = (Z0 + b) * S; U[v * 2] = u0 + Math.max(0, Math.min(1, a - i)) * atlas.tu; U[v * 2 + 1] = v0 + Math.max(0, Math.min(1, b - j)) * atlas.tv; }); bag.quad(P, U, n, [1, 0, 0], w, m, NONE); };
     if (!(skip & 16)) flat(y1, [0, 1, 0], [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], -1); if (!(skip & 32)) flat(y0, [0, -1, 0], [[x0, z1], [x0, z0], [x1, z0], [x1, z1]], 1);
   };
+  // A small picture on something flat: `x`, `z` in tiles and `y` in metres
+  // its middle, `n` the way it looks.
+  const stamp = (q, x, y, z, [nx, nz], size) => { const { s } = q, tx = nz, tz = -nx, a = size / 2, W = (o, e) => [(X0 + x) * S + tx * o, y + e, (Z0 + z) * S + tz * o]; bag.quad([...W(-a, a), ...W(-a, -a), ...W(a, -a), ...W(a, a)], [s.x, s.y, s.x, s.y + s.h, s.x + s.w, s.y + s.h, s.x + s.w, s.y], [nx, 0, nz], [tx, 0, tz], -1, FULL, NONE); };
+  const laid = (q, x, y, z, turn, size) => { const { s } = q, c = Math.cos(turn) * size / 2, d = Math.sin(turn) * size / 2, W = (a, b) => [(X0 + x) * S + a * c + b * d, y, (Z0 + z) * S - a * d + b * c]; bag.quad([...W(-1, -1), ...W(-1, 1), ...W(1, 1), ...W(1, -1)], [s.x, s.y, s.x, s.y + s.h, s.x + s.w, s.y + s.h, s.x + s.w, s.y], [0, 1, 0], [c * 2 / size, 0, -d * 2 / size], -1, FULL, NONE); };
   // A picture of the game's own, stood up or laid down: two crossed sheets
   // for a plant, one with some thickness for anything else.
   const pic = (k, i, y, j, how, meta = 0) => {
@@ -100,16 +106,10 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
     for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { if (!solid(a, b)) continue; const o = (g, l) => [x + tx * ((a + g) / 16 - hw), top - (b + l) * e, z + tz * ((a + g) / 16 - hw)], uv = [u0 + (a + 0.5) * du, v0 + (b + 0.5) * dv], U4 = [...uv, ...uv, ...uv, ...uv], side = (A, C, n) => { const g = (p, f) => W(p[0] + nx * th * f, p[1], p[2] + nz * th * f); bag.quad([...g(A, 1), ...g(C, 1), ...g(C, -1), ...g(A, -1)], U4, n, [nx, 0, nz], -1, m, NONE); };
       if (!solid(a - 1, b)) side(o(0, 1), o(0, 0), [-tx, 0, -tz]); if (!solid(a + 1, b)) side(o(1, 0), o(1, 1), [tx, 0, tz]); if (!solid(a, b - 1)) side(o(0, 0), o(1, 0), [0, 1, 0]); if (!solid(a, b + 1)) side(o(1, 1), o(0, 1), [0, -1, 0]); }
   };
-  const here = { pic, world, X0, Z0, atlas, bag, box, things, lights, live, at, full, kindOf, sky, hash, doorAcross, joins, DIR };
+  const here = { pic, stamp, laid, marks, world, X0, Z0, atlas, bag, box, things, lights, live, at, full, kindOf, sky, hash, doorAcross, joins, DIR };
 
-  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { if (!known(i, j)) continue; for (let y = 0; y < WORLD_Y; y++) {
-    const id = at(i, y, j); if (!id) continue; const k = kindOf(id), X = X0 + i, Z = Z0 + j;
-    if (k.leaf && inTree(i, y, j)) continue; if (k.log && inTree(i, y, j)) continue;
-    if (k.liquid) {
-      if (kindOf(at(i, y + 1, j)).liquid) continue; const n = wet.k, deep = (a, b) => { let d = 0; for (const [p, q] of [[a - 1, b - 1], [a, b - 1], [a - 1, b], [a, b]]) { const o = kindOf(at(p, y, q)); if (o.liquid) d++; } return d / 4; };
-      for (const [a, b] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { wet.p.push((X + a) * S, up(y + 1) - 0.2, (Z + b) * S); wet.s.push(k.name === 'lava' ? 9 : deep(i + a, j + b)); } wet.ix.push(n, n + 1, n + 2, n, n + 2, n + 3); wet.k += 4; if (k.b.light) lights.push({ x: X + 0.5, y: y + 1, z: Z + 0.5, power: 3, reach: 7, color: 0xff7030, fire: true }); continue;
-    }
-    if ((k.roof || (k.full && !k.soil && y > 7 && (!at(i, y + 1, j) || (kindOf(at(i, y + 1, j)).log && !at(i, y + 2, j))))) && at2(i, j) === y) {
+  const tiled = (i, y, j, k, id) => { // (one tile of a roof: its slope, its edges and its underside)
+    const X = X0 + i, Z = Z0 + j;
       const sq = atlas.square(k.name, 'top', id), c = roofOf(i, j), G = [0, 1, 2].map((b) => [0, 1, 2].map((a) => roofH(c, i + a / 2, j + b / 2))), m = FULL, E = 1e-3, pt = (a, b) => [i + a / 2, G[b][a], j + b / 2];
       const lay = (list) => { let [p, q, r] = list, ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx, s = uz * vx - ux * vz > 0 ? 1 : -1; slate(sq, list, Math.abs(nx) > Math.abs(nz) + E ? [Math.sign(nx * s) || 1, 0] : [0, Math.sign(nz * s) || 1], m, c.k); };
       const plain = Math.abs(G[1][1] - (G[0][0] + G[2][2]) / 2) < E && Math.abs(G[1][1] - (G[0][2] + G[2][0]) / 2) < E && Math.abs(G[0][1] - (G[0][0] + G[0][2]) / 2) < E && Math.abs(G[1][0] - (G[0][0] + G[2][0]) / 2) < E;
@@ -128,8 +128,21 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
           if (eave) for (const [g, h2, e] of [[p0, po, e0], [q0, qo, e1]]) if (e) { const nn = [tx * e, 0, tz * e]; const Q1 = [...W(g), ...W(g, T), ...W(h2, T), ...W(h2)], Q2 = [...W(h2), ...W(h2, T), ...W(g, T), ...W(g)]; bag.quad(e < 0 ? Q1 : Q2, [u0, v0, u0, v0 + atlas.tv * 0.2, u0 + atlas.tu * 0.4, v0 + atlas.tv * 0.2, u0 + atlas.tu * 0.4, v0], nn, [a * -e, 0, b * -e], -1, m, NONE); } }
       }
       // The boards of its underside, as they're seen from a loft.
-      { const g = (q) => q.map(([a, b]) => [i + a / 2, G[b][a] - 0.1, j + b / 2]), dn = (q) => { const pts = g(q); bag.quad([...W(pts[0]), ...W(pts[1]), ...W(pts[2]), ...W(pts[3])], q.flatMap(([a, b]) => [u0 + (a / 2) * atlas.tu, v0 + (b / 2) * atlas.tv]), [0, -1, 0], [1, 0, 0], 1, [220, 220, 220, 220, 150, 150, 150, 150], NONE); }; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) dn([[a, b + 1], [a, b], [a + 1, b], [a + 1, b + 1]]); } continue;
+      { const g = (q) => q.map(([a, b]) => [i + a / 2, G[b][a] - 0.1, j + b / 2]), dn = (q) => { const pts = g(q); bag.quad([...W(pts[0]), ...W(pts[1]), ...W(pts[2]), ...W(pts[3])], q.flatMap(([a, b]) => [u0 + (a / 2) * atlas.tu, v0 + (b / 2) * atlas.tv]), [0, -1, 0], [1, 0, 0], 1, [220, 220, 220, 220, 150, 150, 150, 150], NONE); }; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) dn([[a, b + 1], [a, b], [a + 1, b], [a + 1, b + 1]]); }
+  };
+
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { if (!known(i, j)) continue; for (let y = 0; y < WORLD_Y; y++) {
+    const id = at(i, y, j), gap = gaps.size && at2(i, j) === y ? gaps.get((j + M) * N + i + M) : null, X = X0 + i, Z = Z0 + j;
+    // (Where a chimney comes through, the roof goes up to it all round; where
+    // a shingle's gone, somebody's nailed boards over it.)
+    if (gap && !kindOf(id).roof) { const k = id ? gap : kindOf(B.planks_dark); tiled(i, y, j, k, k.id); }
+    if (!id) continue; const k = kindOf(id);
+    if (k.leaf && inTree(i, y, j)) continue; if (k.log && inTree(i, y, j)) continue;
+    if (k.liquid) {
+      if (kindOf(at(i, y + 1, j)).liquid) continue; const n = wet.k, deep = (a, b) => { let d = 0; for (const [p, q] of [[a - 1, b - 1], [a, b - 1], [a - 1, b], [a, b]]) { const o = kindOf(at(p, y, q)); if (o.liquid) d++; } return d / 4; };
+      for (const [a, b] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { wet.p.push((X + a) * S, up(y + 1) - 0.2, (Z + b) * S); wet.s.push(k.name === 'lava' ? 9 : deep(i + a, j + b)); } wet.ix.push(n, n + 1, n + 2, n, n + 2, n + 3); wet.k += 4; if (k.b.light) lights.push({ x: X + 0.5, y: y + 1, z: Z + 0.5, power: 3, reach: 7, color: 0xff7030, fire: true }); continue;
     }
+    if ((k.roof || (k.full && !k.soil && y > 7 && (!at(i, y + 1, j) || (kindOf(at(i, y + 1, j)).log && !at(i, y + 2, j))))) && at2(i, j) === y) { tiled(i, y, j, k, id); continue; }
     if (k.roof) { box(k.name, id, i, y, j, i + 1, y + 1, j + 1, 200); continue; }
     const fit = !k.full && FITS(k); if (fit) {
       // (On a slope it stands as high as the ground does there.)
@@ -137,6 +150,8 @@ export function meshChunk(world, cx, cz, atlas, cave = null) {
     if (!k.cube) continue;
     // (A beam along the ridge, more than a block of it, is laid on the ridge.)
     if (y > 7 && k.log && roofed && at2(i, j) === y - 1) { const w = FOUR.findIndex(([a, b]) => kindOf(at(i + a, y, j + b)).log && at2(i + a, j + b) === y - 1); if (w >= 0) { const h = (roofH(roofOf(i, j), i + 0.5, j + 0.5) - 0.12) / V + 6, x = w < 2; box(k.name, id, i + (x ? 0 : 0.36), h, j + (x ? 0.36 : 0), i + (x ? 1 : 0.64), h + 0.26, j + (x ? 0.64 : 1)); continue; } }
+    // (And the end of a beam, that comes out through a wall.)
+    if (y > 7 && k.log && !at(i, y + 1, j) && !full(i, y - 1, j)) { const w = FOUR.filter(([a, b]) => full(i + a, y, j + b)); if (w.length === 1) { const [a, b] = w[0], q = (e, l) => [Math.min(e + l * 0.02, e + l * 0.52), Math.max(e + l * 0.02, e + l * 0.52)], [x0, x1] = a ? q(i + (a > 0 ? 1.02 : -0.02), -a) : [i + 0.36, i + 0.64], [z0, z1] = b ? q(j + (b > 0 ? 1.02 : -0.02), -b) : [j + 0.36, j + 0.64]; box(k.name, id, x0, y + 0.4, z0, x1, y + 0.7, z1); continue; } }
     // What stands up out of a roof: a chimney, drawn in from the block it's
     // of, with its lip and flue; or the carved end of a ridge.
     if (y > 7 && !k.soil && !bushy(k) && roofed && !FOUR.some(([a, b]) => full(i + a, y, j + b)) && (at2(i, j) >= 6 || FOUR.some(([a, b]) => at2(i + a, j + b) >= 6))) {

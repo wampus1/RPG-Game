@@ -50,7 +50,7 @@ export class Talk {
 
 // Words that go with what's in your hands' reach: behind the hand, not over it.
 export class Sheet {
-  constructor(W) { this.W = W; this.z = 1.3; this.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ alphaTest: 0.3 })); this.m.position.z = -this.z; this.m.frustumCulled = false; this.m.visible = false; W.hands.scene.add(this.m); }
+  constructor(W) { this.W = W; this.z = 1.3; this.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ alphaTest: 0.3, depthFunc: THREE.AlwaysDepth })); this.m.renderOrder = 0.95; this.m.position.z = -this.z; this.m.frustumCulled = false; this.m.visible = false; W.hands.scene.add(this.m); }
   // Somewhere to draw this frame's, all clear.
   open(w, h) { if (!this.c || this.c.width !== w || this.c.height !== h) { this.t?.dispose(); const c = (this.c = document.createElement('canvas')); c.width = w; c.height = h; this.g = c.getContext('2d'); this.t = new THREE.CanvasTexture(c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.magFilter = this.t.minFilter = THREE.NearestFilter; this.t.generateMipmaps = false; this.m.material.map = this.t; this.m.material.needsUpdate = true; const a = 2 * Math.tan((55 * Math.PI) / 360) * this.z; this.m.scale.set((a * w) / h, a, 1); } this.g.clearRect(0, 0, w, h); this.t.needsUpdate = true; return this.g; }
 }

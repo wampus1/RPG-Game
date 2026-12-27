@@ -59,8 +59,10 @@ function back(P, pts, { knuckles = [], tendons = [], shade = [] } = {}) {
   for (const t of tendons) P.stroke(t, C.dark, [C.skin, C.lite]);
 }
 // Wrist, wrappings, shirt cuff and sleeve: the same under every hand.
+let BARE = false; // no arm at all: the hand ends at its wrist, rounded off
 let LONG = 1.45; // how far down the sleeve goes
 function arm(P, long = LONG, top = -0.02) {
+  if (BARE) return;
   const L = (t) => [33 + 34 * t + 2 * t * t, 84 + 104 * t], R = (t) => [56 + 53 * t, 82 + 88 * t], cut = (a, b, out = 0) => flat([L(a)[0] - out, L(a)[1]], [L((a + b) / 2)[0] - out - 0.6, L((a + b) / 2)[1]], [L(b)[0] - out, L(b)[1]], [R(b)[0] + out, R(b)[1]], [R((a + b) / 2)[0] + out + 0.6, R((a + b) / 2)[1]], [R(a)[0] + out, R(a)[1]]);
   const across = (x, y) => { const t = Math.max(0, Math.min(1.3, (y - 83) / 97)), a = L(t)[0], b = R(t)[0] + 4; return (x - a) / (b - a); };
   P.lay(cut(0.3, long, 3), (x, y) => (across(x, y) > 0.66 ? C.redD : across(x, y) < 0.2 ? C.redL : C.red));
@@ -69,7 +71,7 @@ function arm(P, long = LONG, top = -0.02) {
   P.lay(cut(top, 0.29, 0.6), (x, y) => (across(x, y) > 0.7 ? C.wrapD : C.wrap));
   for (const [i, k] of [[0, 0], [1, 8], [2, 16], [3, 24]]) { const a = [30 + k * 0.36, 90 + k + (i % 2 ? -3 : 1)], b = [64 + k * 0.5, 84 + k * 0.9 + (i % 2 ? 4 : -2)]; P.stroke([a, b], C.ink, [C.wrap, C.wrapD]); P.stroke([[a[0], a[1] + 1], [a[0] + 15, a[1] + 1 + ((b[1] - a[1]) * 15) / (b[0] - a[0])]], C.wrapL, [C.wrap]); }
 }
-const PALM = [[33, 90], [31, 78], [27, 66], [25, 54], [27, 46], [33, 42], [41, 41], [49, 43], [56, 48], [59, 56], [58, 68], [56, 80], [56, 90]], PALM_SHADE = [[60, 44], [54, 50], [54, 62], [51, 74], [47, 84], [47, 94], [62, 94], [64, 60]];
+let PALM = [[33, 90], [31, 78], [27, 66], [25, 54], [27, 46], [33, 42], [41, 41], [49, 43], [56, 48], [59, 56], [58, 68], [56, 80], [56, 90]], PALM_SHADE = [[60, 44], [54, 50], [54, 62], [51, 74], [47, 84], [47, 94], [62, 94], [64, 60]];
 const TENDONS = [[[37, 52], [38, 59]], [[45, 53], [44, 59]]];
 
 const DRAWN = {
@@ -130,13 +132,12 @@ const draw = (list, w, h) => png(w * Object.keys(list).length, h, Object.values(
 // passed between them: the back of the hand and the fingers' far side first,
 // then the thing, then the fingertips that come round it and the thumb over
 // those. A fist's drawn at every slant it's held at (eleven of them, fifteen
-// degrees apart), the forearm turning half as far as the wrist does, and a
-// sleeve long enough to be off the picture whatever it's doing.
+// degrees apart), and it ends at the wrist: there's no arm to it.
 export const CELL = [250, 240], HUB = [70, 80], ACROSS = 7, SLANTS = [-45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105];
 const turned = (deg, about, put) => { const a = (-deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { to: (x, y) => { const X = x - about[0], Y = y - about[1]; return [put[0] + X * c - Y * s, put[1] + X * s + Y * c]; }, from: (x, y) => { const X = x - put[0], Y = y - put[1]; return [about[0] + X * c + Y * s, about[1] - X * s + Y * c]; } }; };
 const PALM_AT = [44, 62], WRIST = [45, 88];
 function posed(P, deg, part) { const hand = turned(deg, PALM_AT, HUB), arms = turned(deg * 0.6, WRIST, hand.to(...WRIST)); return part(P, () => { P.way = hand; }, () => { P.way = arms; }); }
-const RIDGE = [[37, 99], [37, 90], [40, 82], [44, 74], [47, 62], [47, 48], [52, 41], [59, 42], [64, 50], [65, 64], [61, 77], [59, 90], [61, 99]], RIDGE_SHADE = [[63, 38], [60, 50], [59, 64], [54, 78], [50, 86], [51, 102], [72, 102], [72, 50]];
+const RIDGE = [[45, 105], [39, 101], [37, 90], [40, 82], [44, 74], [47, 62], [47, 48], [52, 41], [59, 42], [64, 50], [65, 64], [61, 77], [59, 90], [59, 101], [53, 105]], RIDGE_SHADE = [[63, 38], [60, 50], [59, 64], [54, 78], [50, 86], [51, 102], [72, 102], [72, 50]];
 // (Fingers here are bones: straight from joint to joint, and bent only there.)
 const THUMB = (P, pts, thick) => { finger(P, pts, thick, { crease: [0.7], root: 0.42, fat: 1.12, bones: true }); for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const [X, Y] = P.way.from(x + 0.5, y + 0.5); if (Y > 84.5 || (X > 54.5 && Y > 70)) P.c[y * P.w + x] = null; else if (X > 52 && Y > 74 && P.c[y * P.w + x] === C.line) P.c[y * P.w + x] = C.skin; } };
 const FIST = {
@@ -154,6 +155,10 @@ const FIST = {
   },
   over(P, hand) { hand(); THUMB(P, [[54, 85], [49, 69], [39, 54]], [7.6, 6.6, 4.6]); },
 };
+BARE = true;
+PALM = [[41, 103], [35, 99], ...PALM, [54, 99], [48, 103]];
 const cells = [...['rest', 'open', 'grab', 'point'].map((k) => (P) => { P.way = turned(0, PALM_AT, HUB); LONG = 3; DRAWN[k](P); LONG = 1.45; }), (P) => posed(P, 0, FIST.cup), (P) => posed(P, 0, FIST.over), () => {}, ...SLANTS.map((d) => (P) => posed(P, d, FIST.back)), ...SLANTS.map((d) => (P) => posed(P, d, FIST.front))];
 { const rows = Math.ceil(cells.length / ACROSS), [w, h] = CELL, all = new Paper(w * ACROSS, h * rows); cells.forEach((f, i) => { const P = new Paper(w, h); f(P); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) all.c[(Math.floor(i / ACROSS) * h + y) * all.w + (i % ACROSS) * w + x] = P.c[y * w + x]; }); fs.writeFileSync(path.join(HERE, '../grip.png'), png(all.w, all.h, [all])); }
+BARE = false;
+PALM = PALM.slice(2, -2);
 fs.writeFileSync(path.join(HERE, '../hands.png'), draw(DRAWN, W, H)); fs.writeFileSync(path.join(HERE, '../held.png'), draw(ITEMS, Q, Q));

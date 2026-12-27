@@ -4,7 +4,7 @@
 // from one) is how they stand here.
 import * as THREE from 'three';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { S, V, boxes, kindOf, lie, natural, up } from './grid.js';
+import { DIR, S, V, bedAt, boxes, kindOf, lie, natural, up } from './grid.js';
 import { dye, have, load } from './models.js';
 import { arm, armOf } from './arms.js';
 import { BEASTS } from './beasts.js';
@@ -102,7 +102,9 @@ class Person extends Being {
     // only write what's changed, and a bone nothing moves would go on turning.)
     this.clean ??= Object.values(B).map((b) => [b, b.quaternion.clone()]); for (const [b, q] of this.clean) b.quaternion.copy(q); this.mix.update(near ? dt : dt * 3); for (const [b, q] of this.clean) q.copy(b.quaternion); this.root.updateMatrixWorld(true); const R = this.root, run = Math.max(0, Math.min(1, (this.pace - 1.9) / 2)) * this.going;
     if (run) { turn(B.chest, 0, 0, 0); swing(B.hip, R, 0.12 * run); swing(B.elb_l, R, -0.9 * run); swing(B.elb_r, R, -0.9 * run); }
-    if (this.lying) { this.root.rotation.set(-Math.PI / 2, this.dir, 0, 'YXZ'); const bed = kindOf(this.crowd.world.getBlock(e.x, e.y, e.z)); this.root.position.y = this.y + (sleep && bed.b?.interact === 'bed' ? 0.62 : 0.14); const back = -0.9 * this.k; this.root.position.x += Math.sin(this.dir) * -back * -1; this.root.position.z += Math.cos(this.dir) * -back * -1; }
+    if (this.lying) {
+      // (In a bed they lie as it does: head on the pillow, and their knees up if it's short.)
+      const w = this.crowd.world, bed = sleep && kindOf(w.getBlock(e.x, e.y, e.z)).name === 'bed' ? bedAt((i, y, j) => w.getBlock(i, y, j), e.x, e.y, e.z, w.getMeta(e.x, e.y, e.z) & 3) : null, dir = bed ? Math.atan2(DIR[bed.r][0], DIR[bed.r][1]) : this.dir; this.root.rotation.set(-Math.PI / 2, dir, 0, 'YXZ'); this.root.position.y = this.y + (bed ? 0.4 : 0.14); let out = 0.9 * this.k; if (bed) { this.root.position.x = (e.x + 0.5) * S; this.root.position.z = (e.z + 0.5) * S; out = 1.72 * this.k - 0.6; if (!bed.long) for (const s of ['l', 'r']) { swing(B[`thigh_${s}`], R, -1.15); swing(B[`knee_${s}`], R, 1.9); } } this.root.position.x += Math.sin(dir) * out; this.root.position.z += Math.cos(dir) * out; }
     else if (sit) { for (const s of ['l', 'r']) { swing(B[`thigh_${s}`], R, -1.45); swing(B[`knee_${s}`], R, 1.4); swing(B[`sho_${s}`], R, -0.25); swing(B[`elb_${s}`], R, -0.7); } this.root.position.y = this.y - 0.36 * this.k; }
     else if (e.kneelT > 0) { swing(B.thigh_l, R, -1.3); swing(B.knee_l, R, 1.35); swing(B.knee_r, R, 1.5); this.root.position.y = this.y - 0.4 * this.k; swing(B.chest, R, 0.25); }
     // Fighting: hauling back for as long as it's on its way, then through.

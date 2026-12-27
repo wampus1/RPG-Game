@@ -15,8 +15,9 @@ export class Body {
   // whether the body fits at a height.
   look(x, y, z, step) {
     const w = this.game.world, y0 = y / V + 6, lo = Math.max(0, Math.floor(y0 - 3)), hi = Math.min(WORLD_Y, Math.ceil(y0 + TALL + 1)); let floor = -99, hit = null, roof = 99;
-    for (let cz = Math.floor(z - R); cz <= Math.floor(z + R); cz++) for (let cx = Math.floor(x - R); cx <= Math.floor(x + R); cx++) for (let cy = lo; cy <= hi; cy++) boxes(w, cx, cy, cz, (b) => {
-      if (cx + b[0] >= x + R || cx + b[2] <= x - R || cz + b[1] >= z + R || cz + b[3] <= z - R) return; const bot = cy + b[4]; let top = cy + (b[6] ? b[5] : 1.4); if (b[6] && b[5] === 1 && natural(kindOf(w.getBlock(cx, cy, cz)))) top += lie((i, e, j) => w.getBlock(i, e, j), cx, cy + 1, cz, Math.max(0, Math.min(1, x - cx)), Math.max(0, Math.min(1, z - cz))) / V;
+    const F = R + 0.48, X = this.x, Z = this.z; for (let cz = Math.floor(z - F); cz <= Math.floor(z + F); cz++) for (let cx = Math.floor(x - F); cx <= Math.floor(x + F); cx++) for (let cy = lo; cy <= hi; cy++) boxes(w, cx, cy, cz, (b) => {
+      if (cx + b[0] >= x + R || cx + b[2] <= x - R || cz + b[1] >= z + R || cz + b[3] <= z - R) return; if (!b[6] && cx + b[0] < X + R - 0.02 && cx + b[2] > X - R + 0.02 && cz + b[1] < Z + R - 0.02 && cz + b[3] > Z - R + 0.02) return; // (in it already: out you may go)
+      const bot = cy + b[4]; let top = cy + (b[6] ? b[5] : 1.4); if (b[6] && b[5] === 1 && natural(kindOf(w.getBlock(cx, cy, cz)))) top += lie((i, e, j) => w.getBlock(i, e, j), cx, cy + 1, cz, Math.max(0, Math.min(1, x - cx)), Math.max(0, Math.min(1, z - cz))) / V;
       if (top <= y0 + step + 1e-4) { if (top > floor) floor = top; } else if (bot >= y0 + TALL - 1e-4) roof = Math.min(roof, bot); else { hit = b[6] ? hit ?? 'step' : 'wall'; if (top > y0 + 1.02) hit = 'wall'; }
     });
     return { floor: (floor - 6) * V, hit, roof: (roof - 6) * V };

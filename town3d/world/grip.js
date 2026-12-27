@@ -43,7 +43,7 @@ const along = (d, a, t) => { const k = 1 / Math.max(0.42, 1 + (d * Math.sin(t)) 
 const spun = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
 export class Grip {
-  constructor(o) { Object.assign(this, o); this.t = 0; this.scene = new THREE.Scene(); this.cards = new Map(); this.pics = new Map(); this.lag = [0, 0]; this.tint = new THREE.Color(1, 1, 1); this.skin = new THREE.Vector3(1, 1, 1); this.cloth = new THREE.Vector3(0.66, 0.23, 0.25); this.cut = 0; this.flip = 0; this.weary = 0; this.blow = 0; }
+  constructor(o) { Object.assign(this, o); this.t = 0; this.scene = new THREE.Scene(); this.fill = new THREE.HemisphereLight(0xffffff, 0xb8a898, 2.2); this.key = new THREE.DirectionalLight(0xfff4e0, 1.5); this.key.position.set(-0.5, 0.8, 0.6); this.scene.add(this.fill, this.key); this.cards = new Map(); this.pics = new Map(); this.lag = [0, 0]; this.tint = new THREE.Color(1, 1, 1); this.skin = new THREE.Vector3(1, 1, 1); this.cloth = new THREE.Vector3(0.66, 0.23, 0.25); this.cut = 0; this.flip = 0; this.weary = 0; this.blow = 0; }
   async load() {
     const i = await load('grip.png'), w = i.width, h = i.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, w, h).data;
     // (What each dot is, skin or sleeve, goes with it as how solid it is.)
@@ -133,5 +133,9 @@ export class Grip {
     const f = this.fire, k = (2 * TAN * D) / this.rows; f.visible = true; f.position.set(Math.round(h.tip[0]) * k, Math.round(h.tip[1]) * k, -D); f.scale.setScalar(k); f.renderOrder = h.card.renderOrder + 0.5; f.rotation.z = clamp(h.vx * -0.25, -0.7, 0.7); const tick = Math.floor(this.t * 12); if (tick === f.userData.tick) return; f.userData.tick = tick; const d = f.userData.t.image.data, n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), r = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); }, fx = ease(x - i), fy = ease(y - j); return mix(mix(r(i, j), r(i + 1, j), fx), mix(r(i, j + 1), r(i + 1, j + 1), fx), fy); }, C = [[255, 250, 214], [255, 214, 96], [255, 150, 44], [214, 72, 32]]; d.fill(0);
     for (let y = 0; y < HI; y++) for (let x = 0; x < N; x++) { const q = y / HI, sway = (n(3.1, y * 0.09 - tick * 0.32) - 0.5) * 12 * q, w = 9.5 * Math.sin(Math.min(1, q * 1.5 + 0.28) * Math.PI * 0.5) * (1 - q) ** 0.75, e = Math.abs(x - N / 2 + 0.5 - sway) / Math.max(0.5, w) + (n(x * 0.24, y * 0.17 - tick * 0.62) - 0.42) * 0.95 * (0.35 + q); if (e > 1) continue; const c = C[e < 0.34 - q * 0.3 ? 0 : e < 0.6 - q * 0.25 ? 1 : e < 0.86 ? 2 : 3]; d.set([...c, 255], (y * N + x) * 4); } f.userData.t.needsUpdate = true;
   }
-  light(sun, sky, tint) { this.tint.setRGB(tint.r, tint.g, tint.b); }
+  // A picture of its own among the hands: `X`, `Y` dots from the middle of
+  // the view, by its lower left corner. (`tint`: a light of its own.)
+  picture(map, tint = null) { const g = new THREE.PlaneGeometry(1, 1); g.translate(0.5, 0.5, 0); const m = new THREE.Mesh(g, this.mat(map)); if (tint) m.material.uniforms.tint = { value: tint }; m.frustumCulled = false; this.scene.add(m); return m; }
+  set(m, X, Y, w, h, order) { const u = (2 * TAN * D) / this.rows; m.position.set(X * u, Y * u, -D); m.scale.set(w * u, h * u, u); m.renderOrder = order; }
+  light(sun, sky, tint) { this.tint.setRGB(tint.r, tint.g, tint.b); /* (The things laid out before you when you bend to them, in the same light: never so dark they can't be told apart.) */ this.fill.color.setRGB(Math.max(0.62, tint.r), Math.max(0.6, tint.g), Math.max(0.62, tint.b)); this.key.color.copy(this.fill.color); }
 }

@@ -12388,6 +12388,28 @@ holds them.
 
 `tests/round165.test.mjs`.
 
+## Round 166: Solid ground
+
+The world in three dimensions, gone over for what didn't fit.
+
+- **The ground** (`grid.js`): what's grown slopes; where somebody's been at work
+  it's square (`square`): round a block set down or dug out by itself, along a
+  wall, and under whatever's been stood there. A dirt block used to sink to a bump.
+- **Stairs**: a stairwell is open over its first step too (`open`), so you no
+  longer meet the floor above with your head.
+- **Beds** (`bedAt`) lie with the head to a wall and the foot out over half the
+  next tile; one with no room is a short one. People sleep in them, not on them.
+- **Roofs** close up round a chimney, and a missing shingle's boarded over.
+- **Signs** show the trade on them, hang from the wall where there's some above
+  the door, and are nailed beside it under a low eave.
+- What's been set down (`placed_item`) can be seen where it lies.
+- **Escape** puts away what's open. The pointer's let go while something's open
+  and your hand follows it; the menu comes only from Escape with nothing open.
+- **Hands** end at the wrist, and what's in your pack, a chest or a shop is the
+  game's own picture of it, full in the light.
+
+`tests/round166.test.mjs`.
+
 ## The 3D world
 
 `town3d/world/` is Tessera in the first person. It isn't a copy: `main.js`
@@ -12402,7 +12424,7 @@ Start the server (`npm start`) and open `http://localhost:8080/town3d/`.
   What a block looks like when it's a thing and not a wall is in `fits.js`.
 - **Digging and building** (`deeds.js`): a block cracks where it's struck and
   comes away in bits; what you hold is seen where it would go before it's down.
-- **Hands** (`grip.js`, `flat.js`): flat drawings, holding what you hold, itself
+- **Hands** (`grip.js`, `flat.js`): flat drawings, to the wrist, holding what you hold, itself
   drawn flat for each angle. They dig, swing, cast, eat, guard, and reach for what
   you use. The hands are drawn by `node town3d/art/hands.mjs`.
 - **What's in things is seen in them** (`spread.js`): a chest opens and its

@@ -2,6 +2,7 @@
 // wanted, and the material that reads it: ArtSystem's ink shader, taught a
 // few things a world of blocks needs (corners that darken, rooms that are
 // dim, and ground that gives way to other ground by a wandering edge).
+import { itemIcon } from '../../src/render/sprites.js';
 import * as THREE from 'three';
 import { inkMaterial } from '../vendor/artsystem-ink.js';
 import { MAC, PER, RAMPS, SIDE, drawnHere, paint, relief, translate } from './matter.js';
@@ -53,6 +54,8 @@ void main() { vec2 bUv = blockUv(inkUv);`).replace('clamp(inkUv * inkSize.xy, ve
     if (!e) { const d = TEX.atlas.getContext('2d').getImageData(q.x, q.y, q.w, q.h).data; let y0 = 0; const row = (y) => { for (let x = 0; x < q.w; x++) if (d[(y * q.w + x) * 4 + 3] > 100) return true; return false; }; while (y0 < q.h - 1 && !row(y0)) y0++; const dot = (x, y) => { const o = ((y + y0) * q.w + x) * 4; return [d[o], d[o + 1], d[o + 2], d[o + 3]]; }; e = { dot, w: q.w, h: q.h - y0, s: this.sprite(key, q.w, q.h - y0, dot) }; this.pics.set(key, e); }
     return e;
   }
+  // And of a thing one carries, for a sign to have on it.
+  item(key) { let e = this.pics.get(`i${key}`); if (e) return e; const c = itemIcon(key), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, dot = (x, y) => { const o = (y * c.width + x) * 4; return [d[o], d[o + 1], d[o + 2], d[o + 3]]; }; e = { dot, w: c.width, h: c.height, s: this.sprite(`i${key}`, c.width, c.height, dot) }; this.pics.set(`i${key}`, e); return e; }
   // What's been drawn since goes up to the card: a square at a time.
   flush() {
     if (this.ramps < RAMPS.length) { for (let y = this.ramps; y < RAMPS.length && y < ROWS; y++) for (let x = 0; x < 64; x++) { const v = parseInt(RAMPS[y][Math.min(5, Math.floor(((x + 0.5) / 64) * 6.4))].slice(1), 16), q = ((H + y) * W * 2 + x) * 4; this.px[q] = v >> 16; this.px[q + 1] = (v >> 8) & 255; this.px[q + 2] = v & 255; } this.ramps = RAMPS.length; this.whole = true; }
