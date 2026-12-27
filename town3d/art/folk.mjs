@@ -33,6 +33,8 @@ const body = (name, text, o = {}) => ({ ...person({ name: `f_${name}`, J: { ...S
 const TORSO = '(hip,8.2) (chest,9.4) (neck,3.6)', SLIM = '(hip,8.4) (chest,8.6) (neck,3.1)', WOMAN = { sho_l: '(2,78,8.9)', sho_r: '(2,78,-8.9)', elb_l: '(-3,65,12.6)', elb_r: '(-3,65,-12.6)' };
 const CAPE = ['cape1 (-9,79,0) parent=chest', 'cape2 (-13,60,1) parent=cape1', 'cape3 (-15,40,1) parent=cape2'], SPRING = 'spring [cape*] stiff=0.5 damp=0.6 gravity=0.4';
 
+const YOUNGER = { sho_l: '(2,78,8.8)', sho_r: '(2,78,-8.8)', elb_l: '(-3,65,12.4)', elb_r: '(-3,65,-12.4)', hand_l: '(4,54,12.4)', hand_r: '(5,54,-12.4)' };
+
 export const BODIES = [
   body('tunic', `part body
     c torso ${TORSO} neck=s hips=b belt=d collar=y skirt=12 hem=a folds=4 waist=0.88
@@ -44,6 +46,22 @@ export const BODIES = [
     ${HANDS()}
     part gear
     d box (hip,2,-3,-11.4,3.6,4,2.2) round=1.2`),
+  body('kid', `part body
+    c torso (hip,8.4) (chest,8.2) (neck,3.2) neck=s hips=b belt=d collar=y skirt=12 hem=a folds=3 waist=1
+    part legs
+    ${LEGS(0.4, 0.5)}
+    part arms
+    ${ARMS('loose=0.8 cuff=a', [4.4, 3.7, 2.6])}
+    ${HANDS(3.6)}`, { J: YOUNGER, stride: 22 }),
+  body('kidfrock', `part body
+    c torso (hip,8.4) (chest,8) (neck,3.1) neck=s hips=c belt=a collar=y skirt=34 hem=a folds=6 waist=1
+    a ball (hip,-9.4,4,3,1.6,2.6,3.2)
+    a ball (hip,-9.4,4,-3,1.6,2.6,3.2)
+    part legs
+    ${['l', 'r'].map((q) => `y limb (knee_${q},0,-2,0,3.4) (foot_${q},0,4,0,3)\no foot (foot_${q},3.8) len=12 form=boot sole=d`).join('\n')}
+    part arms
+    ${ARMS('loose=0.9 cuff=y', [4.3, 3.7, 2.5])}
+    ${HANDS(3.5)}`, { J: YOUNGER, stride: 18 }),
   body('jerkin', `part body
     c torso ${TORSO} neck=s hips=b belt=d collar=y skirt=8 folds=3 waist=0.88
     a wear (hip) (chest) arc=34,326 span=-0.35,1.08 trim=d
@@ -293,6 +311,15 @@ export const HEADS = [
   head('capped', `${FACE()}\nh hair (head,8) len=6 n=9 fringe=0.3 vary=0.4 hat=1`),
   head('skull', `s ball (head,-1.6,1.6,0,7.6,7,6.8)\ns ball (head,3.4,-3.4,0,4.4,4,4.4) blend=1\ns box (head,3,-7.4,0,4,1.6,3.4) round=1.2\ne ball (head,5.8,0.4,2.8,2.1,2.2,1.9) blend=0\ne ball (head,5.8,0.4,-2.8,2.1,2.2,1.9) blend=0\ne ball (head,7.6,-2.8,0,1,1.3,0.9) blend=0\ne box (head,6.6,-5.4,0,1,0.5,2.8)\nw dot (head,8,0.4,2.8) size=1x1\nw dot (head,8,0.4,-2.8) size=1x1`),
   head('cappedlong', `${FACE(SOFT)}\nh hair (head,8) len=16 n=10 fringe=0.4 vary=0.4 hat=1`),
+];
+// Children: a head big for the body, round in the cheek, small in the nose
+// and chin; and clothes cut for somebody of eight.
+const YOUNG = 's head (head,8) eye=e white=w brows=h lips=l jaw=0.95 nose=0.55 chin=0.6';
+export const KIDS = [
+  head('kid', `${YOUNG}\nh hair (head,8) len=6 n=9 fringe=0.6 vary=0.5`),
+  head('kidlong', `${YOUNG}\nh hair (head,8) len=13 n=10 fringe=0.7 vary=0.4`),
+  head('kidbraids', `${YOUNG}\nh hair (head,8) len=5 n=10 fringe=0.7 vary=0.4\n${[1, -1].map((s) => `a ball (head,-2,1,${8.4 * s},1.6)\nh limb (head,-2,1,${9.4 * s},2.4) (head,-2.4,-5,${11 * s},2.6) (head,-1.6,-11,${10.6 * s},0.9) blend=0.6`).join('\n')}`),
+  head('kidcap', `${YOUNG}\nh hair (head,8) len=7 n=9 fringe=0.4 vary=0.4 hat=1`),
 ];
 const bit = (name, text) => ({ name, ...SCALE, yaw: 40, pitch: 6, size: [72, 72], mats: { ...MATS, m: '#8c9cb4:metal', r: '#c04838:feathers', y: '#e0bc60:straw' }, text: ['joint head (0,0,0)', 'part bit', ...text.trim().split('\n').map((l) => l.trim())].join('\n') });
 // Those that were people once, or were made to look like them.

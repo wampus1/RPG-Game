@@ -12389,7 +12389,8 @@ Start the server (`npm start`) and open `http://localhost:8080/town3d/`.
   town) are a page you hold up (also `talk.js`): the game's own page, pressed with
   a finger.
 - **People and creatures** (`folks.js`, `beasts.js`): people are put together
-  from their own looks, clothes and gear; every creature and every master has a
+  from their own looks, clothes and gear (a child has a cut of clothes and a face
+  of its own); every creature and every master has a
   sculpt, turned to face whoever it's after.
 - **Dangers** (`perils.js`): the ground a great blow will fall on fills as it
   comes; fire, acid, webs and spores lie where they lie; beams, orbs, spikes and

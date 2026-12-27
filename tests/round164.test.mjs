@@ -38,6 +38,11 @@ test('every creature of the game has a body here', () => {
   assert.deepStrictEqual([...gone], []);
 });
 
+test('children have clothes and faces of their own', () => {
+  const src = fs.readFileSync(new URL('../town3d/world/folks.js', import.meta.url), 'utf8');
+  for (const n of ['f_kid', 'f_kidfrock', 'h_kid', 'h_kidcap', 'h_kidlong', 'h_kidbraids']) assert.ok(src.includes(`'${n}'`) && made(n), n);
+});
+
 test('what a master is about to do can be seen coming', () => {
   const src = fs.readFileSync(new URL('../town3d/world/perils.js', import.meta.url), 'utf8');
   for (const k of ['hazards', 'zones', 'lasers', 'orbs', 'lightBeams', 'kavSpikes', 'bouncers', 'rifts', 'windup', 'sentinels']) assert.ok(src.includes(k), `${k} are never drawn`);

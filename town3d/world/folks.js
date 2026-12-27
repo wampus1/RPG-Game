@@ -24,7 +24,7 @@ const hex = (c) => c.map((v) => Math.round(v).toString(16).padStart(2, '0')).joi
 const lum = (c) => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, near = (h, k, to = [255, 240, 220]) => { const c = rgb(h); return c.map((v, i) => v + (to[i] - v) * k); };
 function colours(l) {
   const shirt = l.shirt ?? '#7a6a4a', acc = l.accent ?? '#c8a050', pants = l.pants ?? '#4a4a62', c = rgb(shirt), skirt = l.bottom === 'skirt' || /dress|pinafore|bodice|gown/.test(l.outfit); let a = l.vest ?? null; void skirt; if (!a) { const p = rgb(pants); a = Math.abs(lum(p) - lum(c)) > 22 ? pants : `#${hex(c.map((v) => v * 0.55 + (lum(c) > 110 ? -10 : 28)))}`; }
-  return { s: l.skin, S: l.skin && l.outfit === 'skeleton' ? null : l.skin, h: l.hair, e: l.eyeColor, c: shirt, b: pants, o: l.shoes, t: acc, a, l: l.skin ? `#${hex(rgb(l.skin).map((v, i) => v * [0.86, 0.6, 0.58][i]))}` : null };
+  return { s: l.skin, S: l.skin && l.outfit === 'skeleton' ? null : l.skin, h: l.hair, e: l.eyeColor && l.outfit !== 'skeleton' ? `#${hex(rgb(l.eyeColor).map((v) => v * 0.55))}` : l.eyeColor, c: shirt, b: pants, o: l.shoes, t: acc, a, l: l.skin ? `#${hex(rgb(l.skin).map((v, i) => v * [0.86, 0.6, 0.58][i]))}` : null };
 }
 const paint = (obj, key, cols) => obj.traverse((q) => { if (q.isMesh) q.material = dye(q.material, key, (mid) => { const k = LETTER[hex(mid)]; return k && cols[k] ? rgb(cols[k]) : null; }); });
 
@@ -75,6 +75,8 @@ class Person extends Being {
   constructor(c, e) { super(c, e); this.d = BEASTS[e.species] ?? {}; this.look = e.look ?? this.d.look ?? {}; this.build(); }
   build() {
     const l = this.look, bn = `f_${bodyOf(l)}`, hat = l.hat && HAT[l.hat], bald = l.outfit === 'skeleton', hn = bald ? 'h_skull' : `h_${hat && !SMALLHAT.has(hat) ? (hat === 'hood' ? 'bald' : /long|braid|pony|bun|pig|wav|bob/.test(l.hairStyle ?? '') ? 'cappedlong' : l.hairStyle === 'bald' ? 'bald' : 'capped') : HAIR[l.hairStyle] ?? (/long|braid/.test(l.hairStyle ?? '') ? 'long' : 'short')}`, names = [bn, hn]; if (hat) names.push(hat); if (l.beard) names.push(/must|tash|handle/.test(l.beardStyle ?? '') ? 'tash' : 'beard'); if (l.acc === 'glasses' || l.acc === 'monocle') names.push('glasses');
+    // (A child's no small grown-up: their own cut of clothes, their own face.)
+    if (l.small && !bald) { const lng = /long|wav|bob|shag|loc|dread|updo|bun/.test(l.hairStyle ?? ''); names[0] = /frock|dress|gown|bodice|pinafore/.test(bn) || l.bottom === 'skirt' ? 'f_kidfrock' : 'f_kid'; names[1] = hn === 'h_bald' && hat === 'hood' ? hn : /capped/.test(hn) ? 'h_kidcap' : /braid|pig|pony/.test(l.hairStyle ?? '') ? 'h_kidbraids' : lng ? 'h_kidlong' : 'h_kid'; }
     if (this.d.names) names.splice(0, 9, ...this.d.names); this.names = names; if (names.some((n) => !need(n))) { this.wait = Promise.all(names.map(load)).then(() => { if (!this.gone) this.dress(); }); } else this.dress();
   }
   dress() {
