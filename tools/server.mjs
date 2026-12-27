@@ -121,7 +121,12 @@ export async function startServer({ root, port = 8080, dataDir, localSaves = tru
       res.end(JSON.stringify(relay.info()));
       return;
     }
-    const file = path.join(root, url === '/' ? 'index.html' : url);
+    // (The 3D town's a page in a folder of its own.)
+    if (url === '/town3d') {
+      res.writeHead(302, { Location: '/town3d/' }).end();
+      return;
+    }
+    const file = path.join(root, url === '/' || url === '/town3d/' ? `${url}index.html` : url);
     if (!file.startsWith(root)) {
       res.writeHead(403).end();
       return;

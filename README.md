@@ -12351,6 +12351,29 @@ rows of pixels set from the eyes out, wider for the near one.
 When art's to be made: look up the real thing, then how it's drawn in pixels,
 then make it, and look at it on two different people.
 
+## The 3D town (a prototype)
+
+`town3d/` is a town of Tessera's to walk about in, first person. It's apart
+from the game: nothing in the game uses it, and it changes nothing there.
+Start the game's server (`npm start`) and open `http://localhost:8080/town3d/`.
+
+- The town is **Karspire**, as the game builds it from seed 12345: thirteen
+  houses, their rooms and furniture, ponds, graveyard and quarry
+  (`art/layout.mjs` writes `town.json`). A market, a well, lamps and woods are
+  added.
+- Drawn with ArtSystem 0.51's **3D pixels** and **ink shader**
+  (`vendor/artsystem-*.js`), on three.js. The models are sculpts:
+  `ARTSYSTEM=/path/to/ArtSystem node town3d/art/make.mjs people` (or
+  `buildings`, `things`, `creatures`, or one: `things:lamp`) makes them again.
+  The ground is drawn by `src/ground.js` when the page loads.
+- The hands are flat drawings (`art/hands.mjs` draws the sheet; it needs
+  nothing else). Left button, left hand; right button, right hand. A hand goes
+  to what it's put to and holds on while the door swings. One that hangs from
+  a ledge goes red, then lets go.
+- W A S D walks, Shift runs, Space jumps or pulls up, Q puts something down, T
+  turns morning to evening to night. `?rows=180` in the address makes the
+  pixels bigger, `?rows=360` finer (270 if it isn't said).
+
 ## Command console
 
 Press **`** (or **/**) to open the command console. Type a command and press
